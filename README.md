@@ -82,9 +82,12 @@ scene is built one step at a time, and the camera moves close to what each step 
   table → 5 04 conferences and hackathons rise → 6 05 projects and papers rise: a researcher supervises, the project
   becomes a paper (the medal is the scholarship), the student levels up → 7 giving back: the same engineer returns
   to the open table, the Academy, the event series, the stage and the hackathon; new students arrive → 8 the
-  continuous cycle (the 5- and 10-year goals). Then the people gather into the chip's die, exactly where the chip
-  map lies, and the chip map takes over. Walking is never hurried; going back, the drawing moves aside before the
-  earlier text comes in.
+  continuous cycle → 9 startups: the street goes on beyond the levels, the engineer and two students found a startup
+  (a product made in Armenia; a second one grows from a seed) → 10 global companies: towers rise, the world's
+  companies arrive, people go to work there → 11 beyond the capital: the map of Armenia, every region connected with
+  Yerevan (Gyumri, Vanadzor, Goris named), with the 5- and 10-year goals. Then the map condenses into the chip's die,
+  exactly where the chip map lies, and the chip map takes over. Scrolling on during a step makes only the student's
+  walking faster (the rest keeps its pace); going back, the drawing moves aside before the earlier text comes in.
 - **Scrolling** (js/core.js, `approach` and `arrive` of the opening's step region in js/mode-read.js): from anywhere
   above, one scroll glides the page calmly to the opening, however fast or often the visitor scrolls; then its first
   animation plays. Each further scroll plays one step; scrolling on during a step makes it faster, but never the

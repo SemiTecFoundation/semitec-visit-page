@@ -20,14 +20,20 @@
      7  giving back: the same engineer comes back to the open table, the Academy, the event series, the stage
         and the hackathon; new students arrive
      8  the loop: students keep climbing, engineers keep coming back to the table
-     then (the "opening" of the old film) the people gather into the chip's die, exactly where the chip map
-     lies (DIE), and the page's chip map takes over.
+     9  startups: the street goes on beyond the levels; the engineer and two students found a startup, a product
+        "made in Armenia", a second one grows from a seed
+    10  global companies: towers rise further along the street, the world's companies arrive (logos fly in),
+        people walk in to work
+    11  beyond the capital: the scene makes room for the map of Armenia; every region is connected with Yerevan
+        (Gyumri, Vanadzor, Goris named), with labs, schools and companies and their people
+     then (the "opening" of the old film) the map condenses into the chip's die, exactly where the chip map lies
+     (DIE), and the page's chip map takes over.
    No names: the people stand for students, researchers, lecturers and engineers, not for anyone in particular.
    ========================================================================== */
 (function () {
   const ST = window.ST;
-  const N = 9, OPEN = 1.6, TAIL = 1.4, END = N - 1 + OPEN, LAST = END + TAIL;
-  const SECS = [4.6, 4.8, 10, 6, 6, 6, 5, 5];               // seconds of play of steps 1 … 8 (the labs take longer: four parts)
+  const N = 12, OPEN = 1.6, TAIL = 1.4, END = N - 1 + OPEN, LAST = END + TAIL;
+  const SECS = [4.6, 4.8, 10, 6, 6, 6, 5, 5, 6, 6, 6.5];    // seconds of play of steps 1 … 11 (the labs take longer: four parts)
   const OPEN_S = 2.8, TAIL_S = 1.7, INTRO_S = 2.6, PART_S = 3.6;
   const CALM = 1.3;                                         // seconds at the start of a step (the text and the drawing change places) that are never hurried
   const FW = 1152, FH = 648;                                // the drawing's own frame (like the old film)
@@ -55,7 +61,9 @@
       board: ['CHALLENGES', 'GAPS', 'SOLUTIONS'],
       topics: 'TOPICS',
       who: 'STUDENTS · RESEARCHERS · ENGINEERS',
-      back: ['BACK AT THE TABLE', 'COURSES · TEACHING', 'ANSWERS', 'SPEAK', 'MENTOR · SUPERVISE']
+      back: ['BACK AT THE TABLE', 'COURSES · TEACHING', 'ANSWERS', 'SPEAK', 'MENTOR · SUPERVISE'],
+      street: ['STARTUPS', 'GLOBAL CHIP COMPANIES'], made: 'MADE IN ARMENIA',
+      cities: ['YEREVAN', 'GYUMRI', 'VANADZOR', 'GORIS']
     },
     hy: {
       levels: [['01', 'ՍԵՄԻԹԵՔ ԱԿԱԴԵՄԻԱ', 'ԱՆՎՃԱՐ · ԻՆՔՆՈՒՐՈՒՅՆ'], ['02', 'ԺԱՄԱՆԱԿԱԿԻՑ', 'ԼԱԲՈՐԱՏՈՐԻԱՆԵՐ'], ['03', 'ՄԻՋՈՑԱՌՈՒՄՆԵՐԻ', 'ՇԱՐՔ'], ['04', 'ԳԻՏԱԺՈՂՈՎՆԵՐ', 'ՀԱՔԱԹՈՆՆԵՐ'], ['05', 'ՆԱԽԱԳԾԵՐ', 'ՀՈԴՎԱԾՆԵՐ']],
@@ -63,7 +71,9 @@
       board: ['ԽՆԴԻՐՆԵՐ', 'ԲԱՑԵՐ', 'ԼՈՒԾՈՒՄՆԵՐ'],
       topics: 'ԹԵՄԱՆԵՐ',
       who: 'ՈՒՍԱՆՈՂՆԵՐ · ՀԵՏԱԶՈՏՈՂՆԵՐ · ԻՆԺԵՆԵՐՆԵՐ',
-      back: ['ԿՐԿԻՆ ՍԵՂԱՆԻ ՇՈՒՐՋ', 'ԴԱՍԸՆԹԱՑՆԵՐ · ԴԱՍԱՎԱՆԴՈՒՄ', 'ՊԱՏԱՍԽԱՆՆԵՐ', 'ԵԼՈՒՅԹ', 'ՄԵՆԹՈՐ · ՂԵԿԱՎԱՐ']
+      back: ['ԿՐԿԻՆ ՍԵՂԱՆԻ ՇՈՒՐՋ', 'ԴԱՍԸՆԹԱՑՆԵՐ · ԴԱՍԱՎԱՆԴՈՒՄ', 'ՊԱՏԱՍԽԱՆՆԵՐ', 'ԵԼՈՒՅԹ', 'ՄԵՆԹՈՐ · ՂԵԿԱՎԱՐ'],
+      street: ['ՍՏԱՐՏԱՓՆԵՐ', 'ՀԱՄԱՇԽԱՐՀԱՅԻՆ ԸՆԿԵՐՈՒԹՅՈՒՆՆԵՐ'], made: 'ՍՏԵՂԾՎԱԾ Է ՀԱՅԱՍՏԱՆՈՒՄ',
+      cities: ['ԵՐԵՎԱՆ', 'ԳՅՈՒՄՐԻ', 'ՎԱՆԱՁՈՐ', 'ԳՈՐԻՍ']
     }
   };
   /* the height of the floor at x: the level, or the stairs between two levels (four steps) */
@@ -109,6 +119,17 @@
   const TEACHER = 224, NEWBIES = [80, 100, 120];
   const WHO = [506, 576, 646];                                // the mission: a student, a researcher, an engineer
   const STOP = [98, null, SER.hero, 852, 1024];
+  /* 9, 10 beyond the levels: the street of startups and the world's companies */
+  const FOUNDER = 1140, TEAM2 = [1162, 1184];
+  const TOWERS = [{ x0: 1440, x1: 1512, top: 64, c: 'teal' }, { x0: 1530, x1: 1590, top: 112, c: 'ink' }, { x0: 1606, x1: 1656, top: 150, c: 'slate' }];
+  /* 11 the map of Armenia (Natural Earth 10 m, public domain, simplified; x, y scaled by the map's height) */
+  const ARM = [[0.4916,0.0],[0.5033,0.0244],[0.5018,0.0382],[0.5332,0.0423],[0.5537,0.0609],[0.5541,0.0675],[0.5433,0.0753],[0.5122,0.074],[0.5129,0.0941],[0.5258,0.0993],[0.5286,0.0869],[0.5606,0.1137],[0.5892,0.1211],[0.6228,0.1125],[0.6219,0.1356],[0.6601,0.1708],[0.6794,0.1763],[0.6741,0.2024],[0.6658,0.2118],[0.6287,0.2296],[0.6085,0.2535],[0.6129,0.2806],[0.6308,0.2984],[0.6342,0.316],[0.6565,0.35],[0.6751,0.3675],[0.7484,0.409],[0.7621,0.4241],[0.7819,0.4221],[0.7991,0.4396],[0.7939,0.4734],[0.7659,0.5277],[0.6922,0.5213],[0.6722,0.5343],[0.6732,0.5441],[0.7246,0.5563],[0.7479,0.598],[0.7621,0.6123],[0.7991,0.6272],[0.8198,0.6605],[0.847,0.6751],[0.8636,0.6994],[0.9138,0.6889],[0.9304,0.7062],[0.9615,0.7065],[0.9706,0.7153],[0.9687,0.7273],[0.9605,0.7336],[0.9603,0.7516],[0.9333,0.7579],[0.9192,0.7748],[0.9235,0.7877],[0.9615,0.8103],[0.9685,0.8289],[0.9953,0.855],[0.9674,0.8678],[0.9373,0.8565],[0.93,0.8634],[0.9303,0.8761],[0.9565,0.8965],[0.9604,0.9101],[0.9551,0.964],[0.9674,0.9924],[0.9246,0.9749],[0.8973,0.9793],[0.8693,0.9972],[0.8484,1.0],[0.7924,0.8814],[0.7915,0.8601],[0.8011,0.841],[0.7296,0.7916],[0.7436,0.7591],[0.7417,0.7228],[0.7318,0.7124],[0.7158,0.7092],[0.6754,0.7191],[0.6277,0.7424],[0.6089,0.7271],[0.5894,0.7239],[0.5727,0.6967],[0.5553,0.708],[0.5375,0.7068],[0.5386,0.6687],[0.5121,0.6318],[0.5014,0.6264],[0.4679,0.6452],[0.4199,0.6542],[0.3939,0.6171],[0.3686,0.5988],[0.3644,0.6014],[0.3405,0.5592],[0.2786,0.5175],[0.2565,0.5139],[0.2188,0.5226],[0.209,0.5169],[0.1863,0.5282],[0.1485,0.5217],[0.0708,0.4864],[0.0668,0.4745],[0.0884,0.462],[0.0732,0.4379],[0.079,0.4334],[0.0741,0.4222],[0.0484,0.3894],[0.0582,0.3586],[0.0375,0.3348],[0.0625,0.3164],[0.0601,0.3105],[0.0668,0.3136],[0.0706,0.2952],[0.084,0.2796],[0.0816,0.2703],[0.0909,0.2527],[0.0882,0.2174],[0.069,0.1807],[0.0616,0.1471],[0.0393,0.1246],[0.0063,0.1103],[0.0,0.0758],[0.0397,0.0686],[0.0987,0.0751],[0.1331,0.0542],[0.1622,0.0536],[0.1954,0.0438],[0.2154,0.0463],[0.2329,0.0249],[0.2658,0.041],[0.2847,0.0318],[0.3193,0.0453],[0.3387,0.0345],[0.3497,0.0467],[0.369,0.0277],[0.3885,0.0338],[0.443,0.0336],[0.4427,0.0246],[0.4283,0.0132],[0.4344,0.007],[0.4767,0.0114]];
+  const MAPH = 470, MAPT = 92, MAPW = MAPH * .9953, MAPL = (FW - MAPW) / 2;
+  const geo = (lon, lat) => [MAPL + (lon - 43.440428) * Math.cos(40.2 * Math.PI / 180) / 2.426751 * MAPH, MAPT + (41.290452 - lat) / 2.426751 * MAPH];
+  const OUTLINE = ARM.map(([x, y]) => [MAPL + x * MAPH, MAPT + y * MAPH]);
+  /* the capital (0), the three towns the text names (1–3), and more towns in every region */
+  const TOWNS = [[44.51, 40.18], [43.85, 40.79], [44.49, 40.81], [46.34, 39.51], [44.86, 40.74], [45.15, 40.88], [44.95, 40.55], [44.04, 40.15], [44.36, 40.30],
+    [46.41, 39.21], [45.33, 39.76], [45.13, 40.36], [44.38, 41.0], [44.66, 41.10], [46.03, 39.52], [46.24, 38.92], [45.30, 40.14]].map(p => geo(...p));
 
   /* ---- the student we follow: where they are at P (X: the state of the labs, see attach) ---- */
   const LAB_ACTS = [[.36, .49], [.54, .66], [.71, .83], [.88, 1]];   // the first visit: the four parts of the labs (fractions of step 3)
@@ -137,29 +158,54 @@
     } else if (P < 4) { x = S1; act = P < 3.22 ? X.labSt : -1; walk(3.22, 3.75, S1, STOP[2]); }
     else if (P < 5) { x = STOP[2]; walk(4.22, 4.75, STOP[2], STOP[3]); }
     else if (P < 6) { x = STOP[3]; walk(5.22, 5.75, STOP[3], STOP[4]); }
-    else x = STOP[4];
+    else if (P < 8) x = STOP[4];
+    else { x = STOP[4]; walk(8.2, 8.7, STOP[4], FOUNDER); }
     return { x, y: floorY(x), walking, act };
   }
 
-  /* the end: everyone finds a cell of the die; the student who became an engineer takes its centre */
+  /* the end: the map of Armenia condenses into the die: its outline becomes the die's edge, every town finds a cell
+     (the capital takes the centre) */
   const die = { l: DIE.l * FW, t: DIE.t * FH, w: DIE.w * FW, h: DIE.h * FH };
-  const SCENE = { l: 60, t: 30, w: 1070, h: BASE - 30 };
-  function cells(folks) {
-    const cols = 9, rows = 6, used = new Set(), cell = (c, r) => [die.l + die.w * (c + .5) / cols, die.t + die.h * (r + .5) / rows];
-    ['3,2', '4,2', '5,2', '3,3', '4,3', '5,3'].forEach(k => used.add(k));
-    folks.forEach(f => {
-      if (f.hero) { f.d = [die.l + die.w / 2, die.t + die.h / 2]; return; }
-      const fx = (f.x - SCENE.l) / SCENE.w, fy = (f.y - SCENE.t) / SCENE.h;
+  const TOWN_CELLS = (() => {
+    const cols = 7, rows = 5, used = new Set(['3,2']), cell = (c, r) => [die.l + die.w * (c + .5) / cols, die.t + die.h * (r + .5) / rows];
+    return TOWNS.map((p, i) => {
+      if (!i) return [die.l + die.w / 2, die.t + die.h / 2];
+      const fx = (p[0] - MAPL) / MAPW, fy = (p[1] - MAPT) / MAPH;
       let best = null, bd = 1e9;
       for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
         if (used.has(c + ',' + r)) continue;
         const q = cell(c, r), d = Math.hypot(q[0] - (die.l + fx * die.w), q[1] - (die.t + fy * die.h));
         if (d < bd) { bd = d; best = [c, r]; }
       }
-      if (!best) { f.d = [die.l + die.w / 2, die.t + die.h / 2]; return; }
-      used.add(best.join(',')); f.d = cell(...best);
+      used.add(best.join(',')); return cell(...best);
     });
+  })();
+  const RECT = (() => {
+    const per = 2 * (die.w + die.h), n = OUTLINE.length, out = [];
+    let s0 = 0, best = 1e9; OUTLINE.forEach((p, i) => { const v = p[0] + p[1]; if (v < best) { best = v; s0 = i; } });
+    for (let i = 0; i < n; i++) {
+      let d = ((i - s0 + n) % n) / n * per, x, y;
+      if (d < die.w) { x = die.l + d; y = die.t; }
+      else if ((d -= die.w) < die.h) { x = die.l + die.w; y = die.t + d; }
+      else if ((d -= die.h) < die.w) { x = die.l + die.w - d; y = die.t + die.h; }
+      else { d -= die.w; x = die.l; y = die.t + die.h - d; }
+      out[i] = [x, y];
+    }
+    return out;
+  })();
+  /* a trace like on a chip, from the capital to a town: along x, a 45° corner, then along y */
+  function route(a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], cc = Math.min(Math.abs(dx), Math.abs(dy)) * .5;
+    const P = [a, [a[0] + (dx - Math.sign(dx) * cc), a[1]], [a[0] + dx, a[1] + Math.sign(dy) * cc], b];
+    let Ln = 0; const acc = [0]; for (let i = 1; i < P.length; i++) { Ln += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); acc.push(Ln); }
+    return { P, acc, L: Ln };
   }
+  function along(r, f) {
+    const d = clamp(f) * r.L; let i = 1; while (i < r.acc.length - 1 && r.acc[i] < d) i++;
+    const a = r.P[i - 1], b = r.P[i], k = (d - r.acc[i - 1]) / Math.max(1e-6, r.acc[i] - r.acc[i - 1]);
+    return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+  }
+  const ROUTES = TOWNS.map(p => route(TOWNS[0], p));
 
   /* colours of the view: the paper of the 2D page or the dark board of the 3D view */
   function palette() {
@@ -173,7 +219,9 @@
 
   /* the camera: close on what each step is about, then wider as the scene grows (and the whole frame for the
      gathering into the die, which must lie exactly on the chip map) */
-  const CAMS = [{ x: 576, y: 324, s: 1 }, { x: 262, y: 186, s: 1.55 }, { x: 300, y: 330, s: 1.1 }, { x: 370, y: 335, s: 1.08 }, { x: 560, y: 345, s: 1.28 }, { x: 576, y: 324, s: 1 }];
+  const FULL = { x: 576, y: 324, s: 1 };
+  const CAMS = [FULL, { x: 262, y: 186, s: 1.55 }, { x: 300, y: 330, s: 1.1 }, { x: 370, y: 335, s: 1.08 }, { x: 560, y: 345, s: 1.28 }, FULL, FULL, FULL, FULL,
+    { x: 1240, y: 212, s: 1.7 }, { x: 1440, y: 178, s: 1.35 }, FULL];
   function camAt(P) {
     if (P <= 0) return CAMS[0];
     if (P >= CAMS.length - 1) return CAMS[CAMS.length - 1];
@@ -190,9 +238,8 @@
   function scene(c, P, clock, X) {
     const col = palette(), rgba = (rgb, a) => `rgba(${rgb},${clamp(a).toFixed(3)})`;
     const tx = T[(document.documentElement.lang || 'en').startsWith('hy') ? 'hy' : 'en'];
-    const K = seg(P, N - 1, END);                  // gathering into the die
-    const SA = 1 - seg(K, 0, .55);                 // the scene fades as the people gather
-    const folks = [];
+    const K = seg(P, N - 1, END);                  // the map condensing into the die
+    const SA = 1 - seg(P, 10.05, 10.4);            // the whole story makes room for the map of Armenia
     c.lineJoin = 'round'; c.lineCap = 'round';
     const rr = (x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
     const line = (x1, y1, x2, y2) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
@@ -224,7 +271,6 @@
     function person(x, y, o) {
       const a = o.a == null ? 1 : o.a; if (a <= .01) return;
       const s = (o.s || 1) * 1.22, f = o.face || 1;
-      if (K > 0) folks.push({ x, y: y - 24 * s, rgb: o.rgb, hero: o.hero, a });
       const A = a * SA; if (A <= .01) return;
       if (o.hero) glow(x, y - 26 * s, 40 * s, col.gold, .2 * A);
       if (o.glowA) glow(x, y - 26 * s, 34 * s, col.gold, o.glowA * A);
@@ -239,7 +285,6 @@
     function bust(x, base, o) {
       const a = o.a == null ? 1 : o.a; if (a <= .01) return;
       const s = (o.s || 1) * 1.22;
-      if (K > 0) folks.push({ x, y: base - 14 * s, rgb: o.rgb, hero: o.hero, a });
       const A = a * SA; if (A <= .01) return;
       if (o.glowA) glow(x, base - 14 * s, 30 * s, col.gold, o.glowA * A);
       torso(x, base, s, o, A, o.face || 1, 19);
@@ -449,6 +494,76 @@
     const h = hero(P, X);
     const backA = seg(P, 6.3, 6.6);   // giving back: our engineer takes the places of the industry engineers
 
+    /* ---- 9, 10 · beyond the levels: the street goes on; startups, then the world's companies ---- */
+    const ext = seg(P, 8.0, 8.35);
+    if (ext > 0 && SA > .01) {
+      const y = L[4].y, x1 = lerp(L[4].x1, 1790, ext);
+      c.fillStyle = rgba(col.ink, (col.fill + .015) * SA); c.fillRect(L[4].x1, y, x1 - L[4].x1, BASE + 20 - y);
+      c.strokeStyle = rgba(col.gold, .9 * SA); c.lineWidth = 2.4; line(L[4].x1, y, x1, y);
+      label(tx.street[0], 1140, y + 18, .85 * SA * ext, 'left', col.ink, 10.5);
+      label(tx.street[1], 1440, y + 18, .85 * SA * seg(P, 9.05, 9.3), 'left', col.ink, 10.5);
+      /* a building that grows from the street; its windows light up */
+      const building = (x0, x1b, top, g, rgb, lit) => {
+        if (g <= 0) return; const A = SA, t = lerp(y, top, g);
+        c.fillStyle = rgba(col.paper, A); c.strokeStyle = rgba(rgb, A); c.lineWidth = 1.6;
+        rr(x0, t, x1b - x0, y - t, [3, 3, 0, 0]); c.fill(); c.stroke();
+        const cols = Math.max(1, Math.floor((x1b - x0 - 8) / 14)), rows = Math.max(0, Math.floor((y - t - 26) / 15));
+        for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+          const on = (r * 7 + k * 3) % 10 < lit * 10;
+          c.fillStyle = rgba(on ? col.gold : rgb, A * (on ? .85 : .14)); c.fillRect(x0 + 7 + k * 14, t + 8 + r * 15, 8, 9);
+        }
+        c.fillStyle = rgba(rgb, A * .8); c.fillRect((x0 + x1b) / 2 - 5, y - 16, 10, 16);
+      };
+      /* 9 · the startup: a small office grows, an idea above it; a product made in Armenia; a second one from a seed */
+      const s1 = seg(P, 8.45, 8.7);
+      building(1200, 1272, 182, s1, col.gold, seg(P, 8.6, 9));
+      if (s1 > .9) {
+        const bx = 1236, by = 164 + Math.sin(clock * 2) * 2, A = SA * seg(P, 8.65, 8.8);
+        glow(bx, by, 22, col.gold, .35 * A);
+        c.fillStyle = rgba(col.gold, A); c.beginPath(); c.arc(bx, by - 2, 6, 0, TAU); c.fill();
+        c.strokeStyle = rgba(col.gold, A); c.lineWidth = 2; line(bx - 3, by + 7, bx + 3, by + 7);
+      }
+      const pr = seg(P, 8.75, 8.9) * SA;
+      if (pr > .01) {
+        c.strokeStyle = rgba(col.ink, pr * .7); c.lineWidth = 1.4; line(1284, y - 16, 1306, y - 16); line(1288, y - 16, 1288, y); line(1302, y - 16, 1302, y);
+        c.fillStyle = rgba(col.paper, pr); c.strokeStyle = rgba(col.gold, pr); rr(1286, y - 34, 18, 17, 2); c.fill(); c.stroke();
+        c.fillStyle = rgba(col.gold, pr); c.fillRect(1291, y - 29, 8, 8);
+        label(tx.made, 1295, y + 36, pr * .9, 'center', col.gold, 8.5);
+      }
+      const seed = seg(P, 8.55, 8.75), s2 = seg(P, 8.85, 9.05);
+      if (seed > 0 && s2 < 1) {
+        const A = SA * (1 - s2), hgt = 22 * seed;
+        c.strokeStyle = rgba(col.teal, A); c.lineWidth = 2; line(1352, y, 1352, y - hgt);
+        c.fillStyle = rgba(col.teal, A); c.beginPath(); c.ellipse(1346, y - hgt * .7, 6 * seed, 3 * seed, -.5, 0, TAU); c.ellipse(1358, y - hgt * .9, 6 * seed, 3 * seed, .5, 0, TAU); c.fill();
+      }
+      building(1326, 1380, 202, s2, col.teal, seg(P, 9, 9.4));
+      /* the team that founds it: the engineer we follow and two students */
+      TEAM2.forEach((x, j) => { const w = seg(P, 8.25 + j * .05, 8.75 + j * .05); student(lerp(990 + j * 12, x, w), floorY(lerp(990 + j * 12, x, w)), 1, seg(P, 8.2, 8.35), { s: .92, walk: w > 0 && w < 1 ? lerp(990, x, w) / 9 : null, arm: P > 8.85 && P < 9.25 && j ? 'up' : null }); });
+      /* 10 · the world's companies: towers rise, their logos come from far away, people go to work there */
+      TOWERS.forEach((tw, j) => {
+        const g = seg(P, 9.15 + j * .1, 9.5 + j * .1);
+        building(tw.x0, tw.x1, tw.top, g, col[tw.c], seg(P, 9.4 + j * .1, 9.9));
+        const fly = seg(P, 9.4 + j * .08, 9.65 + j * .08);
+        if (fly > 0) {
+          const gx = lerp(2000, (tw.x0 + tw.x1) / 2, fly), gy = lerp(30 + j * 40, tw.top - 14, fly) - Math.sin(fly * Math.PI) * 40, A = SA;
+          c.fillStyle = rgba(col.paper, A); c.strokeStyle = rgba(col[tw.c], A); c.lineWidth = 1.5;
+          c.beginPath(); c.arc(gx, gy, 9, 0, TAU); c.fill(); c.stroke();
+          c.lineWidth = 1; c.beginPath(); c.ellipse(gx, gy, 4, 9, 0, 0, TAU); c.stroke(); line(gx - 9, gy, gx + 9, gy);
+        }
+      });
+      const crane = seg(P, 9.1, 9.25) * (1 - seg(P, 9.7, 9.9)) * SA;
+      if (crane > .01) {
+        c.strokeStyle = rgba(col.ink, crane * .6); c.lineWidth = 1.5;
+        line(1694, y, 1694, 40); line(1640, 44, 1720, 44); line(1694, 40, 1660, 44);
+        const hx = 1650 + Math.sin(clock) * 6; line(hx, 44, hx, 70 + Math.sin(clock * 1.3) * 6);
+      }
+      const go = seg(P, 9.6, 9.9);
+      if (go > 0) for (let j = 0; j < 4; j++) {
+        const u = (clock * .05 + j / 4) % 1, x = lerp(1150, 1470, u), g2 = j % 2;
+        person(x, y, { s: 1, rgb: g2 ? col.ink : col.gold, badge: g2, pack: g2 ? 0 : 1, face: 1, walk: x / 9, a: go * seg(u, 0, .08) * (1 - seg(u, .9, 1)) });
+      }
+    }
+
     /* ---- 01 SemiTec Academy: the board's solutions become courses ---- */
     {
       const a = propA(0), s = ACAD;
@@ -552,14 +667,14 @@
 
     /* ---- the student we follow ---- */
     const up = seg(P, 5.82, 5.97);                 // the level-up into an engineer
-    const turn = P > 6.05, inA = seg(P, 1.25, 1.5);
+    const turn = P > 6.05 && P < 8.15, inA = seg(P, 1.25, 1.5);
     const asking = P >= 3.78 && P < 4.22 && Math.floor(clock / 2.6) % 2 === 0;
     if (up > 0 && up < 1) { const r = 24 + up * 46; c.strokeStyle = rgba(col.gold, (1 - up) * .8 * SA); c.lineWidth = 2; c.beginPath(); c.arc(h.x, h.y - 32, r, 0, TAU); c.stroke(); }
     const hx = P < 1.5 ? lerp(74, STOP[0], inA) : h.x, hs = lerp(1.08, 1.2, up);
     person(hx, floorY(hx), {
       hero: true, a: inA, s: hs, rgb: mix(col.gold, col.ink, up), face: turn ? -1 : 1, pack: 1 - up, badge: up,
       walk: h.walking || (inA > 0 && inA < 1) ? hx / 9 : null,
-      arm: (P > 6.15 && P < 6.75) ? 'up' : h.act >= 0 ? 'point' : (asking && clock / 2.6 % 1 < .4 ? 'up' : null)
+      arm: (P > 6.15 && P < 6.75) || (P > 8.85 && P < 9.25) ? 'up' : h.act >= 0 ? 'point' : (asking && clock / 2.6 % 1 < .4 ? 'up' : null)
     });
     if (inA > .01) {
       const n = [seg(P, 1.75, 1.95), X.labDone ? 1 : seg(P, 2.95, 2.99), seg(P, 3.9, 3.97), seg(P, 4.95, 4.99), up];
@@ -669,7 +784,7 @@
 
     /* ---- giving back: the same engineer comes back to the open table, the Academy, the event series, the stage and the hackathon ---- */
     {
-      const src = [h.x, h.y - 62];
+      const src = [STOP[4], L[4].y - 62];
       const spots = [
         { x: FREE.x, y: FREE.y - 44, seat: true, lab: [FREE.x + 24, FREE.y - 8, 'left'] },
         { x: TEACHER, y: L[0].y, face: -1, arm: 'up', lab: [ACAD.x + ACAD.w / 2, ACAD.y - 12, 'center'] },
@@ -692,7 +807,7 @@
     {
       const loop = seg(P, 7.1, 7.6);
       if (loop > 0) {
-        const a = [h.x - 20, h.y - 96], b = [FREE.x + 14, FREE.y - 70];
+        const a = [STOP[4] - 20, L[4].y - 96], b = [FREE.x + 14, FREE.y - 70];
         const pts = arc(a, b, 110, loop, 50);
         dashed(pts, .5 * loop * SA, col.gold, [2, 7], 2);
         if (loop > .95) { const p = pts[pts.length - 1], q = pts[pts.length - 3], ang = Math.atan2(p[1] - q[1], p[0] - q[0]); c.fillStyle = rgba(col.gold, .8 * SA); c.beginPath(); c.moveTo(p[0] + Math.cos(ang) * 8, p[1] + Math.sin(ang) * 8); c.lineTo(p[0] + Math.cos(ang + 2.4) * 8, p[1] + Math.sin(ang + 2.4) * 8); c.lineTo(p[0] + Math.cos(ang - 2.4) * 8, p[1] + Math.sin(ang - 2.4) * 8); c.closePath(); c.fill(); }
@@ -708,23 +823,50 @@
       }
     }
 
-    /* ---- the end: the people gather into the die, where the chip map lies ---- */
-    if (K > 0) {
-      cells(folks);
-      const g = seg(K, .1, .85);
-      const r = { l: lerp(SCENE.l, die.l, g), t: lerp(SCENE.t, die.t, g), w: lerp(SCENE.w, die.w, g), h: lerp(SCENE.h, die.h, g) };
-      c.strokeStyle = rgba(col.ink, seg(K, .05, .5) * .7); c.lineWidth = 1.6; c.strokeRect(r.l, r.t, r.w, r.h);
-      c.fillStyle = rgba(col.ink, seg(K, .3, .9) * .045); c.fillRect(r.l, r.t, r.w, r.h);
-      folks.forEach(f => {
-        const x = lerp(f.x, f.d[0], g), y = lerp(f.y, f.d[1], g), rgb = f.hero ? col.gold : f.rgb, s = f.hero ? 6 : 4;
-        const a = f.a * seg(K, 0, .4);
-        glow(x, y, s * 3, rgb, .25 * a);
-        c.fillStyle = rgba(rgb, a); c.beginPath();
-        if (f.hero) c.rect(x - s, y - s, s * 2, s * 2); else c.arc(x, y, s, 0, TAU);
-        c.fill();
+    /* ---- 11 · beyond the capital: the map of Armenia; every region connected with Yerevan; then the map condenses
+            into the die, where the chip map lies ---- */
+    const MA = seg(P, 10.25, 10.6);
+    if (MA > 0) {
+      const g = K;   // 0 … 1 into the die
+      c.beginPath();
+      OUTLINE.forEach((p, i) => { const q = g > 0 ? [lerp(p[0], RECT[i][0], g), lerp(p[1], RECT[i][1], g)] : p; i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); });
+      c.closePath();
+      c.fillStyle = rgba(col.ink, (col.fill * MA) + g * .04); c.fill();
+      c.strokeStyle = rgba(col.ink, (.42 + g * .3) * MA); c.lineWidth = 1.6; c.stroke();
+      const at = i => g > 0 ? [lerp(TOWNS[i][0], TOWN_CELLS[i][0], g), lerp(TOWNS[i][1], TOWN_CELLS[i][1], g)] : TOWNS[i];
+      const tr = 1 - seg(g, 0, .22);
+      /* the traces from the capital, one town after another */
+      TOWNS.forEach((p, i) => {
+        if (!i) return;
+        const f = seg(P, 10.4 + i * .022, 10.62 + i * .022), r = ROUTES[i];
+        if (f <= 0 || tr <= 0) return;
+        c.strokeStyle = rgba(i <= 3 ? col.gold : col.teal, .7 * MA * tr); c.lineWidth = i <= 3 ? 2 : 1.4;
+        c.beginPath(); c.moveTo(r.P[0][0], r.P[0][1]);
+        const d = f * r.L; for (let k = 1; k < r.P.length; k++) { if (r.acc[k] <= d) c.lineTo(r.P[k][0], r.P[k][1]); else { const q = along(r, f); c.lineTo(q[0], q[1]); break; } }
+        c.stroke();
+        /* what travels: students, courses, engineers (out and back) */
+        if (f >= 1) for (let j = 0; j < 2; j++) {
+          const t = (clock * .28 + j / 2 + i * .13) % 1, q = along(r, j ? 1 - t : t);
+          c.fillStyle = rgba(j ? col.teal : col.gold, MA * tr * Math.sin(t * Math.PI)); c.beginPath(); c.arc(q[0], q[1], 2.6, 0, TAU); c.fill();
+        }
       });
-      if (K > .55) {
-        const a = seg(K, .55, 1) * .5; c.strokeStyle = rgba(col.ink, .18 * a); c.lineWidth = .8;
+      /* the towns: a lab, a school or a company in each, and their people */
+      TOWNS.forEach((p0, i) => {
+        const on = i ? seg(P, 10.55 + i * .022, 10.7 + i * .022) : seg(P, 10.3, 10.45);
+        if (on <= 0) return;
+        const p = at(i), big = i <= 3, A = MA * on, rgb = !i ? col.gold : big ? col.gold : [col.teal, col.slate, col.gold][i % 3];
+        glow(p[0], p[1], big ? 26 : 16, rgb, .3 * A * (.7 + .3 * Math.sin(clock * 2 + i)));
+        c.fillStyle = rgba(rgb, A); c.beginPath();
+        if (!i) c.rect(p[0] - 7, p[1] - 7, 14, 14); else c.arc(p[0], p[1], big ? 5.5 : 3.8, 0, TAU);
+        c.fill(); c.strokeStyle = rgba(col.paper, A); c.lineWidth = 1.2; c.stroke();
+        if (tr > 0) for (let j = 0; j < (big ? 4 : 2); j++) {   // people around the town
+          const ang = clock * .6 + j * TAU / (big ? 4 : 2) + i, rr2 = big ? 14 : 10;
+          c.fillStyle = rgba(j % 2 ? col.teal : col.gold, A * tr * .85); c.beginPath(); c.arc(p[0] + Math.cos(ang) * rr2, p[1] + Math.sin(ang) * rr2 * .7, 1.8, 0, TAU); c.fill();
+        }
+        if (i <= 3 && tr > 0) label(tx.cities[i], p[0] + (i === 3 ? -12 : 12), p[1] + (i === 2 ? -12 : i === 0 ? 22 : -10), A * tr * .9, i === 3 ? 'right' : 'left', i ? col.ink : col.gold, i ? 9.5 : 10.5);
+      });
+      if (g > .55) {
+        const a = seg(g, .55, 1) * .5; c.strokeStyle = rgba(col.ink, .18 * a); c.lineWidth = .8;
         for (let x = 1; x < 12; x++) { const X2 = die.l + die.w * x / 12; line(X2, die.t, X2, die.t + die.h); }
         for (let y = 1; y < 9; y++) { const Y = die.t + die.h * y / 9; line(die.l, Y, die.l + die.w, Y); }
       }
@@ -778,8 +920,8 @@
            after a rest; going back: just before one, and while the text goes); walking is never fast either */
         const fl = Math.floor(st.P + 1e-6), frac = st.P - fl, into = timeOf(st.P) - timeOf(fl);
         const calm = st.P < N - 1 && (into < CALM || (st.dir < 0 && frac > .62 && frac < .9));
-        let rate = calm ? 1 : st.rate;
-        if (hero(st.P, ctx()).walking) rate = Math.min(rate, 1.4);
+        /* scrolling on makes the student walk faster (the rest of the scene keeps its pace) */
+        const rate = !calm && hero(st.P, ctx()).walking ? Math.min(st.rate, 3.5) : 1;
         const t = timeOf(st.P) + dt * rate * st.dir, Tt = timeOf(st.T);
         if ((Tt - t) * st.dir <= 0) { st.P = st.T; st.dir = 0; st.rate = 1; } else st.P = pOf(t);
       }

@@ -3192,12 +3192,12 @@ const SITE_CONTENT = {
           "Տեսությունից դեպի պրակտիկա"
         ],
         "text": [
-          "Real skills need real tools. We work to open advanced laboratories in universities, research institutes, education centres and schools, where students carry out practical projects with SemiTec Academy: programming, working with boards, studying chips and measuring real signals.",
-          "Իրական հմտությունների համար անհրաժեշտ են իրական գործիքներ։ Մենք աշխատում ենք ժամանակակից լաբորատորիաներ բացել համալսարաններում, գիտահետազոտական ինստիտուտներում, կրթական կենտրոններում և դպրոցներում, որտեղ ուսանողները ՍեմիԹեք ակադեմիայի հետ իրականացնում են գործնական նախագծեր՝ ծրագրավորում, աշխատանք սալիկների հետ, չիպերի ուսումնասիրություն և իրական ազդանշանների չափում։"
+          "Real skills need real tools. We work to open advanced laboratories in universities, research institutes, education centres and schools, where students carry out practical projects with SemiTec Academy: programming, working with boards, studying chips and measuring real signals, with AI in every lab and lecture.",
+          "Իրական հմտությունների համար անհրաժեշտ են իրական գործիքներ։ Մենք աշխատում ենք ժամանակակից լաբորատորիաներ բացել համալսարաններում, գիտահետազոտական ինստիտուտներում, կրթական կենտրոններում և դպրոցներում, որտեղ ուսանողները ՍեմիԹեք ակադեմիայի հետ իրականացնում են գործնական նախագծեր՝ ծրագրավորում, աշխատանք սալիկների հետ, չիպերի ուսումնասիրություն և իրական ազդանշանների չափում, իսկ արհեստական բանականությունը ներկա է ամեն լաբորատորիայում և լսարանում։"
         ],
         "more": [
-          "To equip them, we seek funding and partner with companies and research centres that provide platforms, equipment and design tools. The practical projects are defined together with industry engineers and researchers, so every lab exercise reflects real work.",
-          "Դրանք հագեցնելու համար մենք ներգրավում ենք ֆինանսավորում և համագործակցում ենք ընկերությունների ու գիտական կենտրոնների հետ, որոնք տրամադրում են հարթակներ, սարքավորումներ և նախագծման գործիքներ։ Գործնական նախագծերը սահմանվում են արդյունաբերության ինժեներների և հետազոտողների հետ միասին, որպեսզի յուրաքանչյուր լաբորատոր աշխատանք արտացոլի իրական աշխատանքը։"
+          "AI is changing how chips are designed and how people learn: students should study, design and research with AI as a partner, ready for how the work will be done next. To equip the labs, we seek funding and partner with companies and research centres that provide platforms, equipment and design tools. The practical projects are defined together with industry engineers and researchers, so every lab exercise reflects real work.",
+          "Արհեստական բանականությունը փոխում է, թե ինչպես են նախագծվում չիպերը և ինչպես են մարդիկ սովորում․ ուսանողները պետք է սովորեն, նախագծեն և հետազոտեն ԱԲ-ի հետ՝ որպես գործընկերոջ, պատրաստ վաղվա աշխատանքին։ Լաբորատորիաները հագեցնելու համար մենք ներգրավում ենք ֆինանսավորում և համագործակցում ենք ընկերությունների ու գիտական կենտրոնների հետ, որոնք տրամադրում են հարթակներ, սարքավորումներ և նախագծման գործիքներ։ Գործնական նախագծերը սահմանվում են արդյունաբերության ինժեներների և հետազոտողների հետ միասին, որպեսզի յուրաքանչյուր լաբորատոր աշխատանք արտացոլի իրական աշխատանքը։"
         ]
       },
       {
@@ -3284,6 +3284,60 @@ const SITE_CONTENT = {
         "text": [
           "Each cycle makes the next one stronger: better courses, labs and projects, and more specialists who return to share their experience. This is how Armenia builds its semiconductor future.",
           "Յուրաքանչյուր շրջան հաջորդը դարձնում է ավելի ուժեղ՝ ավելի լավ դասընթացներ, լաբորատորիաներ և նախագծեր, և ավելի շատ մասնագետներ, որոնք վերադառնում են՝ կիսվելու իրենց փորձով։ Այսպես է Հայաստանը կառուցում իր կիսահաղորդչային ապագան։"
+        ]
+      },
+      {
+        "kicker": [
+          "Startups",
+          "Ստարտափներ"
+        ],
+        "title": [
+          "From student projects to startups",
+          "Ուսանողական նախագծերից՝ ստարտափներ"
+        ],
+        "text": [
+          "The best projects should not end as a grade. Ideas from labs and classrooms should become startups and products made in Armenia.",
+          "Լավագույն նախագծերը չպետք է ավարտվեն միայն գնահատականով։ Լաբորատորիաներից ու լսարաններից ծնված գաղափարները պետք է դառնան ստարտափներ և Հայաստանում ստեղծված արտադրանք։"
+        ],
+        "more": [
+          "A young team with a good idea needs mentors, tools, first partners and the confidence to begin. We want an environment where starting a chip or EDA company in Armenia is a natural next step, and where new companies open new jobs and new directions for the whole field.",
+          "Լավ գաղափար ունեցող երիտասարդ թիմին պետք են մենթորներ, գործիքներ, առաջին գործընկերներ և սկսելու վստահություն։ Մենք ուզում ենք միջավայր, որտեղ Հայաստանում չիպային կամ EDA ընկերություն հիմնելը լինի բնական հաջորդ քայլ, և նոր ընկերությունները բացեն նոր աշխատատեղեր ու նոր ուղղություններ ամբողջ ոլորտի համար։"
+        ]
+      },
+      {
+        "kicker": [
+          "Global companies",
+          "Համաշխարհային ընկերություններ"
+        ],
+        "title": [
+          "A home for the world’s chip companies",
+          "Տուն աշխարհի չիպային ընկերությունների համար"
+        ],
+        "text": [
+          "A strong community of engineers attracts the industry. Leading EDA, IC design and semiconductor companies should open teams and branches in Armenia.",
+          "Ինժեներների ուժեղ համայնքը գրավում է արդյունաբերությանը։ EDA-ի, ինտեգրալ սխեմաների նախագծման և կիսահաղորդչային ոլորտի առաջատար ընկերությունները պետք է Հայաստանում բացեն թիմեր և մասնաճյուղեր։"
+        ],
+        "more": [
+          "Companies go where the talent is. When universities prepare strong engineers and the ecosystem stands behind them, the world’s leading companies see Armenia as a place to grow their teams. Every new team brings experience, standards and opportunities that stay in the country.",
+          "Ընկերությունները գնում են այնտեղ, որտեղ տաղանդն է։ Երբ համալսարանները պատրաստում են ուժեղ ինժեներներ, իսկ էկոհամակարգը կանգնած է նրանց թիկունքում, աշխարհի առաջատար ընկերությունները Հայաստանը տեսնում են որպես իրենց թիմերն ընդլայնելու վայր։ Յուրաքանչյուր նոր թիմ բերում է փորձ, չափանիշներ և հնարավորություններ, որոնք մնում են երկրում։"
+        ]
+      },
+      {
+        "kicker": [
+          "Beyond the capital",
+          "Մայրաքաղաքից դուրս"
+        ],
+        "title": [
+          "Every region connected",
+          "Միացված յուրաքանչյուր մարզ"
+        ],
+        "text": [
+          "Opportunity should not stop at Yerevan. Labs, programmes and companies in every region, so a student in Gyumri, Vanadzor or Goris has the same path.",
+          "Հնարավորությունները չպետք է սահմանափակվեն Երևանով։ Լաբորատորիաներ, ծրագրեր և ընկերություններ յուրաքանչյուր մարզում, որպեսզի Գյումրիում, Վանաձորում կամ Գորիսում ապրող ուսանողն ունենա նույն ճանապարհը։"
+        ],
+        "more": [
+          "Talent is everywhere, not only in the capital. Regional universities, schools and education centres can join the same network, with the same courses, tools and mentors, and companies can open teams where the people are. That keeps young people in their towns and brings new life to every region.",
+          "Տաղանդն ամենուր է, ոչ միայն մայրաքաղաքում։ Մարզային համալսարանները, դպրոցներն ու կրթական կենտրոնները կարող են միանալ նույն ցանցին՝ նույն դասընթացներով, գործիքներով և մենթորներով, իսկ ընկերությունները կարող են թիմեր բացել այնտեղ, որտեղ մարդիկ են։ Դա երիտասարդներին պահում է իրենց քաղաքներում և նոր կյանք է բերում յուրաքանչյուր մարզ։"
         ],
         "goals": [
           {
