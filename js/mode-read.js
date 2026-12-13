@@ -321,6 +321,9 @@
   ST.ownsPaths = id => !!OWN_ROWS[id];
   /* ---------- 02 Our Symbol: the real map of Aragats rises into the mountain, each of its four summits is visited,
      and the mark of SemiTec fills in over it (drawn by js/aragats-real.js from real elevation data) ---------- */
+  /* the real summit behind each pillar (js/aragats-real.js: West, North, East, South) */
+  const SUMMIT_LINE = [['West summit · 4007 m', 'Արևմտյան գագաթ · 4007 մ'], ['North summit · 4090 m', 'Հյուսիսային գագաթ · 4090 մ'],
+    ['East summit · 3916 m', 'Արևելյան գագաթ · 3916 մ'], ['South summit · 3888 m', 'Հարավային գագաթ · 3888 մ']];
   function symbolHTML(s) {
     const E = ST.esc, P = ST.pick, cards = (s.showcase || []).slice(0, 4);
     return `<div class="symbol-x">
@@ -330,7 +333,8 @@
       </div>
       <p class="sy-hint">${E(ST.text('symbolHint'))}</p>
       <div class="sy-pillars">${cards.map((c, k) => `<button type="button" class="sy-pill" data-k="${k}" style="--k:${k}" id="show-${s.id}-${c.id}">
-        <span class="sy-n">0${k + 1}</span><strong>${E(P(c.title))}</strong><span class="sy-d">${E(P(c.intro))}</span></button>`).join('')}</div>
+        <span class="sy-n">0${k + 1}</span><svg class="sy-peak" viewBox="0 0 34 24" aria-hidden="true"><polygon points="17,1 33,23 1,23"/><polygon class="sy-snow" points="17,1 21.5,7.3 17,9 12.5,7.3"/></svg>
+        <strong>${E(P(c.title))}</strong><span class="sy-sum">${E(SUMMIT_LINE[k][ST.state.lang === 'hy' ? 1 : 0])}</span><span class="sy-d">${E(P(c.intro))}</span></button>`).join('')}</div>
     </div>`;
   }
   const SYA = () => window.AragatsReal || window.Aragats;   // the real mountain (js/aragats-real.js), else the presentation's
@@ -668,6 +672,8 @@
     /* About: the presentation card goes beside the intro (in the head's right column) */
     const aw = main.querySelector('#purpose .about-x > .ab-watch'), ahr = main.querySelector('#purpose .sec-head-r');
     if (aw && ahr) ahr.append(aw);
+    /* Our Symbol: its longer texts come in as they are reached (the last one is the quote) */
+    main.querySelectorAll('#focus .sec-text').forEach(p => p.classList.add('rv', 'sy-txt'));
     /* Directions: the full presentation comes right after the five directions */
     const dw = main.querySelector('#initiatives .about-x > .ab-watch'), dd = main.querySelector('#initiatives .xs-dirs');
     if (dw && dd) { dw.classList.add('xs-dir-watch'); dd.after(dw); }

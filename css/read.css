@@ -1374,19 +1374,6 @@ html.dr-open{overflow:hidden}
   /* About: the belief as one statement; the path as four cards in a row; mission and vision side by side on their own band */
   /* mission and vision: their own band; each card is wide, its statement on the left and its list on the right */
   /* Our Symbol: the mountain on the left, the name, title, intro and the four pillars on the right; the longer text under them */
-  html.map-off[data-mode="2d"] #focus .sec-inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:5vw;align-items:start}
-  html.map-off[data-mode="2d"] #focus :is(.sec-head,.sec-head-l,.sec-head-r,.symbol-x){display:contents}
-  html.map-off[data-mode="2d"] #focus .sy-stage{grid-column:1;grid-row:1 / span 5;align-self:center}
-  html.map-off[data-mode="2d"] #focus .sy-hint{grid-column:2;grid-row:5;margin:14px 0 0}
-  html.map-off[data-mode="2d"] #focus .sec-eyebrow{grid-column:2;grid-row:1}
-  html.map-off[data-mode="2d"] #focus .sec-title{grid-column:2;grid-row:2;margin-top:14px}
-  html.map-off[data-mode="2d"] #focus .sec-intro{grid-column:2;grid-row:3;margin-top:18px}
-  html.map-off[data-mode="2d"] #focus .sy-pillars{grid-column:2;grid-row:4;margin-top:24px}
-  html.map-off[data-mode="2d"] #focus .sec-text{grid-column:1 / -1;max-width:none;margin-top:0}
-  html.map-off[data-mode="2d"] #focus .sec-text:nth-of-type(2){margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
-  html.map-off[data-mode="2d"] #focus .sec-text{font-size:16px;line-height:1.75}
-  html.map-off[data-mode="2d"] #focus .sec-text+.sec-text{margin-top:14px}
-  #focus .sy-pill{background:#132c33;border-color:#a1cbcc33;color:#f1eee6}
 
   /* Directions: the gap in one wide row; the five directions as cards, three in a row */
   html.map-off[data-mode="2d"] .xs-gap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:5vw;align-items:center}
@@ -1421,7 +1408,6 @@ html.dr-open{overflow:hidden}
 }
 @media (min-width:901px){
   /* Our Symbol: each pillar's name above its line */
-  html.map-off[data-mode="2d"] #focus .sy-pill{grid-template-columns:1fr;gap:4px;align-content:start}
   /* Directions: the presentation fills the sixth place among the five */
   /* News & Events: the types in a row; what is coming, what took place and the news side by side; the examples under them */
   html.map-off[data-mode="2d"] .xs-events{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}
@@ -1454,8 +1440,6 @@ html.dr-open{overflow:hidden}
     transition:opacity .55s calc(.1s + var(--k,0) * .08s),transform .8s var(--ease-out) calc(.1s + var(--k,0) * .08s)}
   [data-mode="2d"] .read-grid .rv.is-in :is(.xs-tile,.xs-types li,.xs-meter li,.xs-docs li){opacity:1;transform:none}
   /* Our Symbol: the mountain slides in from the left, the pillars follow */
-  html.map-off[data-mode="2d"] #focus .sy-stage{opacity:calc(.2 + var(--enter) * .8);transform:translateX(calc((1 - var(--enter)) * -60px)) scale(calc(.96 + var(--enter) * .04))}
-  html.map-off[data-mode="2d"] #focus .sy-pill{opacity:clamp(0,calc(var(--enter) * 2.4 - 1 - var(--k) * .2),1);transform:translateY(calc((1 - clamp(0,calc(var(--enter) * 2.4 - 1 - var(--k) * .2),1)) * 20px))}
 }
 
 /* ==========================================================================
@@ -1656,4 +1640,80 @@ html.dr-open{overflow:hidden}
   /* the four fields keep their words away from People: the upper ones at the top, the right ones on the right */
   html[data-mode="2d"] #purpose .ab-field:nth-child(-n+2){justify-content:flex-start}
   html[data-mode="2d"] #purpose .ab-field:nth-child(even){align-items:flex-end;text-align:right}
+}
+
+/* ==========================================================================
+   Our Symbol (desktop 2D): the mountain on the dark band; the four pillars as lines, each with its peak in its own
+   colour and its real summit; the quartz sentence as a gold quote; the three short texts under coloured lines.
+   ========================================================================== */
+.sy-peak,.sy-sum{display:none}
+@media (min-width:901px){
+  html[data-mode="2d"] #focus{--p1:#2f7b80;--p2:#4a6b8a;--p3:#8b2c10;--p4:#b08a45}
+  html[data-mode="2d"] #focus :is(.sec-head,.sec-head-l,.sec-head-r,.symbol-x){display:contents}
+  html[data-mode="2d"] #focus .sec-inner{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:3vw;align-items:start}
+  html[data-mode="2d"]:not(.map-off) #focus .sec-inner{grid-template-columns:minmax(0,1fr)}
+  /* map off: the mountain left, the words and pillars right */
+  html.map-off[data-mode="2d"] #focus .sy-stage{grid-column:1 / 4;grid-row:1 / 6;align-self:center;margin-right:2vw}
+  html.map-off[data-mode="2d"] #focus :is(.sec-eyebrow,.sec-title,.sec-intro,.sy-pillars,.sy-hint){grid-column:4 / 7}
+  html.map-off[data-mode="2d"] #focus .sec-eyebrow{grid-row:1}
+  html.map-off[data-mode="2d"] #focus .sec-title{grid-row:2;margin-top:14px}
+  html.map-off[data-mode="2d"] #focus .sec-intro{grid-row:3;margin-top:18px}
+  html.map-off[data-mode="2d"] #focus .sy-pillars{grid-row:4;margin-top:26px}
+  html.map-off[data-mode="2d"] #focus .sy-hint{grid-row:5}
+  html.map-off[data-mode="2d"] #focus .sec-text:nth-of-type(5){grid-column:1 / -1;grid-row:6}
+  html.map-off[data-mode="2d"] #focus .sec-text:nth-of-type(2){grid-column:1 / 3;grid-row:7}
+  html.map-off[data-mode="2d"] #focus .sec-text:nth-of-type(3){grid-column:3 / 5;grid-row:7}
+  html.map-off[data-mode="2d"] #focus .sec-text:nth-of-type(4){grid-column:5 / 7;grid-row:7}
+  /* map on: one column, in reading order */
+  html[data-mode="2d"]:not(.map-off) #focus .sec-eyebrow{order:1}
+  html[data-mode="2d"]:not(.map-off) #focus .sec-title{order:2}
+  html[data-mode="2d"]:not(.map-off) #focus .sec-intro{order:3}
+  html[data-mode="2d"]:not(.map-off) #focus .sy-stage{order:4;margin-top:34px}
+  html[data-mode="2d"]:not(.map-off) #focus .sy-hint{order:5}
+  html[data-mode="2d"]:not(.map-off) #focus .sy-pillars{order:6}
+  html[data-mode="2d"]:not(.map-off) #focus .sec-text:nth-of-type(5){order:7}
+  html[data-mode="2d"]:not(.map-off) #focus .sec-text{order:8}
+  html[data-mode="2d"] #focus .sec-intro,html[data-mode="2d"] #focus .sec-text{max-width:none}
+  html[data-mode="2d"] #focus .sy-stage{border-radius:6px}
+  html[data-mode="2d"] #focus .sy-hint{margin:12px 0 0;font-size:12.5px;color:var(--faint)}
+  /* the pillars: lines, not boxes */
+  html[data-mode="2d"] #focus .sy-pillars{display:flex;flex-direction:column;gap:0}
+  html[data-mode="2d"] #focus .sy-pill{--pc:var(--p1);position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;gap:4px 16px;align-items:baseline;
+    padding:16px 0;border:0;border-radius:0;background:none;box-shadow:none;color:#f1eee6;text-align:left;transform:none;transition:none}
+  html[data-mode="2d"] #focus .sy-pill:nth-child(2){--pc:var(--p2)}
+  html[data-mode="2d"] #focus .sy-pill:nth-child(3){--pc:var(--p3)}
+  html[data-mode="2d"] #focus .sy-pill:nth-child(4){--pc:var(--p4)}
+  html[data-mode="2d"] #focus .sy-pill::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:#a1cbcc3a;transform-origin:left;transition:height .35s,background .35s}
+  html[data-mode="2d"] #focus .sy-pill.is-on::before,html[data-mode="2d"] #focus .sy-pill:hover::before{height:3px;background:var(--pc)}
+  html[data-mode="2d"] #focus .sy-pill.is-on{box-shadow:none;transform:none}
+  html[data-mode="2d"] #focus .sy-n{display:none}
+  html[data-mode="2d"] #focus .sy-peak{display:block;grid-row:1 / 3;width:34px;height:24px;align-self:start;margin-top:4px}
+  html[data-mode="2d"] #focus .sy-peak polygon{fill:var(--pc)}
+  html[data-mode="2d"] #focus .sy-peak .sy-snow{fill:#f4f2ea}
+  html[data-mode="2d"] #focus .sy-pill strong{grid-column:2;grid-row:1;display:inline;font-size:19px;font-weight:600}
+  html[data-mode="2d"] #focus .sy-sum{display:inline;grid-column:2;grid-row:1;justify-self:start;margin-left:calc(var(--sw,0px));font-size:12px;letter-spacing:.06em;color:color-mix(in srgb,var(--pc) 55%,#f1eee6)}
+  html[data-mode="2d"] #focus .sy-pill{grid-template-columns:44px auto minmax(0,1fr)}
+  html[data-mode="2d"] #focus .sy-pill strong{grid-column:2}
+  html[data-mode="2d"] #focus .sy-sum{grid-column:3;margin-left:6px}
+  html[data-mode="2d"] #focus .sy-d{grid-column:2 / 4;grid-row:2;font-size:14px;line-height:1.55;color:#a9bec0}
+  /* the quote and the three texts */
+  html[data-mode="2d"] #focus .sec-text:nth-of-type(5){margin:64px 0 36px;padding-top:48px;border-top:1px solid #a1cbcc33;font-size:clamp(23px,2.1vw,30px);line-height:1.4;font-weight:500;letter-spacing:-.01em;color:#eac883}
+  html[data-mode="2d"] #focus .sec-text:nth-of-type(5)::before{content:'“'}
+  html[data-mode="2d"] #focus .sec-text:nth-of-type(5)::after{content:'”'}
+  html[data-mode="2d"] #focus .sec-text:is(:nth-of-type(2),:nth-of-type(3),:nth-of-type(4)){position:relative;margin:0;padding-top:16px;font-size:15px;line-height:1.7;color:#c6d3d2}
+  html[data-mode="2d"]:not(.map-off) #focus .sec-text:is(:nth-of-type(2),:nth-of-type(3),:nth-of-type(4)){margin-bottom:14px}
+  html[data-mode="2d"] #focus .sec-text:is(:nth-of-type(2),:nth-of-type(3),:nth-of-type(4))::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--lc,var(--p1));transform-origin:left}
+  html[data-mode="2d"] #focus .sec-text:nth-of-type(3){--lc:var(--p2)}
+  html[data-mode="2d"] #focus .sec-text:nth-of-type(4){--lc:var(--p3)}
+  /* coming in */
+  @media (prefers-reduced-motion:no-preference){
+    html[data-mode="2d"] #focus .sy-stage{opacity:calc(.15 + var(--enter) * .85);transform:translateX(calc((1 - var(--enter)) * -70px))}
+    html[data-mode="2d"] #focus .sy-pill{opacity:clamp(0,calc(var(--enter) * 2.6 - 1.1 - var(--k) * .22),1);transform:translateX(calc((1 - clamp(0,calc(var(--enter) * 2.6 - 1.1 - var(--k) * .22),1)) * 24px))}
+    html[data-mode="2d"] #focus .sy-txt{opacity:0;transform:translateY(18px);transition:opacity .8s,transform 1s var(--ease-out)}
+    html[data-mode="2d"] #focus .sy-txt.is-in{opacity:1;transform:none}
+    html[data-mode="2d"] #focus .sy-txt::before{transform:scaleX(0);transition:transform .9s var(--ease-io) .2s}
+    html[data-mode="2d"] #focus .sy-txt.is-in::before{transform:none}
+    html[data-mode="2d"] #focus .sec-text:nth-of-type(3){transition-delay:.15s}
+    html[data-mode="2d"] #focus .sec-text:nth-of-type(4){transition-delay:.3s}
+  }
 }
