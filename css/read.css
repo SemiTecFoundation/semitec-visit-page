@@ -1372,22 +1372,7 @@ html.dr-open{overflow:hidden}
   html.map-off[data-mode="2d"] .path-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 
   /* About: the belief as one statement; the path as four cards in a row; mission and vision side by side on their own band */
-  html.map-off[data-mode="2d"] #purpose .ab-state{max-width:980px;font-size:30px;line-height:1.35}
-  html.map-off[data-mode="2d"] #purpose .ab-body{font-size:17px}
-  html.map-off[data-mode="2d"] .ab-steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
-  html.map-off[data-mode="2d"] .ab-steps::before,html.map-off[data-mode="2d"] .ab-steps::after{display:none}
-  html.map-off[data-mode="2d"] .ab-steps li{display:flex;flex-direction:column;gap:12px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
-  html.map-off[data-mode="2d"] .ab-steps li span:not(.ab-si){margin-top:6px}
-  html.map-off[data-mode="2d"] #purpose .sec-head-r .ab-watch{max-width:520px;margin-top:26px}
   /* mission and vision: their own band; each card is wide, its statement on the left and its list on the right */
-  html.map-off[data-mode="2d"] .ab-mv{position:relative;isolation:isolate;display:grid;gap:20px;padding:72px 0 0;margin-top:8px}
-  html.map-off[data-mode="2d"] .ab-mv::before{content:'';position:absolute;z-index:-1;left:-60vw;right:-60vw;top:0;bottom:-96px;background:#fbfaf5;border-top:1px solid var(--line)}
-  html.map-off[data-mode="2d"] .ab-mv .ab-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:5vw;align-items:start;padding:40px 44px}
-  html.map-off[data-mode="2d"] .ab-mv .ab-kick{grid-column:1;grid-row:1}
-  html.map-off[data-mode="2d"] .ab-mv .ab-quote{grid-column:1;grid-row:2;font-size:19px;line-height:1.6}
-  html.map-off[data-mode="2d"] .ab-mv .ab-sub{grid-column:2;grid-row:1;margin:4px 0 16px}
-  html.map-off[data-mode="2d"] .ab-mv :is(.ab-five,.ab-fields){grid-column:2;grid-row:2}
-  html.map-off[data-mode="2d"] .ab-mv .ab-vision{background:#f4f2ea}
   /* Our Symbol: the mountain on the left, the name, title, intro and the four pillars on the right; the longer text under them */
   html.map-off[data-mode="2d"] #focus .sec-inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:5vw;align-items:start}
   html.map-off[data-mode="2d"] #focus :is(.sec-head,.sec-head-l,.sec-head-r,.symbol-x){display:contents}
@@ -1434,7 +1419,6 @@ html.dr-open{overflow:hidden}
   html.map-off[data-mode="2d"] #support .xs-cards.xs-two{grid-template-columns:repeat(3,minmax(0,1fr))}
   html.map-off[data-mode="2d"] #support .xs-empty{max-width:760px}
 }
-.ab-mv{display:grid;gap:22px}
 @media (min-width:901px){
   /* Our Symbol: each pillar's name above its line */
   html.map-off[data-mode="2d"] #focus .sy-pill{grid-template-columns:1fr;gap:4px;align-content:start}
@@ -1453,9 +1437,6 @@ html.dr-open{overflow:hidden}
 }
 @media (min-width:901px){
   /* the path as cards with the map on too (two by two in the narrower column) */
-  html:not(.map-off)[data-mode="2d"] .read-grid .ab-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
-  html:not(.map-off)[data-mode="2d"] .read-grid .ab-steps::before,html:not(.map-off)[data-mode="2d"] .read-grid .ab-steps::after{display:none}
-  html:not(.map-off)[data-mode="2d"] .read-grid .ab-steps li{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
   /* long Armenian words: the titles a little smaller, and never over the next column */
   html.map-off[data-mode="2d"] .read-grid .sec-title{overflow-wrap:break-word}
   html.map-off[data-mode="2d"][lang^="hy"] .read-grid .sec-title{font-size:clamp(32px,3vw,46px)}
@@ -1463,23 +1444,11 @@ html.dr-open{overflow:hidden}
 
 /* the map column's width, animated (the padding and the band's colour move together) */
 @property --side{syntax:'<length-percentage>';inherits:true;initial-value:0%}
-[data-mode="2d"] .ab-mv .ab-quote{font-size:19px;line-height:1.6}
 
 /* ---------- the blocks come in as they reach the screen (the block gets .is-in, js revealRows) ---------- */
 @media (min-width:901px) and (prefers-reduced-motion:no-preference){
   /* the path: four cards rise one after another, their gold line drawn across */
-  [data-mode="2d"] .read-grid .ab-steps li{opacity:0;transform:translateY(34px) scale(.97);
-    transition:opacity .6s calc(.15s + var(--k) * .16s),transform .9s var(--ease-out) calc(.15s + var(--k) * .16s),border-color .3s,box-shadow .3s}
-  [data-mode="2d"] .read-grid .is-in .ab-steps li{opacity:1;transform:none}
-  [data-mode="2d"] .read-grid .ab-steps li::after{content:'';position:absolute;left:22px;right:22px;top:0;height:2px;border-radius:2px;background:var(--accent);
-    transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease-io) calc(.5s + var(--k) * .16s)}
-  [data-mode="2d"] .read-grid .is-in .ab-steps li::after{transform:scaleX(1)}
-  [data-mode="2d"] .read-grid .ab-steps li:hover{border-color:var(--accent);box-shadow:0 16px 34px -24px #14262c99}
   /* mission and vision: each card opens from the top, its list follows */
-  [data-mode="2d"] .ab-mv .ab-card.rv{opacity:1;transform:none;clip-path:inset(0 0 100% 0 round 20px);transition:clip-path 1.1s var(--ease-io)}
-  [data-mode="2d"] .ab-mv .ab-card.rv.is-in{clip-path:inset(0 0 0 0 round 20px)}
-  [data-mode="2d"] .ab-mv .ab-card .ab-quote{opacity:0;transform:translateY(16px);transition:opacity .7s .45s,transform .9s var(--ease-out) .45s}
-  [data-mode="2d"] .ab-mv .ab-card.is-in .ab-quote{opacity:1;transform:none}
   /* tiles, types, lists and cards: one after another */
   [data-mode="2d"] .read-grid .rv :is(.xs-tile,.xs-types li,.xs-meter li,.xs-docs li){opacity:0;transform:translateY(22px);
     transition:opacity .55s calc(.1s + var(--k,0) * .08s),transform .8s var(--ease-out) calc(.1s + var(--k,0) * .08s)}
@@ -1553,4 +1522,138 @@ html.dr-open{overflow:hidden}
     [data-mode="2d"] #impact .rv .xs-tile::before{transform:scaleX(0);transition:transform .9s var(--ease-io) calc(.2s + var(--k) * .14s)}
     [data-mode="2d"] #impact .rv.is-in .xs-tile::before{transform:scaleX(1)}
   }
+}
+
+/* ==========================================================================
+   About without boxes (desktop 2D, with and without the chip map): text on the bands, thin lines, and four colours
+   that mean the same everywhere (teal, blue, gold, copper). The path rises as levels; the mission is a dark band;
+   the vision's four fields meet around People.
+   ========================================================================== */
+.ab-mv{display:grid;gap:22px}
+.ab-people{display:none}
+@media (min-width:901px){
+  html[data-mode="2d"] #purpose{--c1:#2f7b80;--c2:#4a6b8a;--c3:#b08a45;--c4:#8b2c10;--bleed:-60vw}
+  html[data-mode="2d"]:not(.map-off) #purpose{--bleed:-5vw}
+  /* the presentation: a quiet link beside the intro */
+  html[data-mode="2d"] #purpose .sec-head-r .ab-watch{display:inline-flex;max-width:none;margin-top:24px;padding:0;background:none;box-shadow:none;color:var(--text);overflow:visible}
+  html[data-mode="2d"] #purpose .sec-head-r .ab-watch .ab-thumb{display:none}
+  html[data-mode="2d"] #purpose .sec-head-r .ab-wt{padding:0;gap:14px}
+  html[data-mode="2d"] #purpose .sec-head-r .ab-wt strong{font-size:15px;font-weight:500;color:var(--text)}
+  html[data-mode="2d"] #purpose .sec-head-r .ab-wt small{color:var(--muted)}
+  /* what we believe: one large statement; each group underlined in one of the four colours */
+  html[data-mode="2d"] #purpose .ab-block:first-child{border-top:1px solid var(--line);border-bottom:0;padding:44px 0 72px;margin:0}
+  html[data-mode="2d"] #purpose .ab-state{max-width:1080px;font-size:clamp(28px,2.8vw,40px);line-height:1.25;letter-spacing:-.015em;margin-bottom:20px}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-state{font-size:28px}
+  html[data-mode="2d"] #purpose .ab-block:first-child .ab-body{max-width:980px;font-size:18px;line-height:1.95;color:var(--muted)}
+  html[data-mode="2d"] #purpose .ab-hl{color:var(--text);font-weight:500;background:linear-gradient(var(--u,var(--c1)),var(--u,var(--c1))) no-repeat 0 100%/100% 3px;padding-bottom:2px}
+  html[data-mode="2d"] #purpose .ab-hl:nth-of-type(4n+2){--u:var(--c2)}
+  html[data-mode="2d"] #purpose .ab-hl:nth-of-type(4n+3){--u:var(--c3)}
+  html[data-mode="2d"] #purpose .ab-hl:nth-of-type(4n){--u:var(--c4)}
+  /* our path: four rising steps on one ground line, each step's words under it */
+  html[data-mode="2d"] #purpose .ab-block:has(.ab-steps){position:relative;isolation:isolate;padding:80px 0 88px;margin:0;border:0}
+  html[data-mode="2d"] #purpose .ab-block:has(.ab-steps)::before{content:'';position:absolute;z-index:-1;left:var(--bleed);right:-60vw;top:0;bottom:0;background:#fbfaf5;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-block:has(.ab-steps)::before{left:-5vw}
+  html[data-mode="2d"] #purpose .ab-block:has(.ab-steps) .ab-body{max-width:760px}
+  html[data-mode="2d"] #purpose .ab-steps{--desc:82px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:0;margin-top:30px}
+  html[data-mode="2d"] #purpose .ab-steps::before{content:'';display:block;position:absolute;left:0;right:0;bottom:calc(var(--desc) - 3px);top:auto;width:auto;height:3px;background:var(--text);z-index:2}
+  html[data-mode="2d"] #purpose .ab-steps::after{display:none}
+  html[data-mode="2d"] #purpose .ab-steps li{--h:200px;--fg:#f4f2ea;position:relative;display:flex;flex-direction:column;gap:10px;height:calc(var(--h) + var(--desc));padding:24px 24px 0;box-sizing:border-box;color:var(--fg)}
+  html[data-mode="2d"] #purpose .ab-steps li:nth-child(1){--h:200px;--st:var(--c1)}
+  html[data-mode="2d"] #purpose .ab-steps li:nth-child(2){--h:260px;--st:var(--c2)}
+  html[data-mode="2d"] #purpose .ab-steps li:nth-child(3){--h:320px;--st:var(--c3);--fg:#14262c}
+  html[data-mode="2d"] #purpose .ab-steps li:nth-child(4){--h:380px;--st:var(--c4)}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-steps li{padding:16px 14px 0}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-steps li:nth-child(1){--h:150px}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-steps li:nth-child(2){--h:195px}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-steps li:nth-child(3){--h:240px}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-steps li:nth-child(4){--h:285px}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-steps{--desc:96px}
+  html[data-mode="2d"] #purpose .ab-steps li::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:0;height:var(--h);background:var(--st);transform-origin:bottom}
+  html[data-mode="2d"] #purpose .ab-si{width:auto;height:auto;border:0;border-radius:0;background:none!important;color:var(--fg)!important;justify-content:start}
+  html[data-mode="2d"] #purpose .ab-si svg{width:34px;height:34px;stroke-width:1.5}
+  html[data-mode="2d"] #purpose .ab-steps strong{font-size:21px;font-weight:600;line-height:1.15;color:var(--fg)}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-steps strong{font-size:16px}
+  html[data-mode="2d"] #purpose .ab-steps li>div{display:contents}
+  html[data-mode="2d"] #purpose .ab-steps li span:not(.ab-si){position:absolute;left:0;right:22px;top:calc(var(--h) + 14px);margin:0;font-size:14.5px;line-height:1.55;color:var(--muted)}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-steps li span:not(.ab-si){font-size:13px;right:12px}
+  /* mission: a dark band; the statement on the left, what it means on lines on the right */
+  html[data-mode="2d"] #purpose .ab-mv{gap:0;margin:0;padding:0}
+  html[data-mode="2d"] #purpose .ab-card{position:relative;isolation:isolate;border:0;border-radius:0;background:none;box-shadow:none;padding:88px 0;margin:0}
+  html[data-mode="2d"] #purpose .ab-mission{color:#f1eee6;--text:#f1eee6;--muted:#a9bec0}
+  html[data-mode="2d"] #purpose .ab-mission::before{content:'';position:absolute;z-index:-1;left:var(--bleed);right:-60vw;top:0;bottom:0;background:#17262c}
+  html.map-off[data-mode="2d"] #purpose .ab-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:5vw;align-items:start}
+  html.map-off[data-mode="2d"] #purpose .ab-card>.ab-lead{grid-column:1;grid-row:1 / span 3}
+  html.map-off[data-mode="2d"] #purpose .ab-card>.ab-sub{grid-column:2;grid-row:1;margin:2px 0 6px}
+  html.map-off[data-mode="2d"] #purpose .ab-card>:is(.ab-five,.ab-fields){grid-column:2;grid-row:2 / span 2}
+  html[data-mode="2d"] #purpose .ab-mission .ab-kick{color:#eac883}
+  html[data-mode="2d"] #purpose .ab-mv .ab-quote{font-size:clamp(23px,2.1vw,30px);line-height:1.4;letter-spacing:-.01em}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-mv .ab-quote{font-size:23px}
+  html[data-mode="2d"] #purpose .ab-mission .ab-quote mark{background:none;color:inherit;transition:color .6s}
+  html[data-mode="2d"] #purpose .ab-mission .ab-sub{color:#a9bec0}
+  html[data-mode="2d"] #purpose .ab-five{gap:0}
+  html[data-mode="2d"] #purpose .ab-five li{position:relative;grid-template-columns:18px 1fr;gap:12px;padding:14px 0;border-radius:0;background:none}
+  html[data-mode="2d"] #purpose .ab-five li::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:#eac88355;transform-origin:left}
+  html[data-mode="2d"] #purpose .ab-five b{width:8px;height:8px;margin-top:8px;background:#eac883;font-size:0}
+  /* vision: the statement beside four fields that meet around People */
+  html[data-mode="2d"] #purpose .ab-vision{padding-bottom:0}
+  html[data-mode="2d"] #purpose .ab-vision>.ab-sub{display:none}
+  html.map-off[data-mode="2d"] #purpose .ab-vision>.ab-lead{align-self:center}
+  html.map-off[data-mode="2d"] #purpose .ab-vision>.ab-fields{grid-row:1 / span 3}
+  html[data-mode="2d"] #purpose .ab-vision .ab-quote mark{background:none;color:inherit}
+  html[data-mode="2d"] #purpose .ab-fields{position:relative;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:0}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-fields{margin-top:30px}
+  html[data-mode="2d"] #purpose .ab-field{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;height:190px;padding:22px;border:0;border-radius:0;background:var(--c1);color:#f4f2ea;box-sizing:border-box}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-field{height:150px}
+  html[data-mode="2d"] #purpose .ab-field:nth-child(2){background:var(--c2)}
+  html[data-mode="2d"] #purpose .ab-field:nth-child(3){background:var(--c3);color:#14262c}
+  html[data-mode="2d"] #purpose .ab-field:nth-child(4){background:var(--c4)}
+  html[data-mode="2d"] #purpose .ab-field svg{display:none}
+  html[data-mode="2d"] #purpose .ab-field strong{font-size:22px;font-weight:600;color:inherit}
+  html[data-mode="2d"] #purpose .ab-field span{font-size:14px;color:inherit;opacity:.9}
+  html[data-mode="2d"] #purpose .ab-field:nth-child(odd){text-align:left}
+  html[data-mode="2d"] #purpose .ab-people{display:grid;place-items:center;position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;
+    background:#f4f2ea;box-shadow:0 0 0 6px #f4f2ea,0 0 0 8px #14262c;font-size:15px;font-weight:600;color:#14262c;z-index:1}
+  html[data-mode="2d"]:not(.map-off) #purpose .ab-people{width:86px;height:86px;margin:-43px 0 0 -43px;font-size:14px}
+
+  /* coming in */
+  @media (prefers-reduced-motion:no-preference){
+    html[data-mode="2d"] #purpose .ab-block:first-child .ab-state{clip-path:inset(0 0 100% 0);transform:translateY(18px);transition:clip-path 1.2s var(--ease-io) .1s,transform 1.2s var(--ease-out) .1s}
+    html[data-mode="2d"] #purpose .ab-block:first-child.is-in .ab-state{clip-path:inset(0 0 -10% 0);transform:none}
+    html[data-mode="2d"] #purpose .ab-hl{background-size:0% 3px;transition:background-size .9s var(--ease-io) calc(.8s + var(--hk,0) * .12s)}
+    html[data-mode="2d"] #purpose .is-in .ab-hl{background-size:100% 3px}
+    html[data-mode="2d"] #purpose .ab-steps li::before{transform:scaleY(0);transition:transform .9s var(--ease-out) calc(.2s + var(--k) * .22s)}
+    html[data-mode="2d"] #purpose .is-in .ab-steps li::before{transform:none}
+    html[data-mode="2d"] #purpose .ab-steps li{opacity:1;transform:none}
+    html[data-mode="2d"] #purpose .ab-steps li>:is(.ab-si),html[data-mode="2d"] #purpose .ab-steps li strong,html[data-mode="2d"] #purpose .ab-steps li span:not(.ab-si){opacity:0;transition:opacity .6s calc(.7s + var(--k) * .22s)}
+    html[data-mode="2d"] #purpose .is-in .ab-steps li>:is(.ab-si),html[data-mode="2d"] #purpose .is-in .ab-steps li strong,html[data-mode="2d"] #purpose .is-in .ab-steps li span:not(.ab-si){opacity:1}
+    html[data-mode="2d"] #purpose .ab-mission.rv::before{transform:scaleY(.0);transform-origin:top;transition:transform 1s var(--ease-io)}
+    html[data-mode="2d"] #purpose .ab-mission.rv.is-in::before{transform:none}
+    html[data-mode="2d"] #purpose .ab-mv .ab-card.rv{opacity:1;transform:none}
+    html[data-mode="2d"] #purpose .ab-mv .ab-card.rv>:is(.ab-lead,.ab-sub){opacity:0;transform:translateY(14px);transition:opacity .7s .6s,transform .9s var(--ease-out) .6s}
+    html[data-mode="2d"] #purpose .ab-mv .ab-card.rv.is-in>:is(.ab-lead,.ab-sub){opacity:1;transform:none}
+    html[data-mode="2d"] #purpose .ab-mission .ab-quote mark{transition:color .6s}
+    html[data-mode="2d"] #purpose .ab-mission.is-in .ab-quote mark{color:#eac883}
+    html[data-mode="2d"] #purpose .ab-mission.is-in .ab-quote mark:nth-of-type(1){transition-delay:1.2s}
+    html[data-mode="2d"] #purpose .ab-mission.is-in .ab-quote mark:nth-of-type(2){transition-delay:1.5s}
+    html[data-mode="2d"] #purpose .ab-mission.is-in .ab-quote mark:nth-of-type(3){transition-delay:1.8s}
+    html[data-mode="2d"] #purpose .ab-mission.is-in .ab-quote mark:nth-of-type(4){transition-delay:2.1s}
+    html[data-mode="2d"] #purpose .ab-mission.is-in .ab-quote mark:nth-of-type(5){transition-delay:2.4s}
+    html[data-mode="2d"] #purpose .ab-five li{opacity:0;transform:translateX(-10px);transition:opacity .5s calc(.9s + var(--k) * .14s),transform .7s var(--ease-out) calc(.9s + var(--k) * .14s)}
+    html[data-mode="2d"] #purpose .ab-five li::before{transform:scaleX(0);transition:transform .8s var(--ease-io) calc(.8s + var(--k) * .14s)}
+    html[data-mode="2d"] #purpose .is-in .ab-five li{opacity:1;transform:none}
+    html[data-mode="2d"] #purpose .is-in .ab-five li::before{transform:none}
+    html[data-mode="2d"] #purpose .ab-field{opacity:0;transition:opacity .6s calc(.3s + var(--k) * .12s),transform 1s var(--ease-out) calc(.3s + var(--k) * .12s)}
+    html[data-mode="2d"] #purpose .ab-field:nth-child(1){transform:translate(-40px,-30px)}
+    html[data-mode="2d"] #purpose .ab-field:nth-child(2){transform:translate(40px,-30px)}
+    html[data-mode="2d"] #purpose .ab-field:nth-child(3){transform:translate(-40px,30px)}
+    html[data-mode="2d"] #purpose .ab-field:nth-child(4){transform:translate(40px,30px)}
+    html[data-mode="2d"] #purpose .is-in .ab-field{opacity:1;transform:none}
+    html[data-mode="2d"] #purpose .ab-people{transform:scale(0);transition:transform .7s cubic-bezier(.3,1.6,.5,1) 1.1s}
+    html[data-mode="2d"] #purpose .is-in .ab-people{transform:none}
+  }
+}
+@media (min-width:901px){
+  /* the four fields keep their words away from People: the upper ones at the top, the right ones on the right */
+  html[data-mode="2d"] #purpose .ab-field:nth-child(-n+2){justify-content:flex-start}
+  html[data-mode="2d"] #purpose .ab-field:nth-child(even){align-items:flex-end;text-align:right}
 }

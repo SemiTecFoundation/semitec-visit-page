@@ -87,23 +87,23 @@
     const head = (n, label) => `<p class="ab-kick"><span>${n}</span>${E(label)}</p>`;
     const fields = [['book', 'visionEdu'], ['flask', 'visionSci'], ['chip', 'visionTech'], ['factory', 'visionInd']];
     return which === 'mission' ? `<section class="ab-card ab-mission rv" id="show-${s.id}-${mission.id}" aria-labelledby="ab-m">
-        ${head('C', P(mission.title)).replace('<p class="ab-kick">', '<p class="ab-kick" id="ab-m">')}
-        <p class="ab-quote">${marks(P(mission.intro), T('missionKeys'))}</p>
+        <div class="ab-lead">${head('C', P(mission.title)).replace('<p class="ab-kick">', '<p class="ab-kick" id="ab-m">')}
+        <p class="ab-quote">${marks(P(mission.intro), T('missionKeys'))}</p></div>
         <p class="ab-sub">${E(T('missionList'))}</p>
         <ol class="ab-five">${[1, 2, 3, 4, 5].map(n => `<li style="--k:${n}"><b>${n}</b><div><strong>${E(T('m' + n))}</strong><span>${E(T('m' + n + 't'))}</span></div></li>`).join('')}</ol>
       </section>` : `<section class="ab-card ab-vision rv" id="show-${s.id}-${vision.id}" aria-labelledby="ab-v">
-        ${head('D', P(vision.title)).replace('<p class="ab-kick">', '<p class="ab-kick" id="ab-v">')}
-        <p class="ab-quote">${marks(P(vision.intro), T('visionKeys'))}</p>
+        <div class="ab-lead">${head('D', P(vision.title)).replace('<p class="ab-kick">', '<p class="ab-kick" id="ab-v">')}
+        <p class="ab-quote">${marks(P(vision.intro), T('visionKeys'))}</p></div>
         <p class="ab-sub">${E(T('visionFields'))}</p>
         <div class="ab-fields">${fields.map(([ic, k], i) => `<div class="ab-field" style="--k:${i}">${icon(ic)}<strong>${E(T(k))}</strong><span>${E(T(k + 'T'))}</span></div>`).join('')}
-</div>
+<span class="ab-people" aria-hidden="true">${E(T('visionPeople'))}</span></div>
       </section>`;
   }
   /* the people we bring together, picked out in the text itself (instead of a second list of them) */
   const WHO = { en: ['school pupils', 'university students', 'educators', 'engineers', 'researchers', 'academic institutions', 'technology companies'],
     hy: ['աշակերտներին', 'ուսանողներին', 'դասախոսներին', 'ճարտարագետներին', 'հետազոտողներին', 'համալսարաններին', 'տեխնոլոգիական ընկերություններին'] };
-  const whoMarks = html => (WHO[ST.state.lang === 'hy' || (document.documentElement.lang || '').startsWith('hy') ? 'hy' : 'en']).reduce((h, w) =>
-    h.replace(new RegExp('(^|[^\\p{L}])(' + w + ')(?![\\p{L}])', 'iu'), '$1<mark class="ab-hl">$2</mark>'), html);
+  const whoMarks = html => (WHO[ST.state.lang === 'hy' || (document.documentElement.lang || '').startsWith('hy') ? 'hy' : 'en']).reduce((h, w, i) =>
+    h.replace(new RegExp('(^|[^\\p{L}])(' + w + ')(?![\\p{L}])', 'iu'), '$1<mark class="ab-hl" style="--hk:' + i + '">$2</mark>'), html);
   function aboutHTML(s, opts = {}) {
     const T = ST.text, E = ST.esc, P = ST.pick, cards = s.showcase || [];
     const mission = cards.find(c => c.id === 'mission') || cards[0], vision = cards.find(c => c.id === 'vision') || cards[1];
