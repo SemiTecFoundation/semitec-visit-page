@@ -66,36 +66,42 @@ All text comes from the document "SemiTec Foundation — Public Website Content 
 - The contact form does not send yet; it says so on the page.
 - The Armenian text is a draft and needs a native review before publishing.
 
-## The opening: the foundation's story, from the mountains to the chip (2D and 3D)
+## The opening: our mission, built step by step (2D and 3D)
 
-The first screen after the overview is a film rendered in Blender (Cycles), with the foundation's story told
-beside it, one short text per step. It is played one step at a time:
+The first screen after the overview is drawn on the page (a 2D canvas, no video). Nothing is there at first; the
+scene is built one step at a time, and the camera moves close to what each step is about:
 
-- **Steps:** the mountains of Armenia (a relief cut along the border, from NASA SRTM elevation data) → Mount
-  Aragats, its contour lines and four summits (our symbol) → quartz, the silica in the stone → sand → crystal growth
-  → slicing → oxidation and coating → photolithography → etching and doping → metal interconnect → wafer test →
-  dicing → packaging and bonding. Each step is a short move of the camera (the text changes) and then the work of
-  that step (the text stays and the process runs by itself).
-- **The story:** who we are, the four pillars (education, science, industry, community), the problem (students
-  learn the theory, industry needs engineers who have built real things), what we do and plan (laboratories,
-  projects, SemiTec Academy, lectures and meetings, grants, hackathons and conferences) and the goal. The texts
-  are in `SITE_CONTENT.story.film` (`content.js`): one `{ kicker, title, text, more }` per step, in order (`more` is a second paragraph; where the whole text does not fit beside the film it is folded behind “Read more”, which opens it over the film or, when even that is too small, in the reading window).
-- **Moving through it:** a short scroll, a swipe or the arrow keys start the next step; it plays to its end by
-  itself and stops exactly on its last frame. While it plays the page does not move on, and scrolling again only makes
-  it faster. Scrolling up plays the steps backwards.
-- **The end:** the package opens and the camera looks straight down at the die. The die is a picture of the chip
-  map, so the page lays the chip map exactly over it, the map fades in and tilts up: one object from the film to the
-  page. Then come the two ways to explore (read on, or enter the 3D journey).
-- **Skip the intro** (bottom right, in both views) goes straight to the end of the opening.
-- **3D view:** the same film and story on the dark board; the inside of the chip is not seen until the dive. After
-  the last card, scrolling on dives into the chip map and opens into the 3D chip; scrolling up at the very start of
-  the journey plays the dive in reverse. At the end of the journey it is the other way round: the camera rises out of
-  the chip first, then the chip comes in from very large and shrinks to its place, as if leaving its inside.
+- **Steps:** 0 our mission: a student, a researcher and an engineer appear (this first animation plays once the
+  opening is in place) → 1 the open table: industry engineers (teal), researchers (white coats) and lecturers (slate)
+  sit around one table and what they discuss goes up on the board (challenges, gaps, solutions), again and again →
+  2 01 SemiTec Academy rises: the board's solutions become courses (free self-learning, with AI); a student learns →
+  3 02 advanced labs rise: the student works part by part at the computer, the board, the microscope (the chip) and
+  the oscilloscope; afterwards they keep working while the visitor reads, and finish the part they are on before
+  they leave or go back (only the first visit shows all four parts) → 4 03 event series rise: students, engineers
+  and researchers at one table, a SemiTec moderator (bronze), questions and answers; the topics come from the open
+  table → 5 04 conferences and hackathons rise → 6 05 projects and papers rise: a researcher supervises, the project
+  becomes a paper (the medal is the scholarship), the student levels up → 7 giving back: the same engineer returns
+  to the open table, the Academy, the event series, the stage and the hackathon; new students arrive → 8 the
+  continuous cycle (the 5- and 10-year goals). Then the people gather into the chip's die, exactly where the chip
+  map lies, and the chip map takes over. Walking is never hurried; going back, the drawing moves aside before the
+  earlier text comes in.
+- **Scrolling** (js/core.js, `approach` and `arrive` of the opening's step region in js/mode-read.js): from anywhere
+  above, one scroll glides the page calmly to the opening, however fast or often the visitor scrolls; then its first
+  animation plays. Each further scroll plays one step; scrolling on during a step makes it faster, but never the
+  moment the text and the drawing change places. Scrolling back during a step turns it around at once.
+- **Nothing in the opening can be clicked:** the chip map under it takes no clicks until it is shown. The texts can
+  be selected and copied.
+- **No names:** the people stand for students, researchers and engineers, not for anyone in particular.
+- **The texts** are in `SITE_CONTENT.story.film` (`content.js`), one `{ kicker, title, text, more, goals }` per step;
+  the title of the screen is `ui.fabKicker` / `ui.fabTitle`. The small labels in the drawing (the levels, TEACH …)
+  are in `js/bridge.js` (`T`), in both languages.
+- **Moving through it**, **Skip the intro** and the hand-off to the chip map work as before (`js/story.js`, `js/core.js`).
+- **Colours** follow the view: the paper of the 2D page or the dark board of the 3D view. With reduced motion the
+  scene stands still.
 
-**Files:** `js/film.js` (the player), `js/story.js` (the text and the hand-off to the map), `js/core.js` (one step
-per gesture), `assets/film/` (`film.mp4`, `film-rev.mp4`, stills of the rests, `film-meta.js`). The video holds the
-picture in its top half and 1 − its transparency in the bottom half; two canvases lay them over the page with blend
-modes, so the film has no background. The Blender scripts are in `tools/film/` (see its README).
+**Files:** `js/bridge.js` (the drawing and the player, same interface as `js/film.js`: `ST.film`). The rendered chip
+film (`js/film.js`, `assets/film/`, `tools/film/`) is kept but no longer loaded; to bring it back, load
+`assets/film/film-meta.js` and `js/film.js` instead of `js/bridge.js` in `index.html` (and restore its 13 texts).
 
 ## The 2D ending: the package and the ecosystem
 

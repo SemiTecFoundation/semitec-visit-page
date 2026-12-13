@@ -848,7 +848,7 @@
     const P = raw * ST.story.length(pin);
     /* past the opening (or before it) nothing in it changes: it is not drawn again on every frame of scrolling the
        sections (redrawing the film's canvases and measuring its texts each frame made the chip map lag on laptops) */
-    const key = (raw >= 1 ? 'end' : raw <= 0 ? 'start' : '') + '|' + innerWidth + 'x' + innerHeight + '|' + ST.state.lang + '|' + state + '|' + narrow.matches;
+    const key = (raw >= 1 ? 'end' : raw <= 0 ? 'start' + Math.round(r.top) : '') + '|' + innerWidth + 'x' + innerHeight + '|' + ST.state.lang + '|' + state + '|' + narrow.matches;
     if (key[0] !== '|' && key === pin._storyKey && !(pin._film && pin._film.busy && pin._film.busy())) return;
     pin._storyKey = key;
     const cr = ST.story.apply(pin, P, map, narrow.matches);
@@ -934,11 +934,28 @@
     positions: storySteps,
     ms: () => MS().film,
     hold: true,
-    /* the film plays the step (js/film.js) and the page scrolls along with it */
+    /* from anywhere above, one scroll glides the page to the opening (however fast or often the visitor scrolls);
+       once it is in place, its first animation plays */
+    approach: true,
+    arrive: () => {
+      const sm = storyMap(), film = sm && sm.pin._film;
+      if (!film || !film.arrive) return null;
+      const d = film.arrive(), y0 = sm.toY(0); if (!d) return null;
+      return { y: () => y0, done: d.done, hurry: d.hurry, reverse: d.reverse };
+    },
+    /* the film plays the step (js/bridge.js) and the page scrolls along with it; scrolling the other way while it
+       plays turns it around at once, back to the step it came from (or on to the next one) */
     play: (fromY, toY) => {
       const sm = storyMap(), film = sm && sm.pin._film;
       if (!film || !film.playTo(sm.toP(toY))) return null;
-      return { y: () => sm.toY(film.P()), done: () => !film.busy(), hurry: () => film.hurry() };
+      return {
+        y: () => sm.toY(film.P()), done: () => !film.busy(), hurry: () => film.hurry(),
+        reverse: dir => {
+          const P = film.P(), rs = ST.story.rests();
+          const t = dir < 0 ? [...rs].reverse().find(r => r < P - 1e-3) : rs.find(r => r > P + 1e-3);
+          if (t != null) film.playTo(t);
+        }
+      };
     }
   });
   ST.stepRegion({

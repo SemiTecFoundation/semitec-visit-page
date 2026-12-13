@@ -243,20 +243,26 @@
      ignored until it has finished and the wheel has been quiet for a moment. Outside the region scrolling is normal.
      ST.stepRegion({ enabled: () => bool, positions: () => [scrollY…] (ascending), ms: (from, to) => duration,
                     play: (fromY, toY) => ({ y(), done(), hurry() }) — optional: the region plays the step itself,
-                    hold: true — optional: a fling or fast swipe stops on a step instead of running through the region }) */
+                    hold: true — optional: a fling or fast swipe stops on a step instead of running through the region,
+                    approach: true — optional: any downward gesture above the region glides to its first step (from
+                      the top of the page too, however fast or often the visitor scrolls), and nothing else happens
+                      on the way,
+                    arrive: () => ({ y(), done(), hurry(), reverse(dir) }) — optional: played once the page has arrived
+                      at the first step (the region's first animation); a played step may also have reverse(dir):
+                      scrolling the other way turns it around at once instead of waiting for its end }) */
   const regions = [];
   let stepBusyUntil = 0, stepAnim = 0, touchY0 = null, touchDone = false;
   ST.stepRegion = r => { regions.push(r); return r; };
   ST.stepBusy = () => !!stepAnim || performance.now() < stepBusyUntil;
   /* stop a step that is playing (the visitor jumps somewhere else) */
-  ST.stepCancel = () => { cancelAnimationFrame(stepAnim); stepAnim = 0; drive = null; glideRate = 1; glideQueued = 0; };
+  ST.stepCancel = () => { cancelAnimationFrame(stepAnim); stepAnim = 0; drive = null; entering = false; glideRate = 1; glideQueued = 0; };
   function regionAt(y, dir) {
     for (const r of regions) {
       if (!r.enabled()) continue;
       const pos = r.positions(); if (!pos.length) continue;
       if (y >= pos[0] - 3 && y <= pos[pos.length - 1] + 3) return { r, pos };
       /* about to cross into the region with this gesture: stop at its first (or last) step instead */
-      if (dir > 0 && y < pos[0] && y > pos[0] - innerHeight * .6) return { r, pos, entering: pos[0] };
+      if (dir > 0 && y < pos[0] && (r.approach || y > pos[0] - innerHeight * .6)) return { r, pos, entering: pos[0] };
       if (dir < 0 && y > pos[pos.length - 1] && y < pos[pos.length - 1] + innerHeight * .6) return { r, pos, entering: pos[pos.length - 1] };
     }
     return null;
@@ -264,32 +270,50 @@
   /* hurrying: a new swipe while a step plays means "faster" — the current step speeds up and the next one
      follows straight after it, also fast; the speed returns to normal once the visitor stops pushing */
   let glideRate = 1, glideQueued = 0, glideDir = 0;
-  let drive = null;
+  let drive = null, entering = false;
+  /* input while a step plays: the same way makes it faster, the other way turns a played step around at once;
+     while the page glides into a region nothing changes (the arrival always has the same, calm speed) */
+  function during(dir) {
+    if (entering) return;
+    if (drive && dir !== glideDir && drive.reverse) { drive.reverse(dir); glideDir = dir; return; }
+    hurry(dir);
+  }
   function hurry(dir) {
     if (dir !== glideDir) return;
     if (drive) { drive.hurry(); return; }   // a played step (the film) only gets faster; it still stops at its end
     glideRate = Math.min(4, glideRate * 1.8); glideQueued = dir;
   }
-  function glideTo(target, ms, r) {
+  /* the page follows a step the region plays itself ({ y(), done(), hurry(), reverse() }) */
+  function follow(d) {
+    drive = d; entering = false;
+    const tick = () => {
+      const done = drive.done();
+      scrollTo({ top: Math.round(drive.y()), behavior: 'instant' });
+      if (!done) { stepAnim = requestAnimationFrame(tick); return; }
+      stepAnim = 0; drive = null; stepBusyUntil = performance.now() + 250; glideRate = 1; glideQueued = 0;
+    };
+    stepAnim = requestAnimationFrame(tick);
+  }
+  function glideTo(target, ms, r, opt = {}) {
     const from = scrollY; let el = 0, last = performance.now();
     glideDir = Math.sign(target - from);
     cancelAnimationFrame(stepAnim);
     /* a region can play its own step (r.play(from, to) → { y(), done(), hurry() }): the page follows it */
-    drive = r && r.play ? r.play(from, target) : null;
-    if (drive) {
-      const tick = () => {
-        const done = drive.done();
-        scrollTo({ top: Math.round(done ? target : drive.y()), behavior: 'instant' });
-        if (!done) { stepAnim = requestAnimationFrame(tick); return; }
-        stepAnim = 0; drive = null; stepBusyUntil = performance.now() + 250; glideRate = 1; glideQueued = 0;
-      };
-      stepAnim = requestAnimationFrame(tick); return;
-    }
+    const d = r && r.play ? r.play(from, target) : null;
+    if (d) { follow(d); return; }
+    drive = null; entering = !!opt.enter;
     const tick = now => {
-      el += (now - last) * glideRate; last = now;
+      el += (now - last) * (entering ? 1 : glideRate); last = now;
       const t = Math.min(1, el / ms), y = from + (target - from) * ST.easeInOut(t);
       scrollTo({ top: Math.round(y), behavior: 'instant' });
       if (t < 1) { stepAnim = requestAnimationFrame(tick); return; }
+      /* arrived in the region: its first animation plays (if it has one), the page stays */
+      if (entering) {
+        entering = false; glideQueued = 0; glideRate = 1;
+        const a = opt.arrive && opt.arrive();
+        if (a) { glideDir = 1; follow(a); return; }
+        stepAnim = 0; stepBusyUntil = performance.now() + 350; return;
+      }
       stepAnim = 0; stepBusyUntil = performance.now() + 200;
       const q = glideQueued; glideQueued = 0;
       if (q) { glideRate = Math.max(1.5, glideRate * .8); if (stepInput(q, q * innerHeight, true)) return; }
@@ -309,12 +333,14 @@
   function stepInput(dir, deltaPx, fresh = true) {
     const y = scrollY, hit = regionAt(y, dir);
     if (!hit) return false;
-    if (stepAnim) { if (fresh) hurry(dir); return true; }   // the current step is still playing: a new swipe speeds it up
+    if (stepAnim) { if (fresh) during(dir); return true; }   // the current step is still playing: a new swipe speeds it up (or turns it around)
     if (performance.now() < stepBusyUntil && !fresh) { stepBusyUntil = performance.now() + 200; return true; }   // inertia of the last swipe
     if (hit.entering != null) {
       /* close to the region: take the gesture over at once and glide in, instead of letting the trackpad's
          momentum carry the page past the first step and then pulling it back */
-      glideTo(hit.entering, Math.min(700, 250 + Math.abs(hit.entering - y) * .6)); return true;
+      const d = Math.abs(hit.entering - y);
+      glideTo(hit.entering, hit.r.approach ? Math.min(1500, Math.max(750, 500 + d * .45)) : Math.min(700, 250 + d * .6), null, { enter: !!hit.r.approach, arrive: dir > 0 && hit.r.arrive });
+      return true;
     }
     const next = dir > 0 ? hit.pos.find(p => p > y + 3) : [...hit.pos].reverse().find(p => p < y - 3);
     if (next == null) return !!(dir > 0 && hit.r.holdEnd && y >= hit.pos[hit.pos.length - 1] - 3);   // leaving the region: normal scrolling again (unless it is the end of the page)
@@ -361,7 +387,7 @@
     const dy = touchY0 - e.touches[0].clientY, inside = regionAt(scrollY, Math.sign(dy) || 1);
     if (!inside) return;
     if (touchDone) { e.preventDefault(); return; }
-    if (stepAnim) { e.preventDefault(); if (Math.abs(dy) > 28) { touchDone = true; hurry(Math.sign(dy)); } return; }
+    if (stepAnim) { e.preventDefault(); if (Math.abs(dy) > 28) { touchDone = true; during(Math.sign(dy)); } return; }
     if (Math.abs(dy) > 28) { if (stepInput(Math.sign(dy), dy * 3)) { touchDone = true; e.preventDefault(); } }
     else if (!inside.entering) e.preventDefault();
   }, { passive: false });
