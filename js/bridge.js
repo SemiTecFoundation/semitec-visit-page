@@ -918,10 +918,10 @@
       } else if (st.dir) {
         /* the start of a step, where the text and the drawing change places, keeps its calm speed (going forward: just
            after a rest; going back: just before one, and while the text goes); walking is never fast either */
-        const fl = Math.floor(st.P + 1e-6), frac = st.P - fl, into = timeOf(st.P) - timeOf(fl);
-        const calm = st.P < N - 1 && (into < CALM || (st.dir < 0 && frac > .62 && frac < .9));
-        /* scrolling on makes the student walk faster (the rest of the scene keeps its pace) */
-        const rate = !calm && hero(st.P, ctx()).walking ? Math.min(st.rate, 3.5) : 1;
+        const fl = Math.floor(st.P + 1e-6), into = timeOf(st.P) - timeOf(fl);
+        const calm = st.P < N - 1 && into < CALM;   // the first (or, going back, the last) 1.3 s of a step
+        /* scrolling on (either way) makes the whole step faster, except the moment the text and the drawing change places */
+        const rate = calm ? 1 : st.rate;
         const t = timeOf(st.P) + dt * rate * st.dir, Tt = timeOf(st.T);
         if ((Tt - t) * st.dir <= 0) { st.P = st.T; st.dir = 0; st.rate = 1; } else st.P = pOf(t);
       }

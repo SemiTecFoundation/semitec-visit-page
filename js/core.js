@@ -255,7 +255,7 @@
   ST.stepRegion = r => { regions.push(r); return r; };
   ST.stepBusy = () => !!stepAnim || performance.now() < stepBusyUntil;
   /* stop a step that is playing (the visitor jumps somewhere else) */
-  ST.stepCancel = () => { cancelAnimationFrame(stepAnim); stepAnim = 0; drive = null; entering = false; glideRate = 1; glideQueued = 0; };
+  ST.stepCancel = () => { cancelAnimationFrame(stepAnim); stepAnim = 0; drive = null; entering = false; glideRate = 1; glideQueued = 0; hurries = 0; };
   function regionAt(y, dir) {
     for (const r of regions) {
       if (!r.enabled()) continue;
@@ -275,12 +275,15 @@
      while the page glides into a region nothing changes (the arrival always has the same, calm speed) */
   function during(dir) {
     if (entering) return;
-    if (drive && dir !== glideDir && drive.reverse) { drive.reverse(dir); glideDir = dir; return; }
+    if (drive && dir !== glideDir && drive.reverse) { drive.reverse(dir); glideDir = dir; glideQueued = 0; hurries = 0; return; }
     hurry(dir);
   }
+  let hurries = 0;
   function hurry(dir) {
     if (dir !== glideDir) return;
-    if (drive) { drive.hurry(); return; }   // a played step (the film) only gets faster; it still stops at its end
+    /* a played step (the film) gets faster; scrolled on again and again, the visitor wants to pass through: the next
+       step follows at once, as fast */
+    if (drive) { drive.hurry(); if (++hurries >= 2) glideQueued = dir; return; }
     glideRate = Math.min(4, glideRate * 1.8); glideQueued = dir;
   }
   /* the page follows a step the region plays itself ({ y(), done(), hurry(), reverse() }) */
@@ -290,7 +293,9 @@
       const done = drive.done();
       scrollTo({ top: Math.round(drive.y()), behavior: 'instant' });
       if (!done) { stepAnim = requestAnimationFrame(tick); return; }
-      stepAnim = 0; drive = null; stepBusyUntil = performance.now() + 250; glideRate = 1; glideQueued = 0;
+      stepAnim = 0; drive = null; stepBusyUntil = performance.now() + 250; glideRate = 1;
+      const q = glideQueued, n = hurries; glideQueued = 0; hurries = 0;
+      if (q && stepInput(q, q * innerHeight, true) && drive) { for (let i = 0; i < Math.min(n, 3); i++) drive.hurry(); hurries = 1; }
     };
     stepAnim = requestAnimationFrame(tick);
   }

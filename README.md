@@ -86,8 +86,9 @@ scene is built one step at a time, and the camera moves close to what each step 
   (a product made in Armenia; a second one grows from a seed) → 10 global companies: towers rise, the world's
   companies arrive, people go to work there → 11 beyond the capital: the map of Armenia, every region connected with
   Yerevan (Gyumri, Vanadzor, Goris named), with the 5- and 10-year goals. Then the map condenses into the chip's die,
-  exactly where the chip map lies, and the chip map takes over. Scrolling on during a step makes only the student's
-  walking faster (the rest keeps its pace); going back, the drawing moves aside before the earlier text comes in.
+  exactly where the chip map lies, and the chip map takes over. Scrolling on during a step (either way) makes it
+  faster, except the first 1.3 s where the text and the drawing change places; scrolled again and again, the next
+  step follows at once, as fast. Going back, the drawing moves aside before the earlier text comes in.
 - **Scrolling** (js/core.js, `approach` and `arrive` of the opening's step region in js/mode-read.js): from anywhere
   above, one scroll glides the page calmly to the opening, however fast or often the visitor scrolls; then its first
   animation plays. Each further scroll plays one step; scrolling on during a step makes it faster, but never the
