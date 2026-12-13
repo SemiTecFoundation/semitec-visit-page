@@ -195,17 +195,16 @@
     const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [];
     const planks = kids.map((k, i) => `<g class="xg-plank" style="--k:${i}"><rect x="${232 + i * 60}" y="96" width="52" height="26" rx="5"/><text x="${258 + i * 60}" y="114">${i + 1}</text></g>`).join('');
     return `<div class="about-x">
-      <div class="ab-block rv xs-gap">
+      <div class="ab-block rv xs-gap xw">
         ${kick('A', T('dirGapHead'))}
-        <svg class="xg-art" viewBox="0 0 780 210" aria-hidden="true">
-          <path class="xg-cliff" d="M0 110 H232 L214 210 H0 Z"/><path class="xg-cliff" d="M548 110 H780 V210 H566 Z"/>
-          <text class="xg-t" x="16" y="150">${E(T('dirGapL'))}</text><text class="xg-s" x="16" y="176">${E(T('dirGapLs'))}</text>
-          <text class="xg-t" x="764" y="150" text-anchor="end">${E(T('dirGapR'))}</text><text class="xg-s" x="764" y="176" text-anchor="end">${E(T('dirGapRs'))}</text>
-          ${planks}
-          <path class="xg-arc" d="M232 86 Q390 20 548 86" pathLength="1"/>
-          <circle class="xg-dot" r="7" cx="0" cy="0"/>
-        </svg>
-        <p class="ab-body xg-note">${E(T('dirGapNote'))}</p>
+        <div class="xw-head"><p class="xw-lead">${E(T('whyLead'))}</p><p class="xw-text">${E(T('whyText'))}</p></div>
+        <div class="xw-path" aria-hidden="true">
+          <span class="xw-line"></span><span class="xw-fill"></span><span class="xw-pulse"></span>
+          <span class="xw-pin xw-a"></span><span class="xw-pin xw-b"></span>
+          <span class="xw-end xw-from"><b>${E(T('whyFrom'))}</b>${E(T('whyFromS'))}</span><span class="xw-end xw-to"><b>${E(T('whyTo'))}</b>${E(T('whyToS'))}</span>
+          ${[1, 2, 3, 4, 5].map(n => `<span class="xw-node" style="--n:${n - 1}"><i></i><span class="xw-l"><b>${E(T('why' + n))}</b>${E(T('why' + n + 't'))}</span></span>`).join('')}
+        </div>
+        <ol class="xw-list">${[1, 2, 3, 4, 5].map(n => `<li><b>${E(T('why' + n))}</b> ${E(T('why' + n + 't'))}</li>`).join('')}</ol>
       </div>
       <div class="ab-block rv">
         ${kick('B', T('dirFive'))}
@@ -552,7 +551,28 @@
       return `<article class="evc is-${kind}" data-ev-open="${kind}:${k}" tabindex="0">${m ? `<div class="evc-img"><img src="${E(m.src)}" alt="" loading="lazy"></div>` : ''}${badge(e.when)}
         <div class="evc-body"><span class="evc-type">${E(P(t.label || ''))}</span><strong>${E(P(e.title))}</strong><small>${E(P(e.place || ''))}</small></div></article>`; };
     const empty = (key, btn) => `<div class="xs-empty">${icon('clock')}<p>${E(T(key))}</p>${btn ? `<a class="xs-btn" href="#support/idea">${E(T('evPropose'))} →</a>` : ''}</div>`;
-    return `<div class="about-x xs-events">
+    const evRing = `<div class="ev2 rv">
+      <div class="ev2-main">
+        <div class="ev2-ring" role="group" aria-label="${E(T('evTypesTitle'))}">
+          <span class="ev2-disc" aria-hidden="true"></span>
+          <span class="ev2-core"><b>${E(T('evRingTitle'))}</b><span>${E(T('evRingText'))}</span></span>
+          ${EV_ORDER.filter(k => types[k]).map((k, i) => `<button type="button" class="ev2-kind t-${k}" data-kind="${k}" style="--i:${i}" title="${E(T('evt_' + k))}">${icon(EV_ICONS[k])}<span>${E(P(types[k].label))}</span></button>`).join('')}
+        </div>
+        <div class="ev2-prog">
+          <p class="ev2-k">${E(T('evProgHead'))}</p>
+          ${ex.map((x, k) => { const t = types[x.type] || {}; return `<button type="button" class="ev2-row t-${E(x.type)}" data-ex-open="${k}" data-kind="${E(x.type)}" style="--i:${k}">
+            <strong>${E(P(x.title))}</strong><span>${E(P(t.label || ''))} · ${E(P(x.format || ''))}</span></button>`; }).join('')}
+          <p class="ev2-hint">${E(T('evRingHint'))}</p>
+        </div>
+      </div>
+      <div class="ev2-strip">
+        <b>${E(T('upcomingTitle'))}</b>
+        ${upcoming.length ? `<div class="evc-row">${upcoming.map((e, k) => evCard(e, k, 'up')).join('')}</div>` : `<span>${E(T('evNoneShort'))}</span><a href="#support/idea">${E(T('evPropose'))} →</a>`}
+        <i></i>
+        ${past.length || news.length ? `<button type="button" class="ev-open" data-open-memory="gallery">${E(T('evPast'))} ↗</button>` : `<span class="ev2-later">${E(T('evLater'))}</span>`}
+      </div>
+    </div>`;
+    return evRing + `<div class="about-x xs-events">
       <div class="ab-block rv">
         ${kick('A', T('evTypesTitle'))}
         <ul class="xs-types">${EV_ORDER.filter(k => types[k]).map((k, i) => `<li style="--k:${i}" class="t-${k}">${icon(EV_ICONS[k])}<strong>${E(P(types[k].label))}</strong><span>${E(T('evt_' + k))}</span></li>`).join('')}</ul>
@@ -626,6 +646,12 @@
      In this part the chip is a fixed object: no zoom or drag, only a slow float. Its blocks can be clicked. */
   function chooseBlock() {
     return `<div class="choose story" id="choose"><div class="choose-pin">${ST.story.html('2d')}</div></div>`;
+  }
+  function evKind(ev2, kind) {
+    if (!ev2 || ev2.dataset.kind === kind) return;
+    ev2.dataset.kind = kind;
+    ev2.querySelectorAll('.ev2-kind').forEach(b => b.classList.toggle('is-on', b.dataset.kind === kind));
+    ev2.querySelectorAll('.ev2-row').forEach(r => r.classList.toggle('is-dim', !!kind && r.dataset.kind !== kind));
   }
   function render() {
     // No API exists for these collections yet; render editorial copy and an honest empty state.
@@ -1073,6 +1099,13 @@
     $('#chip-switch').addEventListener('click', () => setMapOn(!mapOn));
     $('#chip-switch .cs-t').textContent = ST.text('chipMap'); $('#chip-switch').title = ST.text('chipMapNote');
     mapClass(); narrow.addEventListener('change', () => { mapClass(); if (on) { measure(); readScroll(); placeDock(); } });
+    /* News & Events: pointing at a kind of event shows only its examples */
+    main.addEventListener('mouseover', e => {
+      const ev2 = e.target.closest('.ev2'); if (!ev2) return;
+      const k = e.target.closest('.ev2-kind'); if (k) evKind(ev2, k.dataset.kind); else if (!e.target.closest('.ev2-ring')) evKind(ev2, '');
+    });
+    main.addEventListener('mouseleave', () => { const ev2 = main.querySelector('.ev2'); if (ev2) evKind(ev2, ''); });
+    main.addEventListener('focusin', e => { const k = e.target.closest('.ev2-kind'); if (k) evKind(k.closest('.ev2'), k.dataset.kind); });
     addEventListener('scroll', readScroll, { passive: true });
     let rt; addEventListener('resize', () => { if (on) { ST.eco.layout(); placeDock(); } clearTimeout(rt); rt = setTimeout(() => { if (on) { measure(); readScroll(); placeDock(); } }, 80); });
     document.fonts && document.fonts.ready.then(() => { if (on) { measure(); readScroll(); } });
@@ -1088,6 +1121,8 @@
       if (eo) { const [kind, k] = eo.dataset.evOpen.split(':'); drawerOpen({ kind: 'event', when: kind, idx: +k }); return; }
       const sc = e.target.closest('.pc-show-card');
       if (sc && !e.target.closest('.psc-links a')) { drawerOpen({ kind: 'card', key: sc.closest('.pc-show').dataset.showKey, idx: +sc.dataset.show }); return; }
+      const kb = e.target.closest('.ev2-kind');
+      if (kb) { evKind(kb.closest('.ev2'), kb.closest('.ev2').dataset.kind === kb.dataset.kind ? '' : kb.dataset.kind); return; }
       const pk = e.target.closest('.sy-pill');
       if (pk) { symbolFocus(+pk.dataset.k); return; }
       if (e.target.closest('.sy-replay')) { symbolReplay(); return; }

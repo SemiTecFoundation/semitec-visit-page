@@ -2142,6 +2142,94 @@ const SITE_CONTENT = {
       "contribute to global progress",
       "մասնակցել համաշխարհային առաջընթացին"
     ],
+    "whyLead": [
+      "Theory is where it starts. Real things are where it leads.",
+      "Ամեն ինչ սկսվում է տեսությունից։ Տանում է դեպի իրական գործ։"
+    ],
+    "whyText": [
+      "At university, students learn the theory. Industry needs engineers who have already built real things: who have used the tools, worked on real hardware and solved real problems. Our five directions take a student along that way, one step at a time.",
+      "Համալսարանում ուսանողները սովորում են տեսությունը։ Արդյունաբերությանը պետք են ճարտարագետներ, ովքեր արդեն իրական բաներ են ստեղծել՝ աշխատել են գործիքներով ու իրական սարքավորումներով և լուծել իրական խնդիրներ։ Մեր հինգ ուղղությունները ուսանողին տանում են այդ ճանապարհով՝ քայլ առ քայլ։"
+    ],
+    "whyFrom": [
+      "Student",
+      "Ուսանող"
+    ],
+    "whyFromS": [
+      "theory",
+      "տեսություն"
+    ],
+    "whyTo": [
+      "Engineer",
+      "Ճարտարագետ"
+    ],
+    "whyToS": [
+      "real things",
+      "իրական գործ"
+    ],
+    "why1": [
+      "Learn",
+      "Սովորել"
+    ],
+    "why1t": [
+      "with SemiTec Academy",
+      "SemiTec ակադեմիայում"
+    ],
+    "why2": [
+      "Practise",
+      "Կիրառել"
+    ],
+    "why2t": [
+      "in the laboratories",
+      "լաբորատորիաներում"
+    ],
+    "why3": [
+      "Build",
+      "Ստեղծել"
+    ],
+    "why3t": [
+      "in supervised projects",
+      "ղեկավարվող նախագծերում"
+    ],
+    "why4": [
+      "Test themselves",
+      "Փորձել ուժերը"
+    ],
+    "why4t": [
+      "at hackathons and conferences",
+      "հաքաթոններում և գիտաժողովներում"
+    ],
+    "why5": [
+      "Meet",
+      "Հանդիպել"
+    ],
+    "why5t": [
+      "the engineers who do it every day",
+      "ճարտարագետներին, ովքեր դա անում են ամեն օր"
+    ],
+    "evRingTitle": [
+      "One table",
+      "Մեկ սեղան"
+    ],
+    "evRingText": [
+      "The topics come from our open table, where engineers, researchers and lecturers meet.",
+      "Թեմաները ծնվում են մեր բաց սեղանի շուրջ, որտեղ հանդիպում են ճարտարագետները, հետազոտողները և դասախոսները։"
+    ],
+    "evProgHead": [
+      "Examples · the programme could look like this",
+      "Օրինակներ · ծրագիրը կարող է այսպիսին լինել"
+    ],
+    "evRingHint": [
+      "Point at a kind of event to see only its examples.",
+      "Ընտրեք միջոցառման տեսակը՝ միայն դրա օրինակները տեսնելու համար։"
+    ],
+    "evNoneShort": [
+      "Nothing announced yet.",
+      "Դեռ ոչինչ չի հայտարարվել։"
+    ],
+    "evLater": [
+      "Past events and news will appear here as they happen.",
+      "Անցած միջոցառումներն ու նորությունները կհայտնվեն այստեղ։"
+    ],
     "dirGapHead": [
       "Why five directions",
       "Ինչու հինգ ուղղություն"
