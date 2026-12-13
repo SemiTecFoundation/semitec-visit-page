@@ -260,12 +260,46 @@
         ${kick('A', T('cmA'))}
         <div class="xs-grid2">${aud.map(([a, b], i) => `<div class="xs-tile" style="--k:${i}">${icon(AUD_ICONS[i % AUD_ICONS.length])}<strong>${E(a)}</strong><span>${E(b)}</span></div>`).join('')}</div>
       </div>` : ''}
-      ${part ? `<section class="ab-card rv xs-callout" id="show-${s.id}-${part.id}">
+      ${part ? `<section class="ab-card rv xs-callout">
         ${kick('B', P(part.eyebrow) || T('cmB'))}
         <p class="ab-state">${E(P(part.title))}</p><p class="ab-body">${E(P(part.intro))}</p>
         <a class="xs-btn" href="#support/partner">${E(T('cmPartnerBtn'))} →</a>
       </section>` : ''}
       <p class="ab-kick xs-kick-only"><span>C</span>${E(T('cmC'))}</p>
+    </div>${communityHTML(s, aud, part)}`;
+  }
+  /* Community on desktop: the six groups as one network around SemiTec (a list when the chip map is on),
+     partnerships on a gold band, and the people behind SemiTec as one line of names until they are published */
+  const AUD_COL = ['#2f7b80', '#8b2c10', '#b08a45', '#4a6b8a', '#17262c', '#4f7a4a'];
+  const AUD_POS = [[28, 16], [28, 50], [28, 84], [72, 16], [72, 50], [72, 84]];
+  function communityHTML(s, aud, part) {
+    const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [];
+    const soon = k => /^Nothing has been published/.test((k.intro || [''])[0]);
+    const allSoon = kids.length && kids.every(soon);
+    const lines = aud.map((a, i) => { const [x, y] = AUD_POS[i % 6]; return `<line class="cm-ln" data-i="${i}" x1="50" y1="50" x2="${x}" y2="${y}" style="--c:${AUD_COL[i % 6]};--k:${i}" vector-effect="non-scaling-stroke"></line>`; }).join('');
+    const words = P(part ? part.title : '').split(/\s+/).filter(Boolean);
+    return `<div class="cm">
+      ${aud.length ? `<div class="cm-who">
+        <p class="cm-eb">${E(T('cmA'))}</p>
+        <div class="cm-net rv">
+          <svg class="cm-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
+          <div class="cm-core" aria-hidden="true"><b>SemiTec</b><span>${E(T('cmNet'))}</span></div>
+          <ul class="cm-groups">${aud.map(([a, b], i) => { const [x, y] = AUD_POS[i % 6];
+            return `<li class="cm-g${i < 3 ? ' is-l' : ' is-r'}" data-i="${i}" style="--x:${x}%;--y:${y}%;--c:${AUD_COL[i % 6]};--k:${i}">
+              <span class="cm-dot" aria-hidden="true">${icon(AUD_ICONS[i % AUD_ICONS.length])}</span>
+              <span class="cm-txt"><strong>${E(a)}</strong><span>${E(b)}</span></span></li>`; }).join('')}</ul>
+        </div>
+      </div>` : ''}
+      ${part ? `<div class="cm-part rv" id="show-${s.id}-${part.id}">
+        <div class="cm-part-l"><p class="cm-eb">${E(P(part.eyebrow) || T('cmB'))}</p>
+          <p class="cm-big">${words.map((w, i) => `<span class="cm-w" style="--w:${i}"><span>${E(w)}</span></span>`).join(' ')}</p></div>
+        <div class="cm-part-r"><p>${E(P(part.intro))}</p>
+          <a class="cm-btn" href="#support/partner">${E(T('cmPartnerBtn'))} <i aria-hidden="true">→</i></a></div>
+      </div>` : ''}
+      ${kids.length ? `<div class="cm-people rv">
+        <p class="cm-eb">${E(T('cmC'))}${allSoon ? `<em class="cm-tba">${E(T('soonBadge'))}</em>` : ''}</p>
+        <p class="cm-names">${kids.map((k, i) => `<span class="cm-it" style="--k:${i}"><button type="button" class="cm-name${soon(k) ? ' is-soon' : ''}" data-open-path="${s.id}/${k.id}">${E(P(k.title))}</button>${i < kids.length - 1 ? '<span class="cm-sep" aria-hidden="true">·</span>' : ''}</span>`).join(' ')}</p>
+      </div>` : ''}
     </div>`;
   }
 
@@ -1116,6 +1150,13 @@
     main.addEventListener('mouseover', e => {
       const ev2 = e.target.closest('.ev2'); if (!ev2) return;
       const k = e.target.closest('.ev2-kind'); if (k) evKind(ev2, k.dataset.kind); else if (!e.target.closest('.ev2-ring')) evKind(ev2, '');
+    });
+    /* Community: pointing at a group brightens its line to SemiTec */
+    main.addEventListener('mouseover', e => {
+      const net = main.querySelector('.cm-net'); if (!net) return;
+      const cg = e.target.closest('.cm-g'), i = cg && net.contains(cg) ? cg.dataset.i : null;
+      if (net.dataset.hot === (i || '')) return; net.dataset.hot = i || '';
+      net.querySelectorAll('.cm-ln, .cm-g').forEach(el => el.classList.toggle('is-hot', el.dataset.i === i));
     });
     main.addEventListener('mouseleave', () => { const ev2 = main.querySelector('.ev2'); if (ev2) evKind(ev2, ''); });
     main.addEventListener('focusin', e => { const k = e.target.closest('.ev2-kind'); if (k) evKind(k.closest('.ev2'), k.dataset.kind); });

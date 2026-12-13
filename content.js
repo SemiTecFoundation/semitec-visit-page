@@ -2382,6 +2382,10 @@ const SITE_CONTENT = {
       "People behind SemiTec",
       "SemiTec-ի մարդիկ"
     ],
+    "cmNet": [
+      "one network",
+      "մեկ ցանց"
+    ],
     "trA": [
       "Our principles",
       "Մեր սկզբունքները"

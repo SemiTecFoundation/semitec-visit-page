@@ -1852,3 +1852,104 @@ html.dr-open{overflow:hidden}
   html[data-mode="2d"] .read-grid #events .sec-head-l .sec-intro{margin-top:22px;max-width:520px;font-size:20px;line-height:1.55;color:var(--text)}
   html.map-off[data-mode="2d"] .read-grid #events .sec-head-r{padding-top:30px}
 }
+
+/* ==========================================================================
+   Community (desktop): the six groups as one network around SemiTec (a list with the chip map on),
+   partnerships on a gold band to the edges, and the people behind SemiTec as one line of names.
+   Mobile keeps its tiles, card and rows.
+   ========================================================================== */
+.cm{display:none}
+@media (min-width:901px){
+  html[data-mode="2d"] #people{--bleed:-60vw}
+  html[data-mode="2d"]:not(.map-off) #people{--bleed:-5vw}
+  html[data-mode="2d"] .read-grid #people .about-x,html[data-mode="2d"] .read-grid #people .paths{display:none}
+  html[data-mode="2d"] .read-grid #people .cm{display:block;margin-top:56px}
+  html[data-mode="2d"] .read-grid .cm-eb{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 22px;font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#8a6a2f}
+  /* the network */
+  html[data-mode="2d"] .read-grid .cm-net{position:relative;height:520px;margin:0}
+  html[data-mode="2d"] .read-grid .cm-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  html[data-mode="2d"] .read-grid .cm-ln{stroke:var(--c);stroke-width:1.4;stroke-dasharray:3 4;opacity:.55;transform-box:view-box;transform-origin:50% 50%;transition:opacity .3s,stroke-width .3s}
+  html[data-mode="2d"] .read-grid .cm-ln.is-hot{opacity:1;stroke-width:2.4;stroke-dasharray:none}
+  html[data-mode="2d"] .read-grid .cm-core{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:#14262c;color:#f1eee6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 0 0 10px var(--band,#f4f2ea),0 0 0 11px #b08a45}
+  html[data-mode="2d"] .read-grid .cm-core b{font-size:20px;font-weight:600;letter-spacing:-.01em}
+  html[data-mode="2d"] .read-grid .cm-core span{font-size:12px;color:#eac883}
+  html[data-mode="2d"] .read-grid .cm-groups{list-style:none;margin:0;padding:0}
+  html[data-mode="2d"] .read-grid .cm-g{position:absolute;left:var(--x);top:var(--y);width:64px;height:64px;margin:-32px 0 0 -32px}
+  html[data-mode="2d"] .read-grid .cm-dot{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--c);color:#f4f2ea;box-shadow:0 0 0 6px var(--band,#f4f2ea);transition:transform .35s var(--ease-out)}
+  html[data-mode="2d"] .read-grid .cm-dot svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6}
+  html[data-mode="2d"] .read-grid .cm-g.is-hot .cm-dot{transform:scale(1.1)}
+  html[data-mode="2d"] .read-grid .cm-txt{position:absolute;top:50%;transform:translateY(-50%);width:min(270px,calc(25.2vw - 58px));display:flex;flex-direction:column;gap:5px}
+  html[data-mode="2d"] .read-grid .cm-g.is-l .cm-txt{right:calc(100% + 22px);text-align:right}
+  html[data-mode="2d"] .read-grid .cm-g.is-r .cm-txt{left:calc(100% + 22px)}
+  html[data-mode="2d"] .read-grid .cm-txt strong{font-size:18px;line-height:1.25;font-weight:600;color:var(--text)}
+  html[data-mode="2d"] .read-grid .cm-txt>span{font-size:14px;line-height:1.5;color:var(--muted,#5f6e6b)}
+  /* with the chip map on: the same groups as a list */
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-net{height:auto}
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-lines,html[data-mode="2d"]:not(.map-off) .read-grid .cm-core{display:none}
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-g{position:static;width:auto;height:auto;margin:0;display:grid;grid-template-columns:52px minmax(0,1fr);gap:18px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-g:last-child{border-bottom:1px solid var(--line)}
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-dot{width:52px;height:52px;box-shadow:none}
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-dot svg{width:22px;height:22px}
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-txt{position:static;transform:none;width:auto;text-align:left!important}
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-txt strong{font-size:17px}
+  /* partnerships: a gold band to the edges */
+  html[data-mode="2d"] .read-grid .cm-part{position:relative;isolation:isolate;margin:88px 0 0;padding:88px 0 96px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:5vw;align-items:end;color:#14262c}
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-part{grid-template-columns:1fr;gap:22px;padding:72px 0 80px}
+  html[data-mode="2d"] .read-grid .cm-part::before{content:'';position:absolute;z-index:-1;left:var(--bleed);right:-60vw;top:0;bottom:0;background:#b08a45}
+  html[data-mode="2d"] .read-grid .cm-part .cm-eb{color:#14262c}
+  html[data-mode="2d"] .read-grid .cm-big{margin:0;font-size:60px;line-height:1.02;font-weight:600;letter-spacing:-.03em;color:#14262c}
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-big{font-size:46px}
+  html[data-mode="2d"] .read-grid .cm-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
+  html[data-mode="2d"] .read-grid .cm-w>span{display:inline-block}
+  html[data-mode="2d"] .read-grid .cm-part-r{display:flex;flex-direction:column;gap:22px}
+  html[data-mode="2d"] .read-grid .cm-part-r p{margin:0;font-size:17px;line-height:1.6;color:#14262c}
+  html[data-mode="2d"] .read-grid .cm-btn{align-self:flex-start;display:inline-flex;gap:10px;align-items:center;padding:14px 24px;border-radius:999px;background:#14262c;color:#f1eee6;text-decoration:none;font-size:15px;font-weight:500;transition:background .25s}
+  html[data-mode="2d"] .read-grid .cm-btn i{font-style:normal;transition:transform .25s}
+  html[data-mode="2d"] .read-grid .cm-btn:hover{background:#0b181c}
+  html[data-mode="2d"] .read-grid .cm-btn:hover i{transform:translateX(4px)}
+  /* the people behind SemiTec: one line of names */
+  html[data-mode="2d"] .read-grid .cm-people{padding:64px 0 8px}
+  html[data-mode="2d"] .read-grid .cm-people .cm-eb{margin-bottom:16px}
+  html[data-mode="2d"] .read-grid .cm-tba{font-style:normal;font-size:11px;letter-spacing:.14em;padding:3px 9px;border-radius:999px;background:#4a6b8a1c;color:#4a6b8a}
+  html[data-mode="2d"] .read-grid .cm-names{margin:0;font-size:22px;line-height:1.7;color:var(--text)}
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-names{font-size:20px}
+  html[data-mode="2d"] .read-grid .cm-name{display:inline;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;border-bottom:1px solid #cfccbf;transition:border-color .25s,color .25s}
+  html[data-mode="2d"] .read-grid .cm-name:hover,html[data-mode="2d"] .read-grid .cm-name:focus-visible{color:#8a6a2f;border-color:#b08a45;outline:none}
+  html[data-mode="2d"] .read-grid .cm-it{white-space:nowrap}
+  html[data-mode="2d"] .read-grid .cm-sep{display:inline-block;margin:0 .3em 0 .7em;color:#b08a45}
+  @media (prefers-reduced-motion:no-preference){
+    /* the network: SemiTec first, then each line draws out and its group arrives */
+    html[data-mode="2d"] .read-grid .cm-net.rv{opacity:1;transform:none}
+    html[data-mode="2d"] .read-grid .cm-net.rv .cm-core{opacity:0;transform:scale(.7);transition:opacity .5s .05s,transform .8s var(--ease-out) .05s}
+    html[data-mode="2d"] .read-grid .cm-net.rv .cm-ln{transform:scale(0);transition:transform .7s var(--ease-out) calc(.35s + var(--k) * .14s),opacity .3s,stroke-width .3s}
+    html[data-mode="2d"] .read-grid .cm-net.rv .cm-dot{transform:scale(0);transition:transform .55s cubic-bezier(.34,1.56,.64,1) calc(.75s + var(--k) * .14s)}
+    html[data-mode="2d"] .read-grid .cm-net.rv .cm-txt{opacity:0;transition:opacity .6s calc(.85s + var(--k) * .14s),translate .7s var(--ease-out) calc(.85s + var(--k) * .14s)}
+    html[data-mode="2d"] .read-grid .cm-net.rv .cm-g.is-l .cm-txt{translate:14px 0}
+    html[data-mode="2d"] .read-grid .cm-net.rv .cm-g.is-r .cm-txt{translate:-14px 0}
+    html[data-mode="2d"] .read-grid .cm-net.rv.is-in .cm-core{opacity:1;transform:none}
+    html[data-mode="2d"] .read-grid .cm-net.rv.is-in .cm-ln{transform:none}
+    html[data-mode="2d"] .read-grid .cm-net.rv.is-in .cm-dot{transform:none}
+    html[data-mode="2d"] .read-grid .cm-net.rv.is-in .cm-g.is-hot .cm-dot{transform:scale(1.1);transition-delay:0s}
+    html[data-mode="2d"] .read-grid .cm-net.rv.is-in .cm-g .cm-txt{opacity:1;translate:0 0}
+    /* with the chip map on, the rows come in one after another */
+    html[data-mode="2d"]:not(.map-off) .read-grid .cm-net.rv .cm-g{opacity:0;transform:translateY(14px);transition:opacity .5s calc(.1s + var(--k) * .09s),transform .7s var(--ease-out) calc(.1s + var(--k) * .09s)}
+    html[data-mode="2d"]:not(.map-off) .read-grid .cm-net.rv.is-in .cm-g{opacity:1;transform:none}
+    html[data-mode="2d"]:not(.map-off) .read-grid .cm-net.rv .cm-dot,html[data-mode="2d"]:not(.map-off) .read-grid .cm-net.rv .cm-txt{transition-delay:calc(.2s + var(--k) * .09s)}
+    html[data-mode="2d"]:not(.map-off) .read-grid .cm-net.rv .cm-g .cm-txt{translate:0 0}
+    /* partnerships: the band opens from the left, the words rise one by one, then the text and the button */
+    html[data-mode="2d"] .read-grid .cm-part.rv{opacity:1;transform:none}
+    html[data-mode="2d"] .read-grid .cm-part.rv::before{transform:scaleX(0);transform-origin:left;transition:transform 1s var(--ease-io)}
+    html[data-mode="2d"] .read-grid .cm-part.rv.is-in::before{transform:none}
+    html[data-mode="2d"] .read-grid .cm-part.rv .cm-eb{opacity:0;transition:opacity .5s .45s}
+    html[data-mode="2d"] .read-grid .cm-part.rv .cm-w>span{transform:translateY(105%);transition:transform .8s var(--ease-out) calc(.55s + var(--w) * .09s)}
+    html[data-mode="2d"] .read-grid .cm-part.rv .cm-part-r p{opacity:0;transform:translateY(14px);transition:opacity .6s 1s,transform .8s var(--ease-out) 1s}
+    html[data-mode="2d"] .read-grid .cm-part.rv .cm-btn{opacity:0;transform:translateY(16px);transition:opacity .5s 1.25s,transform .7s var(--ease-out) 1.25s,background .25s}
+    html[data-mode="2d"] .read-grid .cm-part.rv.is-in .cm-eb,html[data-mode="2d"] .read-grid .cm-part.rv.is-in .cm-part-r p,html[data-mode="2d"] .read-grid .cm-part.rv.is-in .cm-btn{opacity:1;transform:none}
+    html[data-mode="2d"] .read-grid .cm-part.rv.is-in .cm-w>span{transform:none}
+    /* the names fade in along the line */
+    html[data-mode="2d"] .read-grid .cm-people.rv{opacity:1;transform:none}
+    html[data-mode="2d"] .read-grid .cm-people.rv .cm-eb{opacity:0;transition:opacity .5s .05s}
+    html[data-mode="2d"] .read-grid .cm-people.rv .cm-it{opacity:0;transition:opacity .5s calc(.2s + var(--k,0) * .12s)}
+    html[data-mode="2d"] .read-grid .cm-people.rv.is-in .cm-eb,html[data-mode="2d"] .read-grid .cm-people.rv.is-in .cm-it{opacity:1}
+  }
+}
