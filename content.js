@@ -3361,6 +3361,20 @@ const SITE_CONTENT = {
             ]
           }
         ]
+      },
+      {
+        "kicker": [
+          "SemiTec",
+          "ՍեմիԹեք"
+        ],
+        "title": [
+          "All of it, in one chip",
+          "Ամբողջը՝ մեկ չիպում"
+        ],
+        "text": [
+          "Everything we have shown is part of one foundation. Open the chip to explore it: who we are, our directions, news and events, impact, community, transparency, and how to support us or get involved.",
+          "Այն ամենը, ինչ ցույց տվեցինք, մեկ հիմնադրամի մաս է։ Բացեք չիպը և ծանոթացեք՝ ովքեր ենք մենք, մեր ուղղությունները, նորություններն ու միջոցառումները, ազդեցությունը, համայնքը, թափանցիկությունը, և ինչպես աջակցել կամ միանալ մեզ։"
+        ]
       }
     ],
     "brief": [

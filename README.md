@@ -85,9 +85,9 @@ scene is built one step at a time, and the camera moves close to what each step 
   continuous cycle → 9 startups: the street goes on beyond the levels, the engineer and two students found a startup
   (a product made in Armenia; a second one grows from a seed) → 10 global companies: towers rise, the world's
   companies arrive, people go to work there → 11 beyond the capital: the map of Armenia, every region connected with
-  Yerevan (Gyumri, Vanadzor, Goris named), with the 5- and 10-year goals. Then the map condenses into the chip's die,
-  a package closes over it (SemiTec on its lid), the lid comes off again, and the die lies exactly where the chip
-  map lies: the chip map takes over. Scrolling on during a step (either way) makes it faster, except the first
+  Yerevan (Gyumri, Vanadzor, Goris named), with the 5- and 10-year goals. → 12 the chip: the map condenses into the
+  chip's die and a package closes over it (SemiTec on its lid); it waits for the next scroll. Then the package moves
+  onto the page's chip map, the chip map comes in under it, and the lid and the package go (`ST.film.reveal`). Scrolling on during a step (either way) makes it faster, except the first
   1.3 s where the text and the drawing change places; it still stops at the next step. Going back, the drawing moves aside before the earlier text comes in.
 - **Scrolling** (js/core.js, `approach` and `arrive` of the opening's step region in js/mode-read.js): from anywhere
   above, one scroll glides the page calmly to the opening, however fast or often the visitor scrolls; then its first

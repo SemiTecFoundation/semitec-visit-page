@@ -26,15 +26,17 @@
         people walk in to work
     11  beyond the capital: the scene makes room for the map of Armenia; every region is connected with Yerevan
         (Gyumri, Vanadzor, Goris named), with labs, schools and companies and their people
-     then the map condenses into the chip's die; a package closes over it (SemiTec on its lid); the lid comes off
-     again, and the die lies exactly where the chip map lies (DIE): the page's chip map takes over.
+    12  the chip: the map condenses into the chip's die and a package closes over it (SemiTec on its lid); it waits
+        there for the next scroll
+     then the package moves onto the page's chip map (DIE), the chip map comes in under it, and the lid and the
+     package go: what is left is the page's own chip, its sections (see ST.film.reveal and js/story.js).
    No names: the people stand for students, researchers, lecturers and engineers, not for anyone in particular.
    ========================================================================== */
 (function () {
   const ST = window.ST;
-  const N = 12, OPEN = 2.6, TAIL = 1.4, END = N - 1 + OPEN, LAST = END + TAIL;
-  const SECS = [4.6, 4.8, 10, 6, 6, 6, 5, 5, 6, 6, 6.5];    // seconds of play of steps 1 … 11 (the labs take longer: four parts)
-  const OPEN_S = 5.2, TAIL_S = 1.7, INTRO_S = 2.6, PART_S = 3.6;
+  const N = 13, OPEN = 1.4, TAIL = 1.4, END = N - 1 + OPEN, LAST = END + TAIL;
+  const SECS = [4.6, 4.8, 10, 6, 6, 6, 5, 5, 6, 6, 6.5, 5.5];   // seconds of play of steps 1 … 12 (the labs take longer: four parts)
+  const OPEN_S = 3.4, TAIL_S = 1.7, INTRO_S = 2.6, PART_S = 3.6;
   const CALM = 1.3;                                         // seconds at the start of a step (the text and the drawing change places) that are never hurried
   const FW = 1152, FH = 648;                                // the drawing's own frame (like the old film)
   const DIE = { l: .3387494683265686, t: .2820562720298767, w: .3225010633468628, h: .4356968104839325 };   // where the chip map lies at the end
@@ -238,7 +240,7 @@
   function scene(c, P, clock, X) {
     const col = palette(), rgba = (rgb, a) => `rgba(${rgb},${clamp(a).toFixed(3)})`;
     const tx = T[(document.documentElement.lang || 'en').startsWith('hy') ? 'hy' : 'en'];
-    const K = seg(P, N - 1, END);                  // the map condensing into the die
+    const K = seg(P, 11, 11.45);                   // the map condensing into the die
     const SA = 1 - seg(P, 10.05, 10.4);            // the whole story makes room for the map of Armenia
     c.lineJoin = 'round'; c.lineCap = 'round';
     const rr = (x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
@@ -825,9 +827,9 @@
 
     /* ---- 11 · beyond the capital: the map of Armenia; every region connected with Yerevan; then the map condenses
             into the die, where the chip map lies ---- */
-    const MA = seg(P, 10.25, 10.6);
+    const MA = seg(P, 10.25, 10.6) * (1 - seg(P, 11.8, 11.95));   // hidden once the package is closed
     if (MA > 0) {
-      const g = seg(K, 0, .42);   // 0 … 1 into the die
+      const g = K;   // 0 … 1 into the die
       c.beginPath();
       OUTLINE.forEach((p, i) => { const q = g > 0 ? [lerp(p[0], RECT[i][0], g), lerp(p[1], RECT[i][1], g)] : p; i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); });
       c.closePath();
@@ -874,13 +876,13 @@
 
     /* ---- the chip: a package closes over the die (SemiTec on its lid), then the lid comes off again and the die
             is left, exactly where the chip map takes over ---- */
-    const pk = seg(K, .44, .6), lid = seg(K, .54, .68), off = seg(K, .74, .92);
+    const pk = seg(P, 11.5, 11.8), lid = seg(P, 11.62, 11.9), lift = seg(P, END - .55, END - .2), off = seg(P, END - .45, END - .15);
     if (pk > 0 && off < 1) {
       const body = col.dark ? '34,58,64' : '24,44,51', A = 1 - off;
-      const m = 40 * sm(pk), R = { l: die.l - m, t: die.t - m, w: die.w + 2 * m, h: die.h + 2 * m };
+      const m = 26 * sm(pk), R = { l: die.l - m, t: die.t - m, w: die.w + 2 * m, h: die.h + 2 * m };
       /* the leads, on every side */
       c.strokeStyle = rgba(col.gold, .9 * pk * A); c.lineWidth = 3;
-      const n = 12, len = 12 * pk;
+      const n = 12, len = 9 * pk;
       for (let i = 0; i < n; i++) {
         const fx = R.l + R.w * (i + .5) / n, fy = R.t + R.h * (i + .5) / n;
         line(fx, R.t, fx, R.t - len); line(fx, R.t + R.h, fx, R.t + R.h + len);
@@ -891,7 +893,7 @@
       c.strokeStyle = rgba(col.gold, .55 * pk * A); c.lineWidth = 1.4; c.stroke();
       /* the lid with the name; it lifts and goes */
       if (lid > 0) {
-        const lA = lid * A, dy = -70 * sm(off), inset = 14;
+        const lA = lid * (1 - lift), dy = -90 * lift, inset = 14;
         c.save(); c.translate(0, dy);
         c.fillStyle = rgba(body, lA); c.strokeStyle = rgba(col.gold, .8 * lA); c.lineWidth = 1.6;
         rr(R.l + inset, R.t + inset, R.w - 2 * inset, R.h - 2 * inset, 8); c.fill(); c.stroke();
@@ -1019,5 +1021,7 @@
       meta: { width: FW, height: FH, die: DIE }
     };
   }
-  ST.film = { attach, timeOf, pOf, textP, end: () => END, last: () => LAST, rests: () => [...Array(N).keys(), LAST] };
+  /* the hand-over to the chip map (P relative to the end): the drawing moves onto the chip map, then the chip map comes in under the package */
+  const reveal = { align: [-.95, -.65], map: [-.55, -.3] };
+  ST.film = { attach, timeOf, pOf, textP, reveal, end: () => END, last: () => LAST, rests: () => [...Array(N).keys(), LAST] };
 })();

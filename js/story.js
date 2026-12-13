@@ -97,7 +97,8 @@
       const holder = root.querySelector('.fab-film');
       if (!root._film && ST.film) root._film = ST.film.attach(holder);
       let align = null;
-      const k = ST.smoothstep(ST.clamp((P - (E - .3)) / .3));
+      const RV = (ST.film && ST.film.reveal) || { align: [-.3, 0], map: [-.15, .05] };
+      const k = ST.smoothstep(ST.clamp((P - (E + RV.align[0])) / (RV.align[1] - RV.align[0])));
       if (k > 0 && map && map.frame) {
         const world = map.frame.querySelector('.cm-world'), r = world && world.getBoundingClientRect();
         if (r && r.width) align = { l: r.left - pr.left, t: r.top - pr.top, w: r.width, h: r.height, k };
@@ -111,7 +112,7 @@
       holder.style.opacity = (1 - ST.clamp((P - (E + .02)) / .12)).toFixed(3);
       /* the chip map: flat and still under the film's last frame, then it fades in over it and tilts up */
       if (map && map.frame) {
-        map.frame.style.opacity = P < E - .15 ? '0' : P >= E + .05 ? '' : ST.clamp((P - (E - .15)) / .2).toFixed(3);
+        map.frame.style.opacity = P < E + RV.map[0] ? '0' : P >= E + RV.map[1] ? '' : ST.clamp((P - (E + RV.map[0])) / (RV.map[1] - RV.map[0])).toFixed(3);
         /* until it is there, the (invisible) chip map takes no clicks: nothing in the opening leads anywhere */
         map.frame.classList.toggle('is-asleep', P < E + .3);
         const tilt = ST.smoothstep(ST.clamp((P - (E + .15)) / .45));
