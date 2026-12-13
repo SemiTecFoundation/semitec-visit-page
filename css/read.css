@@ -1351,7 +1351,7 @@ html.dr-open{overflow:hidden}
 [data-mode="2d"] .ab-mission .ab-quote mark{background:none;color:#eac883}
 
 /* ---------- desktop, chip map off: each section laid out for the whole width ---------- */
-@media (min-width:901px){
+@media all{ /* every width (phones since 2026-12-14) */
   [data-mode="2d"] .pr-n{display:none}
   [data-mode="2d"] .sy-n{display:none}
   [data-mode="2d"] .xs-ic em{display:none}
@@ -1402,7 +1402,7 @@ html.dr-open{overflow:hidden}
   html.map-off[data-mode="2d"] #support .xs-cards.xs-two{grid-template-columns:repeat(3,minmax(0,1fr))}
   html.map-off[data-mode="2d"] #support .xs-empty{max-width:760px}
 }
-@media (min-width:901px){
+@media all{ /* every width (phones since 2026-12-14) */
   /* Our Symbol: each pillar's name above its line */
   /* Directions: the presentation fills the sixth place among the five */
   /* News & Events: the types in a row; what is coming, what took place and the news side by side; the examples under them */
@@ -1417,7 +1417,7 @@ html.dr-open{overflow:hidden}
   html.map-off[data-mode="2d"] .xs-events .xs-empty{max-width:none;align-items:flex-start}
   html.map-off[data-mode="2d"] .xs-events .xs-empty .xs-btn{margin-top:4px}
 }
-@media (min-width:901px){
+@media all{ /* every width (phones since 2026-12-14) */
   /* the path as cards with the map on too (two by two in the narrower column) */
   /* long Armenian words: the titles a little smaller, and never over the next column */
   html.map-off[data-mode="2d"] .read-grid .sec-title{overflow-wrap:break-word}
@@ -1428,7 +1428,7 @@ html.dr-open{overflow:hidden}
 @property --side{syntax:'<length-percentage>';inherits:true;initial-value:0%}
 
 /* ---------- the blocks come in as they reach the screen (the block gets .is-in, js revealRows) ---------- */
-@media (min-width:901px) and (prefers-reduced-motion:no-preference){
+@media (prefers-reduced-motion:no-preference){
   /* the path: four cards rise one after another, their gold line drawn across */
   /* mission and vision: each card opens from the top, its list follows */
   /* tiles, types, lists and cards: one after another */
@@ -1442,7 +1442,7 @@ html.dr-open{overflow:hidden}
    Directions as colour tiles (each direction its own colour), Impact as levels (a colour line over each, no boxes).
    Desktop 2D, both with the chip map and without.
    ========================================================================== */
-@media (min-width:901px){
+@media all{ /* every width (phones since 2026-12-14) */
   [data-mode="2d"] .xs-dirs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
   html:not(.map-off)[data-mode="2d"] .xs-dirs{grid-template-columns:repeat(2,minmax(0,1fr))}
   [data-mode="2d"] .xs-dir{--tile:#17262c;--ink:#f4f2ea;--soft:#f4f2eacc;position:relative;display:flex;flex-direction:column;justify-content:flex-end;
@@ -1511,7 +1511,7 @@ html.dr-open{overflow:hidden}
    ========================================================================== */
 .ab-mv{display:grid;gap:22px}
 .ab-people{display:none}
-@media (min-width:901px){
+@media all{ /* every width (phones since 2026-12-14) */
   html[data-mode="2d"] #purpose{--c1:#2f7b80;--c2:#4a6b8a;--c3:#b08a45;--c4:#8b2c10;--bleed:-60vw}
   html[data-mode="2d"]:not(.map-off) #purpose{--bleed:-5vw}
   /* the presentation: a quiet link beside the intro */
@@ -1632,7 +1632,7 @@ html.dr-open{overflow:hidden}
     html[data-mode="2d"] #purpose .is-in .ab-people{transform:none}
   }
 }
-@media (min-width:901px){
+@media all{ /* every width (phones since 2026-12-14) */
   /* the four fields keep their words away from People: the upper ones at the top, the right ones on the right */
   html[data-mode="2d"] #purpose .ab-field:nth-child(-n+2){justify-content:flex-start}
   html[data-mode="2d"] #purpose .ab-field:nth-child(even){align-items:flex-end;text-align:right}
@@ -1643,7 +1643,7 @@ html.dr-open{overflow:hidden}
    colour and its real summit; the quartz sentence as a gold quote; the three short texts under coloured lines.
    ========================================================================== */
 .sy-peak,.sy-sum{display:none}
-@media (min-width:901px){
+@media all{ /* every width (phones since 2026-12-14) */
   html[data-mode="2d"] #focus{--p1:#2f7b80;--p2:#4a6b8a;--p3:#8b2c10;--p4:#b08a45}
   html[data-mode="2d"] #focus :is(.sec-head,.sec-head-l,.sec-head-r,.symbol-x){display:contents}
   html[data-mode="2d"] #focus .sec-inner{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:3vw;align-items:start}
@@ -1722,7 +1722,7 @@ html.dr-open{overflow:hidden}
    ========================================================================== */
 .xw-head,.xw-path,.ev2{display:none}
 .xw-list{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px;line-height:1.55}
-@media (min-width:901px){
+@media all{ /* every width (phones since 2026-12-14) */
   html[data-mode="2d"] .read-grid .xw-list{display:none}
   html[data-mode="2d"] .read-grid .xw-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5vw;align-items:start}
   html[data-mode="2d"]:not(.map-off) .read-grid .xw-head{grid-template-columns:1fr;gap:16px}
@@ -1815,7 +1815,7 @@ html.dr-open{overflow:hidden}
     html[data-mode="2d"] .read-grid .ev2.is-in .ev2-strip{clip-path:inset(0 -2% 0 0)}
   }
 }
-@media (min-width:901px){
+@media all{ /* every width (phones since 2026-12-14) */
   /* long names (Armenian): the kinds wrap instead of reaching into the programme */
   html[data-mode="2d"] .read-grid .ev2-kind{white-space:normal;max-width:150px;line-height:1.2;text-align:left}
   html[data-mode="2d"] .read-grid .ev2-main{grid-template-columns:540px minmax(0,1fr)}
@@ -1827,7 +1827,7 @@ html.dr-open{overflow:hidden}
    (a dash until a number is published; a published number counts up when it comes in).
    News & Events: the intro under the title, so there is no empty space beside the longer text.
    ========================================================================== */
-@media (min-width:901px){
+@media all{ /* every width (phones since 2026-12-14) */
   html[data-mode="2d"] #impact{--bleed:-60vw}
   html[data-mode="2d"]:not(.map-off) #impact{--bleed:-5vw}
   html[data-mode="2d"] .read-grid #impact .ab-block:has(.xs-meter){position:relative;isolation:isolate;margin:0;padding:80px 0 0;border:0;color:#f1eee6}
@@ -1859,7 +1859,7 @@ html.dr-open{overflow:hidden}
    Mobile keeps its tiles, card and rows.
    ========================================================================== */
 .cm{display:none}
-@media (min-width:901px){
+@media all{ /* every width (phones since 2026-12-14) */
   html[data-mode="2d"] #people{--bleed:-60vw}
   html[data-mode="2d"]:not(.map-off) #people{--bleed:-5vw}
   html[data-mode="2d"] .read-grid #people .about-x,html[data-mode="2d"] .read-grid #people .paths{display:none}
@@ -2214,7 +2214,7 @@ html[lang^="hy"][data-mode="2d"] .sg-word{font-size:clamp(22px,2.1vw,32px)}
 @media (min-width:901px){ html[lang^="hy"][data-mode="2d"]:not(.map-off) .sg-word{font-size:26px} }
 
 /* People behind SemiTec (desktop): half rings from the core outward; dashed until published; each opens its page */
-@media (min-width:901px){
+@media all{ /* every width (phones since 2026-12-14) */
   html[data-mode="2d"] .read-grid .cm-pg{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr);gap:28px 5vw;align-items:end;margin-top:22px}
   html[data-mode="2d"]:not(.map-off) .read-grid .cm-pg{grid-template-columns:1fr}
   html[data-mode="2d"] .read-grid .cm-rings{position:relative;width:100%}
@@ -2246,8 +2246,119 @@ html[lang^="hy"][data-mode="2d"] .sg-word{font-size:clamp(22px,2.1vw,32px)}
     html[data-mode="2d"] .read-grid .cm-people.rv.is-in .cm-pt{opacity:1;transform:none}
   }
 }
-@media (min-width:901px){
+@media all{ /* every width (phones since 2026-12-14) */
   html[data-mode="2d"]:not(.map-off) .read-grid .cm-rl{white-space:normal;max-width:66%;width:max-content;text-align:center;line-height:1.15;font-size:12.5px}
   html[lang^="hy"][data-mode="2d"].map-off .read-grid .cm-rl{font-size:14px}
 }
-@media (min-width:901px){ html[data-mode="2d"] .read-grid .cm-rl{white-space:normal;width:max-content;max-width:68%;text-align:center;line-height:1.15} }
+@media all{ /* every width (phones since 2026-12-14) */ html[data-mode="2d"] .read-grid .cm-rl{white-space:normal;width:max-content;max-width:68%;text-align:center;line-height:1.15} }
+
+/* ==========================================================================
+   Phones (2D): the desktop designs, laid out for one narrow column. The chip map keeps its strip and badge
+   (no switch on phones). The section colours (bands) are the desktop ones.
+   ========================================================================== */
+@media (max-width:900px){
+  #purpose,#initiatives,#people{--band:#f4f2ea}
+  #events,#transparency{--band:#ece8dc}
+  #impact,#donate{--band:#fbfaf5}
+  #focus,#support{--band:#10232a;--text:#f1eee6;--muted:#a9bec0;--faint:#7f9a9d;--line:#a1cbcc2e;--surface:#132c33;--background:#0c1e24;--accent:#eac883;color:#f1eee6}
+  [data-mode="2d"] .read-grid .sec{background:var(--band,var(--background))}
+  [data-mode="2d"] .read-grid .sec-ghost,[data-mode="2d"] .read-grid .sec-num,[data-mode="2d"] .read-grid .sec-rule{display:none}
+  [data-mode="2d"] .ab-kick span{display:none}
+  [data-mode="2d"] .ab-steps em{display:none}
+  [data-mode="2d"] .ab-five b{width:10px;height:10px;margin-top:8px;font-size:0}
+  html[data-mode="2d"] #purpose,html[data-mode="2d"] #impact,html[data-mode="2d"] #people,html[data-mode="2d"] #donate{--bleed:-8vw}
+  html[data-mode="2d"] .read-grid .sec-head{display:flex;flex-direction:column;gap:14px}
+
+  /* About: the belief smaller; the path as four coloured steps, each one wider (a stair to the right) */
+  html[data-mode="2d"] #purpose .ab-state{font-size:22px!important;line-height:1.35}
+  html[data-mode="2d"] #purpose .ab-block:first-child .ab-body{font-size:15.5px;line-height:1.85}
+  html[data-mode="2d"] #purpose .ab-block:has(.ab-steps){padding:44px 0 48px}
+  html[data-mode="2d"] #purpose .ab-block:has(.ab-steps)::before{left:-8vw;right:-8vw}
+  html[data-mode="2d"] #purpose .ab-steps{display:flex;flex-direction:column;gap:6px;margin-top:22px;--desc:0px}
+  html[data-mode="2d"] #purpose .ab-steps::before{display:none}
+  html[data-mode="2d"] #purpose .ab-steps li{height:auto!important;width:var(--w);padding:16px 16px 16px!important;gap:6px}
+  html[data-mode="2d"] #purpose .ab-steps li:nth-child(1){--w:76%}
+  html[data-mode="2d"] #purpose .ab-steps li:nth-child(2){--w:84%}
+  html[data-mode="2d"] #purpose .ab-steps li:nth-child(3){--w:92%}
+  html[data-mode="2d"] #purpose .ab-steps li:nth-child(4){--w:100%}
+  html[data-mode="2d"] #purpose .ab-steps li::before{height:100%}
+  html[data-mode="2d"] #purpose .ab-si svg{width:26px;height:26px}
+  html[data-mode="2d"] #purpose .ab-steps strong{font-size:17px!important}
+  html[data-mode="2d"] #purpose .ab-steps li span:not(.ab-si){position:static;font-size:13px!important;color:var(--fg);opacity:.85}
+
+  /* Directions · why: the signal path runs down the screen, from Student (top) to Engineer (bottom) */
+  html[data-mode="2d"] .read-grid .xw-lead{font-size:24px!important}
+  html[data-mode="2d"] .read-grid .xw-text{font-size:15.5px}
+  html[data-mode="2d"] .read-grid .xw-path{height:auto;margin-top:26px;padding:34px 0 40px 40px}
+  html[data-mode="2d"] .read-grid .xw-line,html[data-mode="2d"] .read-grid .xw-fill{left:12px;right:auto;top:10px;bottom:10px;width:2px;height:auto}
+  html[data-mode="2d"] .read-grid .xw-fill{transform-origin:top}
+  html[data-mode="2d"] .read-grid .xw-pin{left:6px!important;right:auto!important}
+  html[data-mode="2d"] .read-grid .xw-a{top:4px}
+  html[data-mode="2d"] .read-grid .xw-b{top:auto;bottom:4px}
+  html[data-mode="2d"] .read-grid .xw-pulse{left:13px;margin-left:-8px;top:100%;margin-top:-18px}
+  html[data-mode="2d"] .read-grid .xw-end{position:absolute;left:40px!important;right:auto!important;flex-direction:row;gap:8px;align-items:baseline;text-align:left!important}
+  html[data-mode="2d"] .read-grid .xw-from{top:0}
+  html[data-mode="2d"] .read-grid .xw-to{top:auto;bottom:0}
+  html[data-mode="2d"] .read-grid .xw-node{position:relative;left:auto!important;top:auto;width:auto;height:auto;display:block;padding:12px 0}
+  html[data-mode="2d"] .read-grid .xw-node::before{display:none}
+  html[data-mode="2d"] .read-grid .xw-node i{left:-37px;top:13px;width:20px;height:20px}
+  html[data-mode="2d"] .read-grid .xw-l,html[data-mode="2d"] .read-grid .xw-node[style*="--n:1"] .xw-l,html[data-mode="2d"] .read-grid .xw-node[style*="--n:3"] .xw-l{position:static;width:auto;display:block;text-align:left;font-size:13.5px}
+  html[data-mode="2d"] .read-grid .xw-l b{display:block;font-size:17px!important}
+  @media (prefers-reduced-motion:no-preference){
+    html[data-mode="2d"] .read-grid .xw-fill{transform:scaleY(0)}
+    html[data-mode="2d"] .read-grid .xw.is-in .xw-fill{transform:none}
+    html[data-mode="2d"] .read-grid .xw-pulse{left:13px;top:0;transition:top 3.4s linear .3s,opacity .3s .3s}
+    html[data-mode="2d"] .read-grid .xw.is-in .xw-pulse{left:13px;top:100%}
+  }
+  /* the five directions: one tile under another */
+  [data-mode="2d"] .xs-dirs,html:not(.map-off)[data-mode="2d"] .xs-dirs{grid-template-columns:1fr}
+  [data-mode="2d"] .xs-dir{grid-column:auto!important;min-height:0}
+
+  /* News & Events: the ring smaller, the five kinds as chips under it */
+  html[data-mode="2d"] .read-grid .ev2{margin-top:36px}
+  html[data-mode="2d"] .read-grid .ev2-ring,html[data-mode="2d"]:not(.map-off) .read-grid .ev2-ring{width:100%;height:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding-top:270px}
+  html[data-mode="2d"] .read-grid .ev2-disc{inset:0 auto auto 50%;width:250px;height:250px;margin-left:-125px}
+  html[data-mode="2d"] .read-grid .ev2-core,html[data-mode="2d"]:not(.map-off) .read-grid .ev2-core{inset:0 auto auto 50%;width:140px;height:250px;margin-left:-70px}
+  html[data-mode="2d"] .read-grid .ev2-kind{position:static;transform:none;max-width:none;white-space:nowrap;font-size:12.5px}
+  html[data-mode="2d"] .read-grid .ev2-main{gap:26px}
+
+  /* Impact: the four levels one under another */
+  [data-mode="2d"] #impact .xs-grid2,html:not(.map-off)[data-mode="2d"] #impact .xs-grid2{grid-template-columns:1fr;row-gap:22px}
+  html[data-mode="2d"] .read-grid #impact .xs-meter b{font-size:40px!important}
+
+  /* Community: the list of groups, the gold band, the rings with the names listed under them */
+  html[data-mode="2d"] .read-grid #people .about-x,html[data-mode="2d"] .read-grid #people .paths{display:none}
+  html[data-mode="2d"] .read-grid #people .cm{display:block;margin-top:36px}
+  html[data-mode="2d"] .read-grid .cm-part{margin-top:56px;padding:44px 0 50px}
+  html[data-mode="2d"] .read-grid .cm-big{font-size:36px!important}
+  html[data-mode="2d"] .read-grid .cm-people{padding-top:44px}
+  html[data-mode="2d"] .read-grid .cm-rings{aspect-ratio:auto!important}
+  html[data-mode="2d"] .read-grid .cm-rings svg{position:relative;inset:auto;display:block;height:auto}
+  html[data-mode="2d"] .read-grid .cm-rl{position:relative;left:auto;top:auto!important;transform:none;display:grid;grid-template-columns:26px minmax(0,1fr) 14px;gap:10px;align-items:center;
+    width:100%!important;max-width:none!important;padding:12px 0!important;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left!important;font-size:15px!important;font-weight:500;color:var(--text)!important;white-space:normal}
+  html[data-mode="2d"] .read-grid .cm-rl::before{content:"";height:0;border-top:2px dashed var(--c)}
+  html[data-mode="2d"] .read-grid .cm-rl::after{content:"→";color:#8a6a2f}
+  html[data-mode="2d"] .read-grid .cm-rl:last-of-type{border-bottom:1px solid var(--line)}
+  html[data-mode="2d"] .read-grid .cm-rings svg+.cm-rl{margin-top:14px}
+  html[data-mode="2d"] .read-grid .cm-pg{display:flex;flex-direction:column-reverse;gap:16px;margin-top:12px}
+  html[data-mode="2d"] .read-grid .cm-pt{padding:0}
+  html[data-mode="2d"] .read-grid .cm-pt p{font-size:15px}
+}
+@media (max-width:900px){
+  [data-mode="2d"] .read-grid .about-x{grid-template-columns:minmax(0,1fr)}
+  [data-mode="2d"] .read-grid .about-x>*{min-width:0}
+  html[data-mode="2d"] #purpose .ab-steps{align-items:flex-start}
+  html[data-mode="2d"] #purpose .ab-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html[data-mode="2d"] #purpose .ab-field{min-width:0;overflow-wrap:break-word}
+  [data-mode="2d"] .xs-dir-watch,[data-mode="2d"] #initiatives .ab-watch{max-width:100%;min-width:0}
+}
+@media (max-width:900px){
+  html[data-mode="2d"] .read-grid #initiatives .xs-dirs+.ab-watch{grid-template-columns:110px minmax(0,1fr)}
+  html[data-mode="2d"] .read-grid #initiatives .xs-dirs+.ab-watch .ab-wt strong{font-size:15px}
+  html[data-mode="2d"] .read-grid .cm-pg{flex-direction:column}
+  html[data-mode="2d"] .read-grid .ev2-core p,html[data-mode="2d"] .read-grid .ev2-core span{font-size:11px;line-height:1.35}
+}
+@media (max-width:900px){
+  html[lang^="hy"][data-mode="2d"] .sg-word{font-size:17px;overflow-wrap:anywhere}
+  [data-mode="2d"] .sg-word{overflow-wrap:anywhere}
+}
