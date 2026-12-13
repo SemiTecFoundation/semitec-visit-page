@@ -15,6 +15,7 @@
      7.2 – 8.8  the camera goes down: the massif seen from the south
      8.4 – 11.0 the mark grows out of the mountain: its outline appears on the four real summits, then
                 slowly takes its own shape and colours while the mountain fades behind it
+     10.3 – 11.3 snow settles on the four peaks of the mark
      11.0 – 11.8 a light passes over the mark; the names of the pillars
    AragatsReal.create(canvas, opts) → { draw(t), peakAt(x, y), END, tourStart(k), tourEnd, focus }  (the same
    interface as expo/js/aragats.js, so the page drives it in the same way) */
@@ -37,6 +38,10 @@
     { pts: [[889, 335], [1270, 842], [508, 842]], fill: '#17262c' }
   ];
   const APEX = [[306, 438], [635, 0], [889, 335], [557, 500]];
+  /* snow on the four peaks of the mark, like Aragats in spring: for each shape (in LOGO order) its apex and how deep
+     the snow comes down; the lower edge is ragged, and the left half of each cap is in shade */
+  const SNOW = [{ a: [635, 0], d: 205 }, { a: [306, 438], d: 98 }, { a: [557, 500], d: 76 }, { a: [889, 335], d: 118 }];
+  const RAG = [1, .62, .9, .55, .82, .5, .95, .66, 1];
   const T0 = 1.3, T1 = 2.8, TP = 1.1, T2 = T1 + 4 * TP, T3 = T2 + 1.6;
   const M0 = T2 + 1.2, T4 = M0 + 2.6, END = T4 + .8;              // the mark grows out of the real summits from M0 to T4
   const EX = 1.8, K = EX / 12000, H0 = 1900;                     // world: the 24 km span 2 units; heights 1.8 × true
@@ -205,11 +210,24 @@
       const at = P => { const q = fin(P); if (!onPeaks) return q; const r = onPeaks(q); return [mix(r[0], q[0], morph), mix(r[1], q[1], morph)]; };
       const path = pts => { ctx.beginPath(); pts.forEach((P, j) => { const q = at(P); j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); };
       if (outline > 0) {
-        const lw0 = Math.max(1, sc * 2.4), fa = clamp((morph - .1) / .7, 0, 1);
+        const lw0 = Math.max(1, sc * 2.4), fa = clamp((morph - .1) / .7, 0, 1), snow = soft(t, T4 - .7, T4 + .3);
         if (fa > 0) {                                                  // the colours, as one layer
           if (mk.width !== W || mk.height !== Hh) { mk.width = W; mk.height = Hh; }
           mx.clearRect(0, 0, W, Hh);
-          LOGO.forEach(sh => { mx.beginPath(); sh.pts.forEach((P, j) => { const q = at(P); j ? mx.lineTo(q[0], q[1]) : mx.moveTo(q[0], q[1]); }); mx.closePath(); mx.fillStyle = sh.fill; mx.fill(); });
+          LOGO.forEach((sh, i) => {
+            mx.beginPath(); sh.pts.forEach((P, j) => { const q = at(P); j ? mx.lineTo(q[0], q[1]) : mx.moveTo(q[0], q[1]); }); mx.closePath(); mx.fillStyle = sh.fill; mx.fill();
+            if (snow > 0) {                                            // the white peak, inside its own shape
+              const { a, d } = SNOW[i], dd = d * (.35 + .65 * snow), w = d * 2.2;
+              mx.save(); mx.clip();
+              const cap = (L, R, col) => {                                 // from x = L to R: a straight top above the apex, a ragged edge below
+                mx.beginPath(); let q = at([L, a[1] - 20]); mx.moveTo(q[0], q[1]); q = at([R, a[1] - 20]); mx.lineTo(q[0], q[1]);
+                for (let k = RAG.length - 1; k >= 0; k--) { const X = a[0] - w + 2 * w * k / (RAG.length - 1); if (X > R + 1 || X < L - 1) continue; q = at([X, a[1] + dd * RAG[k]]); mx.lineTo(q[0], q[1]); }
+                mx.closePath(); mx.fillStyle = col; mx.fill();
+              };
+              mx.globalAlpha = snow; cap(a[0] - w, a[0] + w, '#f8f6f0'); cap(a[0] - w, a[0], 'rgba(196,204,206,.5)');
+              mx.restore(); mx.globalAlpha = 1;
+            }
+          });
           ctx.globalAlpha = fa; ctx.drawImage(mk, 0, 0);
         }
         LOGO.forEach(sh => {                                           // the outline, drawn first on the summits
