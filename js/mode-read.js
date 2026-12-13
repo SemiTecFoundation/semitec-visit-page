@@ -668,9 +668,9 @@
     /* About: the presentation card goes beside the intro (in the head's right column) */
     const aw = main.querySelector('#purpose .about-x > .ab-watch'), ahr = main.querySelector('#purpose .sec-head-r');
     if (aw && ahr) ahr.append(aw);
-    /* Directions: the full presentation is the last card among the five directions */
+    /* Directions: the full presentation comes right after the five directions */
     const dw = main.querySelector('#initiatives .about-x > .ab-watch'), dd = main.querySelector('#initiatives .xs-dirs');
-    if (dw && dd) { dw.classList.add('xs-dir-watch'); dd.append(dw); }
+    if (dw && dd) { dw.classList.add('xs-dir-watch'); dd.after(dw); }
     revealRows();
     symbolInit(); aboutThumb();
     ST.eco.render(outro);

@@ -1408,9 +1408,6 @@ html.dr-open{overflow:hidden}
   html.map-off[data-mode="2d"] .xs-gap>.ab-kick{grid-column:1/-1}
   html.map-off[data-mode="2d"] .xs-gap .xg-art{width:100%;max-width:none}
   html.map-off[data-mode="2d"] .xs-gap .xg-note{margin:0;font-size:18px;line-height:1.6;color:var(--text);max-width:none}
-  html.map-off[data-mode="2d"] .xs-dirs{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-  html.map-off[data-mode="2d"] .xs-dir{grid-template-columns:1fr;grid-template-rows:1fr auto}
-  html.map-off[data-mode="2d"] .xs-dir-act{flex-direction:row;justify-content:space-between;align-items:center;border-left:0;border-top:1px solid var(--line);padding:10px 16px}
   html.map-off[data-mode="2d"] #initiatives .ab-watch{max-width:560px}
 
   /* News & Events: types in a row of five, examples three in a row */
@@ -1423,8 +1420,6 @@ html.dr-open{overflow:hidden}
   html.map-off[data-mode="2d"] .xs-events .xs-empty{max-width:760px}
 
   /* Impact, Community, Transparency, Support, Get involved */
-  html.map-off[data-mode="2d"] #impact .xs-grid2{grid-template-columns:repeat(4,minmax(0,1fr))}
-  html.map-off[data-mode="2d"] .xs-meter{grid-template-columns:repeat(2,minmax(0,1fr))}
   html.map-off[data-mode="2d"] .xs-meter+.xs-note{max-width:760px}
   html.map-off[data-mode="2d"] #people .xs-grid2{grid-template-columns:repeat(3,minmax(0,1fr))}
   html.map-off[data-mode="2d"] #people .xs-callout{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 5vw;align-items:start;padding:36px}
@@ -1444,8 +1439,6 @@ html.dr-open{overflow:hidden}
   /* Our Symbol: each pillar's name above its line */
   html.map-off[data-mode="2d"] #focus .sy-pill{grid-template-columns:1fr;gap:4px;align-content:start}
   /* Directions: the presentation fills the sixth place among the five */
-  html.map-off[data-mode="2d"] .xs-dirs>.ab-watch{max-width:none;height:100%;grid-template-columns:1fr;grid-template-rows:1fr auto}
-  html.map-off[data-mode="2d"] .xs-dirs>.ab-watch .ab-thumb{width:100%;height:100%;min-height:150px;object-fit:cover}
   /* News & Events: the types in a row; what is coming, what took place and the news side by side; the examples under them */
   html.map-off[data-mode="2d"] .xs-events{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}
   html.map-off[data-mode="2d"] .xs-events>*{grid-column:1/-1}
@@ -1494,4 +1487,70 @@ html.dr-open{overflow:hidden}
   /* Our Symbol: the mountain slides in from the left, the pillars follow */
   html.map-off[data-mode="2d"] #focus .sy-stage{opacity:calc(.2 + var(--enter) * .8);transform:translateX(calc((1 - var(--enter)) * -60px)) scale(calc(.96 + var(--enter) * .04))}
   html.map-off[data-mode="2d"] #focus .sy-pill{opacity:clamp(0,calc(var(--enter) * 2.4 - 1 - var(--k) * .2),1);transform:translateY(calc((1 - clamp(0,calc(var(--enter) * 2.4 - 1 - var(--k) * .2),1)) * 20px))}
+}
+
+/* ==========================================================================
+   Directions as colour tiles (each direction its own colour), Impact as levels (a colour line over each, no boxes).
+   Desktop 2D, both with the chip map and without.
+   ========================================================================== */
+@media (min-width:901px){
+  [data-mode="2d"] .xs-dirs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+  html:not(.map-off)[data-mode="2d"] .xs-dirs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-mode="2d"] .xs-dir{--tile:#17262c;--ink:#f4f2ea;--soft:#f4f2eacc;position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+    grid-column:span 2;min-height:300px;border:0;border-radius:8px;background:var(--tile);color:var(--ink);overflow:hidden;isolation:isolate}
+  [data-mode="2d"] .xs-dir:nth-child(-n+2){grid-column:span 3;min-height:330px}
+  html:not(.map-off)[data-mode="2d"] .xs-dir{grid-column:auto;min-height:290px}
+  html:not(.map-off)[data-mode="2d"] .xs-dir:nth-child(5){grid-column:1/-1}
+  [data-mode="2d"] .xs-dir:nth-child(1){--tile:#b08a45;--ink:#14262c;--soft:#14262cd0}
+  [data-mode="2d"] .xs-dir:nth-child(2){--tile:#2f7b80}
+  [data-mode="2d"] .xs-dir:nth-child(3){--tile:#17262c;--accent-ink:#eac883}
+  [data-mode="2d"] .xs-dir:nth-child(4){--tile:#8b2c10}
+  [data-mode="2d"] .xs-dir:nth-child(5){--tile:#4a6b8a}
+  [data-mode="2d"] .xs-dir:hover{transform:translateY(-4px);box-shadow:0 24px 44px -26px #14262cbb}
+  [data-mode="2d"] .xs-dir-main{display:flex;flex-direction:column;gap:0;padding:28px 28px 14px;color:var(--ink);flex:1;justify-content:flex-end}
+  [data-mode="2d"] .xs-dir .xs-ic{position:absolute;right:-18px;top:-18px;width:210px;height:210px;background:none;color:var(--ink);opacity:.22;z-index:-1;border-radius:0}
+  [data-mode="2d"] .xs-dir .xs-ic svg{width:100%;height:100%;stroke-width:.6}
+  [data-mode="2d"] .xs-dir .xs-cb strong{font-size:26px;font-weight:600;line-height:1.12;letter-spacing:-.01em;color:var(--ink)}
+  [data-mode="2d"] .xs-dir:nth-child(n+3) .xs-cb strong{font-size:22px}
+  [data-mode="2d"] .xs-dir:nth-child(n+3) .xs-ic{width:160px;height:160px;opacity:.18}
+  html:not(.map-off)[data-mode="2d"] .xs-dir .xs-cb strong{font-size:21px}
+  [data-mode="2d"] .xs-dir .xs-cb>span:not(.xs-badges){font-size:14.5px;line-height:1.55;color:var(--soft)!important;max-width:460px;margin-top:6px}
+  [data-mode="2d"] .xs-dir .xs-badges{margin-bottom:10px}
+  [data-mode="2d"] .xs-dir .xs-badge{padding:0;background:none!important;color:var(--accent-ink,var(--ink))!important;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+  [data-mode="2d"] .xs-dir .xs-badge::before{background:currentColor}
+  [data-mode="2d"] .xs-dir .xs-facts li{background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink)}
+  [data-mode="2d"] .xs-dir-act{flex-direction:row;justify-content:space-between;align-items:center;padding:10px 22px 16px 28px;border:0;background:none}
+  [data-mode="2d"] .xs-dir-act .pr-watch{background:color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);border-color:transparent}
+  [data-mode="2d"] .xs-dir-act .xs-more{color:var(--ink)}
+  html[data-mode="2d"] .read-grid #initiatives .xs-dirs+.ab-watch{max-width:none;width:100%;margin-top:14px;grid-template-columns:240px 1fr;border-radius:8px}
+  /* coming in: each tile is wiped in with its colour, then its drawing and words */
+  @media (prefers-reduced-motion:no-preference){
+    /* (driven by the block around them: a fully clipped tile would never be seen by the reveal observer) */
+    [data-mode="2d"] .xs-dir.xs-rv{opacity:1;transform:none;--dd:calc(var(--c,0) * .12s);clip-path:inset(100% 0 0 0 round 8px);transition:clip-path .9s var(--ease-io) var(--dd),transform .3s,box-shadow .3s}
+    [data-mode="2d"] .rv.is-in .xs-dir.xs-rv{clip-path:inset(0 0 0 0 round 8px)}
+    [data-mode="2d"] .xs-dir.xs-rv :is(.xs-cb,.xs-dir-act){opacity:0;transform:translateY(14px);transition:opacity .6s calc(var(--dd) + .5s),transform .8s var(--ease-out) calc(var(--dd) + .5s)}
+    [data-mode="2d"] .xs-dir.xs-rv .xs-ic{transform:scale(.8) rotate(-6deg);transition:transform 1.4s var(--ease-out) calc(var(--dd) + .3s)}
+    [data-mode="2d"] .rv.is-in .xs-dir.xs-rv :is(.xs-cb,.xs-dir-act){opacity:1;transform:none}
+    [data-mode="2d"] .rv.is-in .xs-dir.xs-rv .xs-ic{transform:none}
+  }
+
+  /* Impact: what we want to change, as levels: a colour line over each, no box */
+  [data-mode="2d"] #impact .xs-grid2{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+  html:not(.map-off)[data-mode="2d"] #impact .xs-grid2{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:30px}
+  [data-mode="2d"] #impact .xs-tile{position:relative;padding:26px 26px 0 0;border:0;border-radius:0;background:none;gap:10px}
+  [data-mode="2d"] #impact .xs-tile::before{content:'';position:absolute;left:0;right:20px;top:0;height:6px;background:var(--lv,#2f7b80);transform-origin:left;transform:scaleX(1)}
+  [data-mode="2d"] #impact .xs-tile:nth-child(2){--lv:#b08a45}
+  [data-mode="2d"] #impact .xs-tile:nth-child(3){--lv:#4a6b8a}
+  [data-mode="2d"] #impact .xs-tile:nth-child(4){--lv:#8b2c10}
+  [data-mode="2d"] #impact .xs-tile svg{display:none}
+  [data-mode="2d"] #impact .xs-tile strong{font-size:20px;line-height:1.25}
+  [data-mode="2d"] #impact .xs-tile span{font-size:14.5px}
+  /* how we will measure it: rows on lines, in two columns, no boxes */
+  [data-mode="2d"] #impact .xs-meter{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5vw}
+  html:not(.map-off)[data-mode="2d"] #impact .xs-meter{grid-template-columns:1fr}
+  [data-mode="2d"] #impact .xs-meter li{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:14px 0}
+  @media (prefers-reduced-motion:no-preference){
+    [data-mode="2d"] #impact .rv .xs-tile::before{transform:scaleX(0);transition:transform .9s var(--ease-io) calc(.2s + var(--k) * .14s)}
+    [data-mode="2d"] #impact .rv.is-in .xs-tile::before{transform:scaleX(1)}
+  }
 }
