@@ -2386,6 +2386,98 @@ const SITE_CONTENT = {
       "one network",
       "մեկ ցանց"
     ],
+    "subBackTo": [
+      "Back to",
+      "Վերադառնալ՝"
+    ],
+    "subMoreIn": [
+      "More in",
+      "Նաև բաժնում՝"
+    ],
+    "subNext": [
+      "Next",
+      "Հաջորդը"
+    ],
+    "subPrev": [
+      "Previous",
+      "Նախորդը"
+    ],
+    "subBack": [
+      "Back",
+      "Հետ"
+    ],
+    "subGlance": [
+      "At a glance",
+      "Համառոտ"
+    ],
+    "subOpen": [
+      "Open",
+      "Բացել"
+    ],
+    "subDoc": [
+      "Document",
+      "Փաստաթուղթ"
+    ],
+    "subPublished": [
+      "Published",
+      "Հրապարակված"
+    ],
+    "tmRead": [
+      "Read more in",
+      "Ավելին բաժնում՝"
+    ],
+    "tmDocs": [
+      "documents · to be published",
+      "փաստաթուղթ · կհրապարակվեն"
+    ],
+    "sgW1": [
+      "Time",
+      "Ժամանակ"
+    ],
+    "sgW2": [
+      "Equipment",
+      "Սարքավորում"
+    ],
+    "sgW3": [
+      "Sponsorship",
+      "Հովանավորություն"
+    ],
+    "sgW4": [
+      "Funding",
+      "Ֆինանսավորում"
+    ],
+    "sgLine": [
+      "Every block of the chip runs on support.",
+      "Չիպի յուրաքանչյուր բլոկ աշխատում է աջակցության շնորհիվ։"
+    ],
+    "sgOnce": [
+      "Give once",
+      "Միանվագ"
+    ],
+    "sgMonthly": [
+      "Give monthly",
+      "Ամսական"
+    ],
+    "sgSoon": [
+      "Coming soon",
+      "Շուտով"
+    ],
+    "jgLearn": [
+      "Learn",
+      "Սովորել"
+    ],
+    "jgShare": [
+      "Share",
+      "Կիսվել"
+    ],
+    "jgBuild": [
+      "Build together",
+      "Կառուցել միասին"
+    ],
+    "subStatus": [
+      "Status",
+      "Կարգավիճակ"
+    ],
     "trA": [
       "Our principles",
       "Մեր սկզբունքները"

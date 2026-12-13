@@ -351,7 +351,64 @@
   }
   const SECX = { purpose: aboutHTML, focus: symbolHTML, initiatives: dirHTML, impact: impactHTML, people: peopleHTML, transparency: trustHTML, donate: giveHTML, support: joinHTML };
   const OWN_ROWS = { initiatives: 1, donate: 1, support: 1 };      // their paths are already cards above
-  const OWN_TEXT = { purpose: 1, donate: 1, initiatives: 1 };      // their text and presentation are part of the blocks
+  const OWN_TEXT = { purpose: 1, donate: 1, initiatives: 1, transparency: 1 };      // their text and presentation are part of the blocks
+  /* ---------- the 2D main page (all widths): Transparency, Support and Get involved are short, and link to their sub-pages.
+     The 3D reading card keeps the blocks above (ST.secHTML). ---------- */
+  const TR_COL = ['#2f7b80', '#4a6b8a', '#8b2c10', '#b08a45'];
+  function trust2D(s) {
+    const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [];
+    return `<div class="tm">
+      <div class="tm-words rv">${[['#2f7b80', 1], ['#4a6b8a', 2], ['#b08a45', 3]].map(([c, n], i) => `<p class="tm-w" style="--c:${c};--k:${i}"><b>${E(T('tr' + n))}.</b><span>${E(T('tr' + n + 't'))}</span></p>`).join('')}</div>
+      <div class="tm-read rv"><p class="tm-eb">${E(T('tmRead'))} ${E(P(s.label))}</p>
+        <div class="tm-links">${kids.map((k, i) => `<button type="button" class="tm-l" id="row-${s.id}-${k.id}" data-open-path="${s.id}/${k.id}" style="--c:${TR_COL[i % 4]};--k:${i}">
+          <span class="tm-lb"><span class="tm-lt"><i aria-hidden="true"></i><b>${E(P(k.title))}</b></span><span class="tm-ld">${E(P(k.intro))}</span>
+          ${k.id === 'reports' && (k.items || []).length ? `<em class="tm-meta">${(k.items || []).length} ${E(T('tmDocs'))}</em>` : ''}</span>
+          <span class="tm-go" aria-hidden="true">→</span></button>`).join('')}</div></div>
+    </div>`;
+  }
+  const SG_COL = ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'];
+  function give2D(s) {
+    const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [], note = (s.text || []).map(P).filter(Boolean)[0];
+    return `<div class="sg">
+      <div class="sg-ways rv"><p class="sg-eb">${E(T('gvA'))}</p>
+        <div class="sg-g">${kids.map((k, i) => { const later = k.id === 'financial';
+          return `<button type="button" class="sg-w${later ? ' is-later' : ''}" id="row-${s.id}-${k.id}" data-open-path="${s.id}/${k.id}" style="--c:${SG_COL[i % 4]};--k:${i}">
+            <b class="sg-word">${E(T('sgW' + (i + 1)))}.</b><strong>${E(P(k.title))}</strong><span>${E(P(k.intro))}</span><em>${E(later ? T('gvLater') : T('showMoreShort') + ' →')}</em></button>`; }).join('')}</div></div>
+      <div class="sg-unit rv"><div class="sg-ul"><p class="sg-eb">${E(T('gvB'))}</p><p class="sg-line">${E(T('sgLine'))}</p>
+          ${note ? `<p class="sg-note">${icon('shield')}<span>${E(note)}</span></p>` : ''}</div>
+        <div class="sg-ur"><span class="sg-soon">${E(T('sgOnce'))}</span><span class="sg-soon">${E(T('sgMonthly'))}</span><em>${E(T('sgSoon'))}</em></div></div>
+    </div>`;
+  }
+  const JN_GROUPS = [['jgLearn', '#2f7b80', ['students']], ['jgShare', '#b08a45', ['professionals', 'researchers', 'volunteer']], ['jgBuild', '#4a6b8a', ['partner', 'idea', 'contact']]];
+  function join2D(s) {
+    const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [], used = new Set();
+    const cols = JN_GROUPS.map(([key, c, ids], g) => { const rows = ids.map(id => kids.find(k => k.id === id)).filter(Boolean); rows.forEach(k => used.add(k.id)); return [key, c, rows, g]; });
+    const rest = kids.filter(k => !used.has(k.id)); if (rest.length) cols[2][2].push(...rest);
+    const opp = SITE_CONTENT.feeds['opportunities-feed'];
+    return `<div class="jg">
+      <div class="jg-find rv"><p class="jg-eb">${E(T('jnA'))}</p>
+        <div class="jg-cols">${cols.map(([key, c, rows, g]) => `<div class="jg-col" style="--c:${c};--g:${g}"><p class="jg-h">${E(T(key))}</p>
+          ${rows.map((k, i) => `<button type="button" class="jg-r" id="row-${s.id}-${k.id}" data-open-path="${s.id}/${k.id}" style="--k:${i}"><span><b>${E(P(k.title))}</b><span>${E(P(k.intro))}</span></span><i aria-hidden="true">→</i></button>`).join('')}</div>`).join('')}</div></div>
+      <div class="jg-opp rv"><p class="jg-eb">${E(P(opp.title))}</p><p class="jg-ol"><i aria-hidden="true"></i>${E(P(opp.intro))}</p></div>
+      ${formHTML2D()}
+    </div>`;
+  }
+  /* the form with lines instead of boxes; "I am a" is a row of choices. Sending is connected later. */
+  function formHTML2D() {
+    const T = ST.text, E = ST.esc, P = ST.pick, rows = (SITE_CONTENT.contact && SITE_CONTENT.contact.rows) || [];
+    const f = (k, name, type, ac) => `<label class="jf-f"><span>${E(T(k))}</span><input type="${type}" name="${name}"${ac ? ` autocomplete="${ac}"` : ''}></label>`;
+    return `<div class="jf rv"><p class="jg-eb">${E(T('jnB'))}</p>
+      <div class="jf-g"><div class="jf-info">${rows.map(r => `<div class="jf-row"><span>${E(P(r.label))}</span><strong>${r.href ? `<a href="${E(r.href)}">${E(P(r.value))}</a>` : E(P(r.value))}</strong></div>`).join('')}</div>
+        <form class="jf-form" onsubmit="return false">
+          <div class="jf-two">${f('fName', 'name', 'text', 'name')}${f('fEmail', 'email', 'email', 'email')}${f('fOrg', 'organization', 'text', 'organization')}${f('fArea', 'area', 'text', '')}</div>
+          <fieldset class="jf-who"><legend>${E(T('fCategory'))}</legend>${(SITE_CONTENT.formCategories || []).map((c, i) => `<label><input type="radio" name="category" value="${E(P(c))}"${i ? '' : ' checked'}><span>${E(P(c))}</span></label>`).join('')}</fieldset>
+          <label class="jf-f"><span>${E(T('fMessage'))}</span><textarea name="message" rows="3"></textarea></label>
+          <div class="jf-end"><label class="jf-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label><button type="submit" class="jf-send" disabled>${E(T('fSend'))}</button></div>
+          <p class="jf-note">${E(T('formUnavailable'))}</p>
+        </form></div></div>`;
+  }
+  const SECX2 = Object.assign({}, SECX, { transparency: trust2D, donate: give2D, support: join2D });
+  const NEW2D = { transparency: 1, donate: 1, support: 1 };
   /* the same blocks for the 3D view's reading card (js/mode-signal.js); Our Symbol shows its pillars there,
      because the mountain itself stands beside the road */
   ST.secHTML = s => {
@@ -539,6 +596,7 @@
     foot.hidden = n < 2; if (n > 1) foot.querySelector('.dr-count').textContent = `${ST.pad(top.idx + 1)} / ${ST.pad(n)}`;
   }
   function drawerOpen(entry) {
+    if (document.documentElement.dataset.mode !== '3d') { subOpen(entry, 'push'); return; }
     const el = drawerEnsure();
     drawer.stack = [entry]; drawerRender();
     el.setAttribute('aria-hidden', 'false'); el.classList.add('is-open');
@@ -559,6 +617,165 @@
     const row = first && first.kind === 'path' && document.getElementById(`row-${first.path[0]}-${first.path[1]}`); if (row) row.focus({ preventScroll: true });
   }
   R.closeDrawer = () => drawerClose(true);
+
+  /* ---------- sub-pages (2D): a path or a card opens as its own page in place of the main page. The main page stays
+     where it was underneath, so Back (the button, or the browser's) returns exactly there. The 3D view keeps the side panel. ---------- */
+  const SUB_COL = {
+    initiatives: ['#b08a45', '#2f7b80', '#17262c', '#8b2c10', '#4a6b8a'],
+    impact: ['#2f7b80', '#4a6b8a', '#b08a45'],
+    people: ['#2f7b80', '#8b2c10', '#b08a45', '#4a6b8a', '#17262c', '#4f7a4a'],
+    transparency: ['#2f7b80', '#4a6b8a', '#8b2c10', '#b08a45'],
+    donate: ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'],
+    support: ['#2f7b80', '#b08a45', '#b08a45', '#4a6b8a', '#b08a45', '#4a6b8a', '#4a6b8a']   /* learn · share · build together */
+  };
+  const SUB_EV = { lecture: '#b08a45', meeting: '#397b80', workshop: '#2f7d5a', hackathon: '#b4542a', conference: '#4a6b8a' };
+  const subInk = c => /^#(b08a45|eac883)$/i.test(c) ? '#14262c' : '#f4f2ea';
+  const sub = { el: null, stack: [], pushed: false };
+  const subIsOpen = () => !!(sub.el && sub.el.classList.contains('is-open'));
+  const subSoon = k => /^Nothing has been published/.test(((k && k.intro) || [''])[0]);
+  function subSecOf(entry) {
+    if (entry.kind === 'path') return entry.path[0];
+    if (entry.kind === 'card') return entry.key.split('/')[0];
+    return 'events';
+  }
+  function subColor(entry) {
+    if (entry.kind === 'path') { const s = sections.find(x => x.id === entry.path[0]), i = (s.children || []).findIndex(x => x.id === entry.path[1]); return (SUB_COL[s.id] || [])[i] || '#17262c'; }
+    if (entry.kind === 'example') { const x = (SITE_CONTENT.eventExamples || [])[entry.idx]; return (x && SUB_EV[x.type]) || '#4a6b8a'; }
+    if (entry.kind === 'event') { const e = ST.events()[entry.when === 'up' ? 'upcoming' : 'past'][entry.idx]; return (e && SUB_EV[e.type]) || '#4a6b8a'; }
+    if (entry.kind === 'news') return '#4a6b8a';
+    return entry.key.split('/')[0] === 'focus' ? '#2f7b80' : '#17262c';
+  }
+  /* facts under "At a glance": "Label: value" lines get a small label; status lines are badges in the top band */
+  function subFacts(items) {
+    const E = ST.esc, P = ST.pick;
+    return (items || []).filter(it => !statusOf(it)).map(it => { const t = P(it), i = t.search(/[:։]/);
+      return i > 0 && i < 40 ? `<div class="sub-fact"><span>${E(t.slice(0, i))}</span><b>${E(t.slice(i + 1).trim())}</b></div>` : `<div class="sub-fact"><b>${E(t)}</b></div>`; }).join('');
+  }
+  /* Public documents: a register of what will be published, then the reports archive */
+  function subRegister(child) {
+    const T = ST.text, E = ST.esc, P = ST.pick, bank = ST.bank && ST.bank('reports'), n = bank ? ST.memoryItems('reports').length : 0;
+    return `<div class="sub-reg"><div class="sub-reg-h"><span>${E(T('subDoc'))}</span><span>${E(T('subPublished'))}</span><span>${E(T('subStatus'))}</span></div>
+      ${(child.items || []).map(d => `<div class="sub-reg-r"><span>${E(P(d))}</span><span class="sub-reg-d">— — ——</span><span class="sub-reg-s"><i></i>${E(T('trPending'))}</span></div>`).join('')}
+      ${bank ? `<div class="sub-reg-r is-arch"><span><b>${E(P(bank.title))}</b><small>${E(P(bank.intro))}</small></span><span class="sub-reg-d">${n} ${E(T('stored'))}</span><button type="button" class="sub-reg-open" data-open-memory="reports">${E(P(bank.open))} →</button></div>` : ''}</div>`;
+  }
+  function subHTML(entry) {
+    const T = ST.text, E = ST.esc, P = ST.pick;
+    const sid = subSecOf(entry), s = sections.find(x => x.id === sid) || sections[0], label = P(s.label), col = subColor(entry);
+    const top = `<div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(label)}</button>
+      <nav class="sub-crumb"><button type="button" data-sub-back>${E(label)}</button><i aria-hidden="true">/</i><span aria-current="page">__T__</span></nav></div>`;
+    const hero = (title, lead, side, kicker) => `<header class="sub-hero" style="--sc:${col};--si:${subInk(col)}"><div class="sub-w">${top.replace('__T__', E(title))}
+      <div class="sub-hgrid"><div class="sub-hl"><p class="sub-eb">${E(kicker || label)}</p><h1 class="sub-title">${E(title)}</h1>${lead ? `<p class="sub-lead">${E(lead)}</p>` : ''}</div>${side ? `<div class="sub-hs">${side}</div>` : ''}</div></div></header>`;
+    let head, body = '', foot = '';
+    if (entry.kind === 'path') {
+      const kids = s.children || [], i = kids.findIndex(x => x.id === entry.path[1]), c = kids[i];
+      const side = `${statusBadges(c.items)}${subSoon(c) ? `<span class="xs-badge is-plan">${E(T('soonBadge'))}</span>` : ''}${c.deck ? `<button type="button" class="sub-deck" data-deck="${E(c.deck)}"><span class="sub-play" aria-hidden="true"></span>${E(T('deckWatch'))}</button>` : ''}`;
+      head = hero(P(c.title), subSoon(c) ? '' : P(c.intro), side);
+      const facts = c.id === 'reports' && sid === 'transparency' ? '' : subFacts(c.items);
+      const text = (c.text || []).map(t => `<p>${E(P(t))}</p>`).join('') || (subSoon(c) ? `<p>${E(P(c.intro))}</p>` : '');
+      const links = linksHTML(c.links, 'sub-links');
+      body = `${text || links || facts ? `<div class="sub-main${facts ? '' : ' is-one'}"><div class="sub-text">${text}${links}</div>
+        ${facts ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${facts}</aside>` : ''}</div>` : ''}
+        ${c.id === 'reports' && sid === 'transparency' ? subRegister(c) : ''}
+        ${ST.pathEventsHTML(c)}
+        ${(c.showcase || []).length ? `<div class="dr-list-wrap">${showcaseHTML(c.showcase, entry.path.join('/')).replace('class="pc-show', 'class="pc-show dr-list')}</div>` : ''}`;
+      const others = kids.map((k, j) => [k, j]).filter(([k]) => k.id !== c.id);
+      foot = `${others.length ? `<div class="sub-more"><p class="sub-k">${E(T('subMoreIn'))} ${E(label)}</p><div class="sub-more-g">${others.map(([k, j]) => `<button type="button" class="sub-mc" data-sub-path="${sid}/${k.id}" style="--mc:${(SUB_COL[sid] || [])[j] || '#17262c'}"><b>${E(P(k.title))}</b><span>${E(subSoon(k) ? T('soonBadge') : P(k.intro))}</span><em>${E(T('subOpen'))} →</em></button>`).join('')}</div></div>` : ''}
+        <div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(label)}</b></button>${kids[i + 1] ? `<button type="button" class="is-next" data-sub-path="${sid}/${kids[i + 1].id}"><small>${E(T('subNext'))}</small><b>${E(P(kids[i + 1].title))} →</b></button>` : ''}</div>`;
+    } else {
+      const list = cardList(entry), item = list[entry.idx];
+      if (!item) return '';
+      const mv = (item.id === 'mission' || item.id === 'vision') && (s.showcase || []).includes(item);
+      head = hero(P(item.title), mv ? '' : P(item.intro), '', item.kicker ? P(item.kicker) : label);
+      const pics = (item.gallery || (item.media ? [item.media] : [])).filter((id, k, a) => SITE_CONTENT.media[id] && a.indexOf(id) === k);
+      body = mv ? `<div class="about-x dr-mv">${mvHTML(s, item, item.id).replace(/ rv"/g, ' rv is-in"').replace(/ id="show-[^"]*"/, '')}</div>`
+        : `<div class="sub-main${(item.items || []).length ? '' : ' is-one'}"><div class="sub-text">${(item.details || []).map(t => `<p>${E(P(t))}</p>`).join('')}${linksHTML(item.links, 'sub-links')}</div>
+          ${(item.items || []).length ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${subFacts(item.items)}</aside>` : ''}</div>
+          ${pics.length ? `<div class="dr-strip sub-strip">${pics.map(id => { const m = SITE_CONTENT.media[id]; return `<figure><button type="button" data-media="${E(id)}" data-media-title="${E(P(m.title))}" aria-label="${E(T('viewImage'))}"><img src="${E(m.src)}" alt="${E(P(m.alt))}" loading="lazy"><span class="dr-zoom" aria-hidden="true">⤢</span></button><figcaption><strong>${E(P(m.title))}</strong>${m.caption ? `<span>${E(P(m.caption))}</span>` : ''}</figcaption></figure>`; }).join('')}</div>` : ''}`;
+      const n = list.length, prev = n > 1 ? list[(entry.idx - 1 + n) % n] : null, next = n > 1 ? list[(entry.idx + 1) % n] : null;
+      foot = `<div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(label)}</b></button>
+        ${next ? `<span class="sub-pn">${prev !== next ? `<button type="button" data-sub-step="-1"><small>${E(T('subPrev'))}</small><b>← ${E(P(prev.short || prev.title))}</b></button>` : ''}<button type="button" class="is-next" data-sub-step="1"><small>${E(T('subNext'))}</small><b>${E(P(next.short || next.title))} →</b></button></span>` : ''}</div>`;
+    }
+    return `${head}<div class="sub-body"><div class="sub-w">${body}${foot}</div></div>`;
+  }
+  function subEnsure() {
+    if (sub.el) return sub.el;
+    const el = document.createElement('div');
+    el.className = 'sub'; el.id = 'read-sub'; el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1;
+    el.innerHTML = '<article class="sub-page"></article>';
+    $('.read').append(el);
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-sub-back]')) { subBack(); return; }
+      const p = e.target.closest('[data-sub-path]'); if (p) { subOpen({ kind: 'path', path: p.dataset.subPath.split('/') }, 'replace'); return; }
+      const st = e.target.closest('[data-sub-step]');
+      if (st) { const top = sub.stack[sub.stack.length - 1], n = cardList(top).length; subOpen({ ...top, idx: (top.idx + +st.dataset.subStep + n) % n }, 'replace'); return; }
+      const sc = e.target.closest('.pc-show-card');
+      if (sc && !e.target.closest('.psc-links a')) { subOpen({ kind: 'card', key: sc.closest('.pc-show').dataset.showKey, idx: +sc.dataset.show }, 'push'); return; }
+      const m = e.target.closest('[data-media]'); if (m) { ST.openMedia(m.dataset.media, m.dataset.mediaTitle); return; }
+    });
+    el.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); subBack(); } });
+    sub.el = el; return el;
+  }
+  function subRender() {
+    const el = subEnsure(), top = sub.stack[sub.stack.length - 1]; if (!top) return;
+    const page = el.querySelector('.sub-page');
+    page.innerHTML = subHTML(top);
+    page.style.setProperty('--sc', subColor(top));
+    el.scrollTop = 0;
+    el.classList.remove('is-in'); void el.offsetWidth; requestAnimationFrame(() => el.classList.add('is-in'));
+    /* the chip map (when it is on) zooms into the section and lights this page's cell */
+    const key = top.kind === 'path' ? top.path.join('/') : '';
+    map.frame.querySelectorAll('.cm-cells button').forEach(b => b.classList.toggle('is-sub', b.dataset.path === key));
+    const si = sections.findIndex(x => x.id === subSecOf(top));
+    if (si > 0) { map.setActive(si); map.setScroll(si); }
+    placeDock();
+  }
+  /* how: 'push' (a new page in the browser's history), 'replace' (next / previous / another page of the section), 'load' (from the address) */
+  function subOpen(entry, how) {
+    const el = subEnsure(), was = subIsOpen();
+    if (how === 'push' && was) sub.stack.push(entry); else sub.stack = [entry];
+    const hash = '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
+    if (how === 'push') { history.pushState({ stSub: sub.stack.map(x => ({ ...x })) }, '', hash); sub.pushed = true; }
+    else history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', hash);
+    if (entry.kind === 'path') openPath = [...entry.path];
+    subRender();
+    if (!was) {
+      el.setAttribute('aria-hidden', 'false'); el.classList.add('is-open');
+      document.documentElement.classList.add('sub-open');
+      setTimeout(() => el.focus({ preventScroll: true }), 60);
+      ST.sound && ST.sound.blip && ST.sound.blip('read');
+    }
+  }
+  function subClose(keepHash) {
+    if (!subIsOpen()) return;
+    const first = sub.stack[0];
+    sub.el.classList.remove('is-open', 'is-in'); sub.el.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('sub-open');
+    sub.stack = []; sub.pushed = false; openPath = null;
+    map.frame.querySelectorAll('.cm-cells button.is-sub').forEach(b => b.classList.remove('is-sub'));
+    if (!keepHash && first) history.replaceState(null, '', '#' + subSecOf(first));
+    map.setScroll(mapP()); placeDock(); readScroll();
+    const row = first && first.kind === 'path' && (document.getElementById(`row-${first.path[0]}-${first.path[1]}`) || main.querySelector(`[data-open-path="${first.path.join('/')}"]`));
+    if (row) row.focus({ preventScroll: true });
+  }
+  /* Back: through the browser's history when the page was opened from the main page, otherwise straight back */
+  function subBack() {
+    if (sub.pushed && history.state && history.state.stSub) history.back();
+    else subClose();
+  }
+  /* the browser's Back / Forward: a sub-page's own history entry restores it; leaving it closes the sub-page and the
+     main page is where it was (the hash change that follows is then not a jump) */
+  addEventListener('popstate', e => {
+    if (!on || document.documentElement.dataset.mode === '3d') return;
+    const st = e.state && e.state.stSub;
+    if (st && st.length) {
+      sub.stack = st.map(x => ({ ...x })); sub.skipHash = performance.now();
+      if (!subIsOpen()) { subEnsure().classList.add('is-open'); sub.el.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('sub-open'); }
+      subRender(); return;
+    }
+    if (subIsOpen()) { const sec = subSecOf(sub.stack[0]); subClose(true); sub.closedSec = sec; sub.closedAt = performance.now(); }
+  });
+  const subQuietHash = p => performance.now() - (sub.skipHash || 0) < 200 || (p.length === 1 && p[0] === sub.closedSec && performance.now() - (sub.closedAt || 0) < 200);
+  ST.subOpen = (e, how) => subOpen(e, how || 'push');
   /* Support = the chip's power unit. Payment links are placeholders until the foundation chooses a provider. */
   let giveMode = 'pulse';
   function givePanel() {
@@ -721,7 +938,7 @@
           ${OWN_TEXT[s.id] ? '' : ST.deckHTML(s)}
           ${linksHTML(s.links, 'hero-actions')}
           ${s.id === 'support' ? `<p class="sec-text">${ST.esc(ST.pick(SITE_CONTENT.brand.legalName))}</p>` : ''}
-          ${SECX[s.id] ? SECX[s.id](s) : showcaseHTML(s.showcase, s.id)}
+          ${SECX2[s.id] ? SECX2[s.id](s) : showcaseHTML(s.showcase, s.id)}
           ${i === 0 ? `<ul class="hero-tags">${items}</ul>
              <div class="hero-actions">
                <span class="hero-cue"><span class="scroll-mouse" aria-hidden="true"><i></i></span>${ST.esc(ST.text('scrollBegin'))}</span>
@@ -729,10 +946,10 @@
         </div>${chooseBlock()}<div>` : `
           ${SECX[s.id] ? '' : `<ul class="sec-items">${items}</ul>`}
           ${s.id === 'events' ? eventsPanel() : ''}
-          ${s.id !== 'events' && s.id !== 'impact' && ST.bankFor(s.id) ? memoryPanel(ST.bankFor(s.id)) : ''}
-          ${s.id === CHIP_LAYOUT.power ? givePanel() : ''}
-          ${s.id === 'support' ? contactPanel() : ''}
-          ${kids.length && !OWN_ROWS[s.id] && s.id !== 'impact' ? pathRows(s, kids) : ''}
+          ${s.id !== 'events' && s.id !== 'impact' && !NEW2D[s.id] && ST.bankFor(s.id) ? memoryPanel(ST.bankFor(s.id)) : ''}
+          ${s.id === CHIP_LAYOUT.power && !NEW2D[s.id] ? givePanel() : ''}
+          ${s.id === 'support' && !NEW2D[s.id] ? contactPanel() : ''}
+          ${kids.length && !OWN_ROWS[s.id] && !NEW2D[s.id] && s.id !== 'impact' ? pathRows(s, kids) : ''}
           ${s.id === 'people' ? padStrip() : ''}`}
         </div>
       </section>`;
@@ -755,6 +972,7 @@
     ST.eco.render(outro);
     cache = new WeakMap();
     if (drawer.el && drawer.el.classList.contains('is-open')) drawerRender();
+    if (subIsOpen()) subRender();
   }
 
   /* ---------- path cards ---------- */
@@ -911,7 +1129,8 @@
     if (state === 'left') {
       const ot = outro.getBoundingClientRect().top, h = .02, at = n => (endStage >= n ? h : 0);
       const s1 = ot < header + 16 + (endStage >= 1 ? 8 : 0);   /* the same switching line as the opening */
-      const want = !s1 ? 0 : ecoQ > .62 - at(4) ? 4 : ecoQ > .36 - at(3) ? 3 : ecoQ > .12 - at(2) ? 2 : 1;
+      /* straight from Get involved into the package (no partners' steps in 2D), then the ecosystem */
+      const want = !s1 ? 0 : ecoQ > .45 - at(4) ? 4 : 3;
       if (want !== endStage) {
         const now = performance.now(), reduced = ST.state.reduced || snap, place = n => (n === 0 ? 0 : n <= 2 ? 1 : 2);
         /* into the package: first back to the front and the top view (about half a second), then it shrinks */
@@ -953,7 +1172,7 @@
     dock.classList.toggle('is-badge', phone && mini === 'badge');
     dock.classList.toggle('is-strip', phone && mini === 'strip');
     document.documentElement.classList.toggle('map-strip', phone && mini === 'strip');
-    if (endStage === 0) { map.setOutro(0); map.setPacking(phone); map.setFocus(phone); }   /* phones: zoomed to the current block, top view */
+    if (endStage === 0) { map.setOutro(0); map.setPacking(phone); map.setFocus(phone || (subIsOpen() && mapOn && !narrow.matches)); }   /* phones: zoomed to the current block, top view */
     if (phone) {
       const sec = sections[Math.max(0, index)], k = `${ST.pad(Math.max(0, index))} · ${ST.pick(sec.label)}`;
       if (dock.dataset.label !== k) {
@@ -1033,17 +1252,17 @@
       return;
     }
     const r = ST.resolve(path); if (!r) return;
-    if (path.length === 1) drawerClose(true);
+    if (path.length === 1) { drawerClose(true); subClose(true); }
     const behavior = instant || ST.state.reduced ? 'instant' : 'smooth';
     if (path.length > 1) {
-      /* a path opens in the side panel; the page goes to the top of its section, so the map stays on that section */
-      const row = document.getElementById(`row-${path[0]}-${path[1]}`);
-      if (row) {
+      /* a path opens as its sub-page; the main page goes to the top of its section underneath (Back returns there) */
+      const sec = sections.find(x => x.id === path[0]), kid = sec && (sec.children || []).find(x => x.id === path[1]);
+      if (kid) {
         measure();
         const header = $('.header').offsetHeight;
         scrollTo({ top: Math.max(0, tops[r.index] - header - 8), behavior: 'instant' });
         readScroll();
-        drawerOpen({ kind: 'path', path: [path[0], path[1]] });
+        subOpen({ kind: 'path', path: [path[0], path[1]] }, 'load');
         return;
       }
     }
@@ -1102,7 +1321,7 @@
     enabled: () => on && !map.expanded && !!outro && !!outro.firstElementChild,
     positions: () => {
       const header = $('.header').offsetHeight, top = outro.getBoundingClientRect().top + scrollY - header, span = outro.offsetHeight - outro.firstElementChild.offsetHeight;
-      return [.02, .24, .49, .8].map(q => Math.round(top + q * span));
+      return [.05, .75].map(q => Math.round(top + q * span));
     },
     ms: () => MS().ending,
     holdEnd: true   /* the ecosystem is the last screen: scrolling on does not push it up under the header */
@@ -1190,10 +1409,10 @@
       const gb = e.target.closest('[data-give]');
       if (gb) { giveMode = gb.dataset.give; const panel = gb.closest('.give-panel'); panel.dataset.modeGive = giveMode; panel.querySelectorAll('[data-give]').forEach(b => b.setAttribute('aria-pressed', String(b === gb))); }
     });
-    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const p = ST.readHash(); scrollToPath(p); } });
+    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
   };
   /* where each step of the ending sits in its pinned scroll (used when switching views inside the ending) */
-  const END_AT = [0, .04, .22, .47, .82];
+  const END_AT = [0, .05, .05, .05, .75];
   function scrollToEnd(stage) {
     const r = outro.getBoundingClientRect(), header = $('.header').offsetHeight;
     const stageH = outro.firstElementChild ? outro.firstElementChild.offsetHeight : innerHeight;
@@ -1222,9 +1441,10 @@
     if (map.expanded) { map.expanded = false; map.frame.classList.remove('is-expanded'); document.documentElement.classList.remove('map-expanded'); map.resize(); }
     return map.dive(Math.max(0, index));
   };
-  R.leave = function () { drawerClose(true); on = false; cancelAnimationFrame(raf); raf = 0; };
+  R.leave = function () { drawerClose(true); subClose(true); on = false; cancelAnimationFrame(raf); raf = 0; };
   R.currentPath = function () {
     if (openPath && drawer.el && drawer.el.classList.contains('is-open')) return [...openPath];
+    if (openPath && subIsOpen()) return [...openPath];
     return [sections[Math.max(0, index)].id];
   };
   R.go = function (path) {
