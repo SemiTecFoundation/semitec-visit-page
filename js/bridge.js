@@ -26,15 +26,15 @@
         people walk in to work
     11  beyond the capital: the scene makes room for the map of Armenia; every region is connected with Yerevan
         (Gyumri, Vanadzor, Goris named), with labs, schools and companies and their people
-     then (the "opening" of the old film) the map condenses into the chip's die, exactly where the chip map lies
-     (DIE), and the page's chip map takes over.
+     then the map condenses into the chip's die; a package closes over it (SemiTec on its lid); the lid comes off
+     again, and the die lies exactly where the chip map lies (DIE): the page's chip map takes over.
    No names: the people stand for students, researchers, lecturers and engineers, not for anyone in particular.
    ========================================================================== */
 (function () {
   const ST = window.ST;
-  const N = 12, OPEN = 1.6, TAIL = 1.4, END = N - 1 + OPEN, LAST = END + TAIL;
+  const N = 12, OPEN = 2.6, TAIL = 1.4, END = N - 1 + OPEN, LAST = END + TAIL;
   const SECS = [4.6, 4.8, 10, 6, 6, 6, 5, 5, 6, 6, 6.5];    // seconds of play of steps 1 … 11 (the labs take longer: four parts)
-  const OPEN_S = 2.8, TAIL_S = 1.7, INTRO_S = 2.6, PART_S = 3.6;
+  const OPEN_S = 5.2, TAIL_S = 1.7, INTRO_S = 2.6, PART_S = 3.6;
   const CALM = 1.3;                                         // seconds at the start of a step (the text and the drawing change places) that are never hurried
   const FW = 1152, FH = 648;                                // the drawing's own frame (like the old film)
   const DIE = { l: .3387494683265686, t: .2820562720298767, w: .3225010633468628, h: .4356968104839325 };   // where the chip map lies at the end
@@ -827,7 +827,7 @@
             into the die, where the chip map lies ---- */
     const MA = seg(P, 10.25, 10.6);
     if (MA > 0) {
-      const g = K;   // 0 … 1 into the die
+      const g = seg(K, 0, .42);   // 0 … 1 into the die
       c.beginPath();
       OUTLINE.forEach((p, i) => { const q = g > 0 ? [lerp(p[0], RECT[i][0], g), lerp(p[1], RECT[i][1], g)] : p; i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); });
       c.closePath();
@@ -869,6 +869,41 @@
         const a = seg(g, .55, 1) * .5; c.strokeStyle = rgba(col.ink, .18 * a); c.lineWidth = .8;
         for (let x = 1; x < 12; x++) { const X2 = die.l + die.w * x / 12; line(X2, die.t, X2, die.t + die.h); }
         for (let y = 1; y < 9; y++) { const Y = die.t + die.h * y / 9; line(die.l, Y, die.l + die.w, Y); }
+      }
+    }
+
+    /* ---- the chip: a package closes over the die (SemiTec on its lid), then the lid comes off again and the die
+            is left, exactly where the chip map takes over ---- */
+    const pk = seg(K, .44, .6), lid = seg(K, .54, .68), off = seg(K, .74, .92);
+    if (pk > 0 && off < 1) {
+      const body = col.dark ? '34,58,64' : '24,44,51', A = 1 - off;
+      const m = 40 * sm(pk), R = { l: die.l - m, t: die.t - m, w: die.w + 2 * m, h: die.h + 2 * m };
+      /* the leads, on every side */
+      c.strokeStyle = rgba(col.gold, .9 * pk * A); c.lineWidth = 3;
+      const n = 12, len = 12 * pk;
+      for (let i = 0; i < n; i++) {
+        const fx = R.l + R.w * (i + .5) / n, fy = R.t + R.h * (i + .5) / n;
+        line(fx, R.t, fx, R.t - len); line(fx, R.t + R.h, fx, R.t + R.h + len);
+        line(R.l, fy, R.l - len, fy); line(R.l + R.w, fy, R.l + R.w + len, fy);
+      }
+      glow(R.l + R.w / 2, R.t + R.h / 2, R.w * .8, col.gold, .12 * pk * A);
+      c.fillStyle = rgba(body, pk * A); rr(R.l, R.t, R.w, R.h, 10); c.fill();
+      c.strokeStyle = rgba(col.gold, .55 * pk * A); c.lineWidth = 1.4; c.stroke();
+      /* the lid with the name; it lifts and goes */
+      if (lid > 0) {
+        const lA = lid * A, dy = -70 * sm(off), inset = 14;
+        c.save(); c.translate(0, dy);
+        c.fillStyle = rgba(body, lA); c.strokeStyle = rgba(col.gold, .8 * lA); c.lineWidth = 1.6;
+        rr(R.l + inset, R.t + inset, R.w - 2 * inset, R.h - 2 * inset, 8); c.fill(); c.stroke();
+        const cx = R.l + R.w / 2, cy = R.t + R.h / 2;
+        /* the mark: two mountains (gold and copper over the dark one) */
+        c.fillStyle = rgba(col.gold, lA); c.beginPath(); c.moveTo(cx - 34, cy - 22); c.lineTo(cx - 12, cy - 56); c.lineTo(cx + 10, cy - 22); c.closePath(); c.fill();
+        c.fillStyle = rgba('201,124,74', lA); c.beginPath(); c.moveTo(cx - 14, cy - 22); c.lineTo(cx + 8, cy - 50); c.lineTo(cx + 34, cy - 22); c.closePath(); c.fill();
+        c.font = '600 34px "DM Sans", Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+        c.fillStyle = rgba('244,242,234', lA); c.fillText('SemiTec', cx, cy + 20);
+        label('FOUNDATION', cx, cy + 42, lA * .85, 'center', col.gold, 10);
+        c.fillStyle = rgba(col.gold, lA); c.beginPath(); c.arc(R.l + inset + 16, R.t + R.h - inset - 16, 5, 0, TAU); c.fill();   // pin 1
+        c.restore();
       }
     }
   }
