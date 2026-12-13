@@ -917,10 +917,7 @@
   /* each step's text comes in when its work begins */
   const textP = s => s - .72;
 
-  /* attach(holder, opts): the opening's player. With opts.fit (the desktop picture panel, js/mode-read.js) the drawing
-     fills the holder and opts.cam(P) frames it: { x, y, s } in the drawing's own coordinates (s 1 = the whole frame). */
-  function attach(holder, opts) {
-    opts = opts || {};
+  function attach(holder) {
     const cv = document.createElement('canvas'); cv.className = 'film-canvas bridge-canvas'; holder.append(cv);
     const c = cv.getContext('2d');
     /* intro: the first animation (0 … 1), played once the opening is in place; idir: its direction while it plays.
@@ -976,19 +973,7 @@
       if (st.P > .02) st.intro = 1;
       st.sideNow += (st.side - st.sideNow) * .1;
       const r = holder.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-      const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
-      if (opts.fit) {
-        /* the picture panel: the whole holder, framed by its own camera */
-        const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
-        if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; Object.assign(cv.style, { left: '0px', top: '0px', width: W + 'px', height: H + 'px' }); }
-        const P = Math.max(.002, st.P), cam = opts.cam(P), k = Math.min(W / FW, H / FH) * cam.s;
-        c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-        c.save(); c.translate(W / 2, H / 2); c.scale(k, k); c.translate(-cam.x, -cam.y);
-        scene(c, P, reduce ? 0 : now / 1000, ctx()); c.restore();
-        if (st.dir || (!reduce && st.seen && P < END - .05)) st.raf = requestAnimationFrame(draw);
-        return;
-      }
-      const p = place(W, H);
+      const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)), p = place(W, H);
       const w = FW * p.s, h = FH * p.s, cw = Math.max(1, Math.round(w * dpr)), ch = Math.max(1, Math.round(h * dpr));
       if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
       Object.assign(cv.style, { left: p.x.toFixed(2) + 'px', top: p.y.toFixed(2) + 'px', width: w.toFixed(2) + 'px', height: h.toFixed(2) + 'px' });

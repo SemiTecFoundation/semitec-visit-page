@@ -18,14 +18,6 @@ News, events, partners and archive records have no static sample entries. Progra
 
 Validation: `node validate.cjs` and JavaScript syntax checks pass. Browser layout verification remains pending because no connected browser was available.
 
-## 2D view on desktop: pictures beside the text (December 2026, branch design/desktop-pictures)
-
-- **Two layouts on desktop**, the visitor chooses (saved in the browser, `st-2d-layout`): **pictures** (the default) or the **chip map**. The switch is a small button at the bottom left of the left column ("Chip map" on the picture, "Pictures" on the map). Phones keep the strip and the badge; the 3D view is unchanged.
-- **The picture panel** (`.pic-dock`, js/mode-read.js) shows the opening's own drawing (`ST.film.attach(holder, { fit, cam })` in js/bridge.js), framed on what the section is about. When the section changes, the end of that step of the opening plays (people take their places); the caption is the opening's words for it (kicker and title of `story.film`).
-  - About → the whole path (a continuous cycle) · Our Symbol → student, researcher, engineer · Directions → the advanced labs (pointing at a direction shows its own level: Academy, labs, event series, conferences and hackathons, projects and papers) · News & Events → the event series · Impact → every region connected · Community → the open table · Transparency → projects and papers · Support → giving back · Get involved → startups and global companies.
-  - The pictures and their framing are in `PIC` and `PIC_PATH` in js/mode-read.js.
-- The opening and the ending are unchanged: the chip map still comes out of the package, and at the switching point it fades as it moves aside while the picture comes in; at the ending the chip map comes back for the topology, the partners and the package.
-
 ## 2D view: Our Symbol from the real Aragats; About (December 2026)
 
 - **Our Symbol** (`js/aragats-real.js`, `window.AragatsReal`) draws the real mountain, about 12 s: the satellite picture seen from above, the camera tilts and the picture rises into the real relief, the four summits one by one (West → Education, North → Science, East → Industry, South → Community, with their real heights), the camera comes down close to the summits, the outline of the mark appears standing on them, then slowly grows into the mark with its colours while the camera backs away and the mountain fades behind it; at the end snow settles on its four peaks (in the animation only; the logo files are unchanged).

@@ -694,7 +694,7 @@
     target = ST.clamp(p, 0, LAST);
     if (ST.state.reduced) smooth = target;
     const i = Math.min(LAST, Math.floor(target + 1e-4));
-    if (i !== index) { index = i; ST.report(i, [sections[i].id]); map.setActive(i); picShow(); $$('.sec').forEach(s => s.classList.toggle('is-active', +s.dataset.index === i)); }
+    if (i !== index) { index = i; ST.report(i, [sections[i].id]); map.setActive(i); $$('.sec').forEach(s => s.classList.toggle('is-active', +s.dataset.index === i)); }
     ST.progress(target / LAST);
     wake();
   }
@@ -756,87 +756,6 @@
   /* the ending's dock rect: the map lands so that its die is exactly where the package will be */
   function endRect(fallback) { return ST.eco.packMapRect() || fallback; }
   const lerpRect = (a, b, e) => ({ l: ST.lerp(a.l, b.l, e), t: ST.lerp(a.t, b.t, e), w: ST.lerp(a.w, b.w, e), h: ST.lerp(a.h, b.h, e) });
-  /* ---------- desktop: pictures beside the text, instead of the chip map (the visitor chooses; saved) ----------
-     The left column shows the opening's own drawing (js/bridge.js), framed on what the section is about: the camera
-     travels to it when the section changes (the end of that step plays). Under it a caption (the opening's words for that step), and a
-     button to switch to the chip map; on the chip map, a button to come back. Phones keep their strip and badge. */
-  const PIC = {
-    purpose: { r: 8, cam: { x: 590, y: 380, s: 1.02 } },        // About: the whole path, students climb and engineers come back
-    focus: { r: 0, cam: { x: 576, y: 318, s: 2.4 } },           // Our Symbol: a student, a researcher and an engineer
-    initiatives: { r: 3, cam: { x: 370, y: 500, s: 2.4 } },     // Directions: the advanced labs
-    events: { r: 4, cam: { x: 660, y: 360, s: 2.3 } },          // News & Events: the event series
-    impact: { r: 11, cam: { x: 576, y: 324, s: 1.5 } },         // Impact: every region connected
-    people: { r: 1, cam: { x: 262, y: 186, s: 1.75 } },         // Community: the open table
-    transparency: { r: 6, cam: { x: 1010, y: 250, s: 2.0 } },   // Transparency: projects become published papers
-    donate: { r: 7, cam: { x: 330, y: 280, s: 1.5 } },          // Support: engineers come back to the table and the Academy
-    support: { r: 10, cam: { x: 1330, y: 240, s: 1.45 } }       // Get involved: startups and the world's companies
-  };
-  const PIC_PATH = {                                            // Directions: each direction its own level
-    'initiatives/academy': { r: 2, cam: { x: 150, y: 520, s: 2.4 } },
-    'initiatives/labs': PIC.initiatives,
-    'initiatives/meetings': PIC.events,
-    'initiatives/hackathons': { r: 5, cam: { x: 840, y: 300, s: 2.0 } },
-    'initiatives/projects': { r: 6, cam: { x: 1060, y: 230, s: 2.3 } }
-  };
-  let layout = 'pictures';
-  try { if (localStorage.getItem('st-2d-layout') === 'chip') layout = 'chip'; } catch (e) {}
-  const pictures = () => layout === 'pictures' && !narrow.matches;
-  const pic = { el: null, film: null, key: '', cam: PIC.purpose.cam, swapT: 0 };
-  function picEnsure() {
-    if (pic.el) return pic.el;
-    const el = document.createElement('aside'); el.className = 'pic-dock is-hidden';
-    el.innerHTML = `<div class="pic-frame"><button type="button" class="pic-switch"><span class="pic-chip-ic" aria-hidden="true"></span><span class="pic-switch-t"></span></button></div>
-      <div class="pic-cap"><span class="pic-k"></span><b class="pic-t"></b></div>`;
-    $('.read').append(el);
-    pic.el = el;
-    pic.film = ST.film.attach(el.querySelector('.pic-frame'), { fit: true, cam: () => pic.cam });
-    el.addEventListener('click', e => {
-      if (e.target.closest('.pic-switch')) setLayout('chip');
-    });
-    const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'map-switch';
-    mb.innerHTML = `<span class="pic-pic-ic" aria-hidden="true"></span><span class="pic-switch-t"></span>`;
-    mb.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setLayout('pictures'); });
-    $('.map-dock').append(mb);
-    picText();
-    return el;
-  }
-  function picText() {
-    if (!pic.el) return;
-    pic.el.querySelector('.pic-switch .pic-switch-t').textContent = ST.text('layoutChip');
-    pic.el.querySelector('.pic-switch').title = ST.text('layoutChipNote');
-    const mb = $('.map-switch'); mb.querySelector('.pic-switch-t').textContent = ST.text('layoutPictures'); mb.title = ST.text('layoutPicturesNote');
-    pic.key = ''; picShow();
-  }
-  /* the picture of the current section (or of a direction the reader points at) */
-  function picShow(path) {
-    if (!pic.el) return;
-    const i = Math.max(1, index), sec = sections[i], key = path || sec.id;
-    if (key === pic.key) return;
-    const first = !pic.key; pic.key = key;
-    const spec = PIC_PATH[key] || PIC[sec.id] || PIC.purpose;
-    /* the caption is the opening's own words for this picture (its step: kicker and title) */
-    const step = ((SITE_CONTENT.story || {}).film || [])[spec.r] || {};
-    pic.el.querySelector('.pic-k').textContent = step.kicker ? ST.pick(step.kicker) : '';
-    pic.el.querySelector('.pic-t').textContent = step.title ? ST.pick(step.title) : '';
-    const go = () => {
-      pic.cam = spec.cam; pic.film.stop();
-      if (ST.state.reduced || spec.r === 0) pic.film.set(spec.r || .002, 0, null, false);
-      else { pic.film.set(spec.r - .3, 0, null, false); pic.film.playTo(spec.r); }
-      pic.el.classList.remove('is-swap');
-    };
-    clearTimeout(pic.swapT);
-    if (first || ST.state.reduced) go(); else { pic.el.classList.add('is-swap'); pic.swapT = setTimeout(go, 260); }
-  }
-  function setLayout(v) {
-    if (v === layout) return;
-    layout = v;
-    try { localStorage.setItem('st-2d-layout', v); } catch (e) {}
-    document.documentElement.classList.toggle('layout-pictures', v === 'pictures');
-    picFade = { from: pictures() ? 0 : 1, start: performance.now() };
-    if (ST.sound) ST.sound.tick();
-    placeDock();
-  }
-  let picFade = null;
   let snap = false;   /* entering the view: place the map without animating it */
   let ecoQ = 0, endStage = 0, endAnim = null, endFade = null, endShow = 1;
   function placeDock() {
@@ -856,9 +775,8 @@
     }
     let show = state === 'left' ? 1 : (ST.state.reduced ? (st.top < vh ? 1 : 0) : ST.clamp((vh * .95 - st.top) / (vh * .45)));
     let r = state === 'left' ? left : center;
-    let dockT = 1;
     if (anim) {
-      const t = ST.clamp((performance.now() - anim.start) / DOCK_MS); dockT = t;
+      const t = ST.clamp((performance.now() - anim.start) / DOCK_MS);
       r = lerpRect(anim.from, r, ST.easeInOut(t));
       if (t >= 1) anim = null;
       else if (!dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; placeDock(); });
@@ -921,24 +839,6 @@
         dock.querySelector('.ds-k').textContent = k;
         dock.querySelector('.ds-t').textContent = ST.pick(sec.title).replace(/\s*\n\s*/g, ' ');
       }
-    }
-    /* desktop pictures: the picture panel takes the chip map's place while reading (the map comes back for the ending) */
-    let picOn = 0;
-    if (!narrow.matches && pic.el) {
-      const usePic = pictures() && state === 'left';
-      let k = 1;                                                 // how much of the switch (chip ↔ pictures) is done
-      if (picFade) { k = ST.clamp((performance.now() - picFade.start) / 420); if (k >= 1) picFade = null; else if (!dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; placeDock(); }); }
-      if (usePic) {
-        /* docking from the opening: the map fades as it flies, the pictures come in; switching: one fades into the other */
-        picOn = endStage >= 1 ? 0 : dockT * k;
-        if (endStage === 0) show *= dockT < 1 ? 1 - dockT : 1 - k;
-        else if (endAnim) show *= ST.clamp((performance.now() - endAnim.start) / (DOCK_MS * 1.3));
-      } else if (state === 'left' && endStage === 0 && picFade) { picOn = 1 - k; show *= k; }
-      const lr = left;
-      Object.assign(pic.el.style, { left: lr.l.toFixed(1) + 'px', top: lr.t.toFixed(1) + 'px', width: lr.w.toFixed(1) + 'px', height: lr.h.toFixed(1) + 'px', opacity: picOn.toFixed(3) });
-      pic.el.classList.toggle('is-hidden', picOn < .05);
-      document.documentElement.classList.toggle('layout-pictures', pictures());
-      $('.map-switch').classList.toggle('is-on', state === 'left' && endStage === 0 && !pictures() && !narrow.matches && !map.expanded);
     }
     cur = r; applyRect(r, show);
     dockShown = show;
@@ -1104,13 +1004,6 @@
       lastTap = now; tapT = setTimeout(() => { if (dockEl.classList.contains('is-badge')) map.setExpanded(true); }, 320);
     }, true);
     render(); measure();
-    picEnsure();
-    /* Directions: pointing at a direction shows its own level */
-    main.addEventListener('mouseover', e => {
-      if (!pictures()) return;
-      const d = e.target.closest('.xs-dir');
-      if (d) picShow(d.id.replace(/^row-/, '').replace('-', '/')); else if (pic.key.includes('/')) picShow();
-    });
     addEventListener('scroll', readScroll, { passive: true });
     let rt; addEventListener('resize', () => { if (on) { ST.eco.layout(); placeDock(); } clearTimeout(rt); rt = setTimeout(() => { if (on) { measure(); readScroll(); placeDock(); } }, 80); });
     document.fonts && document.fonts.ready.then(() => { if (on) { measure(); readScroll(); } });
@@ -1184,7 +1077,7 @@
   R.openMap = () => map.setExpanded(true);
   R.onLanguage = function () {
     if (!main) return;
-    render(); map.text(); picText();
+    render(); map.text();
     if (on) { measure(); readScroll(); reveal(); }
   };
 })();
