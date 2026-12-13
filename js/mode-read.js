@@ -47,13 +47,23 @@
   }
   /* each row fades in when it reaches the screen; rows that arrive together follow one another */
   let rowIO = null;
+  /* a published number counts up from zero when its block comes in */
+  function countUp(root) {
+    root.querySelectorAll('.xs-num[data-n]').forEach(b => {
+      const n = +b.dataset.n; if (!isFinite(n)) return;
+      if (ST.state.reduced) { b.textContent = n.toLocaleString(); return; }
+      const t0 = performance.now(), D = 1600, step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+        b.textContent = Math.round(n * e).toLocaleString(); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  }
   function revealRows() {
     if (rowIO) rowIO.disconnect();
     const rows = $$('.pr-row, .rv, .xs-rv');
     if (!('IntersectionObserver' in window) || ST.state.reduced) { rows.forEach(r => r.classList.add('is-in')); return; }
     rowIO = new IntersectionObserver(entries => {
       let k = 0;
-      entries.filter(e => e.isIntersecting).forEach(e => { e.target.style.setProperty('--d', (k++ * .14) + 's'); e.target.classList.add('is-in'); rowIO.unobserve(e.target); });
+      entries.filter(e => e.isIntersecting).forEach(e => { e.target.style.setProperty('--d', (k++ * .14) + 's'); e.target.classList.add('is-in'); countUp(e.target); rowIO.unobserve(e.target); });
     }, { rootMargin: '0px 0px -12% 0px', threshold: .15 });
     rows.forEach(r => rowIO.observe(r));
   }
@@ -233,10 +243,10 @@
       </div>
       ${meas.length ? `<div class="ab-block rv">
         ${kick('B', T('imB'))}
-        <ul class="xs-meter">${meas.map((m, i) => `<li style="--k:${i}">${icon(MI[i % MI.length])}<span>${E(P(m))}</span><b>—</b></li>`).join('')}</ul>
+        <ul class="xs-meter">${meas.map((m, i) => { const t = P(m), n = (t.match(/[:։]\s*([\d\s.,]+)\s*$/) || [])[1], label = n ? t.slice(0, t.search(/[:։]\s*[\d\s.,]+\s*$/)) : t;
+          return `<li style="--k:${i}">${icon(MI[i % MI.length])}<span>${E(label)}</span><b class="xs-num"${n ? ` data-n="${E(n.replace(/[\s,]/g, ''))}"` : ''}>${n ? '0' : '—'}</b></li>`; }).join('')}</ul>
         <p class="xs-note">${icon('clock')}${E(T('imBnote'))}</p>
       </div>` : ''}
-      <p class="ab-kick xs-kick-only">${'<span>C</span>' + E(T('imC'))}</p>
     </div>`;
   }
 
@@ -685,10 +695,10 @@
         </div>${chooseBlock()}<div>` : `
           ${SECX[s.id] ? '' : `<ul class="sec-items">${items}</ul>`}
           ${s.id === 'events' ? eventsPanel() : ''}
-          ${s.id !== 'events' && ST.bankFor(s.id) ? memoryPanel(ST.bankFor(s.id)) : ''}
+          ${s.id !== 'events' && s.id !== 'impact' && ST.bankFor(s.id) ? memoryPanel(ST.bankFor(s.id)) : ''}
           ${s.id === CHIP_LAYOUT.power ? givePanel() : ''}
           ${s.id === 'support' ? contactPanel() : ''}
-          ${kids.length && !OWN_ROWS[s.id] ? pathRows(s, kids) : ''}
+          ${kids.length && !OWN_ROWS[s.id] && s.id !== 'impact' ? pathRows(s, kids) : ''}
           ${s.id === 'people' ? padStrip() : ''}`}
         </div>
       </section>`;
@@ -698,6 +708,9 @@
     /* About: the presentation card goes beside the intro (in the head's right column) */
     const aw = main.querySelector('#purpose .about-x > .ab-watch'), ahr = main.querySelector('#purpose .sec-head-r');
     if (aw && ahr) ahr.append(aw);
+    /* News & Events: the intro goes under the title, the longer text beside them */
+    const ei = main.querySelector('#events .sec-head-r > .sec-intro'), el = main.querySelector('#events .sec-head-l');
+    if (ei && el) el.append(ei);
     /* Our Symbol: its longer texts come in as they are reached (the last one is the quote) */
     main.querySelectorAll('#focus .sec-text').forEach(p => p.classList.add('rv', 'sy-txt'));
     /* Directions: the full presentation comes right after the five directions */

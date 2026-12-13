@@ -1821,3 +1821,34 @@ html.dr-open{overflow:hidden}
   html[data-mode="2d"] .read-grid .ev2-main{grid-template-columns:540px minmax(0,1fr)}
   html[data-mode="2d"]:not(.map-off) .read-grid .ev2-main{grid-template-columns:1fr}
 }
+
+/* ==========================================================================
+   Impact: only what we want to change and the numbers. The numbers are a dark scoreboard to the end of the section
+   (a dash until a number is published; a published number counts up when it comes in).
+   News & Events: the intro under the title, so there is no empty space beside the longer text.
+   ========================================================================== */
+@media (min-width:901px){
+  html[data-mode="2d"] #impact{--bleed:-60vw}
+  html[data-mode="2d"]:not(.map-off) #impact{--bleed:-5vw}
+  html[data-mode="2d"] .read-grid #impact .ab-block:has(.xs-meter){position:relative;isolation:isolate;margin:0;padding:80px 0 0;border:0;color:#f1eee6}
+  html[data-mode="2d"] .read-grid #impact .ab-block:has(.xs-meter)::before{content:'';position:absolute;z-index:-1;left:var(--bleed);right:-60vw;top:0;bottom:-96px;background:#14262c}
+  html[data-mode="2d"] .read-grid #impact .ab-block:has(.xs-meter) .ab-kick{color:#eac883}
+  html[data-mode="2d"] .read-grid #impact .xs-meter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 3vw;margin-top:10px}
+  html[data-mode="2d"]:not(.map-off) .read-grid #impact .xs-meter{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-mode="2d"] .read-grid #impact .xs-meter li{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 0 0;border:0;border-top:1px solid #a1cbcc44;border-radius:0;background:none;color:#c6d3d2;font-size:15px}
+  html[data-mode="2d"] .read-grid #impact .xs-meter svg{display:none}
+  html[data-mode="2d"] .read-grid #impact .xs-meter b{order:-1;font-size:64px;line-height:1;font-weight:600;letter-spacing:-.03em;color:#eac883;font-variant-numeric:tabular-nums}
+  html[data-mode="2d"]:not(.map-off) .read-grid #impact .xs-meter b{font-size:48px}
+  html[data-mode="2d"] .read-grid #impact .xs-meter+.xs-note{max-width:none;margin:40px 0 0;padding:0;background:none;color:#a9bec0;font-size:14px}
+  html[data-mode="2d"] .read-grid #impact .xs-meter+.xs-note svg{color:#eac883}
+  html[data-mode="2d"] .read-grid #impact .ab-block:first-child{border-bottom:0;margin-bottom:0;padding-bottom:80px}
+  @media (prefers-reduced-motion:no-preference){
+    html[data-mode="2d"] .read-grid #impact .rv .xs-meter li{opacity:0;transform:translateY(18px);transition:opacity .5s calc(.15s + var(--k) * .1s),transform .8s var(--ease-out) calc(.15s + var(--k) * .1s)}
+    html[data-mode="2d"] .read-grid #impact .rv.is-in .xs-meter li{opacity:1;transform:none}
+    html[data-mode="2d"] .read-grid #impact .ab-block:has(.xs-meter).rv::before{transform:scaleY(0);transform-origin:top;transition:transform 1s var(--ease-io)}
+    html[data-mode="2d"] .read-grid #impact .ab-block:has(.xs-meter).rv.is-in::before{transform:none}
+  }
+  /* News & Events: title and intro on the left, the longer text on the right */
+  html[data-mode="2d"] .read-grid #events .sec-head-l .sec-intro{margin-top:22px;max-width:520px;font-size:20px;line-height:1.55;color:var(--text)}
+  html.map-off[data-mode="2d"] .read-grid #events .sec-head-r{padding-top:30px}
+}
