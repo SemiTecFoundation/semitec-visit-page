@@ -329,7 +329,7 @@
         <button type="button" class="sy-replay" aria-label="${E(ST.text('symbolReplay'))}"><span aria-hidden="true">↻</span> ${E(ST.text('symbolReplay'))}</button>
       </div>
       <p class="sy-hint">${E(ST.text('symbolHint'))}</p>
-      <div class="sy-pillars">${cards.map((c, k) => `<button type="button" class="sy-pill" data-k="${k}" id="show-${s.id}-${c.id}">
+      <div class="sy-pillars">${cards.map((c, k) => `<button type="button" class="sy-pill" data-k="${k}" style="--k:${k}" id="show-${s.id}-${c.id}">
         <span class="sy-n">0${k + 1}</span><strong>${E(P(c.title))}</strong><span class="sy-d">${E(P(c.intro))}</span></button>`).join('')}</div>
     </div>`;
   }
@@ -779,14 +779,23 @@
   }
   function setMapOn(v) {
     if (v === mapOn) return;
+    /* stay where you are: the section under the reading line keeps the same place on screen while the layout changes */
+    const line = $('.header').offsetHeight + (innerHeight - $('.header').offsetHeight) * .3;
+    const anchor = $$('.read-grid .sec').find(el => { const r = el.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
+    const ratio = anchor ? (line - anchor.getBoundingClientRect().top) / anchor.offsetHeight : 0;
     mapOn = v;
     try { localStorage.setItem('st-chip-map', v ? 'on' : 'off'); } catch (e) {}
     mapSwitch = ST.state.reduced ? null : { start: performance.now() };
     mapClass();
     if (ST.sound) ST.sound.tick();
     placeDock();
-    /* the sections change width: measure again once they have moved */
-    setTimeout(() => { if (on) { measure(); readScroll(); placeDock(); } }, MAP_MS + 80);
+    /* the sections change width (and height) while they move: keep the reader's place every frame, then measure again */
+    const t0 = performance.now();
+    const keep = () => {
+      if (anchor) { const r = anchor.getBoundingClientRect(), d = r.top + ratio * anchor.offsetHeight - line; if (Math.abs(d) > .5) scrollTo({ top: scrollY + d, behavior: 'instant' }); }
+      if (performance.now() - t0 < MAP_MS + 200) requestAnimationFrame(keep); else if (on) { measure(); readScroll(); placeDock(); }
+    };
+    requestAnimationFrame(keep);
   }
   R.setMapOn = setMapOn;
   let snap = false;   /* entering the view: place the map without animating it */

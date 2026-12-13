@@ -697,7 +697,16 @@ const SITE_CONTENT = {
         "Discover upcoming professional gatherings, discussions, and educational events.",
         "Հետևեք առաջիկա մասնագիտական հանդիպումներին, քննարկումներին և կրթական միջոցառումներին։"
       ],
-      "text": [],
+      "text": [
+        [
+          "Our events bring students together with industry engineers, researchers and lecturers. Today we organise guest lectures at universities. A meeting series is being prepared, where students sit at one table with engineers and researchers and ask them their questions; hackathons and conferences are planned.",
+          "Մեր միջոցառումները ուսանողներին համախմբում են արդյունաբերության ճարտարագետների, հետազոտողների և դասախոսների հետ։ Այսօր մենք կազմակերպում ենք հյուրախոսություններ համալսարաններում։ Պատրաստվում է հանդիպումների շարք, որտեղ ուսանողները մեկ սեղանի շուրջ նստում են ճարտարագետների և հետազոտողների հետ և տալիս իրենց հարցերը, իսկ հաքաթոններն ու գիտաժողովները նախատեսված են։"
+        ],
+        [
+          "The topics come from our open table, where engineers, researchers and lecturers discuss what students need to learn. Here you will find what is coming, what took place, and the news of the foundation.",
+          "Թեմաները ծնվում են մեր բաց սեղանի շուրջ, որտեղ ճարտարագետները, հետազոտողները և դասախոսները քննարկում են, թե ինչ պետք է սովորեն ուսանողները։ Այստեղ կգտնեք առաջիկա և անցած միջոցառումները, ինչպես նաև հիմնադրամի նորությունները։"
+        ]
+      ],
       "items": [],
       "media": "gathering",
       "children": [],
