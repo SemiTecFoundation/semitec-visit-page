@@ -2474,6 +2474,14 @@ const SITE_CONTENT = {
       "Build together",
       "Կառուցել միասին"
     ],
+    "cmRingText": [
+      "From the core outward: the people who started SemiTec at the centre, then those who lead it and guide it, the institutions and partners who work with it, and the wider community at the edge.",
+      "Կենտրոնից դեպի դուրս՝ կենտրոնում SemiTec-ը հիմնադրողներն են, ապա նրանք, ովքեր ղեկավարում և ուղղորդում են այն, համալսարաններն ու գործընկերները, որոնք աշխատում են նրա հետ, և եզրին՝ լայն համայնքը։"
+    ],
+    "cmRingNote": [
+      "Each ring turns solid and shows its names once they are published. Click a ring to open its page.",
+      "Յուրաքանչյուր օղակ ամբողջանում է և ցույց է տալիս անունները, երբ դրանք հրապարակվեն։ Սեղմեք օղակին՝ նրա էջը բացելու համար։"
+    ],
     "subStatus": [
       "Status",
       "Կարգավիճակ"

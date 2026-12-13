@@ -272,6 +272,20 @@
      partnerships on a gold band, and the people behind SemiTec as one line of names until they are published */
   const AUD_COL = ['#2f7b80', '#8b2c10', '#b08a45', '#4a6b8a', '#17262c', '#4f7a4a'];
   const AUD_POS = [[28, 16], [28, 50], [28, 84], [72, 16], [72, 50], [72, 84]];
+  /* the people behind SemiTec: half rings around it, from the founders at the centre to the wider community at the
+     edge; a ring is dashed until its names are published, and each ring (or its name) opens its page */
+  const RING = { r0: 96, dr: 62 };
+  function ringsHTML(s, kids, soon) {
+    const E = ST.esc, P = ST.pick, n = kids.length, R = RING.r0 + RING.dr * (n - 1), W = 2 * R + 40, by = R + 20, H = by + 20, cx = W / 2;
+    const arc = r => `M ${cx - r} ${by} A ${r} ${r} 0 0 1 ${cx + r} ${by}`;
+    const rings = kids.map((k, i) => { const r = RING.r0 + RING.dr * i, c = SUB_COL.people[i % 6];
+      return `<g class="cm-ring${soon(k) ? ' is-soon' : ''}" data-ring="${i}" data-open-path="${s.id}/${k.id}" style="--c:${c};--k:${i}"><path class="cm-ra" d="${arc(r)}"/><path class="cm-rh" d="${arc(r)}"/></g>`; }).join('');
+    const labels = kids.map((k, i) => { const r = RING.r0 + RING.dr * i;
+      return `<button type="button" class="cm-rl" data-ring="${i}" id="row-${s.id}-${k.id}" data-open-path="${s.id}/${k.id}" style="--c:${SUB_COL.people[i % 6]};--k:${i};top:${((by - r) / H * 100).toFixed(2)}%">${E(P(k.title))}</button>`; }).join('');
+    return `<div class="cm-rings" style="aspect-ratio:${W}/${H}">
+      <svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="cm-rb" x1="0" y1="${by}" x2="${W}" y2="${by}"/>${rings}
+        <path class="cm-rc" d="M ${cx - 58} ${by} A 58 58 0 0 1 ${cx + 58} ${by} Z"/><text class="cm-rct" x="${cx}" y="${by - 14}">SemiTec</text></svg>${labels}</div>`;
+  }
   function communityHTML(s, aud, part) {
     const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [];
     const soon = k => /^Nothing has been published/.test((k.intro || [''])[0]);
@@ -298,7 +312,8 @@
       </div>` : ''}
       ${kids.length ? `<div class="cm-people rv">
         <p class="cm-eb">${E(T('cmC'))}${allSoon ? `<em class="cm-tba">${E(T('soonBadge'))}</em>` : ''}</p>
-        <p class="cm-names">${kids.map((k, i) => `<span class="cm-it" style="--k:${i}"><button type="button" class="cm-name${soon(k) ? ' is-soon' : ''}" data-open-path="${s.id}/${k.id}">${E(P(k.title))}</button>${i < kids.length - 1 ? '<span class="cm-sep" aria-hidden="true">·</span>' : ''}</span>`).join(' ')}</p>
+        <div class="cm-pg">${ringsHTML(s, kids, soon)}
+          <div class="cm-pt"><p>${E(T('cmRingText'))}</p><small>${E(T('cmRingNote'))}</small></div></div>
       </div>` : ''}
     </div>`;
   }
@@ -734,6 +749,8 @@
     const el = subEnsure(), was = subIsOpen();
     if (how === 'push' && was) sub.stack.push(entry); else sub.stack = [entry];
     const hash = '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
+    /* the entry we leave is the main page where it is read now: Back returns to this section, not to an older link */
+    if (how === 'push' && !was && index > 0) history.replaceState(history.state, '', '#' + sections[index].id);
     if (how === 'push') { history.pushState({ stSub: sub.stack.map(x => ({ ...x })) }, '', hash); sub.pushed = true; }
     else history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', hash);
     if (entry.kind === 'path') openPath = [...entry.path];
@@ -774,7 +791,7 @@
     }
     if (subIsOpen()) { const sec = subSecOf(sub.stack[0]); subClose(true); sub.closedSec = sec; sub.closedAt = performance.now(); }
   });
-  const subQuietHash = p => performance.now() - (sub.skipHash || 0) < 200 || (p.length === 1 && p[0] === sub.closedSec && performance.now() - (sub.closedAt || 0) < 200);
+  const subQuietHash = p => performance.now() - (sub.skipHash || 0) < 200 || (p.length === 1 && performance.now() - (sub.closedAt || 0) < 200);
   ST.subOpen = (e, how) => subOpen(e, how || 'push');
   /* Support = the chip's power unit. Payment links are placeholders until the foundation chooses a provider. */
   let giveMode = 'pulse';
@@ -1369,6 +1386,13 @@
     main.addEventListener('mouseover', e => {
       const ev2 = e.target.closest('.ev2'); if (!ev2) return;
       const k = e.target.closest('.ev2-kind'); if (k) evKind(ev2, k.dataset.kind); else if (!e.target.closest('.ev2-ring')) evKind(ev2, '');
+    });
+    /* People behind SemiTec: pointing at a ring or its name lights both */
+    main.addEventListener('mouseover', e => {
+      const box = main.querySelector('.cm-rings'); if (!box) return;
+      const t = e.target.closest('[data-ring]'), i = t && box.contains(t) ? t.dataset.ring : '';
+      if (box.dataset.hot === i) return; box.dataset.hot = i;
+      box.querySelectorAll('[data-ring]').forEach(el => el.classList.toggle('is-hot', el.dataset.ring === i));
     });
     /* Community: pointing at a group brightens its line to SemiTec */
     main.addEventListener('mouseover', e => {

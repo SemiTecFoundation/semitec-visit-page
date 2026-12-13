@@ -639,14 +639,17 @@
       this.frame.classList.toggle('lod-detail', s > .82);
       this.zval.textContent = Math.round(c.z * 100) + '%';
       /* blocks rise as the reader approaches them */
+      const pi = sections.findIndex(sc => sc.id === L.power);
       this.blocks.forEach(b => {
         const near = ST.clamp(1 - Math.abs(this.p - b.i) * 1.4);
-        const lift = (4 + 26 * ST.smoothstep(near)) * c.tilt + 2;
+        let lift = (4 + 26 * ST.smoothstep(near)) * c.tilt + 2;
+        /* the power unit runs along the front edge: raised, it covered the sides of the blocks rising behind it
+           (Impact, Community, Transparency), so it stays flat until the reader reaches Support itself */
+        if (b.i === pi && this.p < pi - .35) lift = 2;
         b.el.style.setProperty('--near', near.toFixed(3));
         b.el.style.setProperty('--lift', lift.toFixed(2) + 'px');
       });
       this.mmRects.forEach(r => r.classList.toggle('is-active', +r.dataset.index === this.index));
-      const pi = sections.findIndex(sc => sc.id === L.power);
       this.frame.style.setProperty('--power', (pi > 0 ? ST.clamp(1 - Math.abs(this.p - pi) * 1.4) : 0).toFixed(3));
       /* signal along the trace — always tied to the page, not the camera */
       const dist = this.route.distanceAt(this.p), q = this.route.at(dist);

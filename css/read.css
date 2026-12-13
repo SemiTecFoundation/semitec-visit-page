@@ -2212,3 +2212,42 @@ html.sub-open{overflow:hidden}
 html[lang^="hy"][data-mode="2d"] .sg-word{font-size:clamp(22px,2.1vw,32px)}
 @media (max-width:900px){ html[lang^="hy"][data-mode="2d"] .sg-word{font-size:22px} }
 @media (min-width:901px){ html[lang^="hy"][data-mode="2d"]:not(.map-off) .sg-word{font-size:26px} }
+
+/* People behind SemiTec (desktop): half rings from the core outward; dashed until published; each opens its page */
+@media (min-width:901px){
+  html[data-mode="2d"] .read-grid .cm-pg{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr);gap:28px 5vw;align-items:end;margin-top:22px}
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-pg{grid-template-columns:1fr}
+  html[data-mode="2d"] .read-grid .cm-rings{position:relative;width:100%}
+  html[data-mode="2d"] .read-grid .cm-rings svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  html[data-mode="2d"] .read-grid .cm-rb{stroke:#cfccbf;stroke-width:1}
+  html[data-mode="2d"] .read-grid .cm-ring{cursor:pointer}
+  html[data-mode="2d"] .read-grid .cm-ra{fill:none;stroke:var(--c);stroke-width:2;transition:stroke-width .25s}
+  html[data-mode="2d"] .read-grid .cm-ring.is-soon .cm-ra{stroke-dasharray:7 7}
+  html[data-mode="2d"] .read-grid .cm-rh{fill:none;stroke:transparent;stroke-width:26;pointer-events:stroke}
+  html[data-mode="2d"] .read-grid .cm-ring.is-hot .cm-ra{stroke-width:4}
+  html[data-mode="2d"] .read-grid .cm-rc{fill:#14262c}
+  html[data-mode="2d"] .read-grid .cm-rct{fill:#f1eee6;font-size:15px;font-weight:600;text-anchor:middle;font-family:inherit}
+  html[data-mode="2d"] .read-grid .cm-rl{position:absolute;left:50%;transform:translate(-50%,-50%);padding:2px 12px;border:0;border-radius:999px;background:var(--band,#f4f2ea);
+    font:inherit;font-size:15px;font-weight:600;white-space:nowrap;color:color-mix(in srgb,var(--c) 85%,#14262c);cursor:pointer;transition:background .25s,color .25s}
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-rl{font-size:13px;padding:1px 8px}
+  html[data-mode="2d"] .read-grid .cm-rl.is-hot,html[data-mode="2d"] .read-grid .cm-rl:focus-visible{background:var(--c);color:#f4f2ea;outline:none}
+  html[data-mode="2d"] .read-grid .cm-pt{display:flex;flex-direction:column;gap:14px;padding-bottom:18px}
+  html[data-mode="2d"] .read-grid .cm-pt p{margin:0;font-size:19px;line-height:1.55;color:#3d4d4b}
+  html[data-mode="2d"] .read-grid .cm-pt small{font-size:14px;line-height:1.55;color:#5f6e6b}
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-pt p{font-size:17px}
+  @media (prefers-reduced-motion:no-preference){
+    html[data-mode="2d"] .read-grid .cm-people.rv .cm-ra,html[data-mode="2d"] .read-grid .cm-people.rv .cm-rc,html[data-mode="2d"] .read-grid .cm-people.rv .cm-rct{opacity:0;transform-box:view-box;transform-origin:50% 95.5%;transform:scale(.82);
+      transition:opacity .6s calc(.1s + var(--k,0) * .13s),transform .9s var(--ease-out) calc(.1s + var(--k,0) * .13s),stroke-width .25s}
+    html[data-mode="2d"] .read-grid .cm-people.rv .cm-rc,html[data-mode="2d"] .read-grid .cm-people.rv .cm-rct{--k:-.5}
+    html[data-mode="2d"] .read-grid .cm-people.rv.is-in .cm-ra,html[data-mode="2d"] .read-grid .cm-people.rv.is-in .cm-rc,html[data-mode="2d"] .read-grid .cm-people.rv.is-in .cm-rct{opacity:1;transform:none}
+    html[data-mode="2d"] .read-grid .cm-people.rv .cm-rl{opacity:0;transition:opacity .5s calc(.45s + var(--k) * .13s),background .25s,color .25s}
+    html[data-mode="2d"] .read-grid .cm-people.rv.is-in .cm-rl{opacity:1}
+    html[data-mode="2d"] .read-grid .cm-people.rv .cm-pt{opacity:0;transform:translateY(14px);transition:opacity .6s 1s,transform .9s var(--ease-out) 1s}
+    html[data-mode="2d"] .read-grid .cm-people.rv.is-in .cm-pt{opacity:1;transform:none}
+  }
+}
+@media (min-width:901px){
+  html[data-mode="2d"]:not(.map-off) .read-grid .cm-rl{white-space:normal;max-width:66%;width:max-content;text-align:center;line-height:1.15;font-size:12.5px}
+  html[lang^="hy"][data-mode="2d"].map-off .read-grid .cm-rl{font-size:14px}
+}
+@media (min-width:901px){ html[data-mode="2d"] .read-grid .cm-rl{white-space:normal;width:max-content;max-width:68%;text-align:center;line-height:1.15} }
