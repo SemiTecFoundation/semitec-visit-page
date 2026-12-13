@@ -142,7 +142,24 @@ const SITE_CONTENT = {
         "The four summits of Mount Aragats inspire SemiTec’s visual identity. In our interpretation, they represent four interconnected pillars of progress. These are elements of our brand story, not a replacement for the foundation’s charter-defined areas of activity.",
         "Արագածի չորս գագաթները ոգեշնչել են ՍեմիԹեքի տեսողական ինքնությունը։ Մեր մեկնաբանությամբ դրանք խորհրդանշում են զարգացման չորս փոխկապակցված հենասյուները։ Սա բրենդային խորհրդանիշ է, ոչ թե հիմնադրամի գործունեության իրավական դասակարգումը։"
       ],
-      "text": [],
+      "text": [
+        [
+          "Education, science, industry and community: four summits that rise from the same ground. We grow them together, not one at a time.",
+          "Կրթություն, գիտություն, արդյունաբերություն և համայնք՝ չորս գագաթ, որ բարձրանում են նույն հիմքից։ Մենք դրանք զարգացնում ենք միասին, ոչ թե առանձին։"
+        ],
+        [
+          "Aragats is the highest mountain of Armenia, and its four peaks stand on one massif. In the same way, no part of the ecosystem can rise alone: education needs science, science needs industry, and all of them need a community that connects people and ideas.",
+          "Արագածը Հայաստանի ամենաբարձր լեռն է, և նրա չորս գագաթները կանգնած են մեկ զանգվածի վրա։ Նույն կերպ էկոհամակարգի ոչ մի մաս չի կարող բարձրանալ միայնակ. կրթությանը պետք է գիտություն, գիտությանը՝ արդյունաբերություն, իսկ բոլորին՝ համայնք, որը կապում է մարդկանց ու գաղափարները։"
+        ],
+        [
+          "Armenia has talent, a strong engineering tradition and a growing tech community. The potential is in place; it needs the right environment to become an industry.",
+          "Հայաստանն ունի տաղանդ, ճարտարագիտական ուժեղ ավանդույթ և աճող տեխնոլոգիական համայնք։ Ներուժը կա, պետք է ճիշտ միջավայր, որպեսզի այն դառնա արդյունաբերություն։"
+        ],
+        [
+          "Like the quartz of our mountains that becomes the silicon of a chip, talent becomes real skill only through the right process. Chip design needs no mines or giant factories. It needs knowledge, tools and people, and that is exactly where Armenia can be strong.",
+          "Ինչպես մեր լեռների քվարցը դառնում է չիպի սիլիցիում, այնպես էլ տաղանդը իրական հմտություն է դառնում միայն ճիշտ գործընթացի շնորհիվ։ Չիպերի նախագծման համար պետք չեն հանքեր կամ հսկա գործարաններ։ Պետք են գիտելիք, գործիքներ և մարդիկ, և հենց այստեղ Հայաստանը կարող է ուժեղ լինել։"
+        ]
+      ],
       "items": [],
       "media": "learning",
       "children": [],
@@ -3142,8 +3159,8 @@ const SITE_CONTENT = {
           "ՍեմիԹեքը՝ Կիսահաղորդչային գիտարվեստի զարգացման հիմնադրամը, ոչ առևտրային կազմակերպություն է, որն աշխատում է, որպեսզի Հայաստանը դառնա վայր, որտեղ չիպեր են նախագծում, հետազոտում և դասավանդում։ Մենք օգնում ենք ուսանողներին, հետազոտողներին և ինժեներներին դառնալ նոր մակարդակի մասնագետներ։"
         ],
         "more": [
-          "We bring together the people and institutions that shape the field: students and teachers, researchers, engineers and companies, and give them a common place to learn, work and grow. For us, progress is a continuous path: from curiosity to knowledge, from knowledge to hands-on experience, and from experience to research and innovation.",
-          "Մենք համախմբում ենք ոլորտը ձևավորող մարդկանց և կառույցներին՝ ուսանողներին ու դասախոսներին, հետազոտողներին, ինժեներներին և ընկերություններին, և նրանց տալիս ենք ընդհանուր տարածք՝ սովորելու, աշխատելու և աճելու համար։ Մեզ համար զարգացումը շարունակական ճանապարհ է՝ հետաքրքրությունից դեպի գիտելիք, գիտելիքից դեպի գործնական փորձ, իսկ փորձից դեպի հետազոտություն և նորարարություն։"
+          "Today universities teach the theory, companies need engineers who have built real things, and the two rarely meet: too often talent leaves, or reaches industry without practice. Our answer is not one more course but an ecosystem. We connect universities, education centres, students, researchers and companies, so knowledge is open, experience is shared and ideas grow into results. For us, progress is a continuous path: from curiosity to knowledge, from knowledge to hands-on experience, and from experience to research and innovation.",
+          "Այսօր համալսարանները դասավանդում են տեսությունը, ընկերություններին պետք են իրական սարքեր ստեղծած ինժեներներ, և այս երկուսը հազվադեպ են հանդիպում․ հաճախ տաղանդը հեռանում է կամ արդյունաբերություն է հասնում առանց փորձի։ Մեր պատասխանը ևս մեկ դասընթացը չէ, այլ էկոհամակարգը։ Մենք միավորում ենք համալսարանները, կրթական կենտրոնները, ուսանողներին, հետազոտողներին և ընկերություններին, որպեսզի գիտելիքը լինի բաց, փորձը՝ փոխանցելի, իսկ գաղափարները վերածվեն արդյունքների։ Մեզ համար զարգացումը շարունակական ճանապարհ է՝ հետաքրքրությունից դեպի գիտելիք, գիտելիքից դեպի գործնական փորձ, իսկ փորձից դեպի հետազոտություն և նորարարություն։"
         ]
       },
       {
@@ -3160,8 +3177,8 @@ const SITE_CONTENT = {
           "ՍեմիԹեքը պարբերաբար համախմբում է արդյունաբերության ինժեներներին, հետազոտողներին, դասախոսներին և համալսարանական ամբիոնների ներկայացուցիչներին՝ քննարկելու նրանց աշխատանքը, Հայաստանին բնորոշ մարտահրավերները, համալսարանների և արդյունաբերության միջև եղած բացերը և այն գիտելիքները, որոնք այսօր անհրաժեշտ են ուսանողներին։"
         ],
         "more": [
-          "This is not a single meeting but an ongoing process. It defines what we develop and improve next: the courses and trainings we create, the practical projects in our labs, the topics of our event series, conferences and hackathons, and the research directions we support. Professionals help shape what is taught, so education stays connected to real technological needs.",
-          "Սա մեկանգամյա հանդիպում չէ, այլ շարունակական գործընթաց։ Այն սահմանում է, թե ինչ ենք զարգացնում և բարելավում հաջորդիվ՝ մեր ստեղծած դասընթացներն ու վերապատրաստումները, լաբորատորիաների գործնական նախագծերը, միջոցառումների շարքերի, գիտաժողովների և հաքաթոնների թեմաները և մեր աջակցած հետազոտական ուղղությունները։ Մասնագետները մասնակցում են ուսուցման ձևավորմանը, որպեսզի կրթությունը մնա կապված իրական տեխնոլոգիական կարիքների հետ։"
+          "This is not a single meeting but an ongoing process. It defines what we develop and improve next: the courses and trainings we create, the practical projects in our labs, the topics of our event series, conferences and hackathons, and the research directions we support. Professionals help shape what is taught: curricula are renewed together with industry, and lecturers are supported with materials and training, so education stays connected to real technological needs.",
+          "Սա մեկանգամյա հանդիպում չէ, այլ շարունակական գործընթաց։ Այն սահմանում է, թե ինչ ենք զարգացնում և բարելավում հաջորդիվ՝ մեր ստեղծած դասընթացներն ու վերապատրաստումները, լաբորատորիաների գործնական նախագծերը, միջոցառումների շարքերի, գիտաժողովների և հաքաթոնների թեմաները և մեր աջակցած հետազոտական ուղղությունները։ Մասնագետները մասնակցում են ուսուցման ձևավորմանը՝ ծրագրերը թարմացվում են արդյունաբերության հետ միասին, իսկ դասախոսներն աջակցություն են ստանում նյութերով և վերապատրաստմամբ, որպեսզի կրթությունը մնա կապված իրական տեխնոլոգիական կարիքների հետ։"
         ]
       },
       {
@@ -3250,8 +3267,8 @@ const SITE_CONTENT = {
           "Ուսանողները դիպլոմային և հետազոտական նախագծերի վրա աշխատում են ինժեներների և հետազոտողների ղեկավարությամբ և արդյունքները հրապարակում են գիտական հոդվածներում։ ՍեմիԹեքը հրապարակված հոդվածների հեղինակներին աջակցում է կրթաթոշակներով։"
         ],
         "more": [
-          "A graduate should leave not only with knowledge, but with a portfolio of real work. This is where a good student becomes a next-level engineer or researcher.",
-          "Շրջանավարտը պետք է դուրս գա ոչ միայն գիտելիքով, այլև իրական աշխատանքների պորտֆոլիոյով։ Հենց այստեղ է լավ ուսանողը դառնում նոր մակարդակի ինժեներ կամ հետազոտող։"
+          "Internships and joint projects with companies let students work on industry problems long before they graduate. A graduate should leave not only with knowledge, but with a portfolio of real work. This is where a good student becomes a next-level engineer or researcher.",
+          "Պրակտիկաները և ընկերությունների հետ համատեղ նախագծերը ուսանողներին հնարավորություն են տալիս աշխատել արդյունաբերական խնդիրների վրա դեռ ավարտելուց շատ առաջ։ Շրջանավարտը պետք է դուրս գա ոչ միայն գիտելիքով, այլև իրական աշխատանքների պորտֆոլիոյով։ Հենց այստեղ է լավ ուսանողը դառնում նոր մակարդակի ինժեներ կամ հետազոտող։"
         ]
       },
       {
