@@ -1323,7 +1323,7 @@ html.dr-open{overflow:hidden}
   /* the page is one column; the map column is a space the sections leave free (or not) */
   [data-mode="2d"] .read-grid{display:block;position:relative}
   [data-mode="2d"] .read-grid .map-space{position:absolute;left:0;top:0;width:46%;height:1px}
-  [data-mode="2d"] .read-grid .sec{--side:46%;padding:12vh 5vw 11vh calc(var(--side) + 3vw);transition:padding-left .55s var(--ease-io)}
+  [data-mode="2d"] .read-grid .sec{--side:46%;min-height:0;padding:96px 5vw 96px calc(var(--side) + 3vw);transition:padding-left .55s var(--ease-io)}
   html.map-off[data-mode="2d"] .read-grid .sec{--side:0px;padding-left:5vw}
   [data-mode="2d"] .read-grid .sec-inner{max-width:680px;transition:max-width .55s var(--ease-io)}
   html.map-off[data-mode="2d"] .read-grid .sec-inner{max-width:1240px;margin:0 auto}
@@ -1343,15 +1343,122 @@ html.dr-open{overflow:hidden}
   [data-mode="2d"] .ab-five b{width:10px;height:10px;margin-top:8px;font-size:0}
   [data-mode="2d"] .chapter-nav a>span:first-child,[data-mode="2d"] .nav-count{display:none}
 
-  /* map off: the head of a section in two columns (name and title | intro and text), the blocks wider */
-  html.map-off[data-mode="2d"] .read-grid .sec-head{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:4vw;align-items:start}
-  html.map-off[data-mode="2d"] .read-grid .sec-head-r{padding-top:44px}
-  html.map-off[data-mode="2d"] .read-grid .sec-head-r>:first-child{margin-top:0}
-  html.map-off[data-mode="2d"] .read-grid .sec-intro,html.map-off[data-mode="2d"] .read-grid .sec-text{max-width:none}
-  html.map-off[data-mode="2d"] .about-x{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 4vw;align-items:start}
-  html.map-off[data-mode="2d"] .about-x>.ab-watch{grid-column:1/-1;max-width:640px}
-  html.map-off[data-mode="2d"] .read-grid .sec-inner>:not(.sec-head):not(.about-x){max-width:none}
 }
 /* the mission: a dark card; the vision beside it (both views of the page) */
 [data-mode="2d"] .ab-mission{background:#17262c;color:#f1eee6;border-color:#17262c;--text:#f1eee6;--muted:#a9bec0;--background:#21383e;--accent:#eac883}
 [data-mode="2d"] .ab-mission .ab-quote mark{background:none;color:#eac883}
+
+/* ---------- desktop, chip map off: each section laid out for the whole width ---------- */
+@media (min-width:901px){
+  [data-mode="2d"] .pr-n{display:none}
+  [data-mode="2d"] .sy-n{display:none}
+  [data-mode="2d"] .xs-ic em{display:none}
+  html.map-off[data-mode="2d"] .read-grid .sec-inner>*{max-width:none}
+  /* the head: name and title on the left, intro on the right (top-aligned, no empty space) */
+  html.map-off[data-mode="2d"] .read-grid .sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 5vw;align-items:start}
+  html.map-off[data-mode="2d"] .read-grid .sec-head-r{padding-top:34px}
+  html.map-off[data-mode="2d"] .read-grid .sec-head-r>:first-child{margin-top:0}
+  html.map-off[data-mode="2d"] .read-grid .sec-title{font-size:clamp(40px,3.9vw,58px)}
+  html.map-off[data-mode="2d"] .read-grid .sec-intro,html.map-off[data-mode="2d"] .read-grid .sec-text{max-width:620px}
+  /* the blocks under the head: one column by default, each block chooses its own grid */
+  html.map-off[data-mode="2d"] .about-x{max-width:none;grid-template-columns:minmax(0,1fr);gap:0;margin-top:56px}
+  html.map-off[data-mode="2d"] .ab-block{padding:0 0 44px;margin-bottom:44px}
+  html.map-off[data-mode="2d"] .ab-block:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+  html.map-off[data-mode="2d"] .ab-body{max-width:760px}
+  html.map-off[data-mode="2d"] .xs-kick-only{margin:0 0 -18px}
+  html.map-off[data-mode="2d"] .paths.rows{margin-top:40px}
+  html.map-off[data-mode="2d"] .path-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+  /* About: the belief as one statement; the path as four cards in a row; mission and vision side by side on their own band */
+  html.map-off[data-mode="2d"] #purpose .ab-state{max-width:980px;font-size:30px;line-height:1.35}
+  html.map-off[data-mode="2d"] #purpose .ab-body{font-size:17px}
+  html.map-off[data-mode="2d"] .ab-steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+  html.map-off[data-mode="2d"] .ab-steps::before,html.map-off[data-mode="2d"] .ab-steps::after{display:none}
+  html.map-off[data-mode="2d"] .ab-steps li{display:flex;flex-direction:column;gap:12px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+  html.map-off[data-mode="2d"] .ab-steps li span:not(.ab-si){margin-top:6px}
+  html.map-off[data-mode="2d"] #purpose .sec-head-r .ab-watch{max-width:520px;margin-top:26px}
+  /* mission and vision: their own band; each card is wide, its statement on the left and its list on the right */
+  html.map-off[data-mode="2d"] .ab-mv{position:relative;isolation:isolate;display:grid;gap:20px;padding:72px 0 0;margin-top:8px}
+  html.map-off[data-mode="2d"] .ab-mv::before{content:'';position:absolute;z-index:-1;left:-60vw;right:-60vw;top:0;bottom:-96px;background:#fbfaf5;border-top:1px solid var(--line)}
+  html.map-off[data-mode="2d"] .ab-mv .ab-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:5vw;align-items:start;padding:40px 44px}
+  html.map-off[data-mode="2d"] .ab-mv .ab-kick{grid-column:1;grid-row:1}
+  html.map-off[data-mode="2d"] .ab-mv .ab-quote{grid-column:1;grid-row:2;font-size:24px;line-height:1.5}
+  html.map-off[data-mode="2d"] .ab-mv .ab-sub{grid-column:2;grid-row:1;margin:4px 0 16px}
+  html.map-off[data-mode="2d"] .ab-mv :is(.ab-five,.ab-fields){grid-column:2;grid-row:2}
+  html.map-off[data-mode="2d"] .ab-mv .ab-vision{background:#f4f2ea}
+  /* Our Symbol: the mountain on the left, the name, title, intro and the four pillars on the right; the longer text under them */
+  html.map-off[data-mode="2d"] #focus .sec-inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:5vw;align-items:start}
+  html.map-off[data-mode="2d"] #focus :is(.sec-head,.sec-head-l,.sec-head-r,.symbol-x){display:contents}
+  html.map-off[data-mode="2d"] #focus .sy-stage{grid-column:1;grid-row:1 / span 5;align-self:center}
+  html.map-off[data-mode="2d"] #focus .sy-hint{grid-column:2;grid-row:5;margin:14px 0 0}
+  html.map-off[data-mode="2d"] #focus .sec-eyebrow{grid-column:2;grid-row:1}
+  html.map-off[data-mode="2d"] #focus .sec-title{grid-column:2;grid-row:2;margin-top:14px}
+  html.map-off[data-mode="2d"] #focus .sec-intro{grid-column:2;grid-row:3;margin-top:18px}
+  html.map-off[data-mode="2d"] #focus .sy-pillars{grid-column:2;grid-row:4;margin-top:24px}
+  html.map-off[data-mode="2d"] #focus .sec-text{grid-column:1 / -1;max-width:860px;margin-top:0}
+  html.map-off[data-mode="2d"] #focus .sec-text:nth-of-type(2){margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
+  html.map-off[data-mode="2d"] #focus .sec-text{font-size:16px;line-height:1.75}
+  html.map-off[data-mode="2d"] #focus .sec-text+.sec-text{margin-top:14px}
+  #focus .sy-pill{background:#132c33;border-color:#a1cbcc33;color:#f1eee6}
+
+  /* Directions: the gap in one wide row; the five directions as cards, three in a row */
+  html.map-off[data-mode="2d"] #initiatives .xg-art{max-width:880px}
+  html.map-off[data-mode="2d"] .xs-dirs{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  html.map-off[data-mode="2d"] .xs-dir{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  html.map-off[data-mode="2d"] .xs-dir-act{flex-direction:row;justify-content:space-between;align-items:center;border-left:0;border-top:1px solid var(--line);padding:10px 16px}
+  html.map-off[data-mode="2d"] #initiatives .ab-watch{max-width:560px}
+
+  /* News & Events: types in a row of five, examples three in a row */
+  html.map-off[data-mode="2d"] .xs-types{grid-template-columns:repeat(5,minmax(0,1fr))}
+  html.map-off[data-mode="2d"] .xs-types li{grid-template-columns:1fr;gap:8px;align-content:start}
+  html.map-off[data-mode="2d"] .xs-types li:last-child{grid-column:auto}
+  html.map-off[data-mode="2d"] .xs-types svg{grid-row:auto}
+  html.map-off[data-mode="2d"] .xs-ex{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html.map-off[data-mode="2d"] .xs-exc:first-child{grid-column:auto}
+  html.map-off[data-mode="2d"] .xs-events .xs-empty{max-width:760px}
+
+  /* Impact, Community, Transparency, Support, Get involved */
+  html.map-off[data-mode="2d"] #impact .xs-grid2{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html.map-off[data-mode="2d"] .xs-meter{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.map-off[data-mode="2d"] .xs-meter+.xs-note{max-width:760px}
+  html.map-off[data-mode="2d"] #people .xs-grid2{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html.map-off[data-mode="2d"] #people .xs-callout{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 5vw;align-items:start;padding:36px}
+  html.map-off[data-mode="2d"] #people .xs-callout>.ab-kick{grid-column:1/-1}
+  html.map-off[data-mode="2d"] #people .xs-callout .ab-state{grid-column:1;grid-row:2 / span 2;margin:0}
+  html.map-off[data-mode="2d"] #people .xs-callout .ab-body{grid-column:2}
+  html.map-off[data-mode="2d"] #people .xs-callout .xs-btn{grid-column:2;justify-self:start}
+  html.map-off[data-mode="2d"] .xs-grid3{max-width:none}
+  html.map-off[data-mode="2d"] .xs-docs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.map-off[data-mode="2d"] #donate .xs-cards.xs-two{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html.map-off[data-mode="2d"] #donate .xs-note{max-width:760px}
+  html.map-off[data-mode="2d"] #support .xs-cards.xs-two{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html.map-off[data-mode="2d"] #support .xs-empty{max-width:760px}
+}
+.ab-mv{display:grid;gap:22px}
+@media (min-width:901px){
+  /* Our Symbol: each pillar's name above its line */
+  html.map-off[data-mode="2d"] #focus .sy-pill{grid-template-columns:1fr;gap:4px;align-content:start}
+  /* Directions: the presentation fills the sixth place among the five */
+  html.map-off[data-mode="2d"] .xs-dirs>.ab-watch{max-width:none;height:100%;grid-template-columns:1fr;grid-template-rows:1fr auto}
+  html.map-off[data-mode="2d"] .xs-dirs>.ab-watch .ab-thumb{width:100%;height:100%;min-height:150px;object-fit:cover}
+  /* News & Events: the types in a row; what is coming, what took place and the news side by side; the examples under them */
+  html.map-off[data-mode="2d"] .xs-events{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}
+  html.map-off[data-mode="2d"] .xs-events>*{grid-column:1/-1}
+  html.map-off[data-mode="2d"] .xs-events>#show-events-upcoming{grid-column:1;grid-row:2}
+  html.map-off[data-mode="2d"] .xs-events>#show-events-past{grid-column:2;grid-row:2}
+  html.map-off[data-mode="2d"] .xs-events>#show-events-news{grid-column:3;grid-row:2}
+  html.map-off[data-mode="2d"] .xs-events>:is(#show-events-upcoming,#show-events-past,#show-events-news){border-bottom:0;margin-bottom:0}
+  html.map-off[data-mode="2d"] .xs-events>#show-events-examples{grid-row:3;padding-top:44px;border-top:1px solid var(--line)}
+  html.map-off[data-mode="2d"] .xs-events>#show-events-propose{grid-row:4;margin-top:8px}
+  html.map-off[data-mode="2d"] .xs-events .xs-empty{max-width:none;align-items:flex-start}
+  html.map-off[data-mode="2d"] .xs-events .xs-empty .xs-btn{margin-top:4px}
+}
+@media (min-width:901px){
+  /* the path as cards with the map on too (two by two in the narrower column) */
+  html:not(.map-off)[data-mode="2d"] .read-grid .ab-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+  html:not(.map-off)[data-mode="2d"] .read-grid .ab-steps::before,html:not(.map-off)[data-mode="2d"] .read-grid .ab-steps::after{display:none}
+  html:not(.map-off)[data-mode="2d"] .read-grid .ab-steps li{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+  /* long Armenian words: the titles a little smaller, and never over the next column */
+  html.map-off[data-mode="2d"] .read-grid .sec-title{overflow-wrap:break-word}
+  html.map-off[data-mode="2d"][lang^="hy"] .read-grid .sec-title{font-size:clamp(32px,3vw,46px)}
+}

@@ -128,7 +128,7 @@
         <canvas class="ab-thumb" width="360" height="250" aria-hidden="true"></canvas>
         <span class="ab-wt"><span class="ab-wplay" aria-hidden="true"></span><span><strong>${E(T('aboutWatchTitle'))}</strong><small>${E(T('aboutWatchMeta'))}</small></span></span>
       </button>` : ''}
-      ${opts.noMV ? '' : mvHTML(s, mission, 'mission') + mvHTML(s, vision, 'vision')}
+      ${opts.noMV ? '' : `<div class="ab-mv">${mvHTML(s, mission, 'mission') + mvHTML(s, vision, 'vision')}</div>`}
     </div>`;
   }
   // the presentation card shows the Aragats mark, drawn once with the deck's colours
@@ -665,6 +665,12 @@
     });
     intro.innerHTML = html[0]; storyLast = -1;
     main.innerHTML = html.slice(1).join('');
+    /* About: the presentation card goes beside the intro (in the head's right column) */
+    const aw = main.querySelector('#purpose .about-x > .ab-watch'), ahr = main.querySelector('#purpose .sec-head-r');
+    if (aw && ahr) ahr.append(aw);
+    /* Directions: the full presentation is the last card among the five directions */
+    const dw = main.querySelector('#initiatives .about-x > .ab-watch'), dd = main.querySelector('#initiatives .xs-dirs');
+    if (dw && dd) { dw.classList.add('xs-dir-watch'); dd.append(dw); }
     revealRows();
     symbolInit(); aboutThumb();
     ST.eco.render(outro);

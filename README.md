@@ -23,7 +23,8 @@ Validation: `node validate.cjs` and JavaScript syntax checks pass. Browser layou
 - **Chip map switch** in the header (desktop 2D only; saved in the browser as `st-chip-map`, default off). Off: the sections use the whole width. On: the same bands keep their colours and full width, the content slides to the right and the chip map slides in on the left (`setMapOn` in js/mode-read.js, `html.map-off`, CSS at the end of css/read.css). The opening and the ending use the chip map either way; phones keep the strip and the badge; the 3D view is unchanged.
 - **Bands:** every section is a full-width band with its own background (Our Symbol and Get involved dark). With the map off, a section's head is two columns (name and title | intro and text) and its blocks use the width (About: belief and path side by side, mission and vision side by side).
 - **No numbering** in the 2D view: no section numbers (big or small), no A–D letters on the blocks, no step numbers, no numbers in the bottom bar.
-- **Mission** is a dark card (its key words in gold), the vision a light one beside it.
+- **Each section laid out for the width** (map off): About — the presentation beside the intro, the belief as one statement, the path as four cards in a row, mission and vision on their own light band (each card wide: its statement left, its list right). Our Symbol — the mountain left, title, intro and the four pillars right, the longer text under them in one column. Directions — the five directions as cards, three in a row, the presentation in the sixth place. News & Events — the five types in a row; what is coming, what took place and the news side by side; the examples three in a row. Impact, Community, Transparency, Support, Get involved — tiles and lists in rows of two to four. With the map on, the same blocks in one column (the path two by two).
+- **Mission** is a dark card (its key words in gold).
 
 ## 2D view: Our Symbol from the real Aragats; About (December 2026)
 
