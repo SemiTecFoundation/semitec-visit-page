@@ -18,6 +18,14 @@ News, events, partners and archive records have no static sample entries. Progra
 
 Validation: `node validate.cjs` and JavaScript syntax checks pass. Browser layout verification remains pending because no connected browser was available.
 
+## 2D view: Our Symbol from the real Aragats; About (December 2026)
+
+- **Our Symbol** (`js/aragats-real.js`, `window.AragatsReal`) draws the real mountain, about 10 s: the satellite picture seen from above, the camera tilts and the picture rises into the real relief, the four summits one by one (West → Education, North → Science, East → Industry, South → Community, with their real heights), the massif from the south, then the mark fills in over it.
+  - Picture: `assets/focus/aragats-sentinel2.jpg`, Sentinel-2 of 21 May 2021 (contains modified Copernicus Sentinel data 2021; open Sentinel-2 COGs on AWS), 24 × 24 km around the crater. The source line is drawn in the corner of the stage.
+  - Relief: Terrain Tiles on AWS Open Data (SRTM), 160 × 160 points embedded in the file, drawn 1.8 × taller.
+  - WebGL for the terrain, a 2D layer for the names and the mark; without WebGL the picture is shown from above. The presentation and the 3D view still use `expo/js/aragats.js`.
+- **About:** the groups we bring together are highlighted in the belief text (`.ab-hl`) instead of a second list; the vision has no "So that people can" line.
+
 ## 2D view: one name per section, tabs (November 2026)
 
 - **One name per section.** A numbered section's heading uses its menu name (`label`), the same name the chip and the bottom bar show. Its `eyebrow` is not shown. Section 02 is now **Our Symbol** and section 03 **Directions**.
