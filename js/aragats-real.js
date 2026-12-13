@@ -12,8 +12,10 @@
      0 – 1.3    the picture, seen from above: the mountain as from space
      1.3 – 2.8  the camera tilts and the picture rises into the real relief
      2.8 – 7.2  the four summits, 1.1 s each: Education (West), Science (North), Industry (East), Community (South)
-     7.2 – 8.4  the camera goes down: the massif seen from the south
-     8.4 – 9.6  the mark of SemiTec fills in over it
+     7.2 – 8.8  the camera goes down: the massif seen from the south
+     8.4 – 11.0 the mark grows out of the mountain: its outline appears on the four real summits, then
+                slowly takes its own shape and colours while the mountain fades behind it
+     11.0 – 11.8 a light passes over the mark; the names of the pillars
    AragatsReal.create(canvas, opts) → { draw(t), peakAt(x, y), END, tourStart(k), tourEnd, focus }  (the same
    interface as expo/js/aragats.js, so the page drives it in the same way) */
 (function () {
@@ -35,11 +37,13 @@
     { pts: [[889, 335], [1270, 842], [508, 842]], fill: '#17262c' }
   ];
   const APEX = [[306, 438], [635, 0], [889, 335], [557, 500]];
-  const T0 = 1.3, T1 = 2.8, TP = 1.1, T2 = T1 + 4 * TP, T3 = T2 + 1.2, T4 = T3 + 1.2, END = T4 + .6;
+  const T0 = 1.3, T1 = 2.8, TP = 1.1, T2 = T1 + 4 * TP, T3 = T2 + 1.6;
+  const M0 = T2 + 1.2, T4 = M0 + 2.6, END = T4 + .8;              // the mark grows out of the real summits from M0 to T4
   const EX = 1.8, K = EX / 12000, H0 = 1900;                     // world: the 24 km span 2 units; heights 1.8 × true
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const seg = (t, a, b) => ease(clamp((t - a) / (b - a), 0, 1));
+  const soft = (t, a, b) => .5 - .5 * Math.cos(Math.PI * clamp((t - a) / (b - a), 0, 1));   // gentler than ease: no rush in the middle
   const mix = (a, b, k) => a + (b - a) * k;
   const hAt = (u, v) => {                                          // the ground height at (u, v), bilinear
     const x = clamp(u * (G - 1), 0, G - 1.001), y = clamp(v * (G - 1), 0, G - 1.001), i = x | 0, j = y | 0, fx = x - i, fy = y - j;
@@ -50,10 +54,12 @@
 
   function camera(t) {
     const tilt = seg(t, T0, T1), low = seg(t, T2, T3), tour = clamp((t - T1) / (T2 - T1), 0, 1);
+    const near = soft(t, T2, T3) * (1 - soft(t, M0 + .4, T4));   // going down, the camera comes close to the summits; it backs away as the mark grows
     let el = mix(1.5608, .56, tilt), az = mix(0, -.55, tilt) + .9 * tour;
     el = mix(el, .3, low); az = mix(az, 0, low);
-    const dist = mix(mix(3.1, 2.75, tilt) - .3 * Math.sin(Math.PI * tour), 2.35, low) - .12 * seg(t, 0, T0);
-    return { el, az, dist, ty: mix(0, (3000 - H0) * K, tilt) * (1 - .35 * low), rise: seg(t, T0 + .1, T1), dy: mix(0, -.18, low) };
+    const dist = mix(mix(mix(3.1, 2.75, tilt) - .3 * Math.sin(Math.PI * tour), 2.35, low) - .12 * seg(t, 0, T0), 1.55, near);
+    const ty = mix(mix(0, (3000 - H0) * K, tilt) * (1 - .35 * low), (3550 - H0) * K, near);
+    return { el: el + .06 * near, az, dist, ty, rise: seg(t, T0 + .1, T1), dy: mix(0, -.18, low) * (1 - near) };
   }
   function focus(t, k) {
     const a = T1 + k * TP, b = a + TP;
@@ -93,6 +99,18 @@
       float r = length(vUV - .5) * 2.; float a = (1. - smoothstep(.66, .97, r)) * uA;
       gl_FragColor = vec4(c * a, a); }`;
 
+  /* lay the mark onto the summits: the same shape, moved and scaled (wider than tall at most 2:1) to fit the four
+     real summits as well as it can, so its corners stand on them */
+  function fit(F, S) {
+    const n = F.length, mf = [0, 0], ms = [0, 0];
+    F.forEach((p, i) => { mf[0] += p[0] / n; mf[1] += p[1] / n; ms[0] += S[i][0] / n; ms[1] += S[i][1] / n; });
+    let nx = 0, dx = 0, ny = 0, dy = 0;
+    F.forEach((p, i) => { const fx = p[0] - mf[0], fy = p[1] - mf[1]; nx += fx * (S[i][0] - ms[0]); dx += fx * fx; ny += fy * (S[i][1] - ms[1]); dy += fy * fy; });
+    let sx = Math.max(.05, nx / (dx || 1)), sy = Math.max(.05, ny / (dy || 1));
+    sy = clamp(sy, sx * .5, sx * 1.1);
+    return p => [ms[0] + (p[0] - mf[0]) * sx, ms[1] + (p[1] - mf[1]) * sy];
+  }
+
   function create(canvas, opts) {
     opts = Object.assign({ theme: 'light', labels: () => ['', '', '', ''], lang: () => 0, font: 'DM Sans, system-ui, sans-serif' }, opts || {});
     const ctx = canvas.getContext('2d');
@@ -101,6 +119,7 @@
       ? { text: '#f1eee6', muted: 'rgba(241,238,230,.66)', beam: '#eac883', fog: [15, 28, 32], halo: 'rgba(15,28,32,.55)' }
       : { text: '#14262c', muted: 'rgba(20,38,44,.66)', beam: '#b08a45', fog: [245, 240, 230], halo: 'rgba(245,240,230,.8)' };
     let W = 0, Hh = 0, sc = 1, last = [], lastT = null;
+    const mk = document.createElement('canvas'), mx = mk.getContext('2d');   // the mark's own layer
     /* the WebGL layer: an offscreen canvas, drawn into the 2D canvas each frame */
     const glc = document.createElement('canvas');
     const gl = glc.getContext('webgl', { premultipliedAlpha: true, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -158,7 +177,7 @@
       lastT = t; size();
       const cam = gl ? camera(t) : { el: 1.5608, az: 0, dist: 3, ty: 0, rise: 0, dy: 0 };
       const M = matrix(cam, W / Hh);
-      const markIn = seg(t, T3, T4), appear = seg(t, 0, .8);
+      const appear = seg(t, 0, .8), outline = soft(t, M0, M0 + .9), morph = soft(t, M0 + .6, T4), markIn = soft(t, M0 + .3, T4);
       const foc = [0, 1, 2, 3].map(k => focus(t, k));
       ctx.clearRect(0, 0, W, Hh);
       if (gl && prog && gl.getProgramParameter(prog, gl.LINK_STATUS)) {
@@ -166,7 +185,7 @@
         gl.enable(gl.DEPTH_TEST); gl.useProgram(prog);
         gl.uniformMatrix4fv(loc.uM, false, M); gl.uniform1f(loc.uRise, cam.rise);
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(loc.uT, 0); gl.uniform1f(loc.uHas, tex ? 1 : 0);
-        gl.uniform1f(loc.uA, appear); gl.uniform1f(loc.uDim, .55 * markIn);
+        gl.uniform1f(loc.uA, appear); gl.uniform1f(loc.uDim, .6 * markIn);
         gl.uniform3f(loc.uFog, C.fog[0] / 255, C.fog[1] / 255, C.fog[2] / 255); gl.uniform3f(loc.uGold, .93, .76, .42);
         let fk = -1, fv = 0; foc.forEach((f, k) => { if (f > fv) { fv = f; fk = k; } });
         gl.uniform3f(loc.uF, fk >= 0 ? SUMMITS[fk].u : 0, fk >= 0 ? SUMMITS[fk].v : 0, fv);
@@ -178,19 +197,29 @@
         ctx.save(); ctx.globalAlpha = appear * (1 - .7 * markIn);
         ctx.beginPath(); ctx.arc(cx, cy, R * .9, 0, 7); ctx.clip(); ctx.drawImage(img, a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.restore();
       }
-      /* the mark fills in over the mountain */
+      /* the mark grows out of the mountain: laid onto the four real summits, then into its own shape */
       const box = logoBox(M, cam.rise);
-      if (markIn > 0) {
-        LOGO.forEach((s, i) => {
-          ctx.beginPath();
-          s.pts.forEach(([X, Y], j) => { const x = box.x + X / 1270 * box.w, y = box.y + Y / 842 * box.h; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-          ctx.closePath(); ctx.globalAlpha = clamp(markIn * 1.3 - i * .1, 0, 1); ctx.fillStyle = s.fill; ctx.fill();
+      const fin = ([X, Y]) => [box.x + X / 1270 * box.w, box.y + Y / 842 * box.h];
+      const tops = SUMMITS.map(s => proj(M, s.u, s.v, s.h, cam.rise));
+      const onPeaks = outline > 0 ? fit(APEX.map(fin), tops) : null;
+      const at = P => { const q = fin(P); if (!onPeaks) return q; const r = onPeaks(q); return [mix(r[0], q[0], morph), mix(r[1], q[1], morph)]; };
+      const path = pts => { ctx.beginPath(); pts.forEach((P, j) => { const q = at(P); j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); };
+      if (outline > 0) {
+        const lw0 = Math.max(1, sc * 2.4), fa = clamp((morph - .1) / .7, 0, 1);
+        if (fa > 0) {                                                  // the colours, as one layer
+          if (mk.width !== W || mk.height !== Hh) { mk.width = W; mk.height = Hh; }
+          mx.clearRect(0, 0, W, Hh);
+          LOGO.forEach(sh => { mx.beginPath(); sh.pts.forEach((P, j) => { const q = at(P); j ? mx.lineTo(q[0], q[1]) : mx.moveTo(q[0], q[1]); }); mx.closePath(); mx.fillStyle = sh.fill; mx.fill(); });
+          ctx.globalAlpha = fa; ctx.drawImage(mk, 0, 0);
+        }
+        LOGO.forEach(sh => {                                           // the outline, drawn first on the summits
+          path(sh.pts); ctx.globalAlpha = outline * (1 - fa) * .95; ctx.strokeStyle = C.beam; ctx.lineWidth = lw0; ctx.lineJoin = 'round'; ctx.stroke();
         });
         ctx.globalAlpha = 1;
-        const sw = (t - T4 + .5) / 1.1;
+        const sw = (t - T4 + .3) / 1.1;
         if (sw > 0 && sw < 1) {
           ctx.save(); ctx.beginPath();
-          LOGO.forEach(s => s.pts.forEach(([X, Y], j) => { const x = box.x + X / 1270 * box.w, y = box.y + Y / 842 * box.h; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }));
+          LOGO.forEach(sh => sh.pts.forEach((P, j) => { const q = at(P); j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }));
           ctx.clip();
           const x0 = mix(-.2, 1.2, sw) * W, g = ctx.createLinearGradient(x0 - W * .12, 0, x0 + W * .12, 0);
           g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,244,214,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -198,12 +227,17 @@
         }
       }
       /* the summits: on tour a beam, the pillar and the real summit with its height; at the end a quiet legend */
-      const labels = opts.labels(), lg = opts.lang() ? 1 : 0, legend = seg(t, T4 - .4, T4 + .3);
+      const labels = opts.labels(), lg = opts.lang() ? 1 : 0, legend = seg(t, T4 - .2, T4 + .5);
       const lw = Math.max(1, sc * 1.7);
       ctx.textBaseline = 'middle'; last = [];
       SUMMITS.forEach((s, i) => {
         const f = foc[i], top = proj(M, s.u, s.v, s.h, cam.rise);
-        last.push(markIn > .5 ? [box.x + APEX[i][0] / 1270 * box.w, box.y + APEX[i][1] / 842 * box.h] : top);
+        last.push(outline > 0 ? at(APEX[i]) : top);
+        if (outline > 0 && legend < 1) {                               // the summits ride with the corners of the mark
+          const q = last[i]; ctx.globalAlpha = outline * (1 - legend);
+          ctx.fillStyle = C.beam; ctx.beginPath(); ctx.arc(q[0], q[1], lw * 3.4, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = lw; ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
         if (f > .01) {
           const upY = top[1] - sc * 120 * f;
           ctx.globalAlpha = f;

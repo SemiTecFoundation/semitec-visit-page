@@ -20,7 +20,7 @@ Validation: `node validate.cjs` and JavaScript syntax checks pass. Browser layou
 
 ## 2D view: Our Symbol from the real Aragats; About (December 2026)
 
-- **Our Symbol** (`js/aragats-real.js`, `window.AragatsReal`) draws the real mountain, about 10 s: the satellite picture seen from above, the camera tilts and the picture rises into the real relief, the four summits one by one (West → Education, North → Science, East → Industry, South → Community, with their real heights), the massif from the south, then the mark fills in over it.
+- **Our Symbol** (`js/aragats-real.js`, `window.AragatsReal`) draws the real mountain, about 12 s: the satellite picture seen from above, the camera tilts and the picture rises into the real relief, the four summits one by one (West → Education, North → Science, East → Industry, South → Community, with their real heights), the camera comes down close to the summits, the outline of the mark appears standing on them, then slowly grows into the mark with its colours while the camera backs away and the mountain fades behind it.
   - Picture: embedded in the file (it must be: WebGL refuses a picture file when the page is opened from disk), Sentinel-2 of 21 May 2021 (contains modified Copernicus Sentinel data 2021; open Sentinel-2 COGs on AWS), 24 × 24 km around the crater. The source line is drawn in the corner of the stage.
   - Relief: Terrain Tiles on AWS Open Data (SRTM), 160 × 160 points embedded in the file, drawn 1.8 × taller.
   - WebGL for the terrain, a 2D layer for the names and the mark; without WebGL the picture is shown from above. The presentation and the 3D view still use `expo/js/aragats.js`.
