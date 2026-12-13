@@ -1303,3 +1303,55 @@ html.dr-open{overflow:hidden}
 /* the scroll hint: one short line on phones */
 .story-hint .sh-short{display:none}
 @media (max-width:599px){.story-hint .sh-long{display:none}.story-hint .sh-short{display:inline}}
+
+/* ==========================================================================
+   Desktop 2D: full-width bands, and the chip map that can be switched off (js/mode-read.js, html.map-off).
+   Map on: the bands keep their colours and full width, the content moves right and the map sits on the left.
+   No numbering: the sections, their blocks and the bottom bar are named only.
+   ========================================================================== */
+.chip-switch{display:none}
+@media (min-width:901px){
+  [data-mode="2d"] .chip-switch{display:inline-flex;align-items:center;gap:9px;padding:6px 8px 6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);
+    color:var(--text);font:500 11px/1 var(--font);white-space:nowrap;cursor:pointer;transition:border-color .3s}
+  .chip-switch:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+  .cs-track{position:relative;width:30px;height:17px;border-radius:99px;background:#c9ccc2;transition:background .3s}
+  .cs-track i{position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:transform .3s var(--ease-out)}
+  .chip-switch[aria-pressed="true"]{border-color:var(--accent)}
+  .chip-switch[aria-pressed="true"] .cs-track{background:var(--accent)}
+  .chip-switch[aria-pressed="true"] .cs-track i{transform:translateX(13px)}
+
+  /* the page is one column; the map column is a space the sections leave free (or not) */
+  [data-mode="2d"] .read-grid{display:block;position:relative}
+  [data-mode="2d"] .read-grid .map-space{position:absolute;left:0;top:0;width:46%;height:1px}
+  [data-mode="2d"] .read-grid .sec{--side:46%;padding:12vh 5vw 11vh calc(var(--side) + 3vw);transition:padding-left .55s var(--ease-io)}
+  html.map-off[data-mode="2d"] .read-grid .sec{--side:0px;padding-left:5vw}
+  [data-mode="2d"] .read-grid .sec-inner{max-width:680px;transition:max-width .55s var(--ease-io)}
+  html.map-off[data-mode="2d"] .read-grid .sec-inner{max-width:1240px;margin:0 auto}
+
+  /* the bands */
+  [data-mode="2d"] .read-grid .sec{background:var(--band,var(--background))}
+  #purpose,#initiatives,#people{--band:#f4f2ea}
+  #events,#transparency{--band:#ece8dc}
+  #impact,#donate{--band:#fbfaf5}
+  #focus,#support{--band:#10232a;--text:#f1eee6;--muted:#a9bec0;--faint:#7f9a9d;--line:#a1cbcc2e;--surface:#132c33;--background:#0c1e24;--accent:#eac883;color:#f1eee6}
+
+  /* no numbering */
+  [data-mode="2d"] .read-grid .sec-ghost,[data-mode="2d"] .read-grid .sec-num,[data-mode="2d"] .read-grid .sec-rule{display:none}
+  [data-mode="2d"] .read-grid .sec-eyebrow{font-size:11px}
+  [data-mode="2d"] .ab-kick span{display:none}
+  [data-mode="2d"] .ab-steps em{display:none}
+  [data-mode="2d"] .ab-five b{width:10px;height:10px;margin-top:8px;font-size:0}
+  [data-mode="2d"] .chapter-nav a>span:first-child,[data-mode="2d"] .nav-count{display:none}
+
+  /* map off: the head of a section in two columns (name and title | intro and text), the blocks wider */
+  html.map-off[data-mode="2d"] .read-grid .sec-head{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:4vw;align-items:start}
+  html.map-off[data-mode="2d"] .read-grid .sec-head-r{padding-top:44px}
+  html.map-off[data-mode="2d"] .read-grid .sec-head-r>:first-child{margin-top:0}
+  html.map-off[data-mode="2d"] .read-grid .sec-intro,html.map-off[data-mode="2d"] .read-grid .sec-text{max-width:none}
+  html.map-off[data-mode="2d"] .about-x{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 4vw;align-items:start}
+  html.map-off[data-mode="2d"] .about-x>.ab-watch{grid-column:1/-1;max-width:640px}
+  html.map-off[data-mode="2d"] .read-grid .sec-inner>:not(.sec-head):not(.about-x){max-width:none}
+}
+/* the mission: a dark card; the vision beside it (both views of the page) */
+[data-mode="2d"] .ab-mission{background:#17262c;color:#f1eee6;border-color:#17262c;--text:#f1eee6;--muted:#a9bec0;--background:#21383e;--accent:#eac883}
+[data-mode="2d"] .ab-mission .ab-quote mark{background:none;color:#eac883}

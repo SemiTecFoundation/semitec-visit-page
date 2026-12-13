@@ -637,10 +637,13 @@
       return `<section class="sec${i === 0 ? ' sec-hero' : ''}" id="${s.id}" data-index="${i}" aria-labelledby="h-${s.id}">
         <div class="sec-ghost" aria-hidden="true">${ST.pad(i)}</div>
         <div class="sec-inner">
+          ${i === 0 ? '' : '<div class="sec-head"><div class="sec-head-l">'}
           <p class="sec-eyebrow"><span class="sec-num">${ST.pad(i)}</span><span class="sec-rule" aria-hidden="true"></span><span>${ST.esc(eyebrow)}</span></p>
           <${H} class="sec-title" id="h-${s.id}">${title(ST.pick(s.title))}</${H}>
+          ${i === 0 ? '' : '</div><div class="sec-head-r">'}
           <p class="sec-intro">${ST.esc(ST.pick(s.intro))}</p>
           ${OWN_TEXT[s.id] ? '' : (s.text || []).filter(t => ST.pick(t)).map(t => `<p class="sec-text">${ST.esc(ST.pick(t))}</p>`).join('')}
+          ${i === 0 ? '' : '</div></div>'}
           ${OWN_TEXT[s.id] ? '' : ST.deckHTML(s)}
           ${linksHTML(s.links, 'hero-actions')}
           ${s.id === 'support' ? `<p class="sec-text">${ST.esc(ST.pick(SITE_CONTENT.brand.legalName))}</p>` : ''}
@@ -756,6 +759,30 @@
   /* the ending's dock rect: the map lands so that its die is exactly where the package will be */
   function endRect(fallback) { return ST.eco.packMapRect() || fallback; }
   const lerpRect = (a, b, e) => ({ l: ST.lerp(a.l, b.l, e), t: ST.lerp(a.t, b.t, e), w: ST.lerp(a.w, b.w, e), h: ST.lerp(a.h, b.h, e) });
+  /* ---------- desktop: the chip map can be switched off (saved). Off, the sections use the whole width (full-width
+     bands); on, the same bands keep their colours, the content moves right and the map slides in on the left. The
+     opening and the ending use the chip map either way. Phones keep their strip and badge. ---------- */
+  let mapOn = false;
+  try { mapOn = localStorage.getItem('st-chip-map') === 'on'; } catch (e) {}
+  let mapSwitch = null;                                            // { start }: the slide between the two, ~0.55 s
+  const MAP_MS = 550;
+  function mapClass() {
+    const off = !mapOn && !narrow.matches;
+    document.documentElement.classList.toggle('map-off', off);
+    const b = $('#chip-switch'); if (b) b.setAttribute('aria-pressed', String(mapOn));
+  }
+  function setMapOn(v) {
+    if (v === mapOn) return;
+    mapOn = v;
+    try { localStorage.setItem('st-chip-map', v ? 'on' : 'off'); } catch (e) {}
+    mapSwitch = ST.state.reduced ? null : { start: performance.now() };
+    mapClass();
+    if (ST.sound) ST.sound.tick();
+    placeDock();
+    /* the sections change width: measure again once they have moved */
+    setTimeout(() => { if (on) { measure(); readScroll(); placeDock(); } }, MAP_MS + 80);
+  }
+  R.setMapOn = setMapOn;
   let snap = false;   /* entering the view: place the map without animating it */
   let ecoQ = 0, endStage = 0, endAnim = null, endFade = null, endShow = 1;
   function placeDock() {
@@ -775,8 +802,9 @@
     }
     let show = state === 'left' ? 1 : (ST.state.reduced ? (st.top < vh ? 1 : 0) : ST.clamp((vh * .95 - st.top) / (vh * .45)));
     let r = state === 'left' ? left : center;
+    let dockT = 1;
     if (anim) {
-      const t = ST.clamp((performance.now() - anim.start) / DOCK_MS);
+      const t = ST.clamp((performance.now() - anim.start) / DOCK_MS); dockT = t;
       r = lerpRect(anim.from, r, ST.easeInOut(t));
       if (t >= 1) anim = null;
       else if (!dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; placeDock(); });
@@ -839,6 +867,20 @@
         dock.querySelector('.ds-k').textContent = k;
         dock.querySelector('.ds-t').textContent = ST.pick(sec.title).replace(/\s*\n\s*/g, ' ');
       }
+    }
+    /* desktop, map switched off: while reading it is not there (docking from the opening it fades as it moves aside);
+       switching slides it in from the left or out to it; it comes back for the ending */
+    if (!narrow.matches) {
+      let k = 1;
+      if (mapSwitch) {
+        k = ST.clamp((performance.now() - mapSwitch.start) / MAP_MS);
+        if (k >= 1) mapSwitch = null; else if (!dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; placeDock(); });
+      }
+      if (state === 'left' && endStage === 0) {
+        const vis = mapOn ? ST.easeInOut(k) : (dockT < 1 ? 1 - dockT : 1 - ST.easeInOut(k));
+        show *= vis;
+        if (!anim) r = { ...r, l: r.l - (1 - vis) * (r.w * .35 + r.l) };
+      } else if (state === 'left' && !mapOn && endAnim) show *= ST.clamp((performance.now() - endAnim.start) / (DOCK_MS * 1.3));
     }
     cur = r; applyRect(r, show);
     dockShown = show;
@@ -1004,6 +1046,12 @@
       lastTap = now; tapT = setTimeout(() => { if (dockEl.classList.contains('is-badge')) map.setExpanded(true); }, 320);
     }, true);
     render(); measure();
+    /* the chip map switch, in the header (desktop 2D) */
+    const ms = $('.mode-switch');
+    ms.insertAdjacentHTML('afterend', `<button type="button" id="chip-switch" class="chip-switch" aria-pressed="false"><span class="cs-t" data-ui="chipMap"></span><span class="cs-track" aria-hidden="true"><i></i></span></button>`);
+    $('#chip-switch').addEventListener('click', () => setMapOn(!mapOn));
+    $('#chip-switch .cs-t').textContent = ST.text('chipMap'); $('#chip-switch').title = ST.text('chipMapNote');
+    mapClass(); narrow.addEventListener('change', () => { mapClass(); if (on) { measure(); readScroll(); placeDock(); } });
     addEventListener('scroll', readScroll, { passive: true });
     let rt; addEventListener('resize', () => { if (on) { ST.eco.layout(); placeDock(); } clearTimeout(rt); rt = setTimeout(() => { if (on) { measure(); readScroll(); placeDock(); } }, 80); });
     document.fonts && document.fonts.ready.then(() => { if (on) { measure(); readScroll(); } });
@@ -1078,6 +1126,7 @@
   R.onLanguage = function () {
     if (!main) return;
     render(); map.text();
+    const cs = $('#chip-switch'); if (cs) { cs.querySelector('.cs-t').textContent = ST.text('chipMap'); cs.title = ST.text('chipMapNote'); }
     if (on) { measure(); readScroll(); reveal(); }
   };
 })();

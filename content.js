@@ -2737,6 +2737,14 @@ const SITE_CONTENT = {
       "Make the map smaller",
       "Փոքրացնել քարտեզը"
     ],
+    "chipMap": [
+      "Chip map",
+      "Չիպի քարտեզ"
+    ],
+    "chipMapNote": [
+      "Show or hide the chip map beside the text",
+      "Ցույց տալ կամ թաքցնել չիպի քարտեզը տեքստի կողքին"
+    ],
     "supportersTitle": [
       "Supporters",
       "Աջակիցներ"
@@ -3038,8 +3046,8 @@ const SITE_CONTENT = {
       "Ոլորեք՝ կարդալու համար"
     ],
     "chooseReadNote": [
-      "The map moves aside and follows you, section by section.",
-      "Քարտեզը տեղաշարժվում է և հետևում է ձեզ՝ բաժին առ բաժին։"
+      "Section by section. The chip map beside the text can be switched on or off at the top.",
+      "Բաժին առ բաժին։ Տեքստի կողքին չիպի քարտեզը կարելի է միացնել կամ անջատել վերևում։"
     ],
     "choose3dNote": [
       "Travel along the signal, through the chip.",

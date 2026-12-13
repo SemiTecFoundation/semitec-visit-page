@@ -18,6 +18,13 @@ News, events, partners and archive records have no static sample entries. Progra
 
 Validation: `node validate.cjs` and JavaScript syntax checks pass. Browser layout verification remains pending because no connected browser was available.
 
+## 2D view on desktop: full-width bands, the chip map can be switched off (December 2026, branch design/desktop-pictures)
+
+- **Chip map switch** in the header (desktop 2D only; saved in the browser as `st-chip-map`, default off). Off: the sections use the whole width. On: the same bands keep their colours and full width, the content slides to the right and the chip map slides in on the left (`setMapOn` in js/mode-read.js, `html.map-off`, CSS at the end of css/read.css). The opening and the ending use the chip map either way; phones keep the strip and the badge; the 3D view is unchanged.
+- **Bands:** every section is a full-width band with its own background (Our Symbol and Get involved dark). With the map off, a section's head is two columns (name and title | intro and text) and its blocks use the width (About: belief and path side by side, mission and vision side by side).
+- **No numbering** in the 2D view: no section numbers (big or small), no A–D letters on the blocks, no step numbers, no numbers in the bottom bar.
+- **Mission** is a dark card (its key words in gold), the vision a light one beside it.
+
 ## 2D view: Our Symbol from the real Aragats; About (December 2026)
 
 - **Our Symbol** (`js/aragats-real.js`, `window.AragatsReal`) draws the real mountain, about 12 s: the satellite picture seen from above, the camera tilts and the picture rises into the real relief, the four summits one by one (West → Education, North → Science, East → Industry, South → Community, with their real heights), the camera comes down close to the summits, the outline of the mark appears standing on them, then slowly grows into the mark with its colours while the camera backs away and the mountain fades behind it; at the end snow settles on its four peaks (in the animation only; the logo files are unchanged).
