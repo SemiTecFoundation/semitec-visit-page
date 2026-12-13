@@ -47,13 +47,23 @@
   }
   /* each row fades in when it reaches the screen; rows that arrive together follow one another */
   let rowIO = null;
+  /* a published number counts up from zero when its block comes in */
+  function countUp(root) {
+    root.querySelectorAll('.xs-num[data-n]').forEach(b => {
+      const n = +b.dataset.n; if (!isFinite(n)) return;
+      if (ST.state.reduced) { b.textContent = n.toLocaleString(); return; }
+      const t0 = performance.now(), D = 1600, step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+        b.textContent = Math.round(n * e).toLocaleString(); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  }
   function revealRows() {
     if (rowIO) rowIO.disconnect();
     const rows = $$('.pr-row, .rv, .xs-rv');
     if (!('IntersectionObserver' in window) || ST.state.reduced) { rows.forEach(r => r.classList.add('is-in')); return; }
     rowIO = new IntersectionObserver(entries => {
       let k = 0;
-      entries.filter(e => e.isIntersecting).forEach(e => { e.target.style.setProperty('--d', (k++ * .14) + 's'); e.target.classList.add('is-in'); rowIO.unobserve(e.target); });
+      entries.filter(e => e.isIntersecting).forEach(e => { e.target.style.setProperty('--d', (k++ * .14) + 's'); e.target.classList.add('is-in'); countUp(e.target); rowIO.unobserve(e.target); });
     }, { rootMargin: '0px 0px -12% 0px', threshold: .15 });
     rows.forEach(r => rowIO.observe(r));
   }
@@ -87,19 +97,23 @@
     const head = (n, label) => `<p class="ab-kick"><span>${n}</span>${E(label)}</p>`;
     const fields = [['book', 'visionEdu'], ['flask', 'visionSci'], ['chip', 'visionTech'], ['factory', 'visionInd']];
     return which === 'mission' ? `<section class="ab-card ab-mission rv" id="show-${s.id}-${mission.id}" aria-labelledby="ab-m">
-        ${head('C', P(mission.title)).replace('<p class="ab-kick">', '<p class="ab-kick" id="ab-m">')}
-        <p class="ab-quote">${marks(P(mission.intro), T('missionKeys'))}</p>
+        <div class="ab-lead">${head('C', P(mission.title)).replace('<p class="ab-kick">', '<p class="ab-kick" id="ab-m">')}
+        <p class="ab-quote">${marks(P(mission.intro), T('missionKeys'))}</p></div>
         <p class="ab-sub">${E(T('missionList'))}</p>
         <ol class="ab-five">${[1, 2, 3, 4, 5].map(n => `<li style="--k:${n}"><b>${n}</b><div><strong>${E(T('m' + n))}</strong><span>${E(T('m' + n + 't'))}</span></div></li>`).join('')}</ol>
       </section>` : `<section class="ab-card ab-vision rv" id="show-${s.id}-${vision.id}" aria-labelledby="ab-v">
-        ${head('D', P(vision.title)).replace('<p class="ab-kick">', '<p class="ab-kick" id="ab-v">')}
-        <p class="ab-quote">${marks(P(vision.intro), T('visionKeys'))}</p>
+        <div class="ab-lead">${head('D', P(vision.title)).replace('<p class="ab-kick">', '<p class="ab-kick" id="ab-v">')}
+        <p class="ab-quote">${marks(P(vision.intro), T('visionKeys'))}</p></div>
         <p class="ab-sub">${E(T('visionFields'))}</p>
         <div class="ab-fields">${fields.map(([ic, k], i) => `<div class="ab-field" style="--k:${i}">${icon(ic)}<strong>${E(T(k))}</strong><span>${E(T(k + 'T'))}</span></div>`).join('')}
-</div>
-        <div class="ab-people"><span class="ab-pp">${E(T('visionPeopleLine'))}</span>${[1, 2, 3, 4].map(n => `<span class="ab-verb" style="--k:${n}">${E(T('verb' + n))}</span>`).join('')}</div>
+<span class="ab-people" aria-hidden="true">${E(T('visionPeople'))}</span></div>
       </section>`;
   }
+  /* the people we bring together, picked out in the text itself (instead of a second list of them) */
+  const WHO = { en: ['school pupils', 'university students', 'educators', 'engineers', 'researchers', 'academic institutions', 'technology companies'],
+    hy: ['աշակերտներին', 'ուսանողներին', 'դասախոսներին', 'ճարտարագետներին', 'հետազոտողներին', 'համալսարաններին', 'տեխնոլոգիական ընկերություններին'] };
+  const whoMarks = html => (WHO[ST.state.lang === 'hy' || (document.documentElement.lang || '').startsWith('hy') ? 'hy' : 'en']).reduce((h, w, i) =>
+    h.replace(new RegExp('(^|[^\\p{L}])(' + w + ')(?![\\p{L}])', 'iu'), '$1<mark class="ab-hl" style="--hk:' + i + '">$2</mark>'), html);
   function aboutHTML(s, opts = {}) {
     const T = ST.text, E = ST.esc, P = ST.pick, cards = s.showcase || [];
     const mission = cards.find(c => c.id === 'mission') || cards[0], vision = cards.find(c => c.id === 'vision') || cards[1];
@@ -112,9 +126,7 @@
       ${texts[0] ? `<div class="ab-block rv">
         ${head('A', T('aboutBelieve'))}
         <p class="ab-state">${E(belief[0] || '')}</p>
-        ${belief.length > 1 ? `<p class="ab-body">${E(belief.slice(1).join(' '))}</p>` : ''}
-        <p class="ab-sub">${E(T('aboutWho'))}</p>
-        <ul class="ab-who">${[1, 2, 3, 4, 5, 6, 7].map(n => `<li style="--k:${n}">${E(T('who' + n))}</li>`).join('')}</ul>
+        ${belief.length > 1 ? `<p class="ab-body">${whoMarks(E(belief.slice(1).join(' ')))}</p>` : ''}
       </div>` : ''}
       <div class="ab-block rv">
         ${head('B', T('aboutPath'))}
@@ -126,7 +138,7 @@
         <canvas class="ab-thumb" width="360" height="250" aria-hidden="true"></canvas>
         <span class="ab-wt"><span class="ab-wplay" aria-hidden="true"></span><span><strong>${E(T('aboutWatchTitle'))}</strong><small>${E(T('aboutWatchMeta'))}</small></span></span>
       </button>` : ''}
-      ${opts.noMV ? '' : mvHTML(s, mission, 'mission') + mvHTML(s, vision, 'vision')}
+      ${opts.noMV ? '' : `<div class="ab-mv">${mvHTML(s, mission, 'mission') + mvHTML(s, vision, 'vision')}</div>`}
     </div>`;
   }
   // the presentation card shows the Aragats mark, drawn once with the deck's colours
@@ -193,17 +205,16 @@
     const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [];
     const planks = kids.map((k, i) => `<g class="xg-plank" style="--k:${i}"><rect x="${232 + i * 60}" y="96" width="52" height="26" rx="5"/><text x="${258 + i * 60}" y="114">${i + 1}</text></g>`).join('');
     return `<div class="about-x">
-      <div class="ab-block rv xs-gap">
+      <div class="ab-block rv xs-gap xw">
         ${kick('A', T('dirGapHead'))}
-        <svg class="xg-art" viewBox="0 0 780 210" aria-hidden="true">
-          <path class="xg-cliff" d="M0 110 H232 L214 210 H0 Z"/><path class="xg-cliff" d="M548 110 H780 V210 H566 Z"/>
-          <text class="xg-t" x="16" y="150">${E(T('dirGapL'))}</text><text class="xg-s" x="16" y="176">${E(T('dirGapLs'))}</text>
-          <text class="xg-t" x="764" y="150" text-anchor="end">${E(T('dirGapR'))}</text><text class="xg-s" x="764" y="176" text-anchor="end">${E(T('dirGapRs'))}</text>
-          ${planks}
-          <path class="xg-arc" d="M232 86 Q390 20 548 86" pathLength="1"/>
-          <circle class="xg-dot" r="7" cx="0" cy="0"/>
-        </svg>
-        <p class="ab-body xg-note">${E(T('dirGapNote'))}</p>
+        <div class="xw-head"><p class="xw-lead">${E(T('whyLead'))}</p><p class="xw-text">${E(T('whyText'))}</p></div>
+        <div class="xw-path" aria-hidden="true">
+          <span class="xw-line"></span><span class="xw-fill"></span><span class="xw-pulse"></span>
+          <span class="xw-pin xw-a"></span><span class="xw-pin xw-b"></span>
+          <span class="xw-end xw-from"><b>${E(T('whyFrom'))}</b>${E(T('whyFromS'))}</span><span class="xw-end xw-to"><b>${E(T('whyTo'))}</b>${E(T('whyToS'))}</span>
+          ${[1, 2, 3, 4, 5].map(n => `<span class="xw-node" style="--n:${n - 1}"><i></i><span class="xw-l"><b>${E(T('why' + n))}</b>${E(T('why' + n + 't'))}</span></span>`).join('')}
+        </div>
+        <ol class="xw-list">${[1, 2, 3, 4, 5].map(n => `<li><b>${E(T('why' + n))}</b> ${E(T('why' + n + 't'))}</li>`).join('')}</ol>
       </div>
       <div class="ab-block rv">
         ${kick('B', T('dirFive'))}
@@ -232,10 +243,10 @@
       </div>
       ${meas.length ? `<div class="ab-block rv">
         ${kick('B', T('imB'))}
-        <ul class="xs-meter">${meas.map((m, i) => `<li style="--k:${i}">${icon(MI[i % MI.length])}<span>${E(P(m))}</span><b>—</b></li>`).join('')}</ul>
+        <ul class="xs-meter">${meas.map((m, i) => { const t = P(m), n = (t.match(/[:։]\s*([\d\s.,]+)\s*$/) || [])[1], label = n ? t.slice(0, t.search(/[:։]\s*[\d\s.,]+\s*$/)) : t;
+          return `<li style="--k:${i}">${icon(MI[i % MI.length])}<span>${E(label)}</span><b class="xs-num"${n ? ` data-n="${E(n.replace(/[\s,]/g, ''))}"` : ''}>${n ? '0' : '—'}</b></li>`; }).join('')}</ul>
         <p class="xs-note">${icon('clock')}${E(T('imBnote'))}</p>
       </div>` : ''}
-      <p class="ab-kick xs-kick-only">${'<span>C</span>' + E(T('imC'))}</p>
     </div>`;
   }
 
@@ -249,12 +260,61 @@
         ${kick('A', T('cmA'))}
         <div class="xs-grid2">${aud.map(([a, b], i) => `<div class="xs-tile" style="--k:${i}">${icon(AUD_ICONS[i % AUD_ICONS.length])}<strong>${E(a)}</strong><span>${E(b)}</span></div>`).join('')}</div>
       </div>` : ''}
-      ${part ? `<section class="ab-card rv xs-callout" id="show-${s.id}-${part.id}">
+      ${part ? `<section class="ab-card rv xs-callout">
         ${kick('B', P(part.eyebrow) || T('cmB'))}
         <p class="ab-state">${E(P(part.title))}</p><p class="ab-body">${E(P(part.intro))}</p>
         <a class="xs-btn" href="#support/partner">${E(T('cmPartnerBtn'))} →</a>
       </section>` : ''}
       <p class="ab-kick xs-kick-only"><span>C</span>${E(T('cmC'))}</p>
+    </div>${communityHTML(s, aud, part)}`;
+  }
+  /* Community on desktop: the six groups as one network around SemiTec (a list when the chip map is on),
+     partnerships on a gold band, and the people behind SemiTec as one line of names until they are published */
+  const AUD_COL = ['#2f7b80', '#8b2c10', '#b08a45', '#4a6b8a', '#17262c', '#4f7a4a'];
+  const AUD_POS = [[28, 16], [28, 50], [28, 84], [72, 16], [72, 50], [72, 84]];
+  /* the people behind SemiTec: half rings around it, from the founders at the centre to the wider community at the
+     edge; a ring is dashed until its names are published, and each ring (or its name) opens its page */
+  const RING = { r0: 96, dr: 62 };
+  function ringsHTML(s, kids, soon) {
+    const E = ST.esc, P = ST.pick, n = kids.length, R = RING.r0 + RING.dr * (n - 1), W = 2 * R + 40, by = R + 20, H = by + 20, cx = W / 2;
+    const arc = r => `M ${cx - r} ${by} A ${r} ${r} 0 0 1 ${cx + r} ${by}`;
+    const rings = kids.map((k, i) => { const r = RING.r0 + RING.dr * i, c = SUB_COL.people[i % 6];
+      return `<g class="cm-ring${soon(k) ? ' is-soon' : ''}" data-ring="${i}" data-open-path="${s.id}/${k.id}" style="--c:${c};--k:${i}"><path class="cm-ra" d="${arc(r)}"/><path class="cm-rh" d="${arc(r)}"/></g>`; }).join('');
+    const labels = kids.map((k, i) => { const r = RING.r0 + RING.dr * i;
+      return `<button type="button" class="cm-rl" data-ring="${i}" id="row-${s.id}-${k.id}" data-open-path="${s.id}/${k.id}" style="--c:${SUB_COL.people[i % 6]};--k:${i};top:${((by - r) / H * 100).toFixed(2)}%">${E(P(k.title))}</button>`; }).join('');
+    return `<div class="cm-rings" style="aspect-ratio:${W}/${H}">
+      <svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="cm-rb" x1="0" y1="${by}" x2="${W}" y2="${by}"/>${rings}
+        <path class="cm-rc" d="M ${cx - 58} ${by} A 58 58 0 0 1 ${cx + 58} ${by} Z"/><text class="cm-rct" x="${cx}" y="${by - 14}">SemiTec</text></svg>${labels}</div>`;
+  }
+  function communityHTML(s, aud, part) {
+    const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [];
+    const soon = k => /^Nothing has been published/.test((k.intro || [''])[0]);
+    const allSoon = kids.length && kids.every(soon);
+    const lines = aud.map((a, i) => { const [x, y] = AUD_POS[i % 6]; return `<line class="cm-ln" data-i="${i}" x1="50" y1="50" x2="${x}" y2="${y}" style="--c:${AUD_COL[i % 6]};--k:${i}" vector-effect="non-scaling-stroke"></line>`; }).join('');
+    const words = P(part ? part.title : '').split(/\s+/).filter(Boolean);
+    return `<div class="cm">
+      ${aud.length ? `<div class="cm-who">
+        <p class="cm-eb">${E(T('cmA'))}</p>
+        <div class="cm-net rv">
+          <svg class="cm-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
+          <div class="cm-core" aria-hidden="true"><b>SemiTec</b><span>${E(T('cmNet'))}</span></div>
+          <ul class="cm-groups">${aud.map(([a, b], i) => { const [x, y] = AUD_POS[i % 6];
+            return `<li class="cm-g${i < 3 ? ' is-l' : ' is-r'}" data-i="${i}" style="--x:${x}%;--y:${y}%;--c:${AUD_COL[i % 6]};--k:${i}">
+              <span class="cm-dot" aria-hidden="true">${icon(AUD_ICONS[i % AUD_ICONS.length])}</span>
+              <span class="cm-txt"><strong>${E(a)}</strong><span>${E(b)}</span></span></li>`; }).join('')}</ul>
+        </div>
+      </div>` : ''}
+      ${part ? `<div class="cm-part rv" id="show-${s.id}-${part.id}">
+        <div class="cm-part-l"><p class="cm-eb">${E(P(part.eyebrow) || T('cmB'))}</p>
+          <p class="cm-big">${words.map((w, i) => `<span class="cm-w" style="--w:${i}"><span>${E(w)}</span></span>`).join(' ')}</p></div>
+        <div class="cm-part-r"><p>${E(P(part.intro))}</p>
+          <a class="cm-btn" href="#support/partner">${E(T('cmPartnerBtn'))} <i aria-hidden="true">→</i></a></div>
+      </div>` : ''}
+      ${kids.length ? `<div class="cm-people rv">
+        <p class="cm-eb">${E(T('cmC'))}${allSoon ? `<em class="cm-tba">${E(T('soonBadge'))}</em>` : ''}</p>
+        <div class="cm-pg">${ringsHTML(s, kids, soon)}
+          <div class="cm-pt"><p>${E(T('cmRingText'))}</p><small>${E(T('cmRingNote'))}</small></div></div>
+      </div>` : ''}
     </div>`;
   }
 
@@ -306,7 +366,64 @@
   }
   const SECX = { purpose: aboutHTML, focus: symbolHTML, initiatives: dirHTML, impact: impactHTML, people: peopleHTML, transparency: trustHTML, donate: giveHTML, support: joinHTML };
   const OWN_ROWS = { initiatives: 1, donate: 1, support: 1 };      // their paths are already cards above
-  const OWN_TEXT = { purpose: 1, donate: 1, initiatives: 1 };      // their text and presentation are part of the blocks
+  const OWN_TEXT = { purpose: 1, donate: 1, initiatives: 1, transparency: 1 };      // their text and presentation are part of the blocks
+  /* ---------- the 2D main page (all widths): Transparency, Support and Get involved are short, and link to their sub-pages.
+     The 3D reading card keeps the blocks above (ST.secHTML). ---------- */
+  const TR_COL = ['#2f7b80', '#4a6b8a', '#8b2c10', '#b08a45'];
+  function trust2D(s) {
+    const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [];
+    return `<div class="tm">
+      <div class="tm-words rv">${[['#2f7b80', 1], ['#4a6b8a', 2], ['#b08a45', 3]].map(([c, n], i) => `<p class="tm-w" style="--c:${c};--k:${i}"><b>${E(T('tr' + n))}.</b><span>${E(T('tr' + n + 't'))}</span></p>`).join('')}</div>
+      <div class="tm-read rv"><p class="tm-eb">${E(T('tmRead'))} ${E(P(s.label))}</p>
+        <div class="tm-links">${kids.map((k, i) => `<button type="button" class="tm-l" id="row-${s.id}-${k.id}" data-open-path="${s.id}/${k.id}" style="--c:${TR_COL[i % 4]};--k:${i}">
+          <span class="tm-lb"><span class="tm-lt"><i aria-hidden="true"></i><b>${E(P(k.title))}</b></span><span class="tm-ld">${E(P(k.intro))}</span>
+          ${k.id === 'reports' && (k.items || []).length ? `<em class="tm-meta">${(k.items || []).length} ${E(T('tmDocs'))}</em>` : ''}</span>
+          <span class="tm-go" aria-hidden="true">→</span></button>`).join('')}</div></div>
+    </div>`;
+  }
+  const SG_COL = ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'];
+  function give2D(s) {
+    const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [], note = (s.text || []).map(P).filter(Boolean)[0];
+    return `<div class="sg">
+      <div class="sg-ways rv"><p class="sg-eb">${E(T('gvA'))}</p>
+        <div class="sg-g">${kids.map((k, i) => { const later = k.id === 'financial';
+          return `<button type="button" class="sg-w${later ? ' is-later' : ''}" id="row-${s.id}-${k.id}" data-open-path="${s.id}/${k.id}" style="--c:${SG_COL[i % 4]};--k:${i}">
+            <b class="sg-word">${E(T('sgW' + (i + 1)))}.</b><strong>${E(P(k.title))}</strong><span>${E(P(k.intro))}</span><em>${E(later ? T('gvLater') : T('showMoreShort') + ' →')}</em></button>`; }).join('')}</div></div>
+      <div class="sg-unit rv"><div class="sg-ul"><p class="sg-eb">${E(T('gvB'))}</p><p class="sg-line">${E(T('sgLine'))}</p>
+          ${note ? `<p class="sg-note">${icon('shield')}<span>${E(note)}</span></p>` : ''}</div>
+        <div class="sg-ur"><span class="sg-soon">${E(T('sgOnce'))}</span><span class="sg-soon">${E(T('sgMonthly'))}</span><em>${E(T('sgSoon'))}</em></div></div>
+    </div>`;
+  }
+  const JN_GROUPS = [['jgLearn', '#2f7b80', ['students']], ['jgShare', '#b08a45', ['professionals', 'researchers', 'volunteer']], ['jgBuild', '#4a6b8a', ['partner', 'idea', 'contact']]];
+  function join2D(s) {
+    const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [], used = new Set();
+    const cols = JN_GROUPS.map(([key, c, ids], g) => { const rows = ids.map(id => kids.find(k => k.id === id)).filter(Boolean); rows.forEach(k => used.add(k.id)); return [key, c, rows, g]; });
+    const rest = kids.filter(k => !used.has(k.id)); if (rest.length) cols[2][2].push(...rest);
+    const opp = SITE_CONTENT.feeds['opportunities-feed'];
+    return `<div class="jg">
+      <div class="jg-find rv"><p class="jg-eb">${E(T('jnA'))}</p>
+        <div class="jg-cols">${cols.map(([key, c, rows, g]) => `<div class="jg-col" style="--c:${c};--g:${g}"><p class="jg-h">${E(T(key))}</p>
+          ${rows.map((k, i) => `<button type="button" class="jg-r" id="row-${s.id}-${k.id}" data-open-path="${s.id}/${k.id}" style="--k:${i}"><span><b>${E(P(k.title))}</b><span>${E(P(k.intro))}</span></span><i aria-hidden="true">→</i></button>`).join('')}</div>`).join('')}</div></div>
+      <div class="jg-opp rv"><p class="jg-eb">${E(P(opp.title))}</p><p class="jg-ol"><i aria-hidden="true"></i>${E(P(opp.intro))}</p></div>
+      ${formHTML2D()}
+    </div>`;
+  }
+  /* the form with lines instead of boxes; "I am a" is a row of choices. Sending is connected later. */
+  function formHTML2D() {
+    const T = ST.text, E = ST.esc, P = ST.pick, rows = (SITE_CONTENT.contact && SITE_CONTENT.contact.rows) || [];
+    const f = (k, name, type, ac) => `<label class="jf-f"><span>${E(T(k))}</span><input type="${type}" name="${name}"${ac ? ` autocomplete="${ac}"` : ''}></label>`;
+    return `<div class="jf rv"><p class="jg-eb">${E(T('jnB'))}</p>
+      <div class="jf-g"><div class="jf-info">${rows.map(r => `<div class="jf-row"><span>${E(P(r.label))}</span><strong>${r.href ? `<a href="${E(r.href)}">${E(P(r.value))}</a>` : E(P(r.value))}</strong></div>`).join('')}</div>
+        <form class="jf-form" onsubmit="return false">
+          <div class="jf-two">${f('fName', 'name', 'text', 'name')}${f('fEmail', 'email', 'email', 'email')}${f('fOrg', 'organization', 'text', 'organization')}${f('fArea', 'area', 'text', '')}</div>
+          <fieldset class="jf-who"><legend>${E(T('fCategory'))}</legend>${(SITE_CONTENT.formCategories || []).map((c, i) => `<label><input type="radio" name="category" value="${E(P(c))}"${i ? '' : ' checked'}><span>${E(P(c))}</span></label>`).join('')}</fieldset>
+          <label class="jf-f"><span>${E(T('fMessage'))}</span><textarea name="message" rows="3"></textarea></label>
+          <div class="jf-end"><label class="jf-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label><button type="submit" class="jf-send" disabled>${E(T('fSend'))}</button></div>
+          <p class="jf-note">${E(T('formUnavailable'))}</p>
+        </form></div></div>`;
+  }
+  const SECX2 = Object.assign({}, SECX, { transparency: trust2D, donate: give2D, support: join2D });
+  const NEW2D = { transparency: 1, donate: 1, support: 1 };
   /* the same blocks for the 3D view's reading card (js/mode-signal.js); Our Symbol shows its pillars there,
      because the mountain itself stands beside the road */
   ST.secHTML = s => {
@@ -317,8 +434,11 @@
     return SECX[s.id] ? SECX[s.id](s) : '';
   };
   ST.ownsPaths = id => !!OWN_ROWS[id];
-  /* ---------- 02 Our Symbol: a contour map rises into Aragats, each summit is visited, and the
-     silhouette fills into the SemiTec mark (drawn by expo/js/aragats.js, shared with the presentation) ---------- */
+  /* ---------- 02 Our Symbol: the real map of Aragats rises into the mountain, each of its four summits is visited,
+     and the mark of SemiTec fills in over it (drawn by js/aragats-real.js from real elevation data) ---------- */
+  /* the real summit behind each pillar (js/aragats-real.js: West, North, East, South) */
+  const SUMMIT_LINE = [['West summit · 4007 m', 'Արևմտյան գագաթ · 4007 մ'], ['North summit · 4090 m', 'Հյուսիսային գագաթ · 4090 մ'],
+    ['East summit · 3916 m', 'Արևելյան գագաթ · 3916 մ'], ['South summit · 3888 m', 'Հարավային գագաթ · 3888 մ']];
   function symbolHTML(s) {
     const E = ST.esc, P = ST.pick, cards = (s.showcase || []).slice(0, 4);
     return `<div class="symbol-x">
@@ -327,20 +447,23 @@
         <button type="button" class="sy-replay" aria-label="${E(ST.text('symbolReplay'))}"><span aria-hidden="true">↻</span> ${E(ST.text('symbolReplay'))}</button>
       </div>
       <p class="sy-hint">${E(ST.text('symbolHint'))}</p>
-      <div class="sy-pillars">${cards.map((c, k) => `<button type="button" class="sy-pill" data-k="${k}" id="show-${s.id}-${c.id}">
-        <span class="sy-n">0${k + 1}</span><strong>${E(P(c.title))}</strong><span class="sy-d">${E(P(c.intro))}</span></button>`).join('')}</div>
+      <div class="sy-pillars">${cards.map((c, k) => `<button type="button" class="sy-pill" data-k="${k}" style="--k:${k}" id="show-${s.id}-${c.id}">
+        <span class="sy-n">0${k + 1}</span><svg class="sy-peak" viewBox="0 0 34 24" aria-hidden="true"><polygon points="17,1 33,23 1,23"/><polygon class="sy-snow" points="17,1 21.5,7.3 17,9 12.5,7.3"/></svg>
+        <strong>${E(P(c.title))}</strong><span class="sy-sum">${E(SUMMIT_LINE[k][ST.state.lang === 'hy' ? 1 : 0])}</span><span class="sy-d">${E(P(c.intro))}</span></button>`).join('')}</div>
     </div>`;
   }
+  const SYA = () => window.AragatsReal || window.Aragats;   // the real mountain (js/aragats-real.js), else the presentation's
   const SY = { root: null, art: null, t: 0, started: false, vis: false, raf: 0, last: 0, tween: null, holdAt: -1, hold: 0, io: null };
   function symbolInit() {
     const root = document.querySelector('.symbol-x');
-    if (!root || !window.Aragats) return;
+    const AR = window.AragatsReal || window.Aragats;
+    if (!root || !AR) return;
     if (SY.root !== root) {
       SY.root = root;
       const cards = ((SITE_CONTENT.sections || []).find(x => x.id === 'focus') || {}).showcase || [];
-      SY.art = Aragats.create(root.querySelector('canvas'), { theme: 'light', labels: () => cards.slice(0, 4).map(c => ST.pick(c.title)),
+      SY.art = AR.create(root.querySelector('canvas'), { theme: 'light', labels: () => cards.slice(0, 4).map(c => ST.pick(c.title)), lang: () => (document.documentElement.lang || '').startsWith('hy'),
         font: getComputedStyle(document.body).fontFamily });
-      if (ST.state.reduced) { SY.t = Aragats.END; SY.started = true; }
+      if (ST.state.reduced) { SY.t = SYA().END; SY.started = true; }
       if (SY.io) SY.io.disconnect();
       SY.io = new IntersectionObserver(es => es.forEach(e => {
         SY.vis = e.isIntersecting;
@@ -354,8 +477,8 @@
   function symbolFrame() {
     if (!SY.art) return;
     SY.art.draw(SY.t);
-    SY.root.querySelectorAll('.sy-pill').forEach(b => b.classList.toggle('is-on', Aragats.focus(SY.t, +b.dataset.k) > .5));
-    SY.root.classList.toggle('is-done', SY.t >= Aragats.END);
+    SY.root.querySelectorAll('.sy-pill').forEach(b => b.classList.toggle('is-on', SYA().focus(SY.t, +b.dataset.k) > .5));
+    SY.root.classList.toggle('is-done', SY.t >= SYA().END);
   }
   function symbolLoop() {
     if (SY.raf) return;
@@ -370,16 +493,16 @@
         if (k >= 1) SY.tween = null;
       } else if (SY.holdAt >= 0 && SY.t >= SY.holdAt) {
         SY.t = SY.holdAt; SY.hold -= dt; if (SY.hold <= 0) SY.holdAt = -1;
-      } else if (SY.started && SY.t < Aragats.END) SY.t = Math.min(Aragats.END, SY.t + dt);
+      } else if (SY.started && SY.t < SYA().END) SY.t = Math.min(SYA().END, SY.t + dt);
       symbolFrame();
-      if (SY.started && (SY.t < Aragats.END || SY.tween || SY.holdAt >= 0)) SY.raf = requestAnimationFrame(tick);
+      if (SY.started && (SY.t < SYA().END || SY.tween || SY.holdAt >= 0)) SY.raf = requestAnimationFrame(tick);
     };
     SY.raf = requestAnimationFrame(tick);
   }
   // fly (rewind or forward) to summit k, stay there for a while, then go on to the mark
   function symbolFocus(k) {
     if (!SY.art) return;
-    const to = Aragats.T1 + k * Aragats.TP + 1;
+    const to = SYA().T1 + (k + .55) * SYA().TP;
     SY.started = true;
     SY.tween = ST.state.reduced ? null : { from: SY.t, to, start: performance.now(), dur: 900 + 120 * Math.abs(SY.t - to) };
     if (ST.state.reduced) SY.t = to;
@@ -488,6 +611,7 @@
     foot.hidden = n < 2; if (n > 1) foot.querySelector('.dr-count').textContent = `${ST.pad(top.idx + 1)} / ${ST.pad(n)}`;
   }
   function drawerOpen(entry) {
+    if (document.documentElement.dataset.mode !== '3d') { subOpen(entry, 'push'); return; }
     const el = drawerEnsure();
     drawer.stack = [entry]; drawerRender();
     el.setAttribute('aria-hidden', 'false'); el.classList.add('is-open');
@@ -508,6 +632,167 @@
     const row = first && first.kind === 'path' && document.getElementById(`row-${first.path[0]}-${first.path[1]}`); if (row) row.focus({ preventScroll: true });
   }
   R.closeDrawer = () => drawerClose(true);
+
+  /* ---------- sub-pages (2D): a path or a card opens as its own page in place of the main page. The main page stays
+     where it was underneath, so Back (the button, or the browser's) returns exactly there. The 3D view keeps the side panel. ---------- */
+  const SUB_COL = {
+    initiatives: ['#b08a45', '#2f7b80', '#17262c', '#8b2c10', '#4a6b8a'],
+    impact: ['#2f7b80', '#4a6b8a', '#b08a45'],
+    people: ['#2f7b80', '#8b2c10', '#b08a45', '#4a6b8a', '#17262c', '#4f7a4a'],
+    transparency: ['#2f7b80', '#4a6b8a', '#8b2c10', '#b08a45'],
+    donate: ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'],
+    support: ['#2f7b80', '#b08a45', '#b08a45', '#4a6b8a', '#b08a45', '#4a6b8a', '#4a6b8a']   /* learn · share · build together */
+  };
+  const SUB_EV = { lecture: '#b08a45', meeting: '#397b80', workshop: '#2f7d5a', hackathon: '#b4542a', conference: '#4a6b8a' };
+  const subInk = c => /^#(b08a45|eac883)$/i.test(c) ? '#14262c' : '#f4f2ea';
+  const sub = { el: null, stack: [], pushed: false };
+  const subIsOpen = () => !!(sub.el && sub.el.classList.contains('is-open'));
+  const subSoon = k => /^Nothing has been published/.test(((k && k.intro) || [''])[0]);
+  function subSecOf(entry) {
+    if (entry.kind === 'path') return entry.path[0];
+    if (entry.kind === 'card') return entry.key.split('/')[0];
+    return 'events';
+  }
+  function subColor(entry) {
+    if (entry.kind === 'path') { const s = sections.find(x => x.id === entry.path[0]), i = (s.children || []).findIndex(x => x.id === entry.path[1]); return (SUB_COL[s.id] || [])[i] || '#17262c'; }
+    if (entry.kind === 'example') { const x = (SITE_CONTENT.eventExamples || [])[entry.idx]; return (x && SUB_EV[x.type]) || '#4a6b8a'; }
+    if (entry.kind === 'event') { const e = ST.events()[entry.when === 'up' ? 'upcoming' : 'past'][entry.idx]; return (e && SUB_EV[e.type]) || '#4a6b8a'; }
+    if (entry.kind === 'news') return '#4a6b8a';
+    return entry.key.split('/')[0] === 'focus' ? '#2f7b80' : '#17262c';
+  }
+  /* facts under "At a glance": "Label: value" lines get a small label; status lines are badges in the top band */
+  function subFacts(items) {
+    const E = ST.esc, P = ST.pick;
+    return (items || []).filter(it => !statusOf(it)).map(it => { const t = P(it), i = t.search(/[:։]/);
+      return i > 0 && i < 40 ? `<div class="sub-fact"><span>${E(t.slice(0, i))}</span><b>${E(t.slice(i + 1).trim())}</b></div>` : `<div class="sub-fact"><b>${E(t)}</b></div>`; }).join('');
+  }
+  /* Public documents: a register of what will be published, then the reports archive */
+  function subRegister(child) {
+    const T = ST.text, E = ST.esc, P = ST.pick, bank = ST.bank && ST.bank('reports'), n = bank ? ST.memoryItems('reports').length : 0;
+    return `<div class="sub-reg"><div class="sub-reg-h"><span>${E(T('subDoc'))}</span><span>${E(T('subPublished'))}</span><span>${E(T('subStatus'))}</span></div>
+      ${(child.items || []).map(d => `<div class="sub-reg-r"><span>${E(P(d))}</span><span class="sub-reg-d">— — ——</span><span class="sub-reg-s"><i></i>${E(T('trPending'))}</span></div>`).join('')}
+      ${bank ? `<div class="sub-reg-r is-arch"><span><b>${E(P(bank.title))}</b><small>${E(P(bank.intro))}</small></span><span class="sub-reg-d">${n} ${E(T('stored'))}</span><button type="button" class="sub-reg-open" data-open-memory="reports">${E(P(bank.open))} →</button></div>` : ''}</div>`;
+  }
+  function subHTML(entry) {
+    const T = ST.text, E = ST.esc, P = ST.pick;
+    const sid = subSecOf(entry), s = sections.find(x => x.id === sid) || sections[0], label = P(s.label), col = subColor(entry);
+    const top = `<div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(label)}</button>
+      <nav class="sub-crumb"><button type="button" data-sub-back>${E(label)}</button><i aria-hidden="true">/</i><span aria-current="page">__T__</span></nav></div>`;
+    const hero = (title, lead, side, kicker) => `<header class="sub-hero" style="--sc:${col};--si:${subInk(col)}"><div class="sub-w">${top.replace('__T__', E(title))}
+      <div class="sub-hgrid"><div class="sub-hl"><p class="sub-eb">${E(kicker || label)}</p><h1 class="sub-title">${E(title)}</h1>${lead ? `<p class="sub-lead">${E(lead)}</p>` : ''}</div>${side ? `<div class="sub-hs">${side}</div>` : ''}</div></div></header>`;
+    let head, body = '', foot = '';
+    if (entry.kind === 'path') {
+      const kids = s.children || [], i = kids.findIndex(x => x.id === entry.path[1]), c = kids[i];
+      const side = `${statusBadges(c.items)}${subSoon(c) ? `<span class="xs-badge is-plan">${E(T('soonBadge'))}</span>` : ''}${c.deck ? `<button type="button" class="sub-deck" data-deck="${E(c.deck)}"><span class="sub-play" aria-hidden="true"></span>${E(T('deckWatch'))}</button>` : ''}`;
+      head = hero(P(c.title), subSoon(c) ? '' : P(c.intro), side);
+      const facts = c.id === 'reports' && sid === 'transparency' ? '' : subFacts(c.items);
+      const text = (c.text || []).map(t => `<p>${E(P(t))}</p>`).join('') || (subSoon(c) ? `<p>${E(P(c.intro))}</p>` : '');
+      const links = linksHTML(c.links, 'sub-links');
+      body = `${text || links || facts ? `<div class="sub-main${facts ? '' : ' is-one'}"><div class="sub-text">${text}${links}</div>
+        ${facts ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${facts}</aside>` : ''}</div>` : ''}
+        ${c.id === 'reports' && sid === 'transparency' ? subRegister(c) : ''}
+        ${ST.pathEventsHTML(c)}
+        ${(c.showcase || []).length ? `<div class="dr-list-wrap">${showcaseHTML(c.showcase, entry.path.join('/')).replace('class="pc-show', 'class="pc-show dr-list')}</div>` : ''}`;
+      const others = kids.map((k, j) => [k, j]).filter(([k]) => k.id !== c.id);
+      foot = `${others.length ? `<div class="sub-more"><p class="sub-k">${E(T('subMoreIn'))} ${E(label)}</p><div class="sub-more-g">${others.map(([k, j]) => `<button type="button" class="sub-mc" data-sub-path="${sid}/${k.id}" style="--mc:${(SUB_COL[sid] || [])[j] || '#17262c'}"><b>${E(P(k.title))}</b><span>${E(subSoon(k) ? T('soonBadge') : P(k.intro))}</span><em>${E(T('subOpen'))} →</em></button>`).join('')}</div></div>` : ''}
+        <div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(label)}</b></button>${kids[i + 1] ? `<button type="button" class="is-next" data-sub-path="${sid}/${kids[i + 1].id}"><small>${E(T('subNext'))}</small><b>${E(P(kids[i + 1].title))} →</b></button>` : ''}</div>`;
+    } else {
+      const list = cardList(entry), item = list[entry.idx];
+      if (!item) return '';
+      const mv = (item.id === 'mission' || item.id === 'vision') && (s.showcase || []).includes(item);
+      head = hero(P(item.title), mv ? '' : P(item.intro), '', item.kicker ? P(item.kicker) : label);
+      const pics = (item.gallery || (item.media ? [item.media] : [])).filter((id, k, a) => SITE_CONTENT.media[id] && a.indexOf(id) === k);
+      body = mv ? `<div class="about-x dr-mv">${mvHTML(s, item, item.id).replace(/ rv"/g, ' rv is-in"').replace(/ id="show-[^"]*"/, '')}</div>`
+        : `<div class="sub-main${(item.items || []).length ? '' : ' is-one'}"><div class="sub-text">${(item.details || []).map(t => `<p>${E(P(t))}</p>`).join('')}${linksHTML(item.links, 'sub-links')}</div>
+          ${(item.items || []).length ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${subFacts(item.items)}</aside>` : ''}</div>
+          ${pics.length ? `<div class="dr-strip sub-strip">${pics.map(id => { const m = SITE_CONTENT.media[id]; return `<figure><button type="button" data-media="${E(id)}" data-media-title="${E(P(m.title))}" aria-label="${E(T('viewImage'))}"><img src="${E(m.src)}" alt="${E(P(m.alt))}" loading="lazy"><span class="dr-zoom" aria-hidden="true">⤢</span></button><figcaption><strong>${E(P(m.title))}</strong>${m.caption ? `<span>${E(P(m.caption))}</span>` : ''}</figcaption></figure>`; }).join('')}</div>` : ''}`;
+      const n = list.length, prev = n > 1 ? list[(entry.idx - 1 + n) % n] : null, next = n > 1 ? list[(entry.idx + 1) % n] : null;
+      foot = `<div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(label)}</b></button>
+        ${next ? `<span class="sub-pn">${prev !== next ? `<button type="button" data-sub-step="-1"><small>${E(T('subPrev'))}</small><b>← ${E(P(prev.short || prev.title))}</b></button>` : ''}<button type="button" class="is-next" data-sub-step="1"><small>${E(T('subNext'))}</small><b>${E(P(next.short || next.title))} →</b></button></span>` : ''}</div>`;
+    }
+    return `${head}<div class="sub-body"><div class="sub-w">${body}${foot}</div></div>`;
+  }
+  function subEnsure() {
+    if (sub.el) return sub.el;
+    const el = document.createElement('div');
+    el.className = 'sub'; el.id = 'read-sub'; el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1;
+    el.innerHTML = '<article class="sub-page"></article>';
+    $('.read').append(el);
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-sub-back]')) { subBack(); return; }
+      const p = e.target.closest('[data-sub-path]'); if (p) { subOpen({ kind: 'path', path: p.dataset.subPath.split('/') }, 'replace'); return; }
+      const st = e.target.closest('[data-sub-step]');
+      if (st) { const top = sub.stack[sub.stack.length - 1], n = cardList(top).length; subOpen({ ...top, idx: (top.idx + +st.dataset.subStep + n) % n }, 'replace'); return; }
+      const sc = e.target.closest('.pc-show-card');
+      if (sc && !e.target.closest('.psc-links a')) { subOpen({ kind: 'card', key: sc.closest('.pc-show').dataset.showKey, idx: +sc.dataset.show }, 'push'); return; }
+      const m = e.target.closest('[data-media]'); if (m) { ST.openMedia(m.dataset.media, m.dataset.mediaTitle); return; }
+    });
+    el.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); subBack(); } });
+    sub.el = el; return el;
+  }
+  function subRender() {
+    const el = subEnsure(), top = sub.stack[sub.stack.length - 1]; if (!top) return;
+    const page = el.querySelector('.sub-page');
+    page.innerHTML = subHTML(top);
+    page.style.setProperty('--sc', subColor(top));
+    el.scrollTop = 0;
+    el.classList.remove('is-in'); void el.offsetWidth; requestAnimationFrame(() => el.classList.add('is-in'));
+    /* the chip map (when it is on) zooms into the section and lights this page's cell */
+    const key = top.kind === 'path' ? top.path.join('/') : '';
+    map.frame.querySelectorAll('.cm-cells button').forEach(b => b.classList.toggle('is-sub', b.dataset.path === key));
+    const si = sections.findIndex(x => x.id === subSecOf(top));
+    if (si > 0) { map.setActive(si); map.setScroll(si); }
+    placeDock();
+  }
+  /* how: 'push' (a new page in the browser's history), 'replace' (next / previous / another page of the section), 'load' (from the address) */
+  function subOpen(entry, how) {
+    const el = subEnsure(), was = subIsOpen();
+    if (how === 'push' && was) sub.stack.push(entry); else sub.stack = [entry];
+    const hash = '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
+    /* the entry we leave is the main page where it is read now: Back returns to this section, not to an older link */
+    if (how === 'push' && !was && index > 0) history.replaceState(history.state, '', '#' + sections[index].id);
+    if (how === 'push') { history.pushState({ stSub: sub.stack.map(x => ({ ...x })) }, '', hash); sub.pushed = true; }
+    else history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', hash);
+    if (entry.kind === 'path') openPath = [...entry.path];
+    subRender();
+    if (!was) {
+      el.setAttribute('aria-hidden', 'false'); el.classList.add('is-open');
+      document.documentElement.classList.add('sub-open');
+      setTimeout(() => el.focus({ preventScroll: true }), 60);
+      ST.sound && ST.sound.blip && ST.sound.blip('read');
+    }
+  }
+  function subClose(keepHash) {
+    if (!subIsOpen()) return;
+    const first = sub.stack[0];
+    sub.el.classList.remove('is-open', 'is-in'); sub.el.setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('sub-open');
+    sub.stack = []; sub.pushed = false; openPath = null;
+    map.frame.querySelectorAll('.cm-cells button.is-sub').forEach(b => b.classList.remove('is-sub'));
+    if (!keepHash && first) history.replaceState(null, '', '#' + subSecOf(first));
+    map.setScroll(mapP()); placeDock(); readScroll();
+    const row = first && first.kind === 'path' && (document.getElementById(`row-${first.path[0]}-${first.path[1]}`) || main.querySelector(`[data-open-path="${first.path.join('/')}"]`));
+    if (row) row.focus({ preventScroll: true });
+  }
+  /* Back: through the browser's history when the page was opened from the main page, otherwise straight back */
+  function subBack() {
+    if (sub.pushed && history.state && history.state.stSub) history.back();
+    else subClose();
+  }
+  /* the browser's Back / Forward: a sub-page's own history entry restores it; leaving it closes the sub-page and the
+     main page is where it was (the hash change that follows is then not a jump) */
+  addEventListener('popstate', e => {
+    if (!on || document.documentElement.dataset.mode === '3d') return;
+    const st = e.state && e.state.stSub;
+    if (st && st.length) {
+      sub.stack = st.map(x => ({ ...x })); sub.skipHash = performance.now();
+      if (!subIsOpen()) { subEnsure().classList.add('is-open'); sub.el.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('sub-open'); }
+      subRender(); return;
+    }
+    if (subIsOpen()) { const sec = subSecOf(sub.stack[0]); subClose(true); sub.closedSec = sec; sub.closedAt = performance.now(); }
+  });
+  const subQuietHash = p => performance.now() - (sub.skipHash || 0) < 200 || (p.length === 1 && performance.now() - (sub.closedAt || 0) < 200);
+  ST.subOpen = (e, how) => subOpen(e, how || 'push');
   /* Support = the chip's power unit. Payment links are placeholders until the foundation chooses a provider. */
   let giveMode = 'pulse';
   function givePanel() {
@@ -544,7 +829,28 @@
       return `<article class="evc is-${kind}" data-ev-open="${kind}:${k}" tabindex="0">${m ? `<div class="evc-img"><img src="${E(m.src)}" alt="" loading="lazy"></div>` : ''}${badge(e.when)}
         <div class="evc-body"><span class="evc-type">${E(P(t.label || ''))}</span><strong>${E(P(e.title))}</strong><small>${E(P(e.place || ''))}</small></div></article>`; };
     const empty = (key, btn) => `<div class="xs-empty">${icon('clock')}<p>${E(T(key))}</p>${btn ? `<a class="xs-btn" href="#support/idea">${E(T('evPropose'))} →</a>` : ''}</div>`;
-    return `<div class="about-x xs-events">
+    const evRing = `<div class="ev2 rv">
+      <div class="ev2-main">
+        <div class="ev2-ring" role="group" aria-label="${E(T('evTypesTitle'))}">
+          <span class="ev2-disc" aria-hidden="true"></span>
+          <span class="ev2-core"><b>${E(T('evRingTitle'))}</b><span>${E(T('evRingText'))}</span></span>
+          ${EV_ORDER.filter(k => types[k]).map((k, i) => `<button type="button" class="ev2-kind t-${k}" data-kind="${k}" style="--i:${i}" title="${E(T('evt_' + k))}">${icon(EV_ICONS[k])}<span>${E(P(types[k].label))}</span></button>`).join('')}
+        </div>
+        <div class="ev2-prog">
+          <p class="ev2-k">${E(T('evProgHead'))}</p>
+          ${ex.map((x, k) => { const t = types[x.type] || {}; return `<button type="button" class="ev2-row t-${E(x.type)}" data-ex-open="${k}" data-kind="${E(x.type)}" style="--i:${k}">
+            <strong>${E(P(x.title))}</strong><span>${E(P(t.label || ''))} · ${E(P(x.format || ''))}</span></button>`; }).join('')}
+          <p class="ev2-hint">${E(T('evRingHint'))}</p>
+        </div>
+      </div>
+      <div class="ev2-strip">
+        <b>${E(T('upcomingTitle'))}</b>
+        ${upcoming.length ? `<div class="evc-row">${upcoming.map((e, k) => evCard(e, k, 'up')).join('')}</div>` : `<span>${E(T('evNoneShort'))}</span><a href="#support/idea">${E(T('evPropose'))} →</a>`}
+        <i></i>
+        ${past.length || news.length ? `<button type="button" class="ev-open" data-open-memory="gallery">${E(T('evPast'))} ↗</button>` : `<span class="ev2-later">${E(T('evLater'))}</span>`}
+      </div>
+    </div>`;
+    return evRing + `<div class="about-x xs-events">
       <div class="ab-block rv">
         ${kick('A', T('evTypesTitle'))}
         <ul class="xs-types">${EV_ORDER.filter(k => types[k]).map((k, i) => `<li style="--k:${i}" class="t-${k}">${icon(EV_ICONS[k])}<strong>${E(P(types[k].label))}</strong><span>${E(T('evt_' + k))}</span></li>`).join('')}</ul>
@@ -619,6 +925,12 @@
   function chooseBlock() {
     return `<div class="choose story" id="choose"><div class="choose-pin">${ST.story.html('2d')}</div></div>`;
   }
+  function evKind(ev2, kind) {
+    if (!ev2 || ev2.dataset.kind === kind) return;
+    ev2.dataset.kind = kind;
+    ev2.querySelectorAll('.ev2-kind').forEach(b => b.classList.toggle('is-on', b.dataset.kind === kind));
+    ev2.querySelectorAll('.ev2-row').forEach(r => r.classList.toggle('is-dim', !!kind && r.dataset.kind !== kind));
+  }
   function render() {
     // No API exists for these collections yet; render editorial copy and an honest empty state.
     const feed = key => {
@@ -633,14 +945,17 @@
       return `<section class="sec${i === 0 ? ' sec-hero' : ''}" id="${s.id}" data-index="${i}" aria-labelledby="h-${s.id}">
         <div class="sec-ghost" aria-hidden="true">${ST.pad(i)}</div>
         <div class="sec-inner">
+          ${i === 0 ? '' : '<div class="sec-head"><div class="sec-head-l">'}
           <p class="sec-eyebrow"><span class="sec-num">${ST.pad(i)}</span><span class="sec-rule" aria-hidden="true"></span><span>${ST.esc(eyebrow)}</span></p>
           <${H} class="sec-title" id="h-${s.id}">${title(ST.pick(s.title))}</${H}>
+          ${i === 0 ? '' : '</div><div class="sec-head-r">'}
           <p class="sec-intro">${ST.esc(ST.pick(s.intro))}</p>
           ${OWN_TEXT[s.id] ? '' : (s.text || []).filter(t => ST.pick(t)).map(t => `<p class="sec-text">${ST.esc(ST.pick(t))}</p>`).join('')}
+          ${i === 0 ? '' : '</div></div>'}
           ${OWN_TEXT[s.id] ? '' : ST.deckHTML(s)}
           ${linksHTML(s.links, 'hero-actions')}
           ${s.id === 'support' ? `<p class="sec-text">${ST.esc(ST.pick(SITE_CONTENT.brand.legalName))}</p>` : ''}
-          ${SECX[s.id] ? SECX[s.id](s) : showcaseHTML(s.showcase, s.id)}
+          ${SECX2[s.id] ? SECX2[s.id](s) : showcaseHTML(s.showcase, s.id)}
           ${i === 0 ? `<ul class="hero-tags">${items}</ul>
              <div class="hero-actions">
                <span class="hero-cue"><span class="scroll-mouse" aria-hidden="true"><i></i></span>${ST.esc(ST.text('scrollBegin'))}</span>
@@ -648,21 +963,33 @@
         </div>${chooseBlock()}<div>` : `
           ${SECX[s.id] ? '' : `<ul class="sec-items">${items}</ul>`}
           ${s.id === 'events' ? eventsPanel() : ''}
-          ${s.id !== 'events' && ST.bankFor(s.id) ? memoryPanel(ST.bankFor(s.id)) : ''}
-          ${s.id === CHIP_LAYOUT.power ? givePanel() : ''}
-          ${s.id === 'support' ? contactPanel() : ''}
-          ${kids.length && !OWN_ROWS[s.id] ? pathRows(s, kids) : ''}
+          ${s.id !== 'events' && s.id !== 'impact' && !NEW2D[s.id] && ST.bankFor(s.id) ? memoryPanel(ST.bankFor(s.id)) : ''}
+          ${s.id === CHIP_LAYOUT.power && !NEW2D[s.id] ? givePanel() : ''}
+          ${s.id === 'support' && !NEW2D[s.id] ? contactPanel() : ''}
+          ${kids.length && !OWN_ROWS[s.id] && !NEW2D[s.id] && s.id !== 'impact' ? pathRows(s, kids) : ''}
           ${s.id === 'people' ? padStrip() : ''}`}
         </div>
       </section>`;
     });
     intro.innerHTML = html[0]; storyLast = -1;
     main.innerHTML = html.slice(1).join('');
+    /* About: the presentation card goes beside the intro (in the head's right column) */
+    const aw = main.querySelector('#purpose .about-x > .ab-watch'), ahr = main.querySelector('#purpose .sec-head-r');
+    if (aw && ahr) ahr.append(aw);
+    /* News & Events: the intro goes under the title, the longer text beside them */
+    const ei = main.querySelector('#events .sec-head-r > .sec-intro'), el = main.querySelector('#events .sec-head-l');
+    if (ei && el) el.append(ei);
+    /* Our Symbol: its longer texts come in as they are reached (the last one is the quote) */
+    main.querySelectorAll('#focus .sec-text').forEach(p => p.classList.add('rv', 'sy-txt'));
+    /* Directions: the full presentation comes right after the five directions */
+    const dw = main.querySelector('#initiatives .about-x > .ab-watch'), dd = main.querySelector('#initiatives .xs-dirs');
+    if (dw && dd) { dw.classList.add('xs-dir-watch'); dd.after(dw); }
     revealRows();
     symbolInit(); aboutThumb();
     ST.eco.render(outro);
     cache = new WeakMap();
     if (drawer.el && drawer.el.classList.contains('is-open')) drawerRender();
+    if (subIsOpen()) subRender();
   }
 
   /* ---------- path cards ---------- */
@@ -752,6 +1079,39 @@
   /* the ending's dock rect: the map lands so that its die is exactly where the package will be */
   function endRect(fallback) { return ST.eco.packMapRect() || fallback; }
   const lerpRect = (a, b, e) => ({ l: ST.lerp(a.l, b.l, e), t: ST.lerp(a.t, b.t, e), w: ST.lerp(a.w, b.w, e), h: ST.lerp(a.h, b.h, e) });
+  /* ---------- desktop: the chip map can be switched off (saved). Off, the sections use the whole width (full-width
+     bands); on, the same bands keep their colours, the content moves right and the map slides in on the left. The
+     opening and the ending use the chip map either way. Phones keep their strip and badge. ---------- */
+  let mapOn = false;
+  try { mapOn = localStorage.getItem('st-chip-map') === 'on'; } catch (e) {}
+  let mapSwitch = null;                                            // { start }: the slide between the two, ~0.55 s
+  const MAP_MS = 550;
+  function mapClass() {
+    const off = !mapOn && !narrow.matches;
+    document.documentElement.classList.toggle('map-off', off);
+    const b = $('#chip-switch'); if (b) b.setAttribute('aria-pressed', String(mapOn));
+  }
+  function setMapOn(v) {
+    if (v === mapOn) return;
+    /* stay where you are: the section under the reading line keeps the same place on screen while the layout changes */
+    const line = $('.header').offsetHeight + (innerHeight - $('.header').offsetHeight) * .3;
+    const anchor = $$('.read-grid .sec').find(el => { const r = el.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
+    const ratio = anchor ? (line - anchor.getBoundingClientRect().top) / anchor.offsetHeight : 0;
+    mapOn = v;
+    try { localStorage.setItem('st-chip-map', v ? 'on' : 'off'); } catch (e) {}
+    mapSwitch = ST.state.reduced ? null : { start: performance.now() };
+    mapClass();
+    if (ST.sound) ST.sound.tick();
+    placeDock();
+    /* the sections change width (and height) while they move: keep the reader's place every frame, then measure again */
+    const t0 = performance.now();
+    const keep = () => {
+      if (anchor) { const r = anchor.getBoundingClientRect(), d = r.top + ratio * anchor.offsetHeight - line; if (Math.abs(d) > .5) scrollTo({ top: scrollY + d, behavior: 'instant' }); }
+      if (performance.now() - t0 < MAP_MS + 200) requestAnimationFrame(keep); else if (on) { measure(); readScroll(); placeDock(); }
+    };
+    requestAnimationFrame(keep);
+  }
+  R.setMapOn = setMapOn;
   let snap = false;   /* entering the view: place the map without animating it */
   let ecoQ = 0, endStage = 0, endAnim = null, endFade = null, endShow = 1;
   function placeDock() {
@@ -771,8 +1131,9 @@
     }
     let show = state === 'left' ? 1 : (ST.state.reduced ? (st.top < vh ? 1 : 0) : ST.clamp((vh * .95 - st.top) / (vh * .45)));
     let r = state === 'left' ? left : center;
+    let dockT = 1;
     if (anim) {
-      const t = ST.clamp((performance.now() - anim.start) / DOCK_MS);
+      const t = ST.clamp((performance.now() - anim.start) / DOCK_MS); dockT = t;
       r = lerpRect(anim.from, r, ST.easeInOut(t));
       if (t >= 1) anim = null;
       else if (!dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; placeDock(); });
@@ -785,7 +1146,8 @@
     if (state === 'left') {
       const ot = outro.getBoundingClientRect().top, h = .02, at = n => (endStage >= n ? h : 0);
       const s1 = ot < header + 16 + (endStage >= 1 ? 8 : 0);   /* the same switching line as the opening */
-      const want = !s1 ? 0 : ecoQ > .62 - at(4) ? 4 : ecoQ > .36 - at(3) ? 3 : ecoQ > .12 - at(2) ? 2 : 1;
+      /* straight from Get involved into the package (no partners' steps in 2D), then the ecosystem */
+      const want = !s1 ? 0 : ecoQ > .45 - at(4) ? 4 : 3;
       if (want !== endStage) {
         const now = performance.now(), reduced = ST.state.reduced || snap, place = n => (n === 0 ? 0 : n <= 2 ? 1 : 2);
         /* into the package: first back to the front and the top view (about half a second), then it shrinks */
@@ -827,7 +1189,7 @@
     dock.classList.toggle('is-badge', phone && mini === 'badge');
     dock.classList.toggle('is-strip', phone && mini === 'strip');
     document.documentElement.classList.toggle('map-strip', phone && mini === 'strip');
-    if (endStage === 0) { map.setOutro(0); map.setPacking(phone); map.setFocus(phone); }   /* phones: zoomed to the current block, top view */
+    if (endStage === 0) { map.setOutro(0); map.setPacking(phone); map.setFocus(phone || (subIsOpen() && mapOn && !narrow.matches)); }   /* phones: zoomed to the current block, top view */
     if (phone) {
       const sec = sections[Math.max(0, index)], k = `${ST.pad(Math.max(0, index))} · ${ST.pick(sec.label)}`;
       if (dock.dataset.label !== k) {
@@ -835,6 +1197,20 @@
         dock.querySelector('.ds-k').textContent = k;
         dock.querySelector('.ds-t').textContent = ST.pick(sec.title).replace(/\s*\n\s*/g, ' ');
       }
+    }
+    /* desktop, map switched off: while reading it is not there (docking from the opening it fades as it moves aside);
+       switching slides it in from the left or out to it; it comes back for the ending */
+    if (!narrow.matches) {
+      let k = 1;
+      if (mapSwitch) {
+        k = ST.clamp((performance.now() - mapSwitch.start) / MAP_MS);
+        if (k >= 1) mapSwitch = null; else if (!dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; placeDock(); });
+      }
+      if (state === 'left' && endStage === 0) {
+        const vis = mapOn ? ST.easeInOut(k) : (dockT < 1 ? 1 - dockT : 1 - ST.easeInOut(k));
+        show *= vis;
+        if (!anim) r = { ...r, l: r.l - (1 - vis) * (r.w * .35 + r.l) };
+      } else if (state === 'left' && !mapOn && endAnim) show *= ST.clamp((performance.now() - endAnim.start) / (DOCK_MS * 1.3));
     }
     cur = r; applyRect(r, show);
     dockShown = show;
@@ -848,7 +1224,7 @@
     const P = raw * ST.story.length(pin);
     /* past the opening (or before it) nothing in it changes: it is not drawn again on every frame of scrolling the
        sections (redrawing the film's canvases and measuring its texts each frame made the chip map lag on laptops) */
-    const key = (raw >= 1 ? 'end' : raw <= 0 ? 'start' : '') + '|' + innerWidth + 'x' + innerHeight + '|' + ST.state.lang + '|' + state + '|' + narrow.matches;
+    const key = (raw >= 1 ? 'end' : raw <= 0 ? 'start' + Math.round(r.top) : '') + '|' + innerWidth + 'x' + innerHeight + '|' + ST.state.lang + '|' + state + '|' + narrow.matches;
     if (key[0] !== '|' && key === pin._storyKey && !(pin._film && pin._film.busy && pin._film.busy())) return;
     pin._storyKey = key;
     const cr = ST.story.apply(pin, P, map, narrow.matches);
@@ -893,17 +1269,17 @@
       return;
     }
     const r = ST.resolve(path); if (!r) return;
-    if (path.length === 1) drawerClose(true);
+    if (path.length === 1) { drawerClose(true); subClose(true); }
     const behavior = instant || ST.state.reduced ? 'instant' : 'smooth';
     if (path.length > 1) {
-      /* a path opens in the side panel; the page goes to the top of its section, so the map stays on that section */
-      const row = document.getElementById(`row-${path[0]}-${path[1]}`);
-      if (row) {
+      /* a path opens as its sub-page; the main page goes to the top of its section underneath (Back returns there) */
+      const sec = sections.find(x => x.id === path[0]), kid = sec && (sec.children || []).find(x => x.id === path[1]);
+      if (kid) {
         measure();
         const header = $('.header').offsetHeight;
         scrollTo({ top: Math.max(0, tops[r.index] - header - 8), behavior: 'instant' });
         readScroll();
-        drawerOpen({ kind: 'path', path: [path[0], path[1]] });
+        subOpen({ kind: 'path', path: [path[0], path[1]] }, 'load');
         return;
       }
     }
@@ -934,18 +1310,35 @@
     positions: storySteps,
     ms: () => MS().film,
     hold: true,
-    /* the film plays the step (js/film.js) and the page scrolls along with it */
+    /* from anywhere above, one scroll glides the page to the opening (however fast or often the visitor scrolls);
+       once it is in place, its first animation plays */
+    approach: true,
+    arrive: () => {
+      const sm = storyMap(), film = sm && sm.pin._film;
+      if (!film || !film.arrive) return null;
+      const d = film.arrive(), y0 = sm.toY(0); if (!d) return null;
+      return { y: () => y0, done: d.done, hurry: d.hurry, reverse: d.reverse };
+    },
+    /* the film plays the step (js/bridge.js) and the page scrolls along with it; scrolling the other way while it
+       plays turns it around at once, back to the step it came from (or on to the next one) */
     play: (fromY, toY) => {
       const sm = storyMap(), film = sm && sm.pin._film;
       if (!film || !film.playTo(sm.toP(toY))) return null;
-      return { y: () => sm.toY(film.P()), done: () => !film.busy(), hurry: () => film.hurry() };
+      return {
+        y: () => sm.toY(film.P()), done: () => !film.busy(), hurry: () => film.hurry(),
+        reverse: dir => {
+          const P = film.P(), rs = ST.story.rests();
+          const t = dir < 0 ? [...rs].reverse().find(r => r < P - 1e-3) : rs.find(r => r > P + 1e-3);
+          if (t != null) film.playTo(t);
+        }
+      };
     }
   });
   ST.stepRegion({
     enabled: () => on && !map.expanded && !!outro && !!outro.firstElementChild,
     positions: () => {
       const header = $('.header').offsetHeight, top = outro.getBoundingClientRect().top + scrollY - header, span = outro.offsetHeight - outro.firstElementChild.offsetHeight;
-      return [.02, .24, .49, .8].map(q => Math.round(top + q * span));
+      return [.05, .75].map(q => Math.round(top + q * span));
     },
     ms: () => MS().ending,
     holdEnd: true   /* the ecosystem is the last screen: scrolling on does not push it up under the header */
@@ -983,6 +1376,33 @@
       lastTap = now; tapT = setTimeout(() => { if (dockEl.classList.contains('is-badge')) map.setExpanded(true); }, 320);
     }, true);
     render(); measure();
+    /* the chip map switch, in the header (desktop 2D) */
+    const ms = $('.mode-switch');
+    ms.insertAdjacentHTML('afterend', `<button type="button" id="chip-switch" class="chip-switch" aria-pressed="false"><span class="cs-t" data-ui="chipMap"></span><span class="cs-track" aria-hidden="true"><i></i></span></button>`);
+    $('#chip-switch').addEventListener('click', () => setMapOn(!mapOn));
+    $('#chip-switch .cs-t').textContent = ST.text('chipMap'); $('#chip-switch').title = ST.text('chipMapNote');
+    mapClass(); narrow.addEventListener('change', () => { mapClass(); if (on) { measure(); readScroll(); placeDock(); } });
+    /* News & Events: pointing at a kind of event shows only its examples */
+    main.addEventListener('mouseover', e => {
+      const ev2 = e.target.closest('.ev2'); if (!ev2) return;
+      const k = e.target.closest('.ev2-kind'); if (k) evKind(ev2, k.dataset.kind); else if (!e.target.closest('.ev2-ring')) evKind(ev2, '');
+    });
+    /* People behind SemiTec: pointing at a ring or its name lights both */
+    main.addEventListener('mouseover', e => {
+      const box = main.querySelector('.cm-rings'); if (!box) return;
+      const t = e.target.closest('[data-ring]'), i = t && box.contains(t) ? t.dataset.ring : '';
+      if (box.dataset.hot === i) return; box.dataset.hot = i;
+      box.querySelectorAll('[data-ring]').forEach(el => el.classList.toggle('is-hot', el.dataset.ring === i));
+    });
+    /* Community: pointing at a group brightens its line to SemiTec */
+    main.addEventListener('mouseover', e => {
+      const net = main.querySelector('.cm-net'); if (!net) return;
+      const cg = e.target.closest('.cm-g'), i = cg && net.contains(cg) ? cg.dataset.i : null;
+      if (net.dataset.hot === (i || '')) return; net.dataset.hot = i || '';
+      net.querySelectorAll('.cm-ln, .cm-g').forEach(el => el.classList.toggle('is-hot', el.dataset.i === i));
+    });
+    main.addEventListener('mouseleave', () => { const ev2 = main.querySelector('.ev2'); if (ev2) evKind(ev2, ''); });
+    main.addEventListener('focusin', e => { const k = e.target.closest('.ev2-kind'); if (k) evKind(k.closest('.ev2'), k.dataset.kind); });
     addEventListener('scroll', readScroll, { passive: true });
     let rt; addEventListener('resize', () => { if (on) { ST.eco.layout(); placeDock(); } clearTimeout(rt); rt = setTimeout(() => { if (on) { measure(); readScroll(); placeDock(); } }, 80); });
     document.fonts && document.fonts.ready.then(() => { if (on) { measure(); readScroll(); } });
@@ -998,6 +1418,8 @@
       if (eo) { const [kind, k] = eo.dataset.evOpen.split(':'); drawerOpen({ kind: 'event', when: kind, idx: +k }); return; }
       const sc = e.target.closest('.pc-show-card');
       if (sc && !e.target.closest('.psc-links a')) { drawerOpen({ kind: 'card', key: sc.closest('.pc-show').dataset.showKey, idx: +sc.dataset.show }); return; }
+      const kb = e.target.closest('.ev2-kind');
+      if (kb) { evKind(kb.closest('.ev2'), kb.closest('.ev2').dataset.kind === kb.dataset.kind ? '' : kb.dataset.kind); return; }
       const pk = e.target.closest('.sy-pill');
       if (pk) { symbolFocus(+pk.dataset.k); return; }
       if (e.target.closest('.sy-replay')) { symbolReplay(); return; }
@@ -1011,10 +1433,10 @@
       const gb = e.target.closest('[data-give]');
       if (gb) { giveMode = gb.dataset.give; const panel = gb.closest('.give-panel'); panel.dataset.modeGive = giveMode; panel.querySelectorAll('[data-give]').forEach(b => b.setAttribute('aria-pressed', String(b === gb))); }
     });
-    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const p = ST.readHash(); scrollToPath(p); } });
+    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
   };
   /* where each step of the ending sits in its pinned scroll (used when switching views inside the ending) */
-  const END_AT = [0, .04, .22, .47, .82];
+  const END_AT = [0, .05, .05, .05, .75];
   function scrollToEnd(stage) {
     const r = outro.getBoundingClientRect(), header = $('.header').offsetHeight;
     const stageH = outro.firstElementChild ? outro.firstElementChild.offsetHeight : innerHeight;
@@ -1043,9 +1465,10 @@
     if (map.expanded) { map.expanded = false; map.frame.classList.remove('is-expanded'); document.documentElement.classList.remove('map-expanded'); map.resize(); }
     return map.dive(Math.max(0, index));
   };
-  R.leave = function () { drawerClose(true); on = false; cancelAnimationFrame(raf); raf = 0; };
+  R.leave = function () { drawerClose(true); subClose(true); on = false; cancelAnimationFrame(raf); raf = 0; };
   R.currentPath = function () {
     if (openPath && drawer.el && drawer.el.classList.contains('is-open')) return [...openPath];
+    if (openPath && subIsOpen()) return [...openPath];
     return [sections[Math.max(0, index)].id];
   };
   R.go = function (path) {
@@ -1057,6 +1480,7 @@
   R.onLanguage = function () {
     if (!main) return;
     render(); map.text();
+    const cs = $('#chip-switch'); if (cs) { cs.querySelector('.cs-t').textContent = ST.text('chipMap'); cs.title = ST.text('chipMapNote'); }
     if (on) { measure(); readScroll(); reveal(); }
   };
 })();

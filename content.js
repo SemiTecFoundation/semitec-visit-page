@@ -142,7 +142,24 @@ const SITE_CONTENT = {
         "The four summits of Mount Aragats inspire SemiTec’s visual identity. In our interpretation, they represent four interconnected pillars of progress. These are elements of our brand story, not a replacement for the foundation’s charter-defined areas of activity.",
         "Արագածի չորս գագաթները ոգեշնչել են ՍեմիԹեքի տեսողական ինքնությունը։ Մեր մեկնաբանությամբ դրանք խորհրդանշում են զարգացման չորս փոխկապակցված հենասյուները։ Սա բրենդային խորհրդանիշ է, ոչ թե հիմնադրամի գործունեության իրավական դասակարգումը։"
       ],
-      "text": [],
+      "text": [
+        [
+          "Education, science, industry and community: four summits that rise from the same ground. We grow them together, not one at a time.",
+          "Կրթություն, գիտություն, արդյունաբերություն և համայնք՝ չորս գագաթ, որ բարձրանում են նույն հիմքից։ Մենք դրանք զարգացնում ենք միասին, ոչ թե առանձին։"
+        ],
+        [
+          "Aragats is the highest mountain of Armenia, and its four peaks stand on one massif. In the same way, no part of the ecosystem can rise alone: education needs science, science needs industry, and all of them need a community that connects people and ideas.",
+          "Արագածը Հայաստանի ամենաբարձր լեռն է, և նրա չորս գագաթները կանգնած են մեկ զանգվածի վրա։ Նույն կերպ էկոհամակարգի ոչ մի մաս չի կարող բարձրանալ միայնակ. կրթությանը պետք է գիտություն, գիտությանը՝ արդյունաբերություն, իսկ բոլորին՝ համայնք, որը կապում է մարդկանց ու գաղափարները։"
+        ],
+        [
+          "Armenia has talent, a strong engineering tradition and a growing tech community. The potential is in place; it needs the right environment to become an industry.",
+          "Հայաստանն ունի տաղանդ, ճարտարագիտական ուժեղ ավանդույթ և աճող տեխնոլոգիական համայնք։ Ներուժը կա, պետք է ճիշտ միջավայր, որպեսզի այն դառնա արդյունաբերություն։"
+        ],
+        [
+          "Like the quartz of our mountains that becomes the silicon of a chip, talent becomes real skill only through the right process. Chip design needs no mines or giant factories. It needs knowledge, tools and people, and that is exactly where Armenia can be strong.",
+          "Ինչպես մեր լեռների քվարցը դառնում է չիպի սիլիցիում, այնպես էլ տաղանդը իրական հմտություն է դառնում միայն ճիշտ գործընթացի շնորհիվ։ Չիպերի նախագծման համար պետք չեն հանքեր կամ հսկա գործարաններ։ Պետք են գիտելիք, գործիքներ և մարդիկ, և հենց այստեղ Հայաստանը կարող է ուժեղ լինել։"
+        ]
+      ],
       "items": [],
       "media": "learning",
       "children": [],
@@ -680,7 +697,16 @@ const SITE_CONTENT = {
         "Discover upcoming professional gatherings, discussions, and educational events.",
         "Հետևեք առաջիկա մասնագիտական հանդիպումներին, քննարկումներին և կրթական միջոցառումներին։"
       ],
-      "text": [],
+      "text": [
+        [
+          "Our events bring students together with industry engineers, researchers and lecturers. Today we organise guest lectures at universities. A meeting series is being prepared, where students sit at one table with engineers and researchers and ask them their questions; hackathons and conferences are planned.",
+          "Մեր միջոցառումները ուսանողներին համախմբում են արդյունաբերության ճարտարագետների, հետազոտողների և դասախոսների հետ։ Այսօր մենք կազմակերպում ենք հյուրախոսություններ համալսարաններում։ Պատրաստվում է հանդիպումների շարք, որտեղ ուսանողները մեկ սեղանի շուրջ նստում են ճարտարագետների և հետազոտողների հետ և տալիս իրենց հարցերը, իսկ հաքաթոններն ու գիտաժողովները նախատեսված են։"
+        ],
+        [
+          "The topics come from our open table, where engineers, researchers and lecturers discuss what students need to learn. Here you will find what is coming, what took place, and the news of the foundation.",
+          "Թեմաները ծնվում են մեր բաց սեղանի շուրջ, որտեղ ճարտարագետները, հետազոտողները և դասախոսները քննարկում են, թե ինչ պետք է սովորեն ուսանողները։ Այստեղ կգտնեք առաջիկա և անցած միջոցառումները, ինչպես նաև հիմնադրամի նորությունները։"
+        ]
+      ],
       "items": [],
       "media": "gathering",
       "children": [],
@@ -2116,6 +2142,94 @@ const SITE_CONTENT = {
       "contribute to global progress",
       "մասնակցել համաշխարհային առաջընթացին"
     ],
+    "whyLead": [
+      "Theory is where it starts. Real things are where it leads.",
+      "Ամեն ինչ սկսվում է տեսությունից։ Տանում է դեպի իրական գործ։"
+    ],
+    "whyText": [
+      "At university, students learn the theory. Industry needs engineers who have already built real things: who have used the tools, worked on real hardware and solved real problems. Our five directions take a student along that way, one step at a time.",
+      "Համալսարանում ուսանողները սովորում են տեսությունը։ Արդյունաբերությանը պետք են ճարտարագետներ, ովքեր արդեն իրական բաներ են ստեղծել՝ աշխատել են գործիքներով ու իրական սարքավորումներով և լուծել իրական խնդիրներ։ Մեր հինգ ուղղությունները ուսանողին տանում են այդ ճանապարհով՝ քայլ առ քայլ։"
+    ],
+    "whyFrom": [
+      "Student",
+      "Ուսանող"
+    ],
+    "whyFromS": [
+      "theory",
+      "տեսություն"
+    ],
+    "whyTo": [
+      "Engineer",
+      "Ճարտարագետ"
+    ],
+    "whyToS": [
+      "real things",
+      "իրական գործ"
+    ],
+    "why1": [
+      "Learn",
+      "Սովորել"
+    ],
+    "why1t": [
+      "with SemiTec Academy",
+      "SemiTec ակադեմիայում"
+    ],
+    "why2": [
+      "Practise",
+      "Կիրառել"
+    ],
+    "why2t": [
+      "in the laboratories",
+      "լաբորատորիաներում"
+    ],
+    "why3": [
+      "Build",
+      "Ստեղծել"
+    ],
+    "why3t": [
+      "in supervised projects",
+      "ղեկավարվող նախագծերում"
+    ],
+    "why4": [
+      "Test themselves",
+      "Փորձել ուժերը"
+    ],
+    "why4t": [
+      "at hackathons and conferences",
+      "հաքաթոններում և գիտաժողովներում"
+    ],
+    "why5": [
+      "Meet",
+      "Հանդիպել"
+    ],
+    "why5t": [
+      "the engineers who do it every day",
+      "ճարտարագետներին, ովքեր դա անում են ամեն օր"
+    ],
+    "evRingTitle": [
+      "One table",
+      "Մեկ սեղան"
+    ],
+    "evRingText": [
+      "The topics come from our open table, where engineers, researchers and lecturers meet.",
+      "Թեմաները ծնվում են մեր բաց սեղանի շուրջ, որտեղ հանդիպում են ճարտարագետները, հետազոտողները և դասախոսները։"
+    ],
+    "evProgHead": [
+      "Examples · the programme could look like this",
+      "Օրինակներ · ծրագիրը կարող է այսպիսին լինել"
+    ],
+    "evRingHint": [
+      "Point at a kind of event to see only its examples.",
+      "Ընտրեք միջոցառման տեսակը՝ միայն դրա օրինակները տեսնելու համար։"
+    ],
+    "evNoneShort": [
+      "Nothing announced yet.",
+      "Դեռ ոչինչ չի հայտարարվել։"
+    ],
+    "evLater": [
+      "Past events and news will appear here as they happen.",
+      "Անցած միջոցառումներն ու նորությունները կհայտնվեն այստեղ։"
+    ],
     "dirGapHead": [
       "Why five directions",
       "Ինչու հինգ ուղղություն"
@@ -2268,6 +2382,110 @@ const SITE_CONTENT = {
       "People behind SemiTec",
       "SemiTec-ի մարդիկ"
     ],
+    "cmNet": [
+      "one network",
+      "մեկ ցանց"
+    ],
+    "subBackTo": [
+      "Back to",
+      "Վերադառնալ՝"
+    ],
+    "subMoreIn": [
+      "More in",
+      "Նաև բաժնում՝"
+    ],
+    "subNext": [
+      "Next",
+      "Հաջորդը"
+    ],
+    "subPrev": [
+      "Previous",
+      "Նախորդը"
+    ],
+    "subBack": [
+      "Back",
+      "Հետ"
+    ],
+    "subGlance": [
+      "At a glance",
+      "Համառոտ"
+    ],
+    "subOpen": [
+      "Open",
+      "Բացել"
+    ],
+    "subDoc": [
+      "Document",
+      "Փաստաթուղթ"
+    ],
+    "subPublished": [
+      "Published",
+      "Հրապարակված"
+    ],
+    "tmRead": [
+      "Read more in",
+      "Ավելին բաժնում՝"
+    ],
+    "tmDocs": [
+      "documents · to be published",
+      "փաստաթուղթ · կհրապարակվեն"
+    ],
+    "sgW1": [
+      "Time",
+      "Ժամանակ"
+    ],
+    "sgW2": [
+      "Equipment",
+      "Սարքավորում"
+    ],
+    "sgW3": [
+      "Sponsorship",
+      "Հովանավորություն"
+    ],
+    "sgW4": [
+      "Funding",
+      "Ֆինանսավորում"
+    ],
+    "sgLine": [
+      "Every block of the chip runs on support.",
+      "Չիպի յուրաքանչյուր բլոկ աշխատում է աջակցության շնորհիվ։"
+    ],
+    "sgOnce": [
+      "Give once",
+      "Միանվագ"
+    ],
+    "sgMonthly": [
+      "Give monthly",
+      "Ամսական"
+    ],
+    "sgSoon": [
+      "Coming soon",
+      "Շուտով"
+    ],
+    "jgLearn": [
+      "Learn",
+      "Սովորել"
+    ],
+    "jgShare": [
+      "Share",
+      "Կիսվել"
+    ],
+    "jgBuild": [
+      "Build together",
+      "Կառուցել միասին"
+    ],
+    "cmRingText": [
+      "From the core outward: the people who started SemiTec at the centre, then those who lead it and guide it, the institutions and partners who work with it, and the wider community at the edge.",
+      "Կենտրոնից դեպի դուրս՝ կենտրոնում SemiTec-ը հիմնադրողներն են, ապա նրանք, ովքեր ղեկավարում և ուղղորդում են այն, համալսարաններն ու գործընկերները, որոնք աշխատում են նրա հետ, և եզրին՝ լայն համայնքը։"
+    ],
+    "cmRingNote": [
+      "Each ring turns solid and shows its names once they are published. Click a ring to open its page.",
+      "Յուրաքանչյուր օղակ ամբողջանում է և ցույց է տալիս անունները, երբ դրանք հրապարակվեն։ Սեղմեք օղակին՝ նրա էջը բացելու համար։"
+    ],
+    "subStatus": [
+      "Status",
+      "Կարգավիճակ"
+    ],
     "trA": [
       "Our principles",
       "Մեր սկզբունքները"
@@ -2349,16 +2567,16 @@ const SITE_CONTENT = {
       "Ներկայացում"
     ],
     "fabKicker": [
-      "Our story",
-      "Մեր պատմությունը"
+      "Our mission",
+      "Մեր առաքելությունը"
     ],
     "fabTitle": [
-      "From stone to silicon. From ideas to opportunities.",
-      "Քարից՝ սիլիցիում։ Գաղափարներից՝ հնարավորություններ։"
+      "From knowledge to next-level specialists",
+      "Գիտելիքից՝ նոր մակարդակի մասնագետներ"
     ],
     "fabScroll2": [
-      "Scroll a little: each step plays by itself, from the mountains to the chip",
-      "Մի փոքր ոլորեք․ յուրաքանչյուր քայլ ինքն է ցուցադրվում՝ լեռներից մինչև չիպ"
+      "Scroll a little: each step plays by itself, from the first lesson to the chip",
+      "Մի փոքր ոլորեք․ յուրաքանչյուր քայլ ինքն է ցուցադրվում՝ առաջին դասից մինչև չիպ"
     ],
     "fabScrollShort": [
       "Scroll a little to begin",
@@ -2720,6 +2938,14 @@ const SITE_CONTENT = {
       "Make the map smaller",
       "Փոքրացնել քարտեզը"
     ],
+    "chipMap": [
+      "Chip map",
+      "Չիպի քարտեզ"
+    ],
+    "chipMapNote": [
+      "Show or hide the chip map beside the text",
+      "Ցույց տալ կամ թաքցնել չիպի քարտեզը տեքստի կողքին"
+    ],
     "supportersTitle": [
       "Supporters",
       "Աջակիցներ"
@@ -3021,8 +3247,8 @@ const SITE_CONTENT = {
       "Ոլորեք՝ կարդալու համար"
     ],
     "chooseReadNote": [
-      "The map moves aside and follows you, section by section.",
-      "Քարտեզը տեղաշարժվում է և հետևում է ձեզ՝ բաժին առ բաժին։"
+      "Section by section. The chip map beside the text can be switched on or off at the top.",
+      "Բաժին առ բաժին։ Տեքստի կողքին չիպի քարտեզը կարելի է միացնել կամ անջատել վերևում։"
     ],
     "choose3dNote": [
       "Travel along the signal, through the chip.",
@@ -3130,146 +3356,160 @@ const SITE_CONTENT = {
     "film": [
       {
         "kicker": [
-          "SemiTec Foundation",
-          "ՍեմիԹեք հիմնադրամ"
+          "Our mission",
+          "Մեր առաքելությունը"
         ],
         "title": [
-          "A foundation for Armenia’s chip future",
-          "Հիմնադրամ՝ Հայաստանի կիսահաղորդչային ապագայի համար"
+          "Next-level specialists for Armenia",
+          "Նոր մակարդակի մասնագետներ Հայաստանի համար"
         ],
         "text": [
-          "SemiTec, the Semiconductor Technology Development Foundation, is a nonprofit working to make Armenia a place where chips are designed, researched and taught.",
-          "ՍեմիԹեքը՝ Կիսահաղորդչային գիտարվեստի զարգացման հիմնադրամը, ոչ առևտրային կազմակերպություն է, որն աշխատում է, որպեսզի Հայաստանը դառնա վայր, որտեղ չիպեր են նախագծում, հետազոտում և դասավանդում։"
+          "SemiTec, the Semiconductor Technology Development Foundation, is a nonprofit working to make Armenia a place where chips are designed, researched and taught. We help students, researchers and engineers grow into next-level specialists.",
+          "ՍեմիԹեքը՝ Կիսահաղորդչային գիտարվեստի զարգացման հիմնադրամը, ոչ առևտրային կազմակերպություն է, որն աշխատում է, որպեսզի Հայաստանը դառնա վայր, որտեղ չիպեր են նախագծում, հետազոտում և դասավանդում։ Մենք օգնում ենք ուսանողներին, հետազոտողներին և ինժեներներին դառնալ նոր մակարդակի մասնագետներ։"
         ],
         "more": [
-          "We bring together the people and institutions that shape the field: students and teachers, researchers, engineers and companies. We give them a common place to learn, work and grow. Our work is long-term: building the foundations an industry needs to grow here for decades.",
-          "Մենք համախմբում ենք ոլորտը ձևավորող մարդկանց և կառույցներին՝ ուսանողներին ու դասախոսներին, հետազոտողներին, ինժեներներին և ընկերություններին, և նրանց տալիս ենք ընդհանուր տարածք՝ սովորելու, աշխատելու և աճելու համար։ Մեր աշխատանքը երկարաժամկետ է՝ ստեղծել այն հիմքերը, որոնց վրա արդյունաբերությունը կարող է աճել այստեղ տասնամյակներով։"
+          "Today universities teach the theory, companies need engineers who have built real things, and the two rarely meet: too often talent leaves, or reaches industry without practice. Our answer is not one more course but an ecosystem. We connect universities, education centres, students, researchers and companies, so knowledge is open, experience is shared and ideas grow into results. For us, progress is a continuous path: from curiosity to knowledge, from knowledge to hands-on experience, and from experience to research and innovation.",
+          "Այսօր համալսարանները դասավանդում են տեսությունը, ընկերություններին պետք են իրական սարքեր ստեղծած ինժեներներ, և այս երկուսը հազվադեպ են հանդիպում․ հաճախ տաղանդը հեռանում է կամ արդյունաբերություն է հասնում առանց փորձի։ Մեր պատասխանը ևս մեկ դասընթացը չէ, այլ էկոհամակարգը։ Մենք միավորում ենք համալսարանները, կրթական կենտրոնները, ուսանողներին, հետազոտողներին և ընկերություններին, որպեսզի գիտելիքը լինի բաց, փորձը՝ փոխանցելի, իսկ գաղափարները վերածվեն արդյունքների։ Մեզ համար զարգացումը շարունակական ճանապարհ է՝ հետաքրքրությունից դեպի գիտելիք, գիտելիքից դեպի գործնական փորձ, իսկ փորձից դեպի հետազոտություն և նորարարություն։"
         ]
       },
       {
         "kicker": [
-          "Our symbol",
-          "Մեր խորհրդանիշը"
+          "Open table",
+          "Բաց սեղան"
         ],
         "title": [
-          "Four summits, one mountain",
-          "Չորս գագաթ, մեկ լեռ"
+          "It starts with industry and science",
+          "Ամեն ինչ սկսվում է արդյունաբերությունից և գիտությունից"
         ],
         "text": [
-          "Education, science, industry and community: four summits that rise from the same ground. We grow them together, not one at a time.",
-          "Կրթություն, գիտություն, արդյունաբերություն և համայնք՝ չորս գագաթ, որ բարձրանում են նույն հիմքից։ Մենք դրանք զարգացնում ենք միասին, ոչ թե առանձին։"
+          "SemiTec regularly brings together industry engineers, researchers, lecturers and university chairs to discuss their work, the challenges specific to Armenia, the gaps between universities and industry, and the knowledge students need today.",
+          "ՍեմիԹեքը պարբերաբար համախմբում է արդյունաբերության ինժեներներին, հետազոտողներին, դասախոսներին և համալսարանական ամբիոնների ներկայացուցիչներին՝ քննարկելու նրանց աշխատանքը, Հայաստանին բնորոշ մարտահրավերները, համալսարանների և արդյունաբերության միջև եղած բացերը և այն գիտելիքները, որոնք այսօր անհրաժեշտ են ուսանողներին։"
         ],
         "more": [
-          "Aragats is the highest mountain of Armenia, and its four peaks stand on one massif. In the same way, no part of the ecosystem can rise alone: education needs science, science needs industry, and all of them need a community that connects people and ideas.",
-          "Արագածը Հայաստանի ամենաբարձր լեռն է, և նրա չորս գագաթները կանգնած են մեկ զանգվածի վրա։ Նույն կերպ էկոհամակարգի ոչ մի մաս չի կարող բարձրանալ միայնակ. կրթությանը պետք է գիտություն, գիտությանը՝ արդյունաբերություն, իսկ բոլորին՝ համայնք, որը կապում է մարդկանց ու գաղափարները։"
+          "This is not a single meeting but an ongoing process. It defines what we develop and improve next: the courses and trainings we create, the practical projects in our labs, the topics of our event series, conferences and hackathons, and the research directions we support. Professionals help shape what is taught: curricula are renewed together with industry, and lecturers are supported with materials and training, so education stays connected to real technological needs.",
+          "Սա մեկանգամյա հանդիպում չէ, այլ շարունակական գործընթաց։ Այն սահմանում է, թե ինչ ենք զարգացնում և բարելավում հաջորդիվ՝ մեր ստեղծած դասընթացներն ու վերապատրաստումները, լաբորատորիաների գործնական նախագծերը, միջոցառումների շարքերի, գիտաժողովների և հաքաթոնների թեմաները և մեր աջակցած հետազոտական ուղղությունները։ Մասնագետները մասնակցում են ուսուցման ձևավորմանը՝ ծրագրերը թարմացվում են արդյունաբերության հետ միասին, իսկ դասախոսներն աջակցություն են ստանում նյութերով և վերապատրաստմամբ, որպեսզի կրթությունը մնա կապված իրական տեխնոլոգիական կարիքների հետ։"
         ]
       },
       {
         "kicker": [
-          "The opportunity",
-          "Հնարավորությունը"
+          "01 · SemiTec Academy",
+          "01 · ՍեմիԹեք ակադեմիա"
         ],
         "title": [
-          "The raw material is here",
-          "Հումքն այստեղ է"
+          "Open knowledge for self-learning",
+          "Բաց գիտելիք ինքնուրույն ուսման համար"
         ],
         "text": [
-          "Armenia has talent, a strong engineering tradition and a growing tech community. The potential is in place; it needs the right environment to become an industry.",
-          "Հայաստանն ունի տաղանդ, ճարտարագիտական ուժեղ ավանդույթ և աճող տեխնոլոգիական համայնք։ Ներուժը կա, պետք է ճիշտ միջավայր, որպեսզի այն դառնա արդյունաբերություն։"
+          "SemiTec Academy, one of our main initiatives, is a free platform for self-learning. Guided by the open table, we develop and update its open library: courses, interactive trainings, labs and projects.",
+          "ՍեմիԹեք ակադեմիան՝ մեր հիմնական նախաձեռնություններից մեկը, անվճար հարթակ է ինքնուրույն ուսման համար։ Բաց սեղանի քննարկումների հիման վրա մենք զարգացնում և թարմացնում ենք նրա բաց գրադարանը՝ դասընթացներ, ինտերակտիվ վերապատրաստումներ, լաբորատոր աշխատանքներ և նախագծեր։"
         ],
         "more": [
-          "Like the quartz of our mountains that becomes the silicon of a chip, talent becomes real skill only through the right process. Chip design needs no mines or giant factories. It needs knowledge, tools and people, and that is exactly where Armenia can be strong.",
-          "Ինչպես մեր լեռների քվարցը դառնում է չիպի սիլիցիում, այնպես էլ տաղանդը իրական հմտություն է դառնում միայն ճիշտ գործընթացի շնորհիվ։ Չիպերի նախագծման համար պետք չեն հանքեր կամ հսկա գործարաններ։ Պետք են գիտելիք, գործիքներ և մարդիկ, և հենց այստեղ Հայաստանը կարող է ուժեղ լինել։"
+          "AI is changing how chips are designed and how people learn. In the Academy it can be a personal tutor that explains, a design assistant that checks and suggests, and a research tool that speeds up discovery: used wisely, on top of a deep understanding of the fundamentals.",
+          "Արհեստական բանականությունը փոխում է, թե ինչպես են նախագծվում չիպերը և ինչպես են մարդիկ սովորում։ Ակադեմիայում այն կարող է լինել անհատական ուսուցիչ, որը բացատրում է, նախագծման օգնական, որը ստուգում և առաջարկում է, և հետազոտական գործիք, որն արագացնում է բացահայտումները՝ օգտագործվելով իմաստուն և հիմունքների խոր ըմբռնմամբ։"
         ]
       },
       {
         "kicker": [
-          "The problem",
-          "Խնդիրը"
+          "02 · Advanced labs",
+          "02 · Ժամանակակից լաբորատորիաներ"
         ],
         "title": [
-          "A gap between learning and building",
-          "Բաց՝ սովորելու և ստեղծելու միջև"
+          "From theory to practice",
+          "Տեսությունից դեպի պրակտիկա"
         ],
         "text": [
-          "Universities teach the theory, companies need engineers who have built real things, and the two rarely meet. Too often talent leaves, or reaches industry without practice.",
-          "Համալսարանները դասավանդում են տեսությունը, ընկերություններին պետք են իրական սարքեր ստեղծած ինժեներներ, և այս երկուսը հազվադեպ են հանդիպում։ Հաճախ տաղանդը հեռանում է կամ արդյունաբերություն է հասնում առանց փորձի։"
+          "Real skills need real tools. We work to open advanced laboratories in universities, research institutes, education centres and schools, where students carry out practical projects with SemiTec Academy: programming, working with boards, studying chips and measuring real signals, with AI in every lab and lecture.",
+          "Իրական հմտությունների համար անհրաժեշտ են իրական գործիքներ։ Մենք աշխատում ենք ժամանակակից լաբորատորիաներ բացել համալսարաններում, գիտահետազոտական ինստիտուտներում, կրթական կենտրոններում և դպրոցներում, որտեղ ուսանողները ՍեմիԹեք ակադեմիայի հետ իրականացնում են գործնական նախագծեր՝ ծրագրավորում, աշխատանք սալիկների հետ, չիպերի ուսումնասիրություն և իրական ազդանշանների չափում, իսկ արհեստական բանականությունը ներկա է ամեն լաբորատորիայում և լսարանում։"
         ],
         "more": [
-          "Students rarely work with industry tools or take a design all the way to a working result. Teachers lack the time and resources to keep up with a field that changes every year, and companies spend months training graduates. The talent is there; the path from the classroom to a career is not.",
-          "Ուսանողները հազվադեպ են աշխատում արդյունաբերական գործիքներով կամ նախագիծը հասցնում աշխատող արդյունքի։ Դասախոսներին պակասում են ժամանակն ու ռեսուրսները՝ ամեն տարի փոխվող ոլորտին համընթաց քայլելու համար, իսկ ընկերությունները ամիսներ են ծախսում շրջանավարտներին վերապատրաստելու վրա։ Տաղանդը կա, բայց լսարանից մասնագիտություն տանող ճանապարհը դեռ չկա։"
+          "AI is changing how chips are designed and how people learn: students should study, design and research with AI as a partner, ready for how the work will be done next. To equip the labs, we seek funding and partner with companies and research centres that provide platforms, equipment and design tools. The practical projects are defined together with industry engineers and researchers, so every lab exercise reflects real work.",
+          "Արհեստական բանականությունը փոխում է, թե ինչպես են նախագծվում չիպերը և ինչպես են մարդիկ սովորում․ ուսանողները պետք է սովորեն, նախագծեն և հետազոտեն ԱԲ-ի հետ՝ որպես գործընկերոջ, պատրաստ վաղվա աշխատանքին։ Լաբորատորիաները հագեցնելու համար մենք ներգրավում ենք ֆինանսավորում և համագործակցում ենք ընկերությունների ու գիտական կենտրոնների հետ, որոնք տրամադրում են հարթակներ, սարքավորումներ և նախագծման գործիքներ։ Գործնական նախագծերը սահմանվում են արդյունաբերության ինժեներների և հետազոտողների հետ միասին, որպեսզի յուրաքանչյուր լաբորատոր աշխատանք արտացոլի իրական աշխատանքը։"
         ]
       },
       {
         "kicker": [
-          "Our answer",
-          "Մեր պատասխանը"
+          "03 · Event series",
+          "03 · Միջոցառումների շարք"
         ],
         "title": [
-          "An ecosystem, not a course",
-          "Էկոհամակարգ, ոչ թե դասընթաց"
+          "Conversations with professionals",
+          "Զրույցներ մասնագետների հետ"
         ],
         "text": [
-          "We connect universities, education centres, students and industry into one ecosystem, where knowledge is open, experience is shared and ideas grow into results.",
-          "Մենք միավորում ենք համալսարանները, կրթական կենտրոնները, ուսանողներին և արդյունաբերությունը մեկ էկոհամակարգում, որտեղ գիտելիքը բաց է, փորձը՝ փոխանցելի, իսկ գաղափարները վերածվում են արդյունքների։"
+          "In our event series, students sit at one table with industry engineers and researchers and can ask them anything. A SemiTec moderator guides each meeting, so every student takes away something new: technical knowledge, but also communication and teamwork, career choices, and how the industry really works.",
+          "Միջոցառումների մեր շարքերում ուսանողները մեկ սեղանի շուրջ նստում են արդյունաբերության ինժեներների և հետազոտողների հետ և կարող են նրանց տալ ցանկացած հարց։ Յուրաքանչյուր հանդիպում վարում է ՍեմիԹեքի մոդերատորը, որպեսզի յուրաքանչյուր ուսանող նոր բան սովորի՝ ոչ միայն տեխնիկական գիտելիքներ, այլև հաղորդակցություն և թիմային աշխատանք, մասնագիտական ընտրություն և այն, թե ինչպես է իրականում աշխատում ոլորտը։"
         ],
         "more": [
-          "Instead of one more course, we build the links between the parts: shared programmes and materials, access to tools, mentors from industry and a community open to everyone. Each part makes the others stronger, and together they grow faster than any of them alone.",
-          "Եվս մեկ դասընթացի փոխարեն մենք կառուցում ենք կապերը մասերի միջև՝ համատեղ ծրագրեր և նյութեր, գործիքների հասանելիություն, մենթորներ արդյունաբերությունից և բոլորի համար բաց համայնք։ Յուրաքանչյուր մաս ուժեղացնում է մյուսներին, և միասին նրանք աճում են ավելի արագ, քան առանձին։"
+          "The topics are defined at the open table, together with engineers and researchers, and each runs as a series of meetings, so students can follow a subject in depth over time.",
+          "Թեմաները սահմանվում են բաց սեղանի շուրջ՝ ինժեներների և հետազոտողների հետ միասին, և յուրաքանչյուրն անցկացվում է հանդիպումների շարքով, որպեսզի ուսանողները կարողանան ժամանակի ընթացքում խորությամբ հետևել թեմային։"
         ]
       },
       {
         "kicker": [
-          "Next-level universities",
-          "Նոր մակարդակի համալսարաններ"
+          "04 · Conferences and hackathons",
+          "04 · Գիտաժողովներ և հաքաթոններ"
         ],
         "title": [
-          "Universities that build",
-          "Համալսարաններ, որոնք ստեղծում են"
+          "Where students meet industry",
+          "Որտեղ ուսանողները հանդիպում են արդյունաբերությանը"
         ],
         "text": [
-          "Universities where students learn on real tools and real problems, research labs work with industry, and every degree ends in something that works.",
-          "Համալսարաններ, որտեղ ուսանողները սովորում են իրական գործիքներով և իրական խնդիրների վրա, հետազոտական լաբորատորիաներն աշխատում են արդյունաբերության հետ, և յուրաքանչյուր կրթական աստիճան ավարտվում է աշխատող արդյունքով։"
+          "At our conferences, students hear engineers and researchers from different companies and institutions speak about real problems, industry news and advanced technologies, and find the areas open for projects.",
+          "Մեր գիտաժողովներում ուսանողները լսում են տարբեր ընկերությունների և կառույցների ինժեներների ու հետազոտողների ելույթները իրական խնդիրների, արդյունաբերության նորությունների և առաջատար տեխնոլոգիաների մասին և գտնում նախագծերի համար բաց ոլորտներ։"
         ],
         "more": [
-          "Universities are the heart of the ecosystem: curricula renewed together with industry, teachers supported with materials and training, and labs where students design, simulate and test. A graduate should leave not only with knowledge, but with a portfolio of real work.",
-          "Համալսարանները էկոհամակարգի սիրտն են՝ արդյունաբերության հետ միասին թարմացվող ծրագրեր, նյութերով և վերապատրաստմամբ աջակցվող դասախոսներ և լաբորատորիաներ, որտեղ ուսանողները նախագծում, մոդելավորում և փորձարկում են։ Շրջանավարտը պետք է դուրս գա ոչ միայն գիտելիքով, այլև իրական աշխատանքների պորտֆոլիոյով։"
+          "In hackathons, student teams take on a real challenge and build a first solution in days, with mentors from industry beside them. Students gain experience and direction, and companies meet the engineers they will hire.",
+          "Հաքաթոններում ուսանողների թիմերը վերցնում են իրական խնդիր և մի քանի օրում ստեղծում առաջին լուծումը՝ արդյունաբերության մենթորների կողքին։ Ուսանողները ձեռք են բերում փորձ և ուղղություն, իսկ ընկերությունները հանդիպում են այն ինժեներներին, որոնց կընդունեն աշխատանքի։"
         ]
       },
       {
         "kicker": [
-          "Learning with AI",
-          "Ուսուցում ԱԲ-ով"
+          "05 · Projects and papers",
+          "05 · Նախագծեր և հոդվածներ"
         ],
         "title": [
-          "AI in every lab and lecture",
-          "Արհեստական բանականություն՝ ամեն լաբորատորիայում և լսարանում"
+          "From project to publication",
+          "Նախագծից մինչև հրապարակում"
         ],
         "text": [
-          "AI is changing how chips are designed and how people learn. Students should study, design and research with AI as a partner, ready for how the work will be done next.",
-          "Արհեստական բանականությունը փոխում է, թե ինչպես են նախագծվում չիպերը և ինչպես են մարդիկ սովորում։ Ուսանողները պետք է սովորեն, նախագծեն և հետազոտեն ԱԲ-ի հետ՝ որպես գործընկերոջ, պատրաստ վաղվա աշխատանքին։"
+          "Students work on diploma and research projects under the supervision of engineers and researchers, and publish their results as scientific papers. SemiTec supports the authors of published papers with scholarships.",
+          "Ուսանողները դիպլոմային և հետազոտական նախագծերի վրա աշխատում են ինժեներների և հետազոտողների ղեկավարությամբ և արդյունքները հրապարակում են գիտական հոդվածներում։ ՍեմիԹեքը հրապարակված հոդվածների հեղինակներին աջակցում է կրթաթոշակներով։"
         ],
         "more": [
-          "AI can be a personal tutor that explains, a design assistant that checks and suggests, and a research tool that speeds up discovery. We want it to be part of how students study, how teachers teach and how projects are built: used wisely, on top of a deep understanding of the fundamentals.",
-          "ԱԲ-ն կարող է լինել անհատական ուսուցիչ, որը բացատրում է, նախագծման օգնական, որը ստուգում և առաջարկում է, և հետազոտական գործիք, որն արագացնում է բացահայտումները։ Մենք ուզում ենք, որ այն դառնա ուսանողների սովորելու, դասախոսների դասավանդելու և նախագծերի ստեղծման մաս՝ օգտագործվի իմաստուն և հիմունքների խոր ըմբռնմամբ։"
+          "Internships and joint projects with companies let students work on industry problems long before they graduate. A graduate should leave not only with knowledge, but with a portfolio of real work. This is where a good student becomes a next-level engineer or researcher.",
+          "Պրակտիկաները և ընկերությունների հետ համատեղ նախագծերը ուսանողներին հնարավորություն են տալիս աշխատել արդյունաբերական խնդիրների վրա դեռ ավարտելուց շատ առաջ։ Շրջանավարտը պետք է դուրս գա ոչ միայն գիտելիքով, այլև իրական աշխատանքների պորտֆոլիոյով։ Հենց այստեղ է լավ ուսանողը դառնում նոր մակարդակի ինժեներ կամ հետազոտող։"
         ]
       },
       {
         "kicker": [
-          "Industry together",
-          "Արդյունաբերության հետ միասին"
+          "Giving back",
+          "Փորձի փոխանցում"
         ],
         "title": [
-          "Education and industry, side by side",
-          "Կրթություն և արդյունաբերություն՝ կողք կողքի"
+          "Experience returns to the classroom",
+          "Փորձը վերադառնում է լսարան"
         ],
         "text": [
-          "Companies help shape what is taught, engineers mentor students, and students work on industry problems long before they graduate.",
-          "Ընկերությունները մասնակցում են ուսուցման ձևավորմանը, ինժեներները մենթորություն են անում, իսկ ուսանողներն արդյունաբերական խնդիրների վրա են աշխատում դեռ ավարտելուց շատ առաջ։"
+          "Those who have grown with SemiTec come back: they join the open table, create courses and teach, answer students' questions at our event series, speak at conferences, mentor at hackathons and supervise the next projects.",
+          "ՍեմիԹեքի հետ աճածները վերադառնում են՝ միանում են բաց սեղանին, ստեղծում դասընթացներ և դասավանդում, պատասխանում ուսանողների հարցերին միջոցառումների շարքերում, ելույթ ունենում գիտաժողովներում, մենթորություն անում հաքաթոններում և ղեկավարում հաջորդ նախագծերը։"
         ],
         "more": [
-          "Internships, joint projects, guest lectures and shared challenges turn the distance between a university and a company into a bridge. Students gain experience and direction, and companies meet the engineers they will hire, already prepared for real work.",
-          "Պրակտիկաները, համատեղ նախագծերը, հյուր դասախոսությունները և ընդհանուր խնդիրները համալսարանի ու ընկերության միջև հեռավորությունը վերածում են կամրջի։ Ուսանողները ձեռք են բերում փորձ և ուղղություն, իսկ ընկերությունները հանդիպում են այն ինժեներներին, որոնց կընդունեն աշխատանքի՝ արդեն պատրաստ իրական գործին։"
+          "This feedback keeps education close to what industry needs: the problems engineers meet at work today become the courses, labs, projects and hackathon topics of tomorrow.",
+          "Այս հետադարձ կապը կրթությունը պահում է մոտ արդյունաբերության կարիքներին․ այն խնդիրները, որոնց ինժեներներն այսօր հանդիպում են աշխատանքում, վաղը դառնում են դասընթացներ, լաբորատոր աշխատանքներ, նախագծեր և հաքաթոնների թեմաներ։"
+        ]
+      },
+      {
+        "kicker": [
+          "A continuous cycle",
+          "Շարունակական շրջապտույտ"
+        ],
+        "title": [
+          "Every generation lifts the next",
+          "Յուրաքանչյուր սերունդ բարձրացնում է հաջորդին"
+        ],
+        "text": [
+          "Each cycle makes the next one stronger: better courses, labs and projects, and more specialists who return to share their experience. This is how Armenia builds its semiconductor future.",
+          "Յուրաքանչյուր շրջան հաջորդը դարձնում է ավելի ուժեղ՝ ավելի լավ դասընթացներ, լաբորատորիաներ և նախագծեր, և ավելի շատ մասնագետներ, որոնք վերադառնում են՝ կիսվելու իրենց փորձով։ Այսպես է Հայաստանը կառուցում իր կիսահաղորդչային ապագան։"
         ]
       },
       {
@@ -3324,42 +3564,6 @@ const SITE_CONTENT = {
         "more": [
           "Talent is everywhere, not only in the capital. Regional universities, schools and education centres can join the same network, with the same courses, tools and mentors, and companies can open teams where the people are. That keeps young people in their towns and brings new life to every region.",
           "Տաղանդն ամենուր է, ոչ միայն մայրաքաղաքում։ Մարզային համալսարանները, դպրոցներն ու կրթական կենտրոնները կարող են միանալ նույն ցանցին՝ նույն դասընթացներով, գործիքներով և մենթորներով, իսկ ընկերությունները կարող են թիմեր բացել այնտեղ, որտեղ մարդիկ են։ Դա երիտասարդներին պահում է իրենց քաղաքներում և նոր կյանք է բերում յուրաքանչյուր մարզ։"
-        ]
-      },
-      {
-        "kicker": [
-          "Openness",
-          "Բաց լինել"
-        ],
-        "title": [
-          "Measured, open, shared",
-          "Չափելի, բաց, համատեղ"
-        ],
-        "text": [
-          "Every step is measured and shared openly, so students, partners and supporters can see what works and build on it.",
-          "Յուրաքանչյուր քայլ չափվում և բաց կիսվում է, որպեսզի ուսանողները, գործընկերներն ու աջակիցները տեսնեն՝ ինչն է աշխատում, և շարունակեն դրա վրա։"
-        ],
-        "more": [
-          "We share materials, results and lessons learned, so good ideas are reused instead of reinvented. Clear goals and honest numbers build trust with students, universities, companies and supporters, and show us where to go next.",
-          "Մենք կիսվում ենք նյութերով, արդյունքներով և ստացված դասերով, որպեսզի լավ գաղափարները կրկին օգտագործվեն, այլ ոչ թե նորից հորինվեն։ Հստակ նպատակներն ու ազնիվ թվերը վստահություն են ստեղծում ուսանողների, համալսարանների, ընկերությունների և աջակիցների հետ և ցույց են տալիս՝ ուր գնալ հետո։"
-        ]
-      },
-      {
-        "kicker": [
-          "Our dream map",
-          "Մեր երազանքների քարտեզը"
-        ],
-        "title": [
-          "Armenia, where chips are designed",
-          "Հայաստան, որտեղ չիպեր են նախագծում"
-        ],
-        "text": [
-          "Engineers who design and build chips, universities that lead, and an industry that grows across the whole country.",
-          "Չիպեր նախագծող և ստեղծող ինժեներներ, առաջատար համալսարաններ և արդյունաբերություն, որն աճում է ամբողջ երկրով մեկ։"
-        ],
-        "more": [
-          "This is the direction we work toward, step by step, together with our partners. The sections below show what is already happening.",
-          "Սա այն ուղղությունն է, որով մենք շարժվում ենք քայլ առ քայլ՝ մեր գործընկերների հետ միասին։ Ներքևի բաժիններում կտեսնեք, թե ինչ է արդեն արվում։"
         ],
         "goals": [
           {
@@ -3382,6 +3586,20 @@ const SITE_CONTENT = {
               "Հայաստանը ճանաչված կենտրոն է ինտեգրալ սխեմաների նախագծման ոլորտում. համաշխարհային EDA և կիսահաղորդչային ընկերություններն այստեղ թիմեր ունեն, հայկական ստարտափներն արտադրանք են թողարկում, և մասնակցում է յուրաքանչյուր մարզ։"
             ]
           }
+        ]
+      },
+      {
+        "kicker": [
+          "SemiTec",
+          "ՍեմիԹեք"
+        ],
+        "title": [
+          "All of it, in one chip",
+          "Ամբողջը՝ մեկ չիպում"
+        ],
+        "text": [
+          "Everything we have shown is part of one foundation. Open the chip to explore it: who we are, our directions, news and events, impact, community, transparency, and how to support us or get involved.",
+          "Այն ամենը, ինչ ցույց տվեցինք, մեկ հիմնադրամի մաս է։ Բացեք չիպը և ծանոթացեք՝ ովքեր ենք մենք, մեր ուղղությունները, նորություններն ու միջոցառումները, ազդեցությունը, համայնքը, թափանցիկությունը, և ինչպես աջակցել կամ միանալ մեզ։"
         ]
       }
     ],

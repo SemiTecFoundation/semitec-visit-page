@@ -97,16 +97,24 @@
       const holder = root.querySelector('.fab-film');
       if (!root._film && ST.film) root._film = ST.film.attach(holder);
       let align = null;
-      const k = ST.smoothstep(ST.clamp((P - (E - .3)) / .3));
+      const RV = (ST.film && ST.film.reveal) || { align: [-.3, 0], map: [-.15, .05] };
+      const k = ST.smoothstep(ST.clamp((P - (E + RV.align[0])) / (RV.align[1] - RV.align[0])));
       if (k > 0 && map && map.frame) {
         const world = map.frame.querySelector('.cm-world'), r = world && world.getBoundingClientRect();
         if (r && r.width) align = { l: r.left - pr.left, t: r.top - pr.top, w: r.width, h: r.height, k };
       }
-      if (root._film) root._film.set(P, phone || P > steps - 1 ? 0 : sideOf(blockAt(P)), align);
+      /* in place (the opening pinned under the header): the film may play its first animation */
+      /* going back, the drawing moves to the earlier step's side as soon as this step's text has gone, so the earlier
+         text never comes in over the drawing */
+      let side = sideOf(blockAt(P));
+      if (root._film && root._film.heading && root._film.heading() < 0) { const s = blockAt(P); if (s > 0 && P < textIn(s) - .12) side = sideOf(s - 1); }
+      if (root._film) root._film.set(P, phone || P > steps - 1 ? 0 : side, align, pr.top < 160 && pr.bottom > H * .6);
       holder.style.opacity = (1 - ST.clamp((P - (E + .02)) / .12)).toFixed(3);
       /* the chip map: flat and still under the film's last frame, then it fades in over it and tilts up */
       if (map && map.frame) {
-        map.frame.style.opacity = P < E - .15 ? '0' : P >= E + .05 ? '' : ST.clamp((P - (E - .15)) / .2).toFixed(3);
+        map.frame.style.opacity = P < E + RV.map[0] ? '0' : P >= E + RV.map[1] ? '' : ST.clamp((P - (E + RV.map[0])) / (RV.map[1] - RV.map[0])).toFixed(3);
+        /* until it is there, the (invisible) chip map takes no clicks: nothing in the opening leads anywhere */
+        map.frame.classList.toggle('is-asleep', P < E + .3);
         const tilt = ST.smoothstep(ST.clamp((P - (E + .15)) / .45));
         if (map.storyTilt !== tilt) { map.storyTilt = tilt; map.frame.classList.toggle('is-flat', tilt < .99); if (map.applyFollow) map.applyFollow(); if (map.wake) map.wake(); }
       }
