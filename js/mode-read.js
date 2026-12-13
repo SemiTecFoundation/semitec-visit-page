@@ -97,9 +97,13 @@
         <p class="ab-sub">${E(T('visionFields'))}</p>
         <div class="ab-fields">${fields.map(([ic, k], i) => `<div class="ab-field" style="--k:${i}">${icon(ic)}<strong>${E(T(k))}</strong><span>${E(T(k + 'T'))}</span></div>`).join('')}
 </div>
-        <div class="ab-people"><span class="ab-pp">${E(T('visionPeopleLine'))}</span>${[1, 2, 3, 4].map(n => `<span class="ab-verb" style="--k:${n}">${E(T('verb' + n))}</span>`).join('')}</div>
       </section>`;
   }
+  /* the people we bring together, picked out in the text itself (instead of a second list of them) */
+  const WHO = { en: ['school pupils', 'university students', 'educators', 'engineers', 'researchers', 'academic institutions', 'technology companies'],
+    hy: ['աշակերտներին', 'ուսանողներին', 'դասախոսներին', 'ճարտարագետներին', 'հետազոտողներին', 'համալսարաններին', 'տեխնոլոգիական ընկերություններին'] };
+  const whoMarks = html => (WHO[ST.state.lang === 'hy' || (document.documentElement.lang || '').startsWith('hy') ? 'hy' : 'en']).reduce((h, w) =>
+    h.replace(new RegExp('(^|[^\\p{L}])(' + w + ')(?![\\p{L}])', 'iu'), '$1<mark class="ab-hl">$2</mark>'), html);
   function aboutHTML(s, opts = {}) {
     const T = ST.text, E = ST.esc, P = ST.pick, cards = s.showcase || [];
     const mission = cards.find(c => c.id === 'mission') || cards[0], vision = cards.find(c => c.id === 'vision') || cards[1];
@@ -112,9 +116,7 @@
       ${texts[0] ? `<div class="ab-block rv">
         ${head('A', T('aboutBelieve'))}
         <p class="ab-state">${E(belief[0] || '')}</p>
-        ${belief.length > 1 ? `<p class="ab-body">${E(belief.slice(1).join(' '))}</p>` : ''}
-        <p class="ab-sub">${E(T('aboutWho'))}</p>
-        <ul class="ab-who">${[1, 2, 3, 4, 5, 6, 7].map(n => `<li style="--k:${n}">${E(T('who' + n))}</li>`).join('')}</ul>
+        ${belief.length > 1 ? `<p class="ab-body">${whoMarks(E(belief.slice(1).join(' ')))}</p>` : ''}
       </div>` : ''}
       <div class="ab-block rv">
         ${head('B', T('aboutPath'))}
@@ -317,8 +319,8 @@
     return SECX[s.id] ? SECX[s.id](s) : '';
   };
   ST.ownsPaths = id => !!OWN_ROWS[id];
-  /* ---------- 02 Our Symbol: a contour map rises into Aragats, each summit is visited, and the
-     silhouette fills into the SemiTec mark (drawn by expo/js/aragats.js, shared with the presentation) ---------- */
+  /* ---------- 02 Our Symbol: the real map of Aragats rises into the mountain, each of its four summits is visited,
+     and the mark of SemiTec fills in over it (drawn by js/aragats-real.js from real elevation data) ---------- */
   function symbolHTML(s) {
     const E = ST.esc, P = ST.pick, cards = (s.showcase || []).slice(0, 4);
     return `<div class="symbol-x">
@@ -331,16 +333,18 @@
         <span class="sy-n">0${k + 1}</span><strong>${E(P(c.title))}</strong><span class="sy-d">${E(P(c.intro))}</span></button>`).join('')}</div>
     </div>`;
   }
+  const SYA = () => window.AragatsReal || window.Aragats;   // the real mountain (js/aragats-real.js), else the presentation's
   const SY = { root: null, art: null, t: 0, started: false, vis: false, raf: 0, last: 0, tween: null, holdAt: -1, hold: 0, io: null };
   function symbolInit() {
     const root = document.querySelector('.symbol-x');
-    if (!root || !window.Aragats) return;
+    const AR = window.AragatsReal || window.Aragats;
+    if (!root || !AR) return;
     if (SY.root !== root) {
       SY.root = root;
       const cards = ((SITE_CONTENT.sections || []).find(x => x.id === 'focus') || {}).showcase || [];
-      SY.art = Aragats.create(root.querySelector('canvas'), { theme: 'light', labels: () => cards.slice(0, 4).map(c => ST.pick(c.title)),
+      SY.art = AR.create(root.querySelector('canvas'), { theme: 'light', labels: () => cards.slice(0, 4).map(c => ST.pick(c.title)), lang: () => (document.documentElement.lang || '').startsWith('hy'),
         font: getComputedStyle(document.body).fontFamily });
-      if (ST.state.reduced) { SY.t = Aragats.END; SY.started = true; }
+      if (ST.state.reduced) { SY.t = SYA().END; SY.started = true; }
       if (SY.io) SY.io.disconnect();
       SY.io = new IntersectionObserver(es => es.forEach(e => {
         SY.vis = e.isIntersecting;
@@ -354,8 +358,8 @@
   function symbolFrame() {
     if (!SY.art) return;
     SY.art.draw(SY.t);
-    SY.root.querySelectorAll('.sy-pill').forEach(b => b.classList.toggle('is-on', Aragats.focus(SY.t, +b.dataset.k) > .5));
-    SY.root.classList.toggle('is-done', SY.t >= Aragats.END);
+    SY.root.querySelectorAll('.sy-pill').forEach(b => b.classList.toggle('is-on', SYA().focus(SY.t, +b.dataset.k) > .5));
+    SY.root.classList.toggle('is-done', SY.t >= SYA().END);
   }
   function symbolLoop() {
     if (SY.raf) return;
@@ -370,16 +374,16 @@
         if (k >= 1) SY.tween = null;
       } else if (SY.holdAt >= 0 && SY.t >= SY.holdAt) {
         SY.t = SY.holdAt; SY.hold -= dt; if (SY.hold <= 0) SY.holdAt = -1;
-      } else if (SY.started && SY.t < Aragats.END) SY.t = Math.min(Aragats.END, SY.t + dt);
+      } else if (SY.started && SY.t < SYA().END) SY.t = Math.min(SYA().END, SY.t + dt);
       symbolFrame();
-      if (SY.started && (SY.t < Aragats.END || SY.tween || SY.holdAt >= 0)) SY.raf = requestAnimationFrame(tick);
+      if (SY.started && (SY.t < SYA().END || SY.tween || SY.holdAt >= 0)) SY.raf = requestAnimationFrame(tick);
     };
     SY.raf = requestAnimationFrame(tick);
   }
   // fly (rewind or forward) to summit k, stay there for a while, then go on to the mark
   function symbolFocus(k) {
     if (!SY.art) return;
-    const to = Aragats.T1 + k * Aragats.TP + 1;
+    const to = SYA().T1 + (k + .55) * SYA().TP;
     SY.started = true;
     SY.tween = ST.state.reduced ? null : { from: SY.t, to, start: performance.now(), dur: 900 + 120 * Math.abs(SY.t - to) };
     if (ST.state.reduced) SY.t = to;
