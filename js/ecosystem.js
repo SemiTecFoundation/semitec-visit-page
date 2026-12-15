@@ -153,7 +153,7 @@
         <div class="eco-view"><div class="eco-world"></div></div>
         <p class="eco-cue"><span class="scroll-mouse" aria-hidden="true"><i></i></span>${ST.esc(ST.text('endScroll'))}</p>
         <div class="eco-end">
-          <a class="eco-gold" href="#support/partner"><span>${ST.esc(ST.text('becomePartner'))}</span><span aria-hidden="true">→</span></a>
+          <a class="eco-gold" href="#join/partner"><span>${ST.esc(ST.text('becomePartner'))}</span><span aria-hidden="true">→</span></a>
           <a class="eco-gold" href="#donate"><span>${ST.esc(ST.text('becomeSupporter'))}</span><span aria-hidden="true">→</span></a>
           <a class="eco-back" href="#overview" data-top>${ST.esc(ST.text('backTop'))} ↑</a>
         </div>

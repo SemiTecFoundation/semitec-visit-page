@@ -476,6 +476,8 @@
     }
     /* the partners' step in the ending: the chip, as a 3D object, turns over to its I/O side (and back) */
     setFocus(on) { if (on === !!this.focusBlock) return; this.focusBlock = on; if (on && !this.following) this.follow(); else this.applyFollow(); this.wake(); }
+    /* desktop: the small chip in a corner shows the whole chip, flat, with the current block lit */
+    setMini(on) { if (on === !!this.mini) return; this.mini = on; this.frame.classList.toggle('is-mini', on); if (on) this.follow(); else this.applyFollow(); this.wake(); }
     setFlip(on) { this.tgt.flip = on ? 1 : 0; if (on && this.padId) this.showPad(null); if (!this.following) this.follow(); this.wake(); }
     /* the package step: back to the front, top view, whole chip — then it shrinks into the package */
     setPacking(on) {
@@ -519,6 +521,7 @@
     follow() { this.following = true; this.paintStatus(); this.applyFollow(); this.wake(); }
     applyFollow() {
       /* phones (strip / badge): the current block fills the little frame, and the camera moves block to block */
+      if (this.mini && !this.expanded) { Object.assign(this.tgt, { x: L.width / 2, y: L.height / 2, z: 1, tilt: 0 }); return; }
       if (this.focusBlock && this.W) {
         const fitOf = i => { const b = L.blocks[(sections[i] || {}).id]; if (!b) return { x: L.width / 2, y: L.height / 2, z: 1 };
           return { x: b.x + b.w / 2, y: b.y + b.h / 2, z: Math.min(.88 * this.W / b.w, .88 * this.H / b.h) / this.fit }; };

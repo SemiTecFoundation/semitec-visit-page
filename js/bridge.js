@@ -5,19 +5,19 @@
    Nothing is there at first; the scene is built step by step, and the camera moves close to each new part:
      0  our mission: a student, a researcher and an engineer appear (played once the opening is in place: the
         "intro", before the first scroll)
-     1  the open table: industry engineers, researchers and lecturers (university chairs) sit around one table;
+     1  the Open Groups: industry engineers, researchers and lecturers (university chairs) sit around one table;
         what they discuss (challenges, gaps, solutions) goes up on the board, again and again
      2  01 SemiTec Academy rises (free self-learning): the board's solutions become courses; a student learns
      3  02 advanced labs rise: the student works part by part — computer, board, chip (microscope),
         oscilloscope; afterwards they keep working while the visitor reads, and finish the part they are on
         before they leave (or go back)
      4  03 event series rise: students, engineers and researchers at one table, a SemiTec moderator; students ask,
-        engineers answer; the topics come from the open table
+        engineers answer; the topics come from the Open Groups
      5  04 conferences and hackathons rise: engineers speak; problems reach the student; a team turns them into
         a first solution (a small chip)
      6  05 projects and papers rise: a researcher supervises; the project becomes a published paper (the medal:
         a scholarship); the student levels up into an engineer
-     7  giving back: the same engineer comes back to the open table, the Academy, the event series, the stage
+     7  giving back: the same engineer comes back to the Open Groups, the Academy, the event series, the stage
         and the hackathon; new students arrive
      8  the loop: students keep climbing, engineers keep coming back to the table
      9  startups: the street goes on beyond the levels; the engineer and two students found a startup, a product
@@ -92,7 +92,7 @@
   }
 
   /* ---- the places ---- */
-  /* the open table: a board on the wall (what they find), a calendar (again and again), the table, the people */
+  /* the Open Groups: a board on the wall (what they find), a calendar (again and again), the table, the people */
   const BOARD = { x: 128, y: 40, w: 300, h: 84 };
   const CAL = { x: 444, y: 46, w: 34, h: 32 };
   const RT = { cx: 270, cy: 236, rx: 132, ry: 30 };
@@ -404,7 +404,7 @@
       }
     }
 
-    /* ---- 1 · the open table ---- */
+    /* ---- 1 · the Open Groups ---- */
     const tb = seg(P, .15, .55);
     const tbA = tb * SA;
     {
@@ -601,7 +601,7 @@
       }
     }
 
-    /* ---- 02 advanced labs: the projects come from the open table (the bench is drawn in front of the student) ---- */
+    /* ---- 02 advanced labs: the projects come from the Open Groups (the bench is drawn in front of the student) ---- */
     const labA = propA(1);
     {
       const flow = seg(P, 2.12, 2.3) * (1 - seg(K, 0, .3));
@@ -611,7 +611,7 @@
       }
     }
 
-    /* ---- 03 event series: the topics (from the open table), the moderator, the people at one table ---- */
+    /* ---- 03 event series: the topics (from the Open Groups), the moderator, the people at one table ---- */
     const serA = propA(2);
     {
       const a = serA, s = SIGN;
@@ -784,7 +784,7 @@
       }
     }
 
-    /* ---- giving back: the same engineer comes back to the open table, the Academy, the event series, the stage and the hackathon ---- */
+    /* ---- giving back: the same engineer comes back to the Open Groups, the Academy, the event series, the stage and the hackathon ---- */
     {
       const src = [STOP[4], L[4].y - 62];
       const spots = [
@@ -805,7 +805,7 @@
       NEWBIES.forEach((x, j) => { const v = seg(nb, j * .15, .7 + j * .15); student(x - (1 - v) * 24, L[0].y, 1, v, { s: .9 }); });
     }
 
-    /* ---- the loop: students keep climbing, engineers keep coming back to the open table ---- */
+    /* ---- the loop: students keep climbing, engineers keep coming back to the Open Groups ---- */
     {
       const loop = seg(P, 7.1, 7.6);
       if (loop > 0) {
@@ -935,9 +935,10 @@
     }
     const ctx = () => ({ labDone: st.labDone, labSt: st.labSt, idle: st.idleOn && st.P === 3 ? idlePart() : null });
     function place(W, H) {
-      const phone = W < 900, top = phone ? 96 : 130, bottom = phone ? H - top - H * .36 : 40;
-      const s = Math.min(W * (phone ? 1 : .64) / FW, (H - top - bottom) / FH), w = FW * s, h = FH * s;
-      const normal = { x: ST.clamp((W - w) / 2 - (phone ? 0 : st.sideNow * W * .17), 0, Math.max(0, W - w)), y: top + (H - top - bottom - h) / 2, s };
+      /* a little larger than before (Dec 2026): on desktops it reaches from just under the title to the foot of the screen */
+      const phone = W < 900, top = phone ? 96 : 112, bottom = phone ? H - top - H * .36 : 18;
+      const s = Math.min(W * (phone ? 1 : .7) / FW, (H - top - bottom) / FH), w = FW * s, h = FH * s;
+      const normal = { x: ST.clamp((W - w) / 2 - (phone ? 0 : st.sideNow * W * .17), 0, Math.max(0, W - w)), y: top + (phone ? (H - top - bottom - h) / 2 : 0), s };
       if (!st.align) return normal;
       const sa = st.align.w / (DIE.w * FW), al = { x: st.align.l - DIE.l * FW * sa, y: st.align.t - DIE.t * FH * sa, s: sa }, k = st.align.k;
       return { x: lerp(normal.x, al.x, k), y: lerp(normal.y, al.y, k), s: lerp(normal.s, al.s, k) };

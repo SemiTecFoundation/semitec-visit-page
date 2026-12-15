@@ -245,7 +245,6 @@
         ${kick('B', T('imB'))}
         <ul class="xs-meter">${meas.map((m, i) => { const t = P(m), n = (t.match(/[:։]\s*([\d\s.,]+)\s*$/) || [])[1], label = n ? t.slice(0, t.search(/[:։]\s*[\d\s.,]+\s*$/)) : t;
           return `<li style="--k:${i}">${icon(MI[i % MI.length])}<span>${E(label)}</span><b class="xs-num"${n ? ` data-n="${E(n.replace(/[\s,]/g, ''))}"` : ''}>${n ? '0' : '—'}</b></li>`; }).join('')}</ul>
-        <p class="xs-note">${icon('clock')}${E(T('imBnote'))}</p>
       </div>` : ''}
     </div>`;
   }
@@ -286,6 +285,26 @@
       <svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="cm-rb" x1="0" y1="${by}" x2="${W}" y2="${by}"/>${rings}
         <path class="cm-rc" d="M ${cx - 58} ${by} A 58 58 0 0 1 ${cx + 58} ${by} Z"/><text class="cm-rct" x="${cx}" y="${by - 14}">SemiTec</text></svg>${labels}</div>`;
   }
+  /* Governance in short: founders, Board, Director side by side (no hierarchy drawn); each opens the governance sub-page */
+  const ORG = [['orgF', 'orgFT', '#14262c'], ['orgBoard', 'orgBoardT', '#4a6b8a'], ['orgDir', 'orgDirT', '#b08a45']];
+  const ORG_COL = ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'];
+  function orgHTML(s) {
+    const T = ST.text, E = ST.esc, P = ST.pick, g = (s.children || []).find(k => k.id === 'governance');
+    return `<div class="cm-gov rv"><p class="cm-eb">${E(g ? P(g.title) : T('orgGov'))}</p>
+      <div class="cm-gov-g">${ORG.map(([t, d, c], k) => `<button type="button" class="cm-gv" data-open-path="${s.id}/governance" style="--k:${k};--nc:${c}"><b>${E(T(t))}</b><span>${E(T(d))}</span><em aria-hidden="true">→</em></button>`).join('')}</div></div>`;
+  }
+  /* the Open Groups in short, with the way to apply; the whole story is its sub-page */
+  function openTableHTML(s) {
+    const T = ST.text, E = ST.esc, P = ST.pick, ot = (s.children || []).find(k => k.id === 'open-table');
+    if (!ot) return '';
+    const steps = (ot.items || []).map(P);
+    return `<div class="cm-otb rv">
+      <div class="cm-otl"><p class="cm-eb">${E(P(ot.title))}</p><h3 class="cm-oth">${E(P(ot.intro))}</h3><p class="cm-otp">${E(T('otText'))}</p>
+        <div class="cm-otbtn"><a class="cm-btn" href="#join/table">${E(T('otApply'))} <i aria-hidden="true">→</i></a><button type="button" class="cm-more" data-open-path="${s.id}/open-table">${E(T('otMore'))} →</button></div></div>
+      <div class="cm-ots">${steps.map((t, i) => { const k = t.search(/[:։]/); return `<p style="--c:${ORG_COL[i]};--k:${i}"><b>${E(k > 0 ? t.slice(0, k) : t)}</b>${k > 0 ? `<span>${E(t.slice(k + 1).trim())}</span>` : ''}</p>`; }).join('')}</div>
+      <p class="cm-vol"><span>${E(T('volLine'))}</span><a href="#join/volunteer">${E(T('volBtn'))} →</a></p>
+    </div>`;
+  }
   function communityHTML(s, aud, part) {
     const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [];
     const soon = k => /^Nothing has been published/.test((k.intro || [''])[0]);
@@ -304,17 +323,8 @@
               <span class="cm-txt"><strong>${E(a)}</strong><span>${E(b)}</span></span></li>`; }).join('')}</ul>
         </div>
       </div>` : ''}
-      ${part ? `<div class="cm-part rv" id="show-${s.id}-${part.id}">
-        <div class="cm-part-l"><p class="cm-eb">${E(P(part.eyebrow) || T('cmB'))}</p>
-          <p class="cm-big">${words.map((w, i) => `<span class="cm-w" style="--w:${i}"><span>${E(w)}</span></span>`).join(' ')}</p></div>
-        <div class="cm-part-r"><p>${E(P(part.intro))}</p>
-          <a class="cm-btn" href="#support/partner">${E(T('cmPartnerBtn'))} <i aria-hidden="true">→</i></a></div>
-      </div>` : ''}
-      ${kids.length ? `<div class="cm-people rv">
-        <p class="cm-eb">${E(T('cmC'))}${allSoon ? `<em class="cm-tba">${E(T('soonBadge'))}</em>` : ''}</p>
-        <div class="cm-pg">${ringsHTML(s, kids, soon)}
-          <div class="cm-pt"><p>${E(T('cmRingText'))}</p><small>${E(T('cmRingNote'))}</small></div></div>
-      </div>` : ''}
+      ${orgHTML(s)}
+      ${openTableHTML(s)}
     </div>`;
   }
 
@@ -342,7 +352,7 @@
     return `<div class="about-x">
       <div class="ab-block rv">
         ${kick('A', T('gvA'))}
-        ${pathCards(s, s.children || [], ['users', 'box', 'star', 'coin'], 'xs-two', k => k.id === 'financial' ? `<span class="xs-badge is-plan">${E(T('gvLater'))}</span>` : '')}
+        ${pathCards(s, s.children || [], ['users', 'box', 'star', 'coin'], 'xs-two', () => '')}
         ${note ? `<p class="xs-note">${icon('shield')}${E(note)}</p>` : ''}
       </div>
       <p class="ab-kick xs-kick-only"><span>B</span>${E(T('gvB'))}</p>
@@ -386,40 +396,46 @@
     const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [], note = (s.text || []).map(P).filter(Boolean)[0];
     return `<div class="sg">
       <div class="sg-ways rv"><p class="sg-eb">${E(T('gvA'))}</p>
-        <div class="sg-g">${kids.map((k, i) => { const later = k.id === 'financial';
-          return `<button type="button" class="sg-w${later ? ' is-later' : ''}" id="row-${s.id}-${k.id}" data-open-path="${s.id}/${k.id}" style="--c:${SG_COL[i % 4]};--k:${i}">
-            <b class="sg-word">${E(T('sgW' + (i + 1)))}.</b><strong>${E(P(k.title))}</strong><span>${E(P(k.intro))}</span><em>${E(later ? T('gvLater') : T('showMoreShort') + ' →')}</em></button>`; }).join('')}</div></div>
+        <div class="sg-g">${kids.map((k, i) => { const give = k.id === 'financial';
+          return `${give ? `<a class="sg-w is-give" href="#give"` : `<button type="button" class="sg-w"`} id="row-${s.id}-${k.id}"${give ? '' : ` data-open-path="${s.id}/${k.id}"`} style="--c:${SG_COL[i % 4]};--k:${i}">
+            <b class="sg-word">${E(T('sgW' + (i + 1)))}.</b><strong>${E(P(k.title))}</strong><span>${E(P(k.intro))}</span><em>${E(give ? T('gvGive') : T('showMoreShort'))} →</em>${give ? '</a>' : '</button>'}`; }).join('')}</div></div>
+      <div class="sg-org rv"><div><p class="sg-eb">${E(T('sgOrgH'))}</p><p class="sg-ot">${E(T('sgOrgT'))}</p><p class="sg-on">${E(T('sgOrgN'))}</p></div>
+        <div class="sg-ob"><a class="cm-btn" href="#join/partner">${E(T('gwParA'))} <i aria-hidden="true">→</i></a><a class="sg-out" href="#join/support">${E(T('jkSupport'))} <i aria-hidden="true">→</i></a></div></div>
       <div class="sg-unit rv"><div class="sg-ul"><p class="sg-eb">${E(T('gvB'))}</p><p class="sg-line">${E(T('sgLine'))}</p>
           ${note ? `<p class="sg-note">${icon('shield')}<span>${E(note)}</span></p>` : ''}</div>
-        <div class="sg-ur"><span class="sg-soon">${E(T('sgOnce'))}</span><span class="sg-soon">${E(T('sgMonthly'))}</span><em>${E(T('sgSoon'))}</em></div></div>
+        <div class="sg-ur"><a class="sg-give" href="#give">${E(T('sgOnce'))} <i aria-hidden="true">→</i></a><a class="sg-give is-line" href="#give/monthly">${E(T('sgMonthly'))} <i aria-hidden="true">→</i></a></div></div>
     </div>`;
   }
-  const JN_GROUPS = [['jgLearn', '#2f7b80', ['students']], ['jgShare', '#b08a45', ['professionals', 'researchers', 'volunteer']], ['jgBuild', '#4a6b8a', ['partner', 'idea', 'contact']]];
+  const WAYS = [['table', 'jkTable', 'gwTable', 'gwTableA', '#2f7b80', '#join/table'], ['volunteer', 'jkVolunteer', 'gwVol', 'gwVolA', '#b08a45', '#join/volunteer'],
+    ['students', 'gwStu', 'gwStuT', 'gwStuA', '#4a6b8a', ''], ['partner', 'jkPartner', 'gwPar', 'gwParA', '#9db6cf', '#join/partner'],
+    ['support', 'jkSupport', 'gwSup', 'gwSupA', '#8b2c10', '#join/support'], ['question', 'jkQuestion', 'gwQ', 'gwQA', '#4f7a4a', '#join/question']];
   function join2D(s) {
-    const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [], used = new Set();
-    const cols = JN_GROUPS.map(([key, c, ids], g) => { const rows = ids.map(id => kids.find(k => k.id === id)).filter(Boolean); rows.forEach(k => used.add(k.id)); return [key, c, rows, g]; });
-    const rest = kids.filter(k => !used.has(k.id)); if (rest.length) cols[2][2].push(...rest);
-    const opp = SITE_CONTENT.feeds['opportunities-feed'];
+    const T = ST.text, E = ST.esc, P = ST.pick, opp = SITE_CONTENT.feeds['opportunities-feed'];
     return `<div class="jg">
-      <div class="jg-find rv"><p class="jg-eb">${E(T('jnA'))}</p>
-        <div class="jg-cols">${cols.map(([key, c, rows, g]) => `<div class="jg-col" style="--c:${c};--g:${g}"><p class="jg-h">${E(T(key))}</p>
-          ${rows.map((k, i) => `<button type="button" class="jg-r" id="row-${s.id}-${k.id}" data-open-path="${s.id}/${k.id}" style="--k:${i}"><span><b>${E(P(k.title))}</b><span>${E(P(k.intro))}</span></span><i aria-hidden="true">→</i></button>`).join('')}</div>`).join('')}</div></div>
+      <div class="jg-find rv"><p class="jg-eb">${E(T('gwH'))}</p>
+        <div class="jg-ways">${WAYS.map(([id, t, d, a, c, href], i) => `${href ? `<a class="jg-w" href="${href}"` : `<button type="button" class="jg-w" data-open-path="${s.id}/${id}"`} style="--c:${c};--k:${i}">
+          <b>${E(T(t))}</b><span>${E(T(d))}</span><em>${E(T(a))} →</em>${href ? '</a>' : '</button>'}`).join('')}</div></div>
       <div class="jg-opp rv"><p class="jg-eb">${E(P(opp.title))}</p><p class="jg-ol"><i aria-hidden="true"></i>${E(P(opp.intro))}</p></div>
       ${formHTML2D()}
     </div>`;
   }
-  /* the form with lines instead of boxes; "I am a" is a row of choices. Sending is connected later. */
+  /* Write to us: a letter on a light page ("Dear SemiTec," on ruled lines, the name and email as the signature).
+     It sends as a question once the ERP has answered (ST.erp in js/core.js). */
   function formHTML2D() {
-    const T = ST.text, E = ST.esc, P = ST.pick, rows = (SITE_CONTENT.contact && SITE_CONTENT.contact.rows) || [];
-    const f = (k, name, type, ac) => `<label class="jf-f"><span>${E(T(k))}</span><input type="${type}" name="${name}"${ac ? ` autocomplete="${ac}"` : ''}></label>`;
+    const T = ST.text, E = ST.esc, P = ST.pick, rows = (SITE_CONTENT.contact && SITE_CONTENT.contact.rows) || [], live = ST.erp.ok;
     return `<div class="jf rv"><p class="jg-eb">${E(T('jnB'))}</p>
       <div class="jf-g"><div class="jf-info">${rows.map(r => `<div class="jf-row"><span>${E(P(r.label))}</span><strong>${r.href ? `<a href="${E(r.href)}">${E(P(r.value))}</a>` : E(P(r.value))}</strong></div>`).join('')}</div>
-        <form class="jf-form" onsubmit="return false">
-          <div class="jf-two">${f('fName', 'name', 'text', 'name')}${f('fEmail', 'email', 'email', 'email')}${f('fOrg', 'organization', 'text', 'organization')}${f('fArea', 'area', 'text', '')}</div>
-          <fieldset class="jf-who"><legend>${E(T('fCategory'))}</legend>${(SITE_CONTENT.formCategories || []).map((c, i) => `<label><input type="radio" name="category" value="${E(P(c))}"${i ? '' : ' checked'}><span>${E(P(c))}</span></label>`).join('')}</fieldset>
-          <label class="jf-f"><span>${E(T('fMessage'))}</span><textarea name="message" rows="3"></textarea></label>
-          <div class="jf-end"><label class="jf-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label><button type="submit" class="jf-send" disabled>${E(T('fSend'))}</button></div>
-          <p class="jf-note">${E(T('formUnavailable'))}</p>
+        <form class="wl" data-as="question" novalidate>
+          <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+          <p class="wl-dear">${E(T('wlDear'))}</p>
+          <label class="wl-body"><span class="sr-only">${E(T('fMessage'))}</span><textarea name="message" rows="5" placeholder="${E(T('wlBody'))}"></textarea></label>
+          <div class="wl-foot"><div class="wl-sign"><span class="wl-reg">${E(T('wlRegards'))}</span>
+              <label><span class="sr-only">${E(T('wlName'))}</span><input name="name" autocomplete="name" placeholder="${E(T('wlName'))}"></label>
+              <label><span class="sr-only">${E(T('wlEmail'))}</span><input name="email" type="email" autocomplete="email" placeholder="${E(T('wlEmail'))}"></label>
+              <label><span class="sr-only">${E(T('wlOrg'))}</span><input name="organisation" autocomplete="organization" placeholder="${E(T('wlOrg'))}"></label></div>
+            <div class="wl-act"><label class="wl-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
+              <button type="submit" class="jn-send"${live ? '' : ' disabled'}>${E(T('wlSend'))} <span aria-hidden="true">→</span></button></div></div>
+          ${live ? '' : `<p class="jn-note">${E(T('formUnavailable'))}</p>`}<p class="jn-done" hidden>${E(T('jnSent'))}</p>
         </form></div></div>`;
   }
   const SECX2 = Object.assign({}, SECX, { transparency: trust2D, donate: give2D, support: join2D });
@@ -638,7 +654,7 @@
   const SUB_COL = {
     initiatives: ['#b08a45', '#2f7b80', '#17262c', '#8b2c10', '#4a6b8a'],
     impact: ['#2f7b80', '#4a6b8a', '#b08a45'],
-    people: ['#2f7b80', '#8b2c10', '#b08a45', '#4a6b8a', '#17262c', '#4f7a4a'],
+    people: ['#17262c', '#2f7b80', '#4f7a4a'],   /* governance · the Open Groups · volunteers */
     transparency: ['#2f7b80', '#4a6b8a', '#8b2c10', '#b08a45'],
     donate: ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'],
     support: ['#2f7b80', '#b08a45', '#b08a45', '#4a6b8a', '#b08a45', '#4a6b8a', '#4a6b8a']   /* learn · share · build together */
@@ -673,10 +689,231 @@
       ${(child.items || []).map(d => `<div class="sub-reg-r"><span>${E(P(d))}</span><span class="sub-reg-d">— — ——</span><span class="sub-reg-s"><i></i>${E(T('trPending'))}</span></div>`).join('')}
       ${bank ? `<div class="sub-reg-r is-arch"><span><b>${E(P(bank.title))}</b><small>${E(P(bank.intro))}</small></span><span class="sub-reg-d">${n} ${E(T('stored'))}</span><button type="button" class="sub-reg-open" data-open-memory="reports">${E(P(bank.open))} →</button></div>` : ''}</div>`;
   }
+  /* the one form for every way to join (a sub-page of Get involved): the choice decides the fields; what is typed stays
+     when the choice changes. It sends to the ERP once the ERP has answered (ST.erp in js/core.js). */
+  const JOIN = ['table', 'volunteer', 'partner', 'support', 'question'];
+  const JK = { table: 'jkTable', volunteer: 'jkVolunteer', partner: 'jkPartner', support: 'jkSupport', question: 'jkQuestion' };
+  const JL = { table: 'jlTable', volunteer: 'jlVolunteer', partner: 'jlPartner', support: 'jlSupport', question: 'jlQuestion' };
+  const JC = { table: '#2f7b80', volunteer: '#b08a45', partner: '#17262c', support: '#8b2c10', question: '#4a6b8a' };
+  function joinPageHTML(entry) {
+    const T = ST.text, E = ST.esc, P = ST.pick, as = JOIN.includes(entry.as) ? entry.as : 'question', sec = sections.find(x => x.id === 'support');
+    const f = (forr, key, name, type, extra) => `<label class="jn-f" data-for="${forr}"><span>${E(T(key))}</span>${type === 'area' ? `<textarea name="${name}" rows="4"${extra ? ` placeholder="${E(extra)}"` : ''}></textarea>` : `<input type="${type}" name="${name}"${extra ? ` autocomplete="${extra}"` : ''}>`}</label>`;
+    const chips = (forr, key, name, opts, multi) => `<fieldset class="jn-c" data-for="${forr}"><legend>${E(T(key))}</legend>${opts.map(([v, l], i) => `<label><input type="${multi ? 'checkbox' : 'radio'}" name="${name}" value="${E(v)}"${!multi && !i ? ' checked' : ''}><span>${E(l)}</span></label>`).join('')}</fieldset>`;
+    const tables = (SITE_CONTENT.openTables || []).map(t => [t.id, P(t.name)]).concat([['unsure', T('notSure')]]);
+    const steps = [['n1', 'n1t'], ['n2', 'n2t'], ['n3', 'n3t'], ['n4', 'n4t']];
+    return `<header class="sub-hero jn-hero" data-as="${as}" style="--sc:${JC[as]};--si:#f4f2ea"><div class="sub-w">
+      <div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(subBackLabel(entry))}</button>
+        <nav class="sub-crumb"><button type="button" data-sub-back>${E(P(sec.label))}</button><i aria-hidden="true">/</i><span aria-current="page">${E(T('jnTitle'))}</span></nav></div>
+      <div class="sub-hgrid"><div class="sub-hl"><p class="sub-eb">${E(P(sec.label))}</p><h1 class="sub-title">${E(T('jnTitle'))}</h1>
+        <p class="jn-sub">${JOIN.map(k => `<span data-for="${k}">${E(T(JK[k]))}</span>`).join('')}</p>
+        <p class="sub-lead">${JOIN.map(k => `<span data-for="${k}">${E(T(JL[k]))}</span>`).join('')}</p></div></div></div></header>
+    <div class="sub-body"><div class="sub-w">
+      <form class="jn" data-as="${as}" novalidate>
+        <div class="jn-main">
+          <fieldset class="jn-as"><legend>${E(T('jnAs'))}</legend>${JOIN.map(k => `<label style="--jc:${JC[k]}"><input type="radio" name="as" value="${k}"${k === as ? ' checked' : ''}><span>${E(T(JK[k]))}</span></label>`).join('')}</fieldset>
+          <div class="jn-g">
+            ${f('table volunteer partner support question', 'fName', 'name', 'text', 'name')}
+            ${f('table volunteer partner support question', 'fEmail', 'email', 'email', 'email')}
+            ${f('table volunteer', 'fPhone', 'phone', 'tel', 'tel')}
+            ${chips('table partner', 'fOrgType', 'orgType', [1, 2, 3, 4, 5].map(n => [SITE_CONTENT.ui['ot' + n][0], T('ot' + n)]))}
+            ${f('table partner support', 'fOrgName', 'organisation', 'text', 'organization')}
+            ${f('table partner', 'fRole', 'role', 'text', 'organization-title')}
+            ${chips('table', 'fTable', 'table', tables)}
+            ${f('table', 'fSphere', 'sphere', 'text', '')}
+            ${f('table', 'fProblems', 'problems', 'area', T('fProblemsHint'))}
+            ${chips('volunteer', 'fHelp', 'help', [1, 2, 3, 4, 5, 6].map(n => [SITE_CONTENT.ui['h' + n][0], T('h' + n)]), true)}
+            ${f('volunteer', 'fWhen', 'availability', 'text', '')}
+            ${chips('support', 'fKind', 'offer', [1, 2, 3].map(n => [SITE_CONTENT.ui['k' + n][0], T('k' + n)]), true)}
+            ${f('table volunteer', 'fAbout', 'about', 'area', T('fAboutHint'))}
+            ${f('partner', 'fPartner', 'proposal', 'area', '')}
+            ${f('support question', 'fMessage', 'message', 'area', '')}
+            ${f('table', 'fLink', 'link', 'url', 'url')}
+            <label class="jn-f jn-file" data-for="table"><span>${E(T('fCv'))}</span><input type="file" name="cv" accept=".pdf,.doc,.docx,.odt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><em>${E(T('fCvHint'))}</em></label>
+          </div>
+          <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+          <div class="jn-end"><label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
+            <button type="submit" class="jn-send"${ST.erp.ok ? '' : ' disabled'}>${E(T('jnSend'))} <span aria-hidden="true">→</span></button></div>
+          ${ST.erp.ok ? '' : `<p class="jn-note">${E(T('formUnavailable'))}</p>`}
+          <p class="jn-done" hidden>${E(T('jnSent'))}</p>
+        </div>
+        <aside class="jn-next"><p class="sub-k">${E(T('jnNext'))}</p>${steps.map(([a, b], i) => `<div class="sub-fact"${i === 3 ? ' data-for="table"' : ''}><b>${E(T(a))}</b><span class="jn-nt">${E(T(b))}</span></div>`).join('')}</aside>
+      </form>
+    </div></div>`;
+  }
+  function joinSend(form) {
+    if (!ST.erp.ok) return;
+    const url = ST.erpUrl('applications');
+    const fd = new FormData(form), data = { kind: form.dataset.as, lang: document.documentElement.lang, page: location.href };
+    const parts = form.classList.contains('wl') ? [form] : [...form.querySelectorAll('[data-for]')].filter(el => el.offsetParent !== null);
+    parts.forEach(el => el.querySelectorAll('input,textarea').forEach(i => {
+      if (i.type === 'file') return;
+      if (i.type === 'checkbox' && i.name !== 'consent') { if (i.checked) (data[i.name] = data[i.name] || []).push(i.value); }
+      else if (i.type === 'radio') { if (i.checked) data[i.name] = i.value; }
+      else if (i.name && i.value) data[i.name] = i.value.trim(); }));
+    data.consent = !!fd.get('consent');
+    data.website = fd.get('website') || '';
+    const cvIn = data.kind === 'table' ? form.querySelector('input[name="cv"]') : null, cv = cvIn && cvIn.files && cvIn.files[0];
+    if (data.kind === 'table') ['sphere', 'problems'].forEach(k => { const i = form.querySelector(`[name="${k}"]`); if (i) i.closest('.jn-f').classList.toggle('is-missing', !String(data[k] || '').trim()); });
+    if (!data.name || !data.email || !data.consent || (cvIn && !cv) || (data.kind === 'table' && (!String(data.sphere || '').trim() || !String(data.problems || '').trim()))) { form.classList.add('is-check'); if (cvIn && !cv) cvIn.closest('.jn-f').classList.add('is-missing'); return; }
+    if (cv && cv.size > 5 * 1024 * 1024) { cvIn.closest('.jn-f').classList.add('is-missing'); return; }
+    const btn = form.querySelector('.jn-send'); btn.disabled = true;
+    let body, headers = {};
+    if (cv) { body = new FormData(); Object.entries(data).forEach(([k, v]) => body.append(k, Array.isArray(v) ? JSON.stringify(v) : String(v))); body.append('cv', cv, cv.name); }
+    else { body = JSON.stringify(data); headers = { 'Content-Type': 'application/json' }; }
+    fetch(url, { method: 'POST', headers, body })
+      .then(r => { if (!r.ok) throw new Error(r.status); form.querySelector('.jn-done').hidden = false; form.classList.add('is-sent'); })
+      .catch(() => { btn.disabled = false; form.querySelector('.jn-note') || btn.insertAdjacentHTML('afterend', `<p class="jn-note">${ST.esc(ST.text('formUnavailable'))}</p>`); });
+  }
+  /* ---------- Donate (Support › Donate): two ways to give on one page. "Give an amount": once or monthly, an amount, where it
+     goes. "Choose what you fund": the needs (from the ERP: Visit page › Needs to fund, with their targets), each with "Give
+     to this". Both end in the same gift box; it sends the gift to the ERP and the Director writes back with how to complete
+     it (no payment service yet). "#give" and "#give/monthly" open it. ---------- */
+  const isGive = e => e && e.kind === 'path' && e.path[0] === 'donate' && e.path[1] === 'financial';
+  const giveOf = href => { const m = /^#give(?:\/(once|monthly|fund))?$/.exec(href || ''); return m ? (m[1] || 'once') : null; };
+  ST.giveOpen = (how, nav) => {
+    if (document.documentElement.dataset.mode === '3d') { ST.go(['donate', 'financial']); return; }
+    subOpen({ kind: 'path', path: ['donate', 'financial'], freq: how === 'monthly' ? 'monthly' : 'once', mode: how === 'fund' ? 'fund' : 'amount' }, nav || 'push');
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#give"]'); if (!a || !on) return;
+    const how = giveOf(a.getAttribute('href')); if (!how) return;
+    e.preventDefault(); e.stopPropagation(); ST.giveOpen(how);
+  }, true);
+  const GV_COL = ['#b08a45', '#2f7b80', '#4a6b8a', '#8b2c10', '#4f7a4a', '#17262c'];
+  const gvCauses = () => (SITE_CONTENT.causes && SITE_CONTENT.causes.length ? SITE_CONTENT.causes : SITE_CONTENT.donate.causes);
+  const gvMoney = (n, cur) => { const v = Number(n).toLocaleString('en-US'), y = SITE_CONTENT.donate.sym[cur] || cur; return cur === 'AMD' ? `${v} ${y}` : `${y}${v}`; };
+  function giveBoxHTML(st) {
+    const T = ST.text, E = ST.esc, P = ST.pick, d = SITE_CONTENT.donate, causes = gvCauses(), live = ST.erp.ok;
+    return `<form class="gv-box" novalidate data-freq="${st.freq}" data-cur="AMD" data-amount="${d.amounts.AMD[1]}" data-cause="${E(st.cause || causes[0].id || '')}" data-ci="${Math.max(0, causes.findIndex(c => st.cause && c.id === st.cause))}">
+      <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="gv-bh"><b>${E(T('gvBox'))}</b><span class="gv-cur">${['AMD', 'USD', 'EUR'].map((c, i) => `<button type="button" data-cur="${c}"${!i ? ' class="on"' : ''}>${E(d.sym[c])} ${c}</button>`).join('')}</span></div>
+      <div class="gv-freq">${['once', 'monthly'].map(f => `<button type="button" data-freq="${f}"${st.freq === f ? ' class="on"' : ''}>${E(T(f === 'once' ? 'gvOnce' : 'gvMonthly'))}</button>`).join('')}</div>
+      <div class="gv-amts">${d.amounts.AMD.map((a, i) => `<button type="button" class="gv-amt${i === 1 ? ' on' : ''}" data-i="${i}" style="--c:${GV_COL[i + 1]}"><b>${gvMoney(a, 'AMD')}</b></button>`).join('')}</div>
+      <label class="gv-other"><span>${E(T('gvOther'))}</span><input name="amount" inputmode="numeric" autocomplete="off"><i class="gv-sym">֏</i></label>
+      <div class="gv-where"><p class="gv-k">${E(T('gvWhere'))}</p><div>${causes.map((c, i) => `<button type="button" data-cause="${E(c.id || '')}" data-ci="${i}"${(st.cause ? c.id === st.cause : !i) ? ' class="on"' : ''}>${E(P(c.title))}</button>`).join('')}</div></div>
+      <div class="gv-you"><p class="gv-k">${E(T('gvAbout'))}</p>
+        <input name="name" autocomplete="name" placeholder="${E(T('fName'))}"><input name="email" type="email" autocomplete="email" placeholder="${E(T('fEmail'))}">
+        <textarea name="message" rows="2" placeholder="${E(T('gvNote'))}"></textarea>
+        <label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label></div>
+      <button type="submit" class="gv-send"${live ? '' : ' disabled'}><span class="gv-sl">${E(T('gvGive'))} ${gvMoney(d.amounts.AMD[1], 'AMD')}${st.freq === 'monthly' ? ` ${E(T('gvMonth'))}` : ''}</span> <i aria-hidden="true">→</i></button>
+      <p class="gv-how">${E(T('gvHow'))}</p>
+      ${live ? '' : `<p class="jn-note">${E(T('formUnavailable'))}</p>`}<p class="jn-done" hidden>${E(T('gvThanks'))}</p>
+    </form>`;
+  }
+  function givePageHTML(entry) {
+    const T = ST.text, E = ST.esc, P = ST.pick, sec = sections.find(x => x.id === 'donate'), causes = gvCauses();
+    const st = { freq: entry.freq || 'once', mode: entry.mode || 'amount', cause: entry.cause || '' };
+    const cards = causes.map((c, i) => { const has = c.target > 0, pc = has ? Math.min(100, Math.round(100 * (c.raised || 0) / c.target)) : 0;
+      return `<article class="gv-c" style="--c:${GV_COL[i % GV_COL.length]};--k:${i}"><b>${E(P(c.title))}</b>${c.text ? `<span>${E(P(c.text))}</span>` : ''}
+        ${has ? `<div class="gv-bar"><i style="--w:${pc}%"></i></div><p class="gv-bn"><strong>${gvMoney(c.raised || 0, 'AMD')}</strong> ${E(T('gvOf'))} ${gvMoney(c.target, 'AMD')}<em>${pc}%</em></p>` : `<p class="gv-bn">${E(T('gvNoTarget'))}</p>`}
+        <button type="button" class="gv-fund" data-ci="${i}">${E(T('gvFund'))} <i aria-hidden="true">→</i></button></article>`; }).join('');
+    const ways = [['gvW1', 'gvW1t', '#join/support', 'jkSupport'], ['gvW2', 'gvW2t', '#join/partner', 'gwParA'], ['gvW3', 'gvW3t', '#join/volunteer', 'gwVolA']];
+    const qa = [1, 2, 3, 4].map(n => `<details class="gv-q"${n === 1 ? ' open' : ''}><summary>${E(T('gvQ' + n))}</summary><p>${E(T('gvA' + n))}</p></details>`).join('');
+    return `<header class="sub-hero gv-hero" style="--sc:#17262c;--si:#f1eee6"><div class="sub-w">
+      <div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(subBackLabel(entry))}</button>
+        <nav class="sub-crumb"><button type="button" data-sub-back>${E(P(sec.label))}</button><i aria-hidden="true">/</i><span aria-current="page">${E(T('sgW4'))}</span></nav></div>
+      <div class="gv-hg"><div class="gv-hl"><p class="sub-eb">${E(P(sec.label))}</p><h1 class="sub-title">${E(T('gvH'))}</h1><p class="sub-lead">${E(T('gvLead'))}</p>
+          <div class="gv-trust">${['gvT1', 'gvT2', 'gvT3'].map((k, i) => `<span style="--c:${GV_COL[i]}">${E(T(k))}</span>`).join('')}</div>
+          <figure class="gv-chip" aria-hidden="true"><div class="gv-die">${Array.from({ length: 24 }, (_, i) => `<i style="--c:${GV_COL[(i * 7) % 5]};--k:${i}"></i>`).join('')}</div><figcaption>${E(T('sgLine'))}</figcaption></figure></div>
+        <div class="gv-right"><p class="gv-to" hidden>${E(T('gvGivingTo'))} <b></b></p>${giveBoxHTML(st)}</div></div></div></header>
+    <div class="sub-body gv" data-mode="${st.mode}"><div class="sub-w"><div class="gv-left">
+      <div class="gv-modes" role="tablist">${[['amount', 'gvModeA'], ['fund', 'gvModeB']].map(([m, k]) => `<button type="button" role="tab" data-gvmode="${m}" aria-selected="${st.mode === m}">${E(T(k))}</button>`).join('')}</div>
+      <div class="gv-pane" data-pane="amount"><p class="gv-k">${E(T('gvDoes'))}</p><div class="gv-does">${[1, 2, 3, 4].map(n => `<div style="--c:${GV_COL[n]};--k:${n}"><b>${E(T('gvD' + n))}.</b><span>${E(T('gvD' + n + 't'))}</span></div>`).join('')}</div></div>
+      <div class="gv-pane" data-pane="fund"><p class="gv-k">${E(T('gvNeeds'))}</p><div class="gv-cards">${cards}</div></div>
+      <div class="gv-ways"><p class="gv-k">${E(T('gvWays'))}</p>${ways.map(([t, d, h, a], i) => `<a href="${h}" style="--c:${GV_COL[i + 2]}"><b>${E(T(t))}</b><span>${E(T(d))}</span><em>${E(T(a))} →</em></a>`).join('')}</div>
+      <div class="gv-qa"><p class="gv-k">${E(T('gvQ'))}</p>${qa}</div>
+    </div></div></div>`;
+  }
+  function gvUpdate(form) {
+    const d = SITE_CONTENT.donate, cur = form.dataset.cur, freq = form.dataset.freq, amt = +form.dataset.amount || 0;
+    form.querySelector('.gv-sl').textContent = `${ST.text('gvGive')}${amt ? ' ' + gvMoney(amt, cur) : ''}${freq === 'monthly' ? ' ' + ST.text('gvMonth') : ''}`;
+    form.querySelectorAll('.gv-amt').forEach((b, i) => { b.querySelector('b').textContent = gvMoney(d.amounts[cur][i], cur); });
+    form.querySelector('.gv-sym').textContent = d.sym[cur] || cur;
+    /* the chip beside the box lights more of its blocks for a bigger gift, and fully for a monthly one of the largest */
+    const page = form.closest('.sub-page'), list = d.amounts[cur] || d.amounts.AMD, f = Math.log(1 + amt / list[0]) / Math.log(1 + list[3] / list[0]);
+    const lit = !amt ? 0 : Math.max(3, Math.min(24, Math.round(24 * (0.25 + 0.6 * Math.min(1, f) + (freq === 'monthly' ? 0.15 : 0)))));
+    if (page) page.querySelectorAll('.gv-die i').forEach((b, i) => b.classList.toggle('on', i < lit));
+  }
+  const top0 = () => sub.stack[sub.stack.length - 1];
+  function gvClick(e) {
+    const page = e.target.closest('.sub-page'), form = page && page.querySelector('.gv-box'); if (!form) return false;
+    const d = SITE_CONTENT.donate;
+    const md = e.target.closest('[data-gvmode]');
+    if (md) { page.querySelector('.gv').dataset.mode = md.dataset.gvmode; const top = sub.stack[sub.stack.length - 1]; if (top) top.mode = md.dataset.gvmode; page.querySelectorAll('[data-gvmode]').forEach(b => b.setAttribute('aria-selected', b === md)); return true; }
+    const fb = e.target.closest('.gv-freq button');
+    if (fb) { form.dataset.freq = fb.dataset.freq; form.querySelectorAll('.gv-freq button').forEach(b => b.classList.toggle('on', b === fb)); gvUpdate(form); return true; }
+    const cb = e.target.closest('.gv-cur button');
+    if (cb) { const i = [...form.querySelectorAll('.gv-amt')].findIndex(b => b.classList.contains('on')); form.dataset.cur = cb.dataset.cur; form.querySelectorAll('.gv-cur button').forEach(b => b.classList.toggle('on', b === cb));
+      if (i >= 0) form.dataset.amount = d.amounts[cb.dataset.cur][i]; gvUpdate(form); return true; }
+    const ab = e.target.closest('.gv-amt');
+    if (ab) { form.dataset.amount = d.amounts[form.dataset.cur][+ab.dataset.i]; form.querySelectorAll('.gv-amt').forEach(b => b.classList.toggle('on', b === ab)); form.querySelector('[name="amount"]').value = ''; gvUpdate(form); return true; }
+    const wb = e.target.closest('.gv-where button');
+    if (wb) { form.dataset.cause = wb.dataset.cause; form.dataset.ci = wb.dataset.ci; form.querySelectorAll('.gv-where button').forEach(b => b.classList.toggle('on', b === wb)); return true; }
+    const fu = e.target.closest('.gv-fund');
+    if (fu) { const c = gvCauses()[+fu.dataset.ci], wbtn = form.querySelector(`.gv-where button[data-ci="${fu.dataset.ci}"]`);
+      form.dataset.cause = c.id || ''; form.dataset.ci = fu.dataset.ci; form.querySelectorAll('.gv-where button').forEach(b => b.classList.toggle('on', b === wbtn));
+      page.querySelectorAll('.gv-c').forEach(x => x.classList.toggle('on', x === fu.closest('.gv-c')));
+      const to = page.querySelector('.gv-to'); to.hidden = false; to.querySelector('b').textContent = ST.pick(c.title);
+      if (top0()) top0().cause = c.id || '';
+      page.querySelector('.gv-right').scrollIntoView({ behavior: ST.state.reduced ? 'auto' : 'smooth', block: 'start' }); return true; }
+    return false;
+  }
+  function gvSend(form) {
+    const fd = new FormData(form), typed = Math.round(+String(fd.get('amount') || '').replace(/[^\d.]/g, '') || 0);
+    const data = { kind: 'donation', lang: ST.state.lang, page: location.href, name: String(fd.get('name') || '').trim(), email: String(fd.get('email') || '').trim(), consent: !!fd.get('consent'),
+      amount: typed || +form.dataset.amount || 0, currency: form.dataset.cur, frequency: form.dataset.freq, cause: form.dataset.cause || '', message: [String(fd.get('message') || '').trim(), form.dataset.cause ? '' : `${ST.text('gvWhere')}: ${ST.pick((gvCauses()[+form.dataset.ci || 0] || {}).title || ['', ''])}`].filter(Boolean).join('\n'), website: fd.get('website') || '' };
+    form.querySelector('.gv-other').classList.toggle('is-missing', !(data.amount > 0));
+    if (!data.name || !data.email || !data.consent || !(data.amount > 0)) { form.classList.add('is-check'); return; }
+    if (!ST.erp.ok) return;
+    const btn = form.querySelector('.gv-send'); btn.disabled = true;
+    fetch(ST.erpUrl('applications'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(r => { if (!r.ok) throw new Error(r.status); form.querySelector('.jn-done').hidden = false; form.classList.add('is-sent'); })
+      .catch(() => { btn.disabled = false; form.querySelector('.jn-note') || btn.insertAdjacentHTML('afterend', `<p class="jn-note">${ST.esc(ST.text('formUnavailable'))}</p>`); });
+  }
+
+  /* "#join/<choice>" links (in content.js, the page and the ending) open the form with the choice made */
+  const joinOf = href => { const m = /^#join(?:\/([a-z]+))?$/.exec(href || ''); return m ? (m[1] || 'question') : null; };
+  ST.joinOpen = (as, how) => {
+    if (document.documentElement.dataset.mode === '3d') { ST.go(['support', 'join']); return; }
+    subOpen({ kind: 'path', path: ['support', 'join'], as }, how || 'push');
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#join"]'); if (!a || !on) return;
+    const as = joinOf(a.getAttribute('href')); if (!as) return;
+    e.preventDefault(); e.stopPropagation(); ST.joinOpen(as);
+  }, true);
+  const isJoin = e => e && e.kind === 'path' && e.path[0] === 'support' && e.path[1] === 'join';
+  function subTitleOf(e) {
+    const P = ST.pick;
+    if (isJoin(e)) return ST.text('jnTitle');
+    if (isGive(e)) return ST.text('sgW4');
+    if (e.kind === 'path') { const s = sections.find(x => x.id === e.path[0]), k = s && (s.children || []).find(x => x.id === e.path[1]); return k ? P(k.title) : ''; }
+    const it = cardList(e)[e.idx]; return it ? P(it.short || it.title) : '';
+  }
+  /* the label of Back: the page before this one (a sub-page), else the section that was being read, else the page's own section */
+  function subBackLabel(entry) {
+    const st = sub.stack, i = st.indexOf(entry);
+    if (i > 0) return subTitleOf(st[i - 1]);
+    const from = sub.from && sections.find(x => x.id === sub.from);
+    if (from) return ST.pick(from.label);
+    return ST.pick((sections.find(x => x.id === subSecOf(entry)) || sections[0]).label);
+  }
+  /* the Director, the Board and the team with their photos (ERP: Profile › On semitec.org); none until the ERP gives them */
+  function photosHTML() {
+    const T = ST.text, E = ST.esc, list = SITE_CONTENT.sitePeople || [];
+    if (!list.length) return '';
+    const groups = [['director', 'pgDirector'], ['board', 'pgBoard'], ['team', 'pgTeam']].map(([g, k]) => [k, list.filter(p => p.group === g)]).filter(([, l]) => l.length);
+    return `<div class="pg">${groups.map(([k, l]) => `<div class="pg-g"><p class="sub-k">${E(T(k))}</p><div class="pg-list">${l.map(p => `<figure class="pg-p">
+      <span class="pg-ph">${p.photo ? `<img src="${E(ST.erp.base + p.photo)}" alt="" loading="lazy">` : `<b>${E(p.name.split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</b>`}</span>
+      <figcaption><strong>${E(p.name)}</strong><span>${E(p.title || '')}</span></figcaption></figure>`).join('')}</div></div>`).join('')}</div>`;
+  }
   function subHTML(entry) {
+    if (entry.kind === 'path' && entry.path[0] === 'support' && entry.path[1] === 'join') return joinPageHTML(entry);
+    if (isGive(entry)) return givePageHTML(entry);
     const T = ST.text, E = ST.esc, P = ST.pick;
     const sid = subSecOf(entry), s = sections.find(x => x.id === sid) || sections[0], label = P(s.label), col = subColor(entry);
-    const top = `<div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(label)}</button>
+    const back = subBackLabel(entry);
+    const top = `<div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(back)}</button>
       <nav class="sub-crumb"><button type="button" data-sub-back>${E(label)}</button><i aria-hidden="true">/</i><span aria-current="page">__T__</span></nav></div>`;
     const hero = (title, lead, side, kicker) => `<header class="sub-hero" style="--sc:${col};--si:${subInk(col)}"><div class="sub-w">${top.replace('__T__', E(title))}
       <div class="sub-hgrid"><div class="sub-hl"><p class="sub-eb">${E(kicker || label)}</p><h1 class="sub-title">${E(title)}</h1>${lead ? `<p class="sub-lead">${E(lead)}</p>` : ''}</div>${side ? `<div class="sub-hs">${side}</div>` : ''}</div></div></header>`;
@@ -692,10 +929,10 @@
         ${facts ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${facts}</aside>` : ''}</div>` : ''}
         ${c.id === 'reports' && sid === 'transparency' ? subRegister(c) : ''}
         ${ST.pathEventsHTML(c)}
+        ${sid === 'people' && c.id === 'governance' ? photosHTML() : ''}
         ${(c.showcase || []).length ? `<div class="dr-list-wrap">${showcaseHTML(c.showcase, entry.path.join('/')).replace('class="pc-show', 'class="pc-show dr-list')}</div>` : ''}`;
-      const others = kids.map((k, j) => [k, j]).filter(([k]) => k.id !== c.id);
-      foot = `${others.length ? `<div class="sub-more"><p class="sub-k">${E(T('subMoreIn'))} ${E(label)}</p><div class="sub-more-g">${others.map(([k, j]) => `<button type="button" class="sub-mc" data-sub-path="${sid}/${k.id}" style="--mc:${(SUB_COL[sid] || [])[j] || '#17262c'}"><b>${E(P(k.title))}</b><span>${E(subSoon(k) ? T('soonBadge') : P(k.intro))}</span><em>${E(T('subOpen'))} →</em></button>`).join('')}</div></div>` : ''}
-        <div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(label)}</b></button>${kids[i + 1] ? `<button type="button" class="is-next" data-sub-path="${sid}/${kids[i + 1].id}"><small>${E(T('subNext'))}</small><b>${E(P(kids[i + 1].title))} →</b></button>` : ''}</div>`;
+      const others = kids.map((k, j) => [k, j]).filter(([k]) => k.id !== c.id && k.id !== 'join');
+      foot = `${others.length ? `<div class="sub-more"><p class="sub-k">${E(T('subMoreIn'))} ${E(label)}</p><div class="sub-more-g">${others.map(([k, j]) => `<button type="button" class="sub-mc" data-sub-path="${sid}/${k.id}" style="--mc:${(SUB_COL[sid] || [])[j] || '#17262c'}"><b>${E(P(k.title))}</b><span>${E(subSoon(k) ? T('soonBadge') : P(k.intro))}</span><em>${E(T('subOpen'))} →</em></button>`).join('')}</div></div>` : ''}`;
     } else {
       const list = cardList(entry), item = list[entry.idx];
       if (!item) return '';
@@ -707,8 +944,7 @@
           ${(item.items || []).length ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${subFacts(item.items)}</aside>` : ''}</div>
           ${pics.length ? `<div class="dr-strip sub-strip">${pics.map(id => { const m = SITE_CONTENT.media[id]; return `<figure><button type="button" data-media="${E(id)}" data-media-title="${E(P(m.title))}" aria-label="${E(T('viewImage'))}"><img src="${E(m.src)}" alt="${E(P(m.alt))}" loading="lazy"><span class="dr-zoom" aria-hidden="true">⤢</span></button><figcaption><strong>${E(P(m.title))}</strong>${m.caption ? `<span>${E(P(m.caption))}</span>` : ''}</figcaption></figure>`; }).join('')}</div>` : ''}`;
       const n = list.length, prev = n > 1 ? list[(entry.idx - 1 + n) % n] : null, next = n > 1 ? list[(entry.idx + 1) % n] : null;
-      foot = `<div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(label)}</b></button>
-        ${next ? `<span class="sub-pn">${prev !== next ? `<button type="button" data-sub-step="-1"><small>${E(T('subPrev'))}</small><b>← ${E(P(prev.short || prev.title))}</b></button>` : ''}<button type="button" class="is-next" data-sub-step="1"><small>${E(T('subNext'))}</small><b>${E(P(next.short || next.title))} →</b></button></span>` : ''}</div>`;
+      foot = '';
     }
     return `${head}<div class="sub-body"><div class="sub-w">${body}${foot}</div></div>`;
   }
@@ -726,7 +962,17 @@
       const sc = e.target.closest('.pc-show-card');
       if (sc && !e.target.closest('.psc-links a')) { subOpen({ kind: 'card', key: sc.closest('.pc-show').dataset.showKey, idx: +sc.dataset.show }, 'push'); return; }
       const m = e.target.closest('[data-media]'); if (m) { ST.openMedia(m.dataset.media, m.dataset.mediaTitle); return; }
+      if (gvClick(e)) return;
     });
+    el.addEventListener('input', e => { const i = e.target.closest('.gv-other input'); if (!i) return; const form = i.closest('.gv-box'), v = Math.round(+i.value.replace(/[^\d.]/g, '') || 0);
+      if (v) { form.dataset.amount = v; form.querySelectorAll('.gv-amt').forEach(b => b.classList.remove('on')); } gvUpdate(form); });
+    el.addEventListener('change', e => {
+      const r = e.target.closest('.jn-as input'); if (!r) return;
+      const form = r.closest('.jn'), hero = el.querySelector('.jn-hero');
+      form.dataset.as = r.value; if (hero) { hero.dataset.as = r.value; hero.style.setProperty('--sc', JC[r.value]); }
+      const top = sub.stack[sub.stack.length - 1]; if (top) { top.as = r.value; history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', '#join/' + r.value); }
+    });
+    el.addEventListener('submit', e => { const form = e.target.closest('.jn'); if (form) { e.preventDefault(); joinSend(form); return; } const g = e.target.closest('.gv-box'); if (g) { e.preventDefault(); gvSend(g); } });
     el.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); subBack(); } });
     sub.el = el; return el;
   }
@@ -734,6 +980,7 @@
     const el = subEnsure(), top = sub.stack[sub.stack.length - 1]; if (!top) return;
     const page = el.querySelector('.sub-page');
     page.innerHTML = subHTML(top);
+    const gb = page.querySelector('.gv-box'); if (gb) gvUpdate(gb);
     page.style.setProperty('--sc', subColor(top));
     el.scrollTop = 0;
     el.classList.remove('is-in'); void el.offsetWidth; requestAnimationFrame(() => el.classList.add('is-in'));
@@ -748,9 +995,11 @@
   function subOpen(entry, how) {
     const el = subEnsure(), was = subIsOpen();
     if (how === 'push' && was) sub.stack.push(entry); else sub.stack = [entry];
-    const hash = '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
+    const hash = isJoin(entry) ? '#join/' + (JOIN.includes(entry.as) ? entry.as : 'question') : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
     /* the entry we leave is the main page where it is read now: Back returns to this section, not to an older link */
     if (how === 'push' && !was && index > 0) history.replaceState(history.state, '', '#' + sections[index].id);
+    /* where Back leads: the page before this one, or the section that was being read */
+    if (!was) sub.from = how === 'push' && index > 0 ? sections[index].id : null;
     if (how === 'push') { history.pushState({ stSub: sub.stack.map(x => ({ ...x })) }, '', hash); sub.pushed = true; }
     else history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', hash);
     if (entry.kind === 'path') openPath = [...entry.path];
@@ -983,7 +1232,7 @@
     main.querySelectorAll('#focus .sec-text').forEach(p => p.classList.add('rv', 'sy-txt'));
     /* Directions: the full presentation comes right after the five directions */
     const dw = main.querySelector('#initiatives .about-x > .ab-watch'), dd = main.querySelector('#initiatives .xs-dirs');
-    if (dw && dd) { dw.classList.add('xs-dir-watch'); dd.after(dw); }
+    if (dw) dw.remove();   /* no presentation of all five directions on the page (each direction keeps its own) */
     revealRows();
     symbolInit(); aboutThumb();
     ST.eco.render(outro);
@@ -1060,6 +1309,24 @@
     placeDock();
   }
   let state = 'center', anim = null, cur = null, dockRaf = 0;
+  /* desktop: the chip map is a small card in a corner (dragged, it settles in the nearest corner; remembered),
+     a click opens it big, its × makes it a small oval that brings it back */
+  let corner = 'br', oval = false, drag = null;
+  try { const c = localStorage.getItem('st-map-corner'); if (/^[tb][lr]$/.test(c || '')) corner = c; oval = localStorage.getItem('st-map-oval') === '1'; } catch (e) {}
+  const MINI_W = 232, MINI_H = 214, OVAL_W = 156, OVAL_H = 44;
+  function deskRect(vw, vh, header, nav) {
+    const w = oval ? OVAL_W : MINI_W, h = oval ? OVAL_H : MINI_H, m = 22;
+    if (drag && drag.moved) return { l: ST.clamp(drag.l, 8, vw - w - 8), t: ST.clamp(drag.t, header + 8, vh - nav - h - 8), w, h };
+    return { l: corner[1] === 'l' ? m : vw - w - m, t: corner[0] === 't' ? header + 16 : vh - nav - h - 16, w, h };
+  }
+  function setOval(v) {
+    if (v === oval) return;
+    oval = v;
+    try { localStorage.setItem('st-map-oval', v ? '1' : '0'); } catch (e) {}
+    if (cur && !ST.state.reduced) anim = { from: { ...cur }, start: performance.now() };
+    if (ST.sound) ST.sound.tick();
+    placeDock();
+  }
   function dockRects() {
     const stage = $('.choose .choose-stage'), space = $('.map-space');
     const vw = innerWidth, vh = innerHeight, header = $('.header').offsetHeight, nav = $('.chapter-nav').offsetHeight;
@@ -1068,7 +1335,7 @@
     let left;
     /* phones: a slim strip under the header (C), or minimised to a badge in the corner (A) */
     if (narrow.matches) left = mini === 'badge' ? { l: vw - 128 - 12, t: vh - nav - 112 - 14, w: 128, h: 112 } : { l: 0, t: header, w: vw, h: STRIP_H };
-    else { const sp = space.getBoundingClientRect(), pad = vw * .032; left = { l: sp.left + pad, t: header + 18, w: sp.width - pad, h: vh - header - nav - 36 }; }
+    else left = deskRect(vw, vh, header, nav);
     return { center, left, st, vh, header };
   }
   function applyRect(r, show) {
@@ -1079,39 +1346,8 @@
   /* the ending's dock rect: the map lands so that its die is exactly where the package will be */
   function endRect(fallback) { return ST.eco.packMapRect() || fallback; }
   const lerpRect = (a, b, e) => ({ l: ST.lerp(a.l, b.l, e), t: ST.lerp(a.t, b.t, e), w: ST.lerp(a.w, b.w, e), h: ST.lerp(a.h, b.h, e) });
-  /* ---------- desktop: the chip map can be switched off (saved). Off, the sections use the whole width (full-width
-     bands); on, the same bands keep their colours, the content moves right and the map slides in on the left. The
-     opening and the ending use the chip map either way. Phones keep their strip and badge. ---------- */
-  let mapOn = false;
-  try { mapOn = localStorage.getItem('st-chip-map') === 'on'; } catch (e) {}
-  let mapSwitch = null;                                            // { start }: the slide between the two, ~0.55 s
-  const MAP_MS = 550;
-  function mapClass() {
-    const off = !mapOn && !narrow.matches;
-    document.documentElement.classList.toggle('map-off', off);
-    const b = $('#chip-switch'); if (b) b.setAttribute('aria-pressed', String(mapOn));
-  }
-  function setMapOn(v) {
-    if (v === mapOn) return;
-    /* stay where you are: the section under the reading line keeps the same place on screen while the layout changes */
-    const line = $('.header').offsetHeight + (innerHeight - $('.header').offsetHeight) * .3;
-    const anchor = $$('.read-grid .sec').find(el => { const r = el.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
-    const ratio = anchor ? (line - anchor.getBoundingClientRect().top) / anchor.offsetHeight : 0;
-    mapOn = v;
-    try { localStorage.setItem('st-chip-map', v ? 'on' : 'off'); } catch (e) {}
-    mapSwitch = ST.state.reduced ? null : { start: performance.now() };
-    mapClass();
-    if (ST.sound) ST.sound.tick();
-    placeDock();
-    /* the sections change width (and height) while they move: keep the reader's place every frame, then measure again */
-    const t0 = performance.now();
-    const keep = () => {
-      if (anchor) { const r = anchor.getBoundingClientRect(), d = r.top + ratio * anchor.offsetHeight - line; if (Math.abs(d) > .5) scrollTo({ top: scrollY + d, behavior: 'instant' }); }
-      if (performance.now() - t0 < MAP_MS + 200) requestAnimationFrame(keep); else if (on) { measure(); readScroll(); placeDock(); }
-    };
-    requestAnimationFrame(keep);
-  }
-  R.setMapOn = setMapOn;
+  /* desktop 2D: the sections always use the whole width (html.map-off); the chip map is the small card */
+  function mapClass() { document.documentElement.classList.toggle('map-off', !narrow.matches); }
   let snap = false;   /* entering the view: place the map without animating it */
   let ecoQ = 0, endStage = 0, endAnim = null, endFade = null, endShow = 1;
   function placeDock() {
@@ -1189,28 +1425,22 @@
     dock.classList.toggle('is-badge', phone && mini === 'badge');
     dock.classList.toggle('is-strip', phone && mini === 'strip');
     document.documentElement.classList.toggle('map-strip', phone && mini === 'strip');
-    if (endStage === 0) { map.setOutro(0); map.setPacking(phone); map.setFocus(phone || (subIsOpen() && mapOn && !narrow.matches)); }   /* phones: zoomed to the current block, top view */
+    const desk = !narrow.matches && state === 'left' && endStage === 0 && !map.expanded;
+    dock.classList.toggle('is-mini', desk && !oval);
+    dock.classList.toggle('is-oval', desk && oval);
+    /* over a sub-page the caption names the sub-page's own section, whatever lies under it */
+    const subTop = sub.stack.length ? sub.stack[sub.stack.length - 1] : null, capI = subTop ? Math.max(0, sections.findIndex(x => x.id === subSecOf(subTop))) : Math.max(0, index);
+    if (desk) { const k = ST.text('chipMap') + ': ' + ST.pick(sections[capI].label); if (dock.dataset.cap !== k) { dock.dataset.cap = k; dock.querySelector('.dc-t').textContent = k; } }
+    map.setMini(desk);
+    dock.tabIndex = desk && !oval ? 0 : -1; dock.setAttribute('role', desk && !oval ? 'button' : 'presentation');
+    if (endStage === 0) { map.setOutro(0); map.setPacking(phone); map.setFocus(phone); }   /* phones: zoomed to the current block, top view */
     if (phone) {
-      const sec = sections[Math.max(0, index)], k = `${ST.pad(Math.max(0, index))} · ${ST.pick(sec.label)}`;
+      const sec = sections[Math.max(0, index)], k = ST.pick(sec.label);
       if (dock.dataset.label !== k) {
         dock.dataset.label = k;
         dock.querySelector('.ds-k').textContent = k;
         dock.querySelector('.ds-t').textContent = ST.pick(sec.title).replace(/\s*\n\s*/g, ' ');
       }
-    }
-    /* desktop, map switched off: while reading it is not there (docking from the opening it fades as it moves aside);
-       switching slides it in from the left or out to it; it comes back for the ending */
-    if (!narrow.matches) {
-      let k = 1;
-      if (mapSwitch) {
-        k = ST.clamp((performance.now() - mapSwitch.start) / MAP_MS);
-        if (k >= 1) mapSwitch = null; else if (!dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; placeDock(); });
-      }
-      if (state === 'left' && endStage === 0) {
-        const vis = mapOn ? ST.easeInOut(k) : (dockT < 1 ? 1 - dockT : 1 - ST.easeInOut(k));
-        show *= vis;
-        if (!anim) r = { ...r, l: r.l - (1 - vis) * (r.w * .35 + r.l) };
-      } else if (state === 'left' && !mapOn && endAnim) show *= ST.clamp((performance.now() - endAnim.start) / (DOCK_MS * 1.3));
     }
     cur = r; applyRect(r, show);
     dockShown = show;
@@ -1353,6 +1583,13 @@
     if (sm.pin._film) sm.pin._film.stop();
     scrollTo({ top: Math.round(sm.toY(ST.story.length(sm.pin))), behavior: 'instant' });
   });
+  function deskLabels() {
+    const d = $('.map-dock'); if (!d || !d.querySelector('.dock-x')) return;
+    d.querySelector('.dock-x').setAttribute('aria-label', ST.text('mapHide'));
+    d.querySelector('.dock-oval').setAttribute('aria-label', ST.text('mapShow'));
+    d.querySelector('.do-t').textContent = ST.text('chipMap');
+    d.setAttribute('aria-label', ST.text('mapOpenMini'));
+  }
   R.init = function () {
     main = $('#read-sections'); intro = $('#read-intro'); outro = $('#read-outro');
     map = new ST.ChipMap($('#chipmap'), { onSelect: path => { if (map.expanded) map.setExpanded(false); R.go(path); } });
@@ -1362,7 +1599,39 @@
     /* phones: the strip and the badge */
     const dockEl = $('.map-dock');
     dockEl.insertAdjacentHTML('beforeend', `<div class="dock-strip" aria-hidden="true"><span class="ds-k"></span><b class="ds-t"></b></div>
-      <button type="button" class="dock-min" data-ui-label="mapMinimize" aria-label="Minimise">_</button>`);
+      <button type="button" class="dock-min" data-ui-label="mapMinimize" aria-label="Minimise">_</button>
+      <div class="dock-cap" aria-hidden="true"><i></i><span class="dc-t"></span><em>⤢</em></div>
+      <button type="button" class="dock-x" aria-label="">×</button>
+      <button type="button" class="dock-oval" aria-label=""><span class="do-chip" aria-hidden="true"></span><span class="do-t"></span></button>`);
+    deskLabels();
+    /* desktop: drag the card (it settles in the nearest corner), click it to open the map, × makes it an oval */
+    dockEl.addEventListener('pointerdown', e => {
+      if (!dockEl.classList.contains('is-mini') || e.button !== 0 || e.target.closest('.dock-x')) return;
+      const r = dockEl.getBoundingClientRect();
+      drag = { x: e.clientX, y: e.clientY, l0: r.left, t0: r.top, l: r.left, t: r.top, moved: false, id: e.pointerId };
+      dockEl.setPointerCapture(e.pointerId);
+    });
+    dockEl.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      drag.moved = true; drag.l = drag.l0 + dx; drag.t = drag.t0 + dy; anim = null;
+      dockEl.classList.add('is-drag'); placeDock();
+    });
+    const dragEnd = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null; dockEl.classList.remove('is-drag');
+      if (!d.moved) { if (e.type === 'pointerup') map.setExpanded(true); return; }
+      const cx = d.l + MINI_W / 2, cy = d.t + MINI_H / 2;
+      corner = (cy < innerHeight / 2 ? 't' : 'b') + (cx < innerWidth / 2 ? 'l' : 'r');
+      try { localStorage.setItem('st-map-corner', corner); } catch (e2) {}
+      if (cur && !ST.state.reduced) anim = { from: { ...cur }, start: performance.now() };
+      placeDock();
+    };
+    dockEl.addEventListener('pointerup', dragEnd); dockEl.addEventListener('pointercancel', dragEnd);
+    dockEl.addEventListener('keydown', e => { if (dockEl.classList.contains('is-mini') && e.target === dockEl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); map.setExpanded(true); } });
+    dockEl.querySelector('.dock-x').addEventListener('click', e => { e.stopPropagation(); setOval(true); });
+    dockEl.querySelector('.dock-oval').addEventListener('click', e => { e.stopPropagation(); setOval(false); });
     let lastTap = 0, tapT = 0;
     dockEl.addEventListener('click', e => {
       const badge = dockEl.classList.contains('is-badge'), strip = dockEl.classList.contains('is-strip');
@@ -1376,17 +1645,13 @@
       lastTap = now; tapT = setTimeout(() => { if (dockEl.classList.contains('is-badge')) map.setExpanded(true); }, 320);
     }, true);
     render(); measure();
-    /* the chip map switch, in the header (desktop 2D) */
-    const ms = $('.mode-switch');
-    ms.insertAdjacentHTML('afterend', `<button type="button" id="chip-switch" class="chip-switch" aria-pressed="false"><span class="cs-t" data-ui="chipMap"></span><span class="cs-track" aria-hidden="true"><i></i></span></button>`);
-    $('#chip-switch').addEventListener('click', () => setMapOn(!mapOn));
-    $('#chip-switch .cs-t').textContent = ST.text('chipMap'); $('#chip-switch').title = ST.text('chipMapNote');
     mapClass(); narrow.addEventListener('change', () => { mapClass(); if (on) { measure(); readScroll(); placeDock(); } });
     /* News & Events: pointing at a kind of event shows only its examples */
     main.addEventListener('mouseover', e => {
       const ev2 = e.target.closest('.ev2'); if (!ev2) return;
       const k = e.target.closest('.ev2-kind'); if (k) evKind(ev2, k.dataset.kind); else if (!e.target.closest('.ev2-ring')) evKind(ev2, '');
     });
+    main.addEventListener('submit', e => { const f = e.target.closest('.wl'); if (f) { e.preventDefault(); joinSend(f); } });
     /* People behind SemiTec: pointing at a ring or its name lights both */
     main.addEventListener('mouseover', e => {
       const box = main.querySelector('.cm-rings'); if (!box) return;
@@ -1433,7 +1698,7 @@
       const gb = e.target.closest('[data-give]');
       if (gb) { giveMode = gb.dataset.give; const panel = gb.closest('.give-panel'); panel.dataset.modeGive = giveMode; panel.querySelectorAll('[data-give]').forEach(b => b.setAttribute('aria-pressed', String(b === gb))); }
     });
-    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
+    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const j = joinOf(location.hash); if (j) { ST.joinOpen(j, 'replace'); return; } const g = giveOf(location.hash); if (g) { ST.giveOpen(g, 'replace'); return; } const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
   };
   /* where each step of the ending sits in its pinned scroll (used when switching views inside the ending) */
   const END_AT = [0, .05, .05, .05, .75];
@@ -1451,6 +1716,17 @@
     else scrollToPath(path, true);
     measure(); readScroll();
     snap = true; smooth = target; reveal(); map.resize(); map.setScroll(mapP()); reveal(); snap = false;
+    /* an address of the join form (#join/<choice>): the page goes to Get involved and the form opens over it */
+    const j = joinOf(location.hash);
+    if (j) { scrollToPath(['support'], true); measure(); readScroll(); ST.joinOpen(j, 'load'); }
+    const g = !j && giveOf(location.hash);
+    if (g) { scrollToPath(['donate'], true); measure(); readScroll(); ST.giveOpen(g, 'load'); }
+  };
+  /* a new language or the ERP's answer draws the page again and moves what lies under an open sub-page: keep its own section under it */
+  R.afterRedraw = function () {
+    if (!on || !sub.stack.length) return;
+    const r = ST.resolve([subSecOf(sub.stack[sub.stack.length - 1])]); if (!r) return;
+    measure(); scrollTo({ top: r.index === 0 ? 0 : Math.max(0, tops[r.index] - $('.header').offsetHeight - 8), behavior: 'instant' }); readScroll();
   };
   R.afterEnter = function (from) {
     const root = document.documentElement;
@@ -1480,7 +1756,7 @@
   R.onLanguage = function () {
     if (!main) return;
     render(); map.text();
-    const cs = $('#chip-switch'); if (cs) { cs.querySelector('.cs-t').textContent = ST.text('chipMap'); cs.title = ST.text('chipMapNote'); }
+    deskLabels();
     if (on) { measure(); readScroll(); reveal(); }
   };
 })();

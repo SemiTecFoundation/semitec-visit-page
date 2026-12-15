@@ -3,6 +3,16 @@
 Items that need a server, a service or real content before they can be built.
 Placeholders in the page are marked "(example)" or "to be confirmed".
 
+## Next (asked 15 Dec 2026)
+- [ ] **Directions: update the "Why five directions" animation** (the signal path from student to engineer); design to be proposed and agreed first.
+- [x] **No presentation of all five directions** on the page (removed 15 Dec 2026); each direction keeps its own presentation.
+- [ ] **Open Table on the page, connected to the ERP:** what the Open Table is and how to join; the tables by industry area and the organisations and roles of their members come from the ERP; "Join an Open Table" sends an application that reaches the Director in the ERP as a request (see the project doc *Visit page and the ERP*).
+- [ ] **Get involved:** one form, opened from every place that describes the Open Table or a volunteer role, with the fields for that role (Open Table, volunteer, partner, contact).
+- [ ] **Community from the ERP:** replace "People behind SemiTec" with the Open Tables; decide where partnership requests live.
+- [ ] **Events from the ERP:** events with a visibility status; an event is shown on the page only when it is published, after its tasks in the ERP are done.
+- [ ] **Support:** "Discuss support opportunities" should open a support request, not Get involved.
+- [ ] **Write to us:** a new design (proposed on the design canvas).
+
 ## Needs a server or a service
 - [ ] **Actions on the page that need a server:** *Suggest a topic*, *Propose a project*, *Propose an idea*, the contact form, partner/supporter requests — today they only lead to Get Involved; when the server is ready, each becomes a real form that sends.
 - [x] **Load the content from a database** (done: the SemiTec Content Manager writes `db/site.json`, see README.md). Still open: the "SemiTec today" figures and a programs list, once the page shows them.
