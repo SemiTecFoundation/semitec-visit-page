@@ -486,10 +486,35 @@
     }
   };
 
+  /* ---------- the ERP (erp.semitec.org): the site reads the Open Tables and the published events from it, and its one
+     form sends there. Until it answers, content.js stands in and the forms stay off. ?erp=<address> tries another ERP
+     (for example one running on this computer), remembered for this tab. ---------- */
+  ST.erp = (() => {
+    let base = (SITE_CONTENT.erp && SITE_CONTENT.erp.base) || '';
+    try {
+      const q = new URLSearchParams(location.search).get('erp');
+      if (q) sessionStorage.setItem('st-erp', q);
+      base = sessionStorage.getItem('st-erp') || base;
+    } catch (e) {}
+    return { base: base.replace(/\/$/, ''), ok: false };
+  })();
+  ST.erpUrl = p => ST.erp.base + '/api/site/' + p;
+  function erpLoad() {
+    if (!ST.erp.base || !window.fetch) return;
+    const get = p => fetch(ST.erpUrl(p), { mode: 'cors', signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    Promise.all([get('tables'), get('events').catch(() => null)]).then(([tables, events]) => {
+      if (Array.isArray(tables) && tables.length) SITE_CONTENT.openTables = tables.map(t => ({ id: t.id, name: t.name, description: t.description, members: t.members, shown: t.shown }));
+      if (Array.isArray(events)) SITE_CONTENT.events = events.map(e => ({ ...e, link: e.link ? { href: e.link, label: ['Registration', 'Գրանցում'] } : null }));
+      ST.erp.ok = true;
+      setLanguage(state.lang);   /* draws everything again with what the ERP gave */
+    }).catch(() => {});
+  }
+
   /* ---------- start ---------- */
   function init() {
     Object.values(ST.modes).forEach(m => m.init && m.init());
     setLanguage(state.lang);
+    erpLoad();
     paintSwitch();
     const path = ST.readHash();
     state.path = path; state.index = Math.max(0, (ST.resolve(path) || ST.resolve([path[0]]) || { index: 0 }).index);

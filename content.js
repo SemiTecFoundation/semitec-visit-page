@@ -4654,7 +4654,7 @@ const SITE_CONTENT = {
     }
   ],
   "erp": {
-    "applications": ""
+    "base": "https://erp.semitec.org"
   }
 };
 

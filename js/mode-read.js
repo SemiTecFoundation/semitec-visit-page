@@ -420,12 +420,13 @@
     </div>`;
   }
   /* Write to us: a letter on a light page ("Dear SemiTec," on ruled lines, the name and email as the signature).
-     It sends as a question when SITE_CONTENT.erp.applications is set. */
+     It sends as a question once the ERP has answered (ST.erp in js/core.js). */
   function formHTML2D() {
-    const T = ST.text, E = ST.esc, P = ST.pick, rows = (SITE_CONTENT.contact && SITE_CONTENT.contact.rows) || [], live = !!(SITE_CONTENT.erp && SITE_CONTENT.erp.applications);
+    const T = ST.text, E = ST.esc, P = ST.pick, rows = (SITE_CONTENT.contact && SITE_CONTENT.contact.rows) || [], live = ST.erp.ok;
     return `<div class="jf rv"><p class="jg-eb">${E(T('jnB'))}</p>
       <div class="jf-g"><div class="jf-info">${rows.map(r => `<div class="jf-row"><span>${E(P(r.label))}</span><strong>${r.href ? `<a href="${E(r.href)}">${E(P(r.value))}</a>` : E(P(r.value))}</strong></div>`).join('')}</div>
         <form class="wl" data-as="question" novalidate>
+          <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
           <p class="wl-dear">${E(T('wlDear'))}</p>
           <label class="wl-body"><span class="sr-only">${E(T('fMessage'))}</span><textarea name="message" rows="5" placeholder="${E(T('wlBody'))}"></textarea></label>
           <div class="wl-foot"><div class="wl-sign"><span class="wl-reg">${E(T('wlRegards'))}</span>
@@ -689,7 +690,7 @@
       ${bank ? `<div class="sub-reg-r is-arch"><span><b>${E(P(bank.title))}</b><small>${E(P(bank.intro))}</small></span><span class="sub-reg-d">${n} ${E(T('stored'))}</span><button type="button" class="sub-reg-open" data-open-memory="reports">${E(P(bank.open))} →</button></div>` : ''}</div>`;
   }
   /* the one form for every way to join (a sub-page of Get involved): the choice decides the fields; what is typed stays
-     when the choice changes. It sends to the ERP when SITE_CONTENT.erp.applications is set. */
+     when the choice changes. It sends to the ERP once the ERP has answered (ST.erp in js/core.js). */
   const JOIN = ['table', 'volunteer', 'partner', 'support', 'question'];
   const JK = { table: 'jkTable', volunteer: 'jkVolunteer', partner: 'jkPartner', support: 'jkSupport', question: 'jkQuestion' };
   const JL = { table: 'jlTable', volunteer: 'jlVolunteer', partner: 'jlPartner', support: 'jlSupport', question: 'jlQuestion' };
@@ -720,15 +721,16 @@
             ${chips('table', 'fTable', 'table', tables)}
             ${chips('volunteer', 'fHelp', 'help', [1, 2, 3, 4, 5, 6].map(n => [SITE_CONTENT.ui['h' + n][0], T('h' + n)]), true)}
             ${f('volunteer', 'fWhen', 'availability', 'text', '')}
-            ${chips('support', 'fKind', 'kind', [1, 2, 3].map(n => [SITE_CONTENT.ui['k' + n][0], T('k' + n)]), true)}
+            ${chips('support', 'fKind', 'offer', [1, 2, 3].map(n => [SITE_CONTENT.ui['k' + n][0], T('k' + n)]), true)}
             ${f('table volunteer', 'fAbout', 'about', 'area', T('fAboutHint'))}
             ${f('partner', 'fPartner', 'proposal', 'area', '')}
             ${f('support question', 'fMessage', 'message', 'area', '')}
             ${f('table', 'fLink', 'link', 'url', 'url')}
           </div>
+          <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
           <div class="jn-end"><label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
-            <button type="submit" class="jn-send"${SITE_CONTENT.erp && SITE_CONTENT.erp.applications ? '' : ' disabled'}>${E(T('jnSend'))} <span aria-hidden="true">→</span></button></div>
-          ${SITE_CONTENT.erp && SITE_CONTENT.erp.applications ? '' : `<p class="jn-note">${E(T('formUnavailable'))}</p>`}
+            <button type="submit" class="jn-send"${ST.erp.ok ? '' : ' disabled'}>${E(T('jnSend'))} <span aria-hidden="true">→</span></button></div>
+          ${ST.erp.ok ? '' : `<p class="jn-note">${E(T('formUnavailable'))}</p>`}
           <p class="jn-done" hidden>${E(T('jnSent'))}</p>
         </div>
         <aside class="jn-next"><p class="sub-k">${E(T('jnNext'))}</p>${steps.map(([a, b], i) => `<div class="sub-fact"${i === 3 ? ' data-for="table"' : ''}><b>${E(T(a))}</b><span class="jn-nt">${E(T(b))}</span></div>`).join('')}</aside>
@@ -736,7 +738,8 @@
     </div></div>`;
   }
   function joinSend(form) {
-    const url = SITE_CONTENT.erp && SITE_CONTENT.erp.applications; if (!url) return;
+    if (!ST.erp.ok) return;
+    const url = ST.erpUrl('applications');
     const fd = new FormData(form), data = { kind: form.dataset.as, lang: document.documentElement.lang, page: location.href };
     const parts = form.classList.contains('wl') ? [form] : [...form.querySelectorAll('[data-for]')].filter(el => el.offsetParent !== null);
     parts.forEach(el => el.querySelectorAll('input,textarea').forEach(i => {
@@ -744,6 +747,7 @@
       else if (i.type === 'radio') { if (i.checked) data[i.name] = i.value; }
       else if (i.name && i.value) data[i.name] = i.value.trim(); }));
     data.consent = !!fd.get('consent');
+    data.website = fd.get('website') || '';
     if (!data.name || !data.email || !data.consent) { form.classList.add('is-check'); return; }
     const btn = form.querySelector('.jn-send'); btn.disabled = true;
     fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
