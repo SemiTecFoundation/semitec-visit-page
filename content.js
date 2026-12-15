@@ -703,8 +703,8 @@ const SITE_CONTENT = {
           "Մեր միջոցառումները ուսանողներին համախմբում են արդյունաբերության ճարտարագետների, հետազոտողների և դասախոսների հետ։ Այսօր մենք կազմակերպում ենք հյուրախոսություններ համալսարաններում։ Պատրաստվում է հանդիպումների շարք, որտեղ ուսանողները մեկ սեղանի շուրջ նստում են ճարտարագետների և հետազոտողների հետ և տալիս իրենց հարցերը, իսկ հաքաթոններն ու գիտաժողովները նախատեսված են։"
         ],
         [
-          "The topics come from our open table, where engineers, researchers and lecturers discuss what students need to learn. Here you will find what is coming, what took place, and the news of the foundation.",
-          "Թեմաները ծնվում են մեր բաց սեղանի շուրջ, որտեղ ճարտարագետները, հետազոտողները և դասախոսները քննարկում են, թե ինչ պետք է սովորեն ուսանողները։ Այստեղ կգտնեք առաջիկա և անցած միջոցառումները, ինչպես նաև հիմնադրամի նորությունները։"
+          "The topics come from our Open Groups, where engineers, researchers and lecturers discuss what students need to learn. Here you will find what is coming, what took place, and the news of the foundation.",
+          "Թեմաները ծնվում են մեր Բաց խմբերում, որտեղ ճարտարագետները, հետազոտողները և դասախոսները քննարկում են, թե ինչ պետք է սովորեն ուսանողները։ Այստեղ կգտնեք առաջիկա և անցած միջոցառումները, ինչպես նաև հիմնադրամի նորությունները։"
         ]
       ],
       "items": [],
@@ -973,12 +973,12 @@ const SITE_CONTENT = {
         {
           "id": "open-table",
           "title": [
-            "The Open Table",
-            "Բաց սեղան"
+            "The Open Groups",
+            "Բաց խմբեր"
           ],
           "short": [
-            "Open Table",
-            "Բաց սեղան"
+            "Open Groups",
+            "Բաց խմբեր"
           ],
           "intro": [
             "Where industry tells us what to build.",
@@ -986,22 +986,22 @@ const SITE_CONTENT = {
           ],
           "text": [
             [
-              "After the Board and the Director, the Open Table is the heart of SemiTec. Engineers, researchers and lecturers meet at one table, one table for each area of the industry, to talk about real problems: what the industry needs, where education falls short and what students are missing.",
-              "Խորհրդից և տնօրենից հետո Բաց սեղանը SemiTec-ի սիրտն է։ Ինժեներները, հետազոտողները և դասախոսները հավաքվում են մեկ սեղանի շուրջ՝ արդյունաբերության յուրաքանչյուր ոլորտի համար մեկ սեղան, քննարկելու իրական խնդիրներ՝ ինչ է պետք արդյունաբերությանը, որտեղ է կրթությունը թերանում և ինչ է պակասում ուսանողներին։"
+              "After the Board and the Director, the Open Groups are the heart of SemiTec. Engineers, researchers and lecturers meet in groups, one group for each area of the industry, to talk about real problems: what the industry needs, where education falls short and what students are missing.",
+              "Խորհրդից և տնօրենից հետո Բաց խմբերը SemiTec-ի սիրտն են։ Ինժեներները, հետազոտողները և դասախոսները հավաքվում են խմբերում՝ արդյունաբերության յուրաքանչյուր ոլորտի համար մեկ խումբ, քննարկելու իրական խնդիրներ՝ ինչ է պետք արդյունաբերությանը, որտեղ է կրթությունը թերանում և ինչ է պակասում ուսանողներին։"
             ],
             [
               "Together they define solutions, and the foundation builds them: new courses and trainings in SemiTec Academy, practice projects for the labs, topics for the event series, and student projects. Members come back to review the results, teach, mentor and bring new questions.",
               "Միասին նրանք սահմանում են լուծումներ, և հիմնադրամն իրականացնում է դրանք՝ նոր դասընթացներ և վերապատրաստումներ SemiTec ակադեմիայում, գործնական նախագծեր լաբորատորիաների համար, թեմաներ հանդիպումների շարքի համար և ուսանողական նախագծեր։ Անդամները վերադառնում են՝ գնահատելու արդյունքները, դասավանդելու, մենթորություն անելու և նոր հարցեր բերելու։"
             ],
             [
-              "Anyone who works in the field can apply: engineers in companies, researchers in research centres and institutes, lecturers and chairs at universities. We read every application and invite you to the table that fits your work. On the site your organisation and role are shown, never your name.",
-              "Կարող է դիմել ոլորտում աշխատող յուրաքանչյուր ոք՝ ընկերությունների ինժեներներ, հետազոտական կենտրոնների և ինստիտուտների հետազոտողներ, համալսարանների դասախոսներ և ամբիոնների ներկայացուցիչներ։ Մենք կարդում ենք յուրաքանչյուր հայտ և հրավիրում ձեզ այն սեղանի շուրջ, որը համապատասխանում է ձեր աշխատանքին։ Կայքում երևում են ձեր կազմակերպությունը և դերը, երբեք՝ ձեր անունը։"
+              "Anyone who works in the field can apply: engineers in companies, researchers in research centres and institutes, lecturers and chairs at universities. We read every application and invite you to the group that fits your work. On the site your organisation and role are shown, never your name.",
+              "Կարող է դիմել ոլորտում աշխատող յուրաքանչյուր ոք՝ ընկերությունների ինժեներներ, հետազոտական կենտրոնների և ինստիտուտների հետազոտողներ, համալսարանների դասախոսներ և ամբիոնների ներկայացուցիչներ։ Մենք կարդում ենք յուրաքանչյուր հայտ և հրավիրում ձեզ այն խումբ, որը համապատասխանում է ձեր աշխատանքին։ Կայքում երևում են ձեր կազմակերպությունը և դերը, երբեք՝ ձեր անունը։"
             ]
           ],
           "items": [
             [
-              "They meet: one table for each area of the industry",
-              "Հանդիպում են: մեկ սեղան՝ արդյունաբերության յուրաքանչյուր ոլորտի համար"
+              "They meet: one group for each area of the industry",
+              "Հանդիպում են: մեկ խումբ՝ արդյունաբերության յուրաքանչյուր ոլորտի համար"
             ],
             [
               "They name the problems: industry, education, students",
@@ -1020,8 +1020,8 @@ const SITE_CONTENT = {
             {
               "href": "#join/table",
               "label": [
-                "Apply to sit at the Open Table",
-                "Դիմել Բաց սեղանին միանալու համար"
+                "Apply to join an Open Group",
+                "Դիմել Բաց խմբին միանալու համար"
               ]
             }
           ],
@@ -1281,8 +1281,8 @@ const SITE_CONTENT = {
       ],
       "text": [
         [
-          "Specific donation and payment methods will be published only after they are formally established and verified.",
-          "Նվիրատվությունների կամ ֆինանսական աջակցության կոնկրետ եղանակները կհրապարակվեն միայն դրանց պաշտոնական հաստատումից հետո։"
+          "You choose the amount and where it goes; the Director writes to you with how to complete the gift.",
+          "Դուք եք ընտրում գումարը և ուր է այն գնում․ Տնօրենը ձեզ գրում է, թե ինչպես ավարտել նվիրատվությունը։"
         ]
       ],
       "items": [],
@@ -1345,19 +1345,19 @@ const SITE_CONTENT = {
         {
           "id": "financial",
           "title": [
-            "Financial support",
-            "Ֆինանսական աջակցություն"
+            "Donate",
+            "Նվիրատվություն"
           ],
           "intro": [
-            "Financial contributions will open when suitable arrangements are in place.",
-            "Ֆինանսական ներդրումները հասանելի կլինեն, երբ համապատասխան պայմանավորվածությունները ձևավորվեն։"
+            "Give once or every month, an amount or to a need you choose.",
+            "Նվիրաբերեք մեկ անգամ կամ ամեն ամիս՝ գումար կամ ձեր ընտրած կարիքի համար։"
           ],
           "items": [],
           "children": [],
           "media": "learning",
           "short": [
-            "Funding",
-            "Ֆինանսավորում"
+            "Donate",
+            "Նվիրատվություն"
           ]
         }
       ],
@@ -1564,8 +1564,8 @@ const SITE_CONTENT = {
             "Միանալ"
           ],
           "intro": [
-            "One form for every way to take part: the Open Table, volunteering, partnership, support, or a question.",
-            "Մեկ ձև մասնակցության բոլոր ձևերի համար՝ Բաց սեղան, կամավորություն, գործընկերություն, աջակցություն կամ հարց։"
+            "One form for every way to take part: an Open Group, volunteering, partnership, support, or a question.",
+            "Մեկ ձև մասնակցության բոլոր ձևերի համար՝ Բաց խումբ, կամավորություն, գործընկերություն, աջակցություն կամ հարց։"
           ],
           "text": [],
           "items": [],
@@ -2243,12 +2243,12 @@ const SITE_CONTENT = {
       "ճարտարագետներին, ովքեր դա անում են ամեն օր"
     ],
     "evRingTitle": [
-      "One table",
-      "Մեկ սեղան"
+      "One group",
+      "Մեկ խումբ"
     ],
     "evRingText": [
-      "The topics come from our open table, where engineers, researchers and lecturers meet.",
-      "Թեմաները ծնվում են մեր բաց սեղանի շուրջ, որտեղ հանդիպում են ճարտարագետները, հետազոտողները և դասախոսները։"
+      "The topics come from our Open Groups, where engineers, researchers and lecturers meet.",
+      "Թեմաները ծնվում են մեր Բաց խմբերում, որտեղ հանդիպում են ճարտարագետները, հետազոտողները և դասախոսները։"
     ],
     "evProgHead": [
       "Examples · the programme could look like this",
@@ -2479,8 +2479,8 @@ const SITE_CONTENT = {
       "Հովանավորություն"
     ],
     "sgW4": [
-      "Funding",
-      "Ֆինանսավորում"
+      "Donate",
+      "Նվիրատվություն"
     ],
     "sgLine": [
       "Every block of the chip runs on support.",
@@ -2495,8 +2495,8 @@ const SITE_CONTENT = {
       "Ամսական"
     ],
     "sgSoon": [
-      "Coming soon",
-      "Շուտով"
+      "Opens the donation page",
+      "Բացում է նվիրատվության էջը"
     ],
     "jgLearn": [
       "Learn",
@@ -2569,10 +2569,6 @@ const SITE_CONTENT = {
     "gvA": [
       "Ways to support",
       "Աջակցության ձևերը"
-    ],
-    "gvLater": [
-      "Opens later",
-      "Կբացվի ավելի ուշ"
     ],
     "jnA": [
       "Find your way in",
@@ -3411,12 +3407,12 @@ const SITE_CONTENT = {
       "ղեկավարում է աշխատանքը"
     ],
     "orgOt": [
-      "The Open Table",
-      "Բաց սեղան"
+      "The Open Groups",
+      "Բաց խմբեր"
     ],
     "orgOtT": [
-      "industry, research and teaching at one table",
-      "արդյունաբերությունը, գիտությունը և դասավանդումը՝ մեկ սեղանի շուրջ"
+      "industry, research and teaching in one group",
+      "արդյունաբերությունը, գիտությունը և դասավանդումը՝ մեկ խմբում"
     ],
     "orgVol": [
       "Volunteers",
@@ -3427,19 +3423,19 @@ const SITE_CONTENT = {
       "տրամադրում են իրենց ժամանակն ու հմտությունները"
     ],
     "otText": [
-      "Engineers, researchers and lecturers meet at one table for each area of the industry, to name real problems and define the solutions the foundation builds.",
-      "Ինժեներները, հետազոտողները և դասախոսները հավաքվում են մեկ սեղանի շուրջ՝ արդյունաբերության յուրաքանչյուր ոլորտի համար, մատնանշելու իրական խնդիրներ և սահմանելու լուծումներ, որոնք իրականացնում է հիմնադրամը։"
+      "Engineers, researchers and lecturers meet in one group for each area of the industry, to name real problems and define the solutions the foundation builds.",
+      "Ինժեներները, հետազոտողները և դասախոսները հավաքվում են խմբերում՝ արդյունաբերության յուրաքանչյուր ոլորտի համար մեկ խումբ, մատնանշելու իրական խնդիրներ և սահմանելու լուծումներ, որոնք իրականացնում է հիմնադրամը։"
     ],
     "otApply": [
-      "Apply to sit at the Open Table",
-      "Դիմել Բաց սեղանին միանալու համար"
+      "Apply to join an Open Group",
+      "Դիմել Բաց խմբին միանալու համար"
     ],
     "otMore": [
-      "How the Open Table works",
-      "Ինչպես է աշխատում Բաց սեղանը"
+      "How the Open Groups work",
+      "Ինչպես են աշխատում Բաց խմբերը"
     ],
     "volLine": [
-      "Not at the table? Help the groups as a volunteer: at events, in teaching, mentoring or the labs.",
+      "Not in a group? Help the groups as a volunteer: at events, in teaching, mentoring or the labs.",
       "Սեղանի շուրջ չե՞ք։ Օգնեք խմբերին որպես կամավոր՝ միջոցառումներում, դասավանդման, մենթորության կամ լաբորատորիաների աշխատանքում։"
     ],
     "volBtn": [
@@ -3455,8 +3451,8 @@ const SITE_CONTENT = {
       "Ցանկանում եմ միանալ որպես"
     ],
     "jkTable": [
-      "The Open Table",
-      "Բաց սեղան"
+      "The Open Groups",
+      "Բաց խմբեր"
     ],
     "jkVolunteer": [
       "Volunteer",
@@ -3531,8 +3527,8 @@ const SITE_CONTENT = {
       "Ձեր պաշտոնը կամ դերը"
     ],
     "fTable": [
-      "Which table interests you",
-      "Որ սեղանն է ձեզ հետաքրքրում"
+      "Which group interests you",
+      "Որ խումբն է ձեզ հետաքրքրում"
     ],
     "notSure": [
       "Not sure",
@@ -3543,8 +3539,8 @@ const SITE_CONTENT = {
       "Պատմեք ձեր մասին"
     ],
     "fAboutHint": [
-      "Your work, your experience, the problems you see, what you would like to discuss. We read it to choose the right table for you.",
-      "Ձեր աշխատանքը, փորձը, ձեր տեսած խնդիրները, այն, ինչ կցանկանայիք քննարկել։ Մենք կարդում ենք այն՝ ձեզ համար ճիշտ սեղանն ընտրելու համար։"
+      "Your work, your experience, the problems you see, what you would like to discuss. We read it to choose the right group for you.",
+      "Ձեր աշխատանքը, փորձը, ձեր տեսած խնդիրները, այն, ինչ կցանկանայիք քննարկել։ Մենք կարդում ենք այն՝ ձեզ համար ճիշտ խումբն ընտրելու համար։"
     ],
     "fLink": [
       "LinkedIn (optional)",
@@ -3627,8 +3623,8 @@ const SITE_CONTENT = {
       "Մենք կարդում ենք այն"
     ],
     "n2t": [
-      "and choose who answers, or which table fits your work.",
-      "և որոշում, թե ով կպատասխանի կամ որ սեղանն է համապատասխանում ձեր աշխատանքին։"
+      "and choose who answers, or which group fits your work.",
+      "և որոշում, թե ով կպատասխանի կամ որ խումբն է համապատասխանում ձեր աշխատանքին։"
     ],
     "n3": [
       "We write to you",
@@ -3639,8 +3635,8 @@ const SITE_CONTENT = {
       "հաջորդ քայլով՝ հանդիպում, հրավեր կամ պատասխան։"
     ],
     "n4": [
-      "You are at the table",
-      "Դուք սեղանի շուրջ եք"
+      "You are in the group",
+      "Դուք խմբում եք"
     ],
     "n4t": [
       "Your organisation and role appear under it, never your name.",
@@ -3775,8 +3771,8 @@ const SITE_CONTENT = {
       "Ձեր ինքնակենսագրությունը"
     ],
     "fCvHint": [
-      "PDF or Word, up to 5 MB. Needed for the Open Table.",
-      "PDF կամ Word, մինչև 5 ՄԲ։ Անհրաժեշտ է Բաց սեղանի համար։"
+      "PDF or Word, up to 5 MB. Needed for an Open Group.",
+      "PDF կամ Word, մինչև 5 ՄԲ։ Անհրաժեշտ է Բաց խմբի համար։"
     ],
     "pgDirector": [
       "Director",
@@ -3789,6 +3785,214 @@ const SITE_CONTENT = {
     "pgTeam": [
       "The team",
       "Թիմը"
+    ],
+    "gvH": [
+      "Give to SemiTec.",
+      "Նվիրաբերեք SemiTec-ին։"
+    ],
+    "gvLead": [
+      "Your gift goes into labs, the Academy and events where students in Armenia learn to design chips, with engineers beside them.",
+      "Ձեր նվերը ուղղվում է լաբորատորիաներին, Ակադեմիային և միջոցառումներին, որտեղ Հայաստանի ուսանողները ինժեներների կողքին սովորում են չիպեր նախագծել։"
+    ],
+    "gvT1": [
+      "You choose where it goes",
+      "Դուք եք ընտրում՝ ուր է գնում"
+    ],
+    "gvT2": [
+      "Once or every month",
+      "Մեկ անգամ կամ ամեն ամիս"
+    ],
+    "gvT3": [
+      "Recorded in the foundation’s books",
+      "Գրանցվում է հիմնադրամի հաշվառման մեջ"
+    ],
+    "gvModeA": [
+      "Give an amount",
+      "Նվիրաբերել գումար"
+    ],
+    "gvModeB": [
+      "Choose what you fund",
+      "Ընտրել՝ ինչ եք ֆինանսավորում"
+    ],
+    "gvBox": [
+      "Your gift",
+      "Ձեր նվերը"
+    ],
+    "gvOnce": [
+      "Give once",
+      "Մեկ անգամ"
+    ],
+    "gvMonthly": [
+      "Give monthly",
+      "Ամեն ամիս"
+    ],
+    "gvOther": [
+      "Another amount",
+      "Այլ գումար"
+    ],
+    "gvWhere": [
+      "Where it goes",
+      "Ուր է գնում"
+    ],
+    "gvGive": [
+      "Give",
+      "Նվիրաբերել"
+    ],
+    "gvMonth": [
+      "a month",
+      "ամսական"
+    ],
+    "gvAbout": [
+      "About you",
+      "Ձեր մասին"
+    ],
+    "gvNote": [
+      "A note (optional): in honour of someone, a wish",
+      "Նշում (ըստ ցանկության)՝ ինչ-որ մեկի պատվին, ցանկություն"
+    ],
+    "gvHow": [
+      "After you send it, the Director writes to you with how to complete the gift.",
+      "Ուղարկելուց հետո Տնօրենը ձեզ գրում է, թե ինչպես ավարտել նվիրատվությունը։"
+    ],
+    "gvThanks": [
+      "Thank you. We have your gift: the Director writes to you with how to complete it.",
+      "Շնորհակալություն։ Ձեր նվերը ստացել ենք․ Տնօրենը ձեզ կգրի, թե ինչպես ավարտել այն։"
+    ],
+    "gvChooseAmount": [
+      "Choose or write an amount",
+      "Ընտրեք կամ գրեք գումարը"
+    ],
+    "gvFund": [
+      "Give to this",
+      "Նվիրաբերել սրան"
+    ],
+    "gvOf": [
+      "of",
+      "ից"
+    ],
+    "gvNoTarget": [
+      "No target: it goes where the year needs it.",
+      "Առանց թիրախի․ գնում է այնտեղ, որտեղ տարին կարիք ունի։"
+    ],
+    "gvGivingTo": [
+      "You are giving to",
+      "Դուք նվիրաբերում եք"
+    ],
+    "gvWays": [
+      "Other ways to give",
+      "Նվիրաբերելու այլ ձևեր"
+    ],
+    "gvW1": [
+      "Equipment or software",
+      "Սարքավորումներ կամ ծրագրեր"
+    ],
+    "gvW1t": [
+      "Boards, instruments, computers, licences.",
+      "Սալիկներ, սարքեր, համակարգիչներ, լիցենզիաներ։"
+    ],
+    "gvW2": [
+      "Through your company",
+      "Ձեր ընկերության միջոցով"
+    ],
+    "gvW2t": [
+      "Sponsor a lab, a programme or an event series.",
+      "Հովանավորեք լաբորատորիա, ծրագիր կամ միջոցառումների շարք։"
+    ],
+    "gvW3": [
+      "Your time and knowledge",
+      "Ձեր ժամանակը և գիտելիքը"
+    ],
+    "gvW3t": [
+      "Teach, mentor, or help at events.",
+      "Դասավանդեք, մենթորություն արեք կամ օգնեք միջոցառումներին։"
+    ],
+    "gvQ": [
+      "Before you give",
+      "Նախքան նվիրաբերելը"
+    ],
+    "gvQ1": [
+      "How do I pay?",
+      "Ինչպե՞ս վճարել"
+    ],
+    "gvA1": [
+      "After you send the form, the Director writes to you with how to complete the gift.",
+      "Ձևն ուղարկելուց հետո Տնօրենը ձեզ գրում է, թե ինչպես ավարտել նվիրատվությունը։"
+    ],
+    "gvQ2": [
+      "Can I choose where my gift goes?",
+      "Կարո՞ղ եմ ընտրել՝ ուր գնա իմ նվերը"
+    ],
+    "gvA2": [
+      "Yes: choose it under “Where it goes”, or in “Choose what you fund”.",
+      "Այո․ ընտրեք «Ուր է գնում» բաժնում կամ «Ընտրել՝ ինչ եք ֆինանսավորում»-ում։"
+    ],
+    "gvQ3": [
+      "Can I give every month?",
+      "Կարո՞ղ եմ նվիրաբերել ամեն ամիս"
+    ],
+    "gvA3": [
+      "Yes: choose “Give monthly”. You can stop it at any time by writing to us.",
+      "Այո․ ընտրեք «Ամեն ամիս»։ Կարող եք դադարեցնել ցանկացած պահի՝ գրելով մեզ։"
+    ],
+    "gvQ4": [
+      "Can a company give?",
+      "Կարո՞ղ է ընկերությունը նվիրաբերել"
+    ],
+    "gvA4": [
+      "Yes, as a gift here, or as a partner or sponsor: see “Through your company”.",
+      "Այո՝ որպես նվեր այստեղ կամ որպես գործընկեր կամ հովանավոր․ տե՛ս «Ձեր ընկերության միջոցով»։"
+    ],
+    "fSphere": [
+      "Your field",
+      "Ձեր ոլորտը"
+    ],
+    "fProblems": [
+      "Problems you want to raise, discuss or solve",
+      "Խնդիրներ, որոնք ուզում եք բարձրացնել, քննարկել կամ լուծել"
+    ],
+    "fProblemsHint": [
+      "For example: what graduates lack, a gap in a course, a problem your company meets.",
+      "Օրինակ՝ ինչ է պակասում շրջանավարտներին, բաց դասընթացում, խնդիր, որին բախվում է ձեր ընկերությունը։"
+    ],
+    "gvDoes": [
+      "What your gift does",
+      "Ինչ է անում ձեր նվերը"
+    ],
+    "gvD1": [
+      "Education",
+      "Կրթություն"
+    ],
+    "gvD1t": [
+      "Students learn chip design hands-on, in labs and the Academy.",
+      "Ուսանողները գործնականում սովորում են չիպերի նախագծում՝ լաբորատորիաներում և Ակադեմիայում։"
+    ],
+    "gvD2": [
+      "Science",
+      "Գիտություն"
+    ],
+    "gvD2t": [
+      "Researchers get tools and a place to work with students.",
+      "Հետազոտողները ստանում են գործիքներ և տեղ՝ ուսանողների հետ աշխատելու։"
+    ],
+    "gvD3": [
+      "Industry",
+      "Արդյունաբերություն"
+    ],
+    "gvD3t": [
+      "Engineers bring real problems into the classroom.",
+      "Ինժեներները իրական խնդիրներ են բերում լսարան։"
+    ],
+    "gvD4": [
+      "Community",
+      "Համայնք"
+    ],
+    "gvD4t": [
+      "Events and the Open Groups bring everyone together.",
+      "Միջոցառումները և Բաց խմբերը միավորում են բոլորին։"
+    ],
+    "gvNeeds": [
+      "This year’s needs",
+      "Այս տարվա կարիքները"
     ]
   },
   "partners": [],
@@ -3814,8 +4018,8 @@ const SITE_CONTENT = {
       },
       {
         "kicker": [
-          "Open table",
-          "Բաց սեղան"
+          "Open groups",
+          "Բաց խմբեր"
         ],
         "title": [
           "It starts with industry and science",
@@ -3840,8 +4044,8 @@ const SITE_CONTENT = {
           "Բաց գիտելիք ինքնուրույն ուսման համար"
         ],
         "text": [
-          "SemiTec Academy, one of our main initiatives, is a free platform for self-learning. Guided by the open table, we develop and update its open library: courses, interactive trainings, labs and projects.",
-          "ՍեմիԹեք ակադեմիան՝ մեր հիմնական նախաձեռնություններից մեկը, անվճար հարթակ է ինքնուրույն ուսման համար։ Բաց սեղանի քննարկումների հիման վրա մենք զարգացնում և թարմացնում ենք նրա բաց գրադարանը՝ դասընթացներ, ինտերակտիվ վերապատրաստումներ, լաբորատոր աշխատանքներ և նախագծեր։"
+          "SemiTec Academy, one of our main initiatives, is a free platform for self-learning. Guided by the Open Groups, we develop and update its open library: courses, interactive trainings, labs and projects.",
+          "ՍեմիԹեք ակադեմիան՝ մեր հիմնական նախաձեռնություններից մեկը, անվճար հարթակ է ինքնուրույն ուսման համար։ Բաց խմբերի քննարկումների հիման վրա մենք զարգացնում և թարմացնում ենք նրա բաց գրադարանը՝ դասընթացներ, ինտերակտիվ վերապատրաստումներ, լաբորատոր աշխատանքներ և նախագծեր։"
         ],
         "more": [
           "AI is changing how chips are designed and how people learn. In the Academy it can be a personal tutor that explains, a design assistant that checks and suggests, and a research tool that speeds up discovery: used wisely, on top of a deep understanding of the fundamentals.",
@@ -3880,8 +4084,8 @@ const SITE_CONTENT = {
           "Միջոցառումների մեր շարքերում ուսանողները մեկ սեղանի շուրջ նստում են արդյունաբերության ինժեներների և հետազոտողների հետ և կարող են նրանց տալ ցանկացած հարց։ Յուրաքանչյուր հանդիպում վարում է ՍեմիԹեքի մոդերատորը, որպեսզի յուրաքանչյուր ուսանող նոր բան սովորի՝ ոչ միայն տեխնիկական գիտելիքներ, այլև հաղորդակցություն և թիմային աշխատանք, մասնագիտական ընտրություն և այն, թե ինչպես է իրականում աշխատում ոլորտը։"
         ],
         "more": [
-          "The topics are defined at the open table, together with engineers and researchers, and each runs as a series of meetings, so students can follow a subject in depth over time.",
-          "Թեմաները սահմանվում են բաց սեղանի շուրջ՝ ինժեներների և հետազոտողների հետ միասին, և յուրաքանչյուրն անցկացվում է հանդիպումների շարքով, որպեսզի ուսանողները կարողանան ժամանակի ընթացքում խորությամբ հետևել թեմային։"
+          "The topics are defined in the Open Groups, together with engineers and researchers, and each runs as a series of meetings, so students can follow a subject in depth over time.",
+          "Թեմաները սահմանվում են Բաց խմբերում՝ ինժեներների և հետազոտողների հետ միասին, և յուրաքանչյուրն անցկացվում է հանդիպումների շարքով, որպեսզի ուսանողները կարողանան ժամանակի ընթացքում խորությամբ հետևել թեմային։"
         ]
       },
       {
@@ -3930,8 +4134,8 @@ const SITE_CONTENT = {
           "Փորձը վերադառնում է լսարան"
         ],
         "text": [
-          "Those who have grown with SemiTec come back: they join the open table, create courses and teach, answer students' questions at our event series, speak at conferences, mentor at hackathons and supervise the next projects.",
-          "ՍեմիԹեքի հետ աճածները վերադառնում են՝ միանում են բաց սեղանին, ստեղծում դասընթացներ և դասավանդում, պատասխանում ուսանողների հարցերին միջոցառումների շարքերում, ելույթ ունենում գիտաժողովներում, մենթորություն անում հաքաթոններում և ղեկավարում հաջորդ նախագծերը։"
+          "Those who have grown with SemiTec come back: they join the Open Groups, create courses and teach, answer students' questions at our event series, speak at conferences, mentor at hackathons and supervise the next projects.",
+          "ՍեմիԹեքի հետ աճածները վերադառնում են՝ միանում են Բաց խմբերին, ստեղծում դասընթացներ և դասավանդում, պատասխանում ուսանողների հարցերին միջոցառումների շարքերում, ելույթ ունենում գիտաժողովներում, մենթորություն անում հաքաթոններում և ղեկավարում հաջորդ նախագծերը։"
         ],
         "more": [
           "This feedback keeps education close to what industry needs: the problems engineers meet at work today become the courses, labs, projects and hackathon topics of tomorrow.",
@@ -4675,6 +4879,90 @@ const SITE_CONTENT = {
   ],
   "erp": {
     "base": "https://erp.semitec.org"
+  },
+  "donate": {
+    "amounts": {
+      "AMD": [
+        5000,
+        20000,
+        60000,
+        150000
+      ],
+      "USD": [
+        10,
+        50,
+        150,
+        400
+      ],
+      "EUR": [
+        10,
+        50,
+        150,
+        400
+      ]
+    },
+    "sym": {
+      "AMD": "֏",
+      "USD": "$",
+      "EUR": "€"
+    },
+    "causes": [
+      {
+        "id": "",
+        "title": [
+          "Where it is needed most",
+          "Որտեղ ամենից շատ է պետք"
+        ],
+        "text": [
+          "The Director puts it where it helps most this year.",
+          "Տնօրենը այն ուղղում է այնտեղ, որտեղ այս տարի ամենից շատ է օգնում։"
+        ]
+      },
+      {
+        "id": "",
+        "title": [
+          "Student labs",
+          "Ուսանողական լաբորատորիաներ"
+        ],
+        "text": [
+          "Boards, instruments and rooms where students design and test chips.",
+          "Սալիկներ, սարքեր և սենյակներ, որտեղ ուսանողները նախագծում և փորձարկում են չիպեր։"
+        ]
+      },
+      {
+        "id": "",
+        "title": [
+          "SemiTec Academy",
+          "SemiTec ակադեմիա"
+        ],
+        "text": [
+          "Courses and their lab packages, free for students.",
+          "Դասընթացներ և դրանց լաբորատոր փաթեթներ՝ անվճար ուսանողների համար։"
+        ]
+      },
+      {
+        "id": "",
+        "title": [
+          "Events and hackathons",
+          "Միջոցառումներ և հաքաթոններ"
+        ],
+        "text": [
+          "Lectures with engineers, hackathons and conferences.",
+          "Դասախոսություններ ինժեներների հետ, հաքաթոններ և գիտաժողովներ։"
+        ]
+      },
+      {
+        "id": "",
+        "title": [
+          "Beyond the capital",
+          "Մայրաքաղաքից դուրս"
+        ],
+        "text": [
+          "Engineers and courses for schools and universities in the regions.",
+          "Ինժեներներ և դասընթացներ մարզերի դպրոցների և համալսարանների համար։"
+        ]
+      }
+    ]
   }
 };
 

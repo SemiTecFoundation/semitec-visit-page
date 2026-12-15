@@ -293,7 +293,7 @@
     return `<div class="cm-gov rv"><p class="cm-eb">${E(g ? P(g.title) : T('orgGov'))}</p>
       <div class="cm-gov-g">${ORG.map(([t, d, c], k) => `<button type="button" class="cm-gv" data-open-path="${s.id}/governance" style="--k:${k};--nc:${c}"><b>${E(T(t))}</b><span>${E(T(d))}</span><em aria-hidden="true">→</em></button>`).join('')}</div></div>`;
   }
-  /* the Open Table in short, with the way to apply; the whole story is its sub-page */
+  /* the Open Groups in short, with the way to apply; the whole story is its sub-page */
   function openTableHTML(s) {
     const T = ST.text, E = ST.esc, P = ST.pick, ot = (s.children || []).find(k => k.id === 'open-table');
     if (!ot) return '';
@@ -352,7 +352,7 @@
     return `<div class="about-x">
       <div class="ab-block rv">
         ${kick('A', T('gvA'))}
-        ${pathCards(s, s.children || [], ['users', 'box', 'star', 'coin'], 'xs-two', k => k.id === 'financial' ? `<span class="xs-badge is-plan">${E(T('gvLater'))}</span>` : '')}
+        ${pathCards(s, s.children || [], ['users', 'box', 'star', 'coin'], 'xs-two', () => '')}
         ${note ? `<p class="xs-note">${icon('shield')}${E(note)}</p>` : ''}
       </div>
       <p class="ab-kick xs-kick-only"><span>B</span>${E(T('gvB'))}</p>
@@ -396,14 +396,14 @@
     const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [], note = (s.text || []).map(P).filter(Boolean)[0];
     return `<div class="sg">
       <div class="sg-ways rv"><p class="sg-eb">${E(T('gvA'))}</p>
-        <div class="sg-g">${kids.map((k, i) => { const later = k.id === 'financial';
-          return `<button type="button" class="sg-w${later ? ' is-later' : ''}" id="row-${s.id}-${k.id}" data-open-path="${s.id}/${k.id}" style="--c:${SG_COL[i % 4]};--k:${i}">
-            <b class="sg-word">${E(T('sgW' + (i + 1)))}.</b><strong>${E(P(k.title))}</strong><span>${E(P(k.intro))}</span><em>${E(later ? T('gvLater') : T('showMoreShort') + ' →')}</em></button>`; }).join('')}</div></div>
+        <div class="sg-g">${kids.map((k, i) => { const give = k.id === 'financial';
+          return `${give ? `<a class="sg-w is-give" href="#give"` : `<button type="button" class="sg-w"`} id="row-${s.id}-${k.id}"${give ? '' : ` data-open-path="${s.id}/${k.id}"`} style="--c:${SG_COL[i % 4]};--k:${i}">
+            <b class="sg-word">${E(T('sgW' + (i + 1)))}.</b><strong>${E(P(k.title))}</strong><span>${E(P(k.intro))}</span><em>${E(give ? T('gvGive') : T('showMoreShort'))} →</em>${give ? '</a>' : '</button>'}`; }).join('')}</div></div>
       <div class="sg-org rv"><div><p class="sg-eb">${E(T('sgOrgH'))}</p><p class="sg-ot">${E(T('sgOrgT'))}</p><p class="sg-on">${E(T('sgOrgN'))}</p></div>
         <div class="sg-ob"><a class="cm-btn" href="#join/partner">${E(T('gwParA'))} <i aria-hidden="true">→</i></a><a class="sg-out" href="#join/support">${E(T('jkSupport'))} <i aria-hidden="true">→</i></a></div></div>
       <div class="sg-unit rv"><div class="sg-ul"><p class="sg-eb">${E(T('gvB'))}</p><p class="sg-line">${E(T('sgLine'))}</p>
           ${note ? `<p class="sg-note">${icon('shield')}<span>${E(note)}</span></p>` : ''}</div>
-        <div class="sg-ur"><span class="sg-soon">${E(T('sgOnce'))}</span><span class="sg-soon">${E(T('sgMonthly'))}</span><em>${E(T('sgSoon'))}</em></div></div>
+        <div class="sg-ur"><a class="sg-give" href="#give">${E(T('sgOnce'))} <i aria-hidden="true">→</i></a><a class="sg-give is-line" href="#give/monthly">${E(T('sgMonthly'))} <i aria-hidden="true">→</i></a></div></div>
     </div>`;
   }
   const WAYS = [['table', 'jkTable', 'gwTable', 'gwTableA', '#2f7b80', '#join/table'], ['volunteer', 'jkVolunteer', 'gwVol', 'gwVolA', '#b08a45', '#join/volunteer'],
@@ -654,7 +654,7 @@
   const SUB_COL = {
     initiatives: ['#b08a45', '#2f7b80', '#17262c', '#8b2c10', '#4a6b8a'],
     impact: ['#2f7b80', '#4a6b8a', '#b08a45'],
-    people: ['#17262c', '#2f7b80', '#4f7a4a'],   /* governance · the Open Table · volunteers */
+    people: ['#17262c', '#2f7b80', '#4f7a4a'],   /* governance · the Open Groups · volunteers */
     transparency: ['#2f7b80', '#4a6b8a', '#8b2c10', '#b08a45'],
     donate: ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'],
     support: ['#2f7b80', '#b08a45', '#b08a45', '#4a6b8a', '#b08a45', '#4a6b8a', '#4a6b8a']   /* learn · share · build together */
@@ -719,6 +719,8 @@
             ${f('table partner support', 'fOrgName', 'organisation', 'text', 'organization')}
             ${f('table partner', 'fRole', 'role', 'text', 'organization-title')}
             ${chips('table', 'fTable', 'table', tables)}
+            ${f('table', 'fSphere', 'sphere', 'text', '')}
+            ${f('table', 'fProblems', 'problems', 'area', T('fProblemsHint'))}
             ${chips('volunteer', 'fHelp', 'help', [1, 2, 3, 4, 5, 6].map(n => [SITE_CONTENT.ui['h' + n][0], T('h' + n)]), true)}
             ${f('volunteer', 'fWhen', 'availability', 'text', '')}
             ${chips('support', 'fKind', 'offer', [1, 2, 3].map(n => [SITE_CONTENT.ui['k' + n][0], T('k' + n)]), true)}
@@ -751,7 +753,8 @@
     data.consent = !!fd.get('consent');
     data.website = fd.get('website') || '';
     const cvIn = data.kind === 'table' ? form.querySelector('input[name="cv"]') : null, cv = cvIn && cvIn.files && cvIn.files[0];
-    if (!data.name || !data.email || !data.consent || (cvIn && !cv)) { form.classList.add('is-check'); if (cvIn && !cv) cvIn.closest('.jn-f').classList.add('is-missing'); return; }
+    if (data.kind === 'table') ['sphere', 'problems'].forEach(k => { const i = form.querySelector(`[name="${k}"]`); if (i) i.closest('.jn-f').classList.toggle('is-missing', !String(data[k] || '').trim()); });
+    if (!data.name || !data.email || !data.consent || (cvIn && !cv) || (data.kind === 'table' && (!String(data.sphere || '').trim() || !String(data.problems || '').trim()))) { form.classList.add('is-check'); if (cvIn && !cv) cvIn.closest('.jn-f').classList.add('is-missing'); return; }
     if (cv && cv.size > 5 * 1024 * 1024) { cvIn.closest('.jn-f').classList.add('is-missing'); return; }
     const btn = form.querySelector('.jn-send'); btn.disabled = true;
     let body, headers = {};
@@ -761,6 +764,113 @@
       .then(r => { if (!r.ok) throw new Error(r.status); form.querySelector('.jn-done').hidden = false; form.classList.add('is-sent'); })
       .catch(() => { btn.disabled = false; form.querySelector('.jn-note') || btn.insertAdjacentHTML('afterend', `<p class="jn-note">${ST.esc(ST.text('formUnavailable'))}</p>`); });
   }
+  /* ---------- Donate (Support › Donate): two ways to give on one page. "Give an amount": once or monthly, an amount, where it
+     goes. "Choose what you fund": the needs (from the ERP: Visit page › Needs to fund, with their targets), each with "Give
+     to this". Both end in the same gift box; it sends the gift to the ERP and the Director writes back with how to complete
+     it (no payment service yet). "#give" and "#give/monthly" open it. ---------- */
+  const isGive = e => e && e.kind === 'path' && e.path[0] === 'donate' && e.path[1] === 'financial';
+  const giveOf = href => { const m = /^#give(?:\/(once|monthly|fund))?$/.exec(href || ''); return m ? (m[1] || 'once') : null; };
+  ST.giveOpen = (how, nav) => {
+    if (document.documentElement.dataset.mode === '3d') { ST.go(['donate', 'financial']); return; }
+    subOpen({ kind: 'path', path: ['donate', 'financial'], freq: how === 'monthly' ? 'monthly' : 'once', mode: how === 'fund' ? 'fund' : 'amount' }, nav || 'push');
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#give"]'); if (!a || !on) return;
+    const how = giveOf(a.getAttribute('href')); if (!how) return;
+    e.preventDefault(); e.stopPropagation(); ST.giveOpen(how);
+  }, true);
+  const GV_COL = ['#b08a45', '#2f7b80', '#4a6b8a', '#8b2c10', '#4f7a4a', '#17262c'];
+  const gvCauses = () => (SITE_CONTENT.causes && SITE_CONTENT.causes.length ? SITE_CONTENT.causes : SITE_CONTENT.donate.causes);
+  const gvMoney = (n, cur) => { const v = Number(n).toLocaleString('en-US'), y = SITE_CONTENT.donate.sym[cur] || cur; return cur === 'AMD' ? `${v} ${y}` : `${y}${v}`; };
+  function giveBoxHTML(st) {
+    const T = ST.text, E = ST.esc, P = ST.pick, d = SITE_CONTENT.donate, causes = gvCauses(), live = ST.erp.ok;
+    return `<form class="gv-box" novalidate data-freq="${st.freq}" data-cur="AMD" data-amount="${d.amounts.AMD[1]}" data-cause="${E(st.cause || causes[0].id || '')}" data-ci="${Math.max(0, causes.findIndex(c => st.cause && c.id === st.cause))}">
+      <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="gv-bh"><b>${E(T('gvBox'))}</b><span class="gv-cur">${['AMD', 'USD', 'EUR'].map((c, i) => `<button type="button" data-cur="${c}"${!i ? ' class="on"' : ''}>${E(d.sym[c])} ${c}</button>`).join('')}</span></div>
+      <div class="gv-freq">${['once', 'monthly'].map(f => `<button type="button" data-freq="${f}"${st.freq === f ? ' class="on"' : ''}>${E(T(f === 'once' ? 'gvOnce' : 'gvMonthly'))}</button>`).join('')}</div>
+      <div class="gv-amts">${d.amounts.AMD.map((a, i) => `<button type="button" class="gv-amt${i === 1 ? ' on' : ''}" data-i="${i}" style="--c:${GV_COL[i + 1]}"><b>${gvMoney(a, 'AMD')}</b></button>`).join('')}</div>
+      <label class="gv-other"><span>${E(T('gvOther'))}</span><input name="amount" inputmode="numeric" autocomplete="off"><i class="gv-sym">֏</i></label>
+      <div class="gv-where"><p class="gv-k">${E(T('gvWhere'))}</p><div>${causes.map((c, i) => `<button type="button" data-cause="${E(c.id || '')}" data-ci="${i}"${(st.cause ? c.id === st.cause : !i) ? ' class="on"' : ''}>${E(P(c.title))}</button>`).join('')}</div></div>
+      <div class="gv-you"><p class="gv-k">${E(T('gvAbout'))}</p>
+        <input name="name" autocomplete="name" placeholder="${E(T('fName'))}"><input name="email" type="email" autocomplete="email" placeholder="${E(T('fEmail'))}">
+        <textarea name="message" rows="2" placeholder="${E(T('gvNote'))}"></textarea>
+        <label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label></div>
+      <button type="submit" class="gv-send"${live ? '' : ' disabled'}><span class="gv-sl">${E(T('gvGive'))} ${gvMoney(d.amounts.AMD[1], 'AMD')}${st.freq === 'monthly' ? ` ${E(T('gvMonth'))}` : ''}</span> <i aria-hidden="true">→</i></button>
+      <p class="gv-how">${E(T('gvHow'))}</p>
+      ${live ? '' : `<p class="jn-note">${E(T('formUnavailable'))}</p>`}<p class="jn-done" hidden>${E(T('gvThanks'))}</p>
+    </form>`;
+  }
+  function givePageHTML(entry) {
+    const T = ST.text, E = ST.esc, P = ST.pick, sec = sections.find(x => x.id === 'donate'), causes = gvCauses();
+    const st = { freq: entry.freq || 'once', mode: entry.mode || 'amount', cause: entry.cause || '' };
+    const cards = causes.map((c, i) => { const has = c.target > 0, pc = has ? Math.min(100, Math.round(100 * (c.raised || 0) / c.target)) : 0;
+      return `<article class="gv-c" style="--c:${GV_COL[i % GV_COL.length]};--k:${i}"><b>${E(P(c.title))}</b>${c.text ? `<span>${E(P(c.text))}</span>` : ''}
+        ${has ? `<div class="gv-bar"><i style="--w:${pc}%"></i></div><p class="gv-bn"><strong>${gvMoney(c.raised || 0, 'AMD')}</strong> ${E(T('gvOf'))} ${gvMoney(c.target, 'AMD')}<em>${pc}%</em></p>` : `<p class="gv-bn">${E(T('gvNoTarget'))}</p>`}
+        <button type="button" class="gv-fund" data-ci="${i}">${E(T('gvFund'))} <i aria-hidden="true">→</i></button></article>`; }).join('');
+    const ways = [['gvW1', 'gvW1t', '#join/support', 'jkSupport'], ['gvW2', 'gvW2t', '#join/partner', 'gwParA'], ['gvW3', 'gvW3t', '#join/volunteer', 'gwVolA']];
+    const qa = [1, 2, 3, 4].map(n => `<details class="gv-q"${n === 1 ? ' open' : ''}><summary>${E(T('gvQ' + n))}</summary><p>${E(T('gvA' + n))}</p></details>`).join('');
+    return `<header class="sub-hero gv-hero" style="--sc:#17262c;--si:#f1eee6"><div class="sub-w">
+      <div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(subBackLabel(entry))}</button>
+        <nav class="sub-crumb"><button type="button" data-sub-back>${E(P(sec.label))}</button><i aria-hidden="true">/</i><span aria-current="page">${E(T('sgW4'))}</span></nav></div>
+      <div class="gv-hg"><div class="gv-hl"><p class="sub-eb">${E(P(sec.label))}</p><h1 class="sub-title">${E(T('gvH'))}</h1><p class="sub-lead">${E(T('gvLead'))}</p>
+          <div class="gv-trust">${['gvT1', 'gvT2', 'gvT3'].map((k, i) => `<span style="--c:${GV_COL[i]}">${E(T(k))}</span>`).join('')}</div>
+          <figure class="gv-chip" aria-hidden="true"><div class="gv-die">${Array.from({ length: 24 }, (_, i) => `<i style="--c:${GV_COL[(i * 7) % 5]};--k:${i}"></i>`).join('')}</div><figcaption>${E(T('sgLine'))}</figcaption></figure></div>
+        <div class="gv-right"><p class="gv-to" hidden>${E(T('gvGivingTo'))} <b></b></p>${giveBoxHTML(st)}</div></div></div></header>
+    <div class="sub-body gv" data-mode="${st.mode}"><div class="sub-w"><div class="gv-left">
+      <div class="gv-modes" role="tablist">${[['amount', 'gvModeA'], ['fund', 'gvModeB']].map(([m, k]) => `<button type="button" role="tab" data-gvmode="${m}" aria-selected="${st.mode === m}">${E(T(k))}</button>`).join('')}</div>
+      <div class="gv-pane" data-pane="amount"><p class="gv-k">${E(T('gvDoes'))}</p><div class="gv-does">${[1, 2, 3, 4].map(n => `<div style="--c:${GV_COL[n]};--k:${n}"><b>${E(T('gvD' + n))}.</b><span>${E(T('gvD' + n + 't'))}</span></div>`).join('')}</div></div>
+      <div class="gv-pane" data-pane="fund"><p class="gv-k">${E(T('gvNeeds'))}</p><div class="gv-cards">${cards}</div></div>
+      <div class="gv-ways"><p class="gv-k">${E(T('gvWays'))}</p>${ways.map(([t, d, h, a], i) => `<a href="${h}" style="--c:${GV_COL[i + 2]}"><b>${E(T(t))}</b><span>${E(T(d))}</span><em>${E(T(a))} →</em></a>`).join('')}</div>
+      <div class="gv-qa"><p class="gv-k">${E(T('gvQ'))}</p>${qa}</div>
+    </div></div></div>`;
+  }
+  function gvUpdate(form) {
+    const d = SITE_CONTENT.donate, cur = form.dataset.cur, freq = form.dataset.freq, amt = +form.dataset.amount || 0;
+    form.querySelector('.gv-sl').textContent = `${ST.text('gvGive')}${amt ? ' ' + gvMoney(amt, cur) : ''}${freq === 'monthly' ? ' ' + ST.text('gvMonth') : ''}`;
+    form.querySelectorAll('.gv-amt').forEach((b, i) => { b.querySelector('b').textContent = gvMoney(d.amounts[cur][i], cur); });
+    form.querySelector('.gv-sym').textContent = d.sym[cur] || cur;
+    /* the chip beside the box lights more of its blocks for a bigger gift, and fully for a monthly one of the largest */
+    const page = form.closest('.sub-page'), list = d.amounts[cur] || d.amounts.AMD, f = Math.log(1 + amt / list[0]) / Math.log(1 + list[3] / list[0]);
+    const lit = !amt ? 0 : Math.max(3, Math.min(24, Math.round(24 * (0.25 + 0.6 * Math.min(1, f) + (freq === 'monthly' ? 0.15 : 0)))));
+    if (page) page.querySelectorAll('.gv-die i').forEach((b, i) => b.classList.toggle('on', i < lit));
+  }
+  const top0 = () => sub.stack[sub.stack.length - 1];
+  function gvClick(e) {
+    const page = e.target.closest('.sub-page'), form = page && page.querySelector('.gv-box'); if (!form) return false;
+    const d = SITE_CONTENT.donate;
+    const md = e.target.closest('[data-gvmode]');
+    if (md) { page.querySelector('.gv').dataset.mode = md.dataset.gvmode; const top = sub.stack[sub.stack.length - 1]; if (top) top.mode = md.dataset.gvmode; page.querySelectorAll('[data-gvmode]').forEach(b => b.setAttribute('aria-selected', b === md)); return true; }
+    const fb = e.target.closest('.gv-freq button');
+    if (fb) { form.dataset.freq = fb.dataset.freq; form.querySelectorAll('.gv-freq button').forEach(b => b.classList.toggle('on', b === fb)); gvUpdate(form); return true; }
+    const cb = e.target.closest('.gv-cur button');
+    if (cb) { const i = [...form.querySelectorAll('.gv-amt')].findIndex(b => b.classList.contains('on')); form.dataset.cur = cb.dataset.cur; form.querySelectorAll('.gv-cur button').forEach(b => b.classList.toggle('on', b === cb));
+      if (i >= 0) form.dataset.amount = d.amounts[cb.dataset.cur][i]; gvUpdate(form); return true; }
+    const ab = e.target.closest('.gv-amt');
+    if (ab) { form.dataset.amount = d.amounts[form.dataset.cur][+ab.dataset.i]; form.querySelectorAll('.gv-amt').forEach(b => b.classList.toggle('on', b === ab)); form.querySelector('[name="amount"]').value = ''; gvUpdate(form); return true; }
+    const wb = e.target.closest('.gv-where button');
+    if (wb) { form.dataset.cause = wb.dataset.cause; form.dataset.ci = wb.dataset.ci; form.querySelectorAll('.gv-where button').forEach(b => b.classList.toggle('on', b === wb)); return true; }
+    const fu = e.target.closest('.gv-fund');
+    if (fu) { const c = gvCauses()[+fu.dataset.ci], wbtn = form.querySelector(`.gv-where button[data-ci="${fu.dataset.ci}"]`);
+      form.dataset.cause = c.id || ''; form.dataset.ci = fu.dataset.ci; form.querySelectorAll('.gv-where button').forEach(b => b.classList.toggle('on', b === wbtn));
+      page.querySelectorAll('.gv-c').forEach(x => x.classList.toggle('on', x === fu.closest('.gv-c')));
+      const to = page.querySelector('.gv-to'); to.hidden = false; to.querySelector('b').textContent = ST.pick(c.title);
+      if (top0()) top0().cause = c.id || '';
+      page.querySelector('.gv-right').scrollIntoView({ behavior: ST.state.reduced ? 'auto' : 'smooth', block: 'start' }); return true; }
+    return false;
+  }
+  function gvSend(form) {
+    const fd = new FormData(form), typed = Math.round(+String(fd.get('amount') || '').replace(/[^\d.]/g, '') || 0);
+    const data = { kind: 'donation', lang: ST.state.lang, page: location.href, name: String(fd.get('name') || '').trim(), email: String(fd.get('email') || '').trim(), consent: !!fd.get('consent'),
+      amount: typed || +form.dataset.amount || 0, currency: form.dataset.cur, frequency: form.dataset.freq, cause: form.dataset.cause || '', message: [String(fd.get('message') || '').trim(), form.dataset.cause ? '' : `${ST.text('gvWhere')}: ${ST.pick((gvCauses()[+form.dataset.ci || 0] || {}).title || ['', ''])}`].filter(Boolean).join('\n'), website: fd.get('website') || '' };
+    form.querySelector('.gv-other').classList.toggle('is-missing', !(data.amount > 0));
+    if (!data.name || !data.email || !data.consent || !(data.amount > 0)) { form.classList.add('is-check'); return; }
+    if (!ST.erp.ok) return;
+    const btn = form.querySelector('.gv-send'); btn.disabled = true;
+    fetch(ST.erpUrl('applications'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(r => { if (!r.ok) throw new Error(r.status); form.querySelector('.jn-done').hidden = false; form.classList.add('is-sent'); })
+      .catch(() => { btn.disabled = false; form.querySelector('.jn-note') || btn.insertAdjacentHTML('afterend', `<p class="jn-note">${ST.esc(ST.text('formUnavailable'))}</p>`); });
+  }
+
   /* "#join/<choice>" links (in content.js, the page and the ending) open the form with the choice made */
   const joinOf = href => { const m = /^#join(?:\/([a-z]+))?$/.exec(href || ''); return m ? (m[1] || 'question') : null; };
   ST.joinOpen = (as, how) => {
@@ -776,6 +886,7 @@
   function subTitleOf(e) {
     const P = ST.pick;
     if (isJoin(e)) return ST.text('jnTitle');
+    if (isGive(e)) return ST.text('sgW4');
     if (e.kind === 'path') { const s = sections.find(x => x.id === e.path[0]), k = s && (s.children || []).find(x => x.id === e.path[1]); return k ? P(k.title) : ''; }
     const it = cardList(e)[e.idx]; return it ? P(it.short || it.title) : '';
   }
@@ -798,6 +909,7 @@
   }
   function subHTML(entry) {
     if (entry.kind === 'path' && entry.path[0] === 'support' && entry.path[1] === 'join') return joinPageHTML(entry);
+    if (isGive(entry)) return givePageHTML(entry);
     const T = ST.text, E = ST.esc, P = ST.pick;
     const sid = subSecOf(entry), s = sections.find(x => x.id === sid) || sections[0], label = P(s.label), col = subColor(entry);
     const back = subBackLabel(entry);
@@ -850,14 +962,17 @@
       const sc = e.target.closest('.pc-show-card');
       if (sc && !e.target.closest('.psc-links a')) { subOpen({ kind: 'card', key: sc.closest('.pc-show').dataset.showKey, idx: +sc.dataset.show }, 'push'); return; }
       const m = e.target.closest('[data-media]'); if (m) { ST.openMedia(m.dataset.media, m.dataset.mediaTitle); return; }
+      if (gvClick(e)) return;
     });
+    el.addEventListener('input', e => { const i = e.target.closest('.gv-other input'); if (!i) return; const form = i.closest('.gv-box'), v = Math.round(+i.value.replace(/[^\d.]/g, '') || 0);
+      if (v) { form.dataset.amount = v; form.querySelectorAll('.gv-amt').forEach(b => b.classList.remove('on')); } gvUpdate(form); });
     el.addEventListener('change', e => {
       const r = e.target.closest('.jn-as input'); if (!r) return;
       const form = r.closest('.jn'), hero = el.querySelector('.jn-hero');
       form.dataset.as = r.value; if (hero) { hero.dataset.as = r.value; hero.style.setProperty('--sc', JC[r.value]); }
       const top = sub.stack[sub.stack.length - 1]; if (top) { top.as = r.value; history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', '#join/' + r.value); }
     });
-    el.addEventListener('submit', e => { const form = e.target.closest('.jn'); if (form) { e.preventDefault(); joinSend(form); } });
+    el.addEventListener('submit', e => { const form = e.target.closest('.jn'); if (form) { e.preventDefault(); joinSend(form); return; } const g = e.target.closest('.gv-box'); if (g) { e.preventDefault(); gvSend(g); } });
     el.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); subBack(); } });
     sub.el = el; return el;
   }
@@ -865,6 +980,7 @@
     const el = subEnsure(), top = sub.stack[sub.stack.length - 1]; if (!top) return;
     const page = el.querySelector('.sub-page');
     page.innerHTML = subHTML(top);
+    const gb = page.querySelector('.gv-box'); if (gb) gvUpdate(gb);
     page.style.setProperty('--sc', subColor(top));
     el.scrollTop = 0;
     el.classList.remove('is-in'); void el.offsetWidth; requestAnimationFrame(() => el.classList.add('is-in'));
@@ -879,7 +995,7 @@
   function subOpen(entry, how) {
     const el = subEnsure(), was = subIsOpen();
     if (how === 'push' && was) sub.stack.push(entry); else sub.stack = [entry];
-    const hash = isJoin(entry) ? '#join/' + (JOIN.includes(entry.as) ? entry.as : 'question') : '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
+    const hash = isJoin(entry) ? '#join/' + (JOIN.includes(entry.as) ? entry.as : 'question') : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
     /* the entry we leave is the main page where it is read now: Back returns to this section, not to an older link */
     if (how === 'push' && !was && index > 0) history.replaceState(history.state, '', '#' + sections[index].id);
     /* where Back leads: the page before this one, or the section that was being read */
@@ -1312,7 +1428,9 @@
     const desk = !narrow.matches && state === 'left' && endStage === 0 && !map.expanded;
     dock.classList.toggle('is-mini', desk && !oval);
     dock.classList.toggle('is-oval', desk && oval);
-    if (desk) { const k = ST.text('chipMap') + ': ' + ST.pick(sections[Math.max(0, index)].label); if (dock.dataset.cap !== k) { dock.dataset.cap = k; dock.querySelector('.dc-t').textContent = k; } }
+    /* over a sub-page the caption names the sub-page's own section, whatever lies under it */
+    const subTop = sub.stack.length ? sub.stack[sub.stack.length - 1] : null, capI = subTop ? Math.max(0, sections.findIndex(x => x.id === subSecOf(subTop))) : Math.max(0, index);
+    if (desk) { const k = ST.text('chipMap') + ': ' + ST.pick(sections[capI].label); if (dock.dataset.cap !== k) { dock.dataset.cap = k; dock.querySelector('.dc-t').textContent = k; } }
     map.setMini(desk);
     dock.tabIndex = desk && !oval ? 0 : -1; dock.setAttribute('role', desk && !oval ? 'button' : 'presentation');
     if (endStage === 0) { map.setOutro(0); map.setPacking(phone); map.setFocus(phone); }   /* phones: zoomed to the current block, top view */
@@ -1580,7 +1698,7 @@
       const gb = e.target.closest('[data-give]');
       if (gb) { giveMode = gb.dataset.give; const panel = gb.closest('.give-panel'); panel.dataset.modeGive = giveMode; panel.querySelectorAll('[data-give]').forEach(b => b.setAttribute('aria-pressed', String(b === gb))); }
     });
-    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const j = joinOf(location.hash); if (j) { ST.joinOpen(j, 'replace'); return; } const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
+    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const j = joinOf(location.hash); if (j) { ST.joinOpen(j, 'replace'); return; } const g = giveOf(location.hash); if (g) { ST.giveOpen(g, 'replace'); return; } const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
   };
   /* where each step of the ending sits in its pinned scroll (used when switching views inside the ending) */
   const END_AT = [0, .05, .05, .05, .75];
@@ -1601,6 +1719,14 @@
     /* an address of the join form (#join/<choice>): the page goes to Get involved and the form opens over it */
     const j = joinOf(location.hash);
     if (j) { scrollToPath(['support'], true); measure(); readScroll(); ST.joinOpen(j, 'load'); }
+    const g = !j && giveOf(location.hash);
+    if (g) { scrollToPath(['donate'], true); measure(); readScroll(); ST.giveOpen(g, 'load'); }
+  };
+  /* a new language or the ERP's answer draws the page again and moves what lies under an open sub-page: keep its own section under it */
+  R.afterRedraw = function () {
+    if (!on || !sub.stack.length) return;
+    const r = ST.resolve([subSecOf(sub.stack[sub.stack.length - 1])]); if (!r) return;
+    measure(); scrollTo({ top: r.index === 0 ? 0 : Math.max(0, tops[r.index] - $('.header').offsetHeight - 8), behavior: 'instant' }); readScroll();
   };
   R.afterEnter = function (from) {
     const root = document.documentElement;

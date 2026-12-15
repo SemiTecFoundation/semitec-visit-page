@@ -19,7 +19,7 @@
     return out;
   }
   const storySections = () => sections.slice(1).filter(s => CHIP_LAYOUT && buildChipLayout(sections, CHIP_LAYOUT, SITE_CONTENT.partners || []).blocks[s.id]);
-  /* which side each text stands on (the drawing takes the other): the first on the left; from the open table on the
+  /* which side each text stands on (the drawing takes the other): the first on the left; from the Open Groups on the
      right; from the map of Armenia (step 11) to the end on the left again */
   const MAP_STEP = 11;
   /* the two ways (the last card) stand on the right: the chip moves aside to the left */
