@@ -285,6 +285,35 @@
       <svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="cm-rb" x1="0" y1="${by}" x2="${W}" y2="${by}"/>${rings}
         <path class="cm-rc" d="M ${cx - 58} ${by} A 58 58 0 0 1 ${cx + 58} ${by} Z"/><text class="cm-rct" x="${cx}" y="${by - 14}">SemiTec</text></svg>${labels}</div>`;
   }
+  /* how SemiTec is organised: Board › Director (the Open Table beside him) › the groups › volunteers; each opens its sub-page */
+  const ORG_COL = ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10', '#17262c', '#4f7a4a', '#6a5a8a'];
+  function orgHTML() {
+    const T = ST.text, E = ST.esc;
+    const node = (cls, path, t, d, k) => `<button type="button" class="cm-node ${cls}" data-open-path="${path}" style="--k:${k}"><b>${E(T(t))}</b><span>${E(T(d))}</span></button>`;
+    return `<div class="cm-org rv"><p class="cm-eb">${E(T('cmOrgH'))}</p>
+      <div class="cm-tree">
+        ${node('is-board', 'people/governance', 'orgBoard', 'orgBoardT', 0)}
+        <i class="cm-v" style="--k:0"></i>
+        <div class="cm-mid"><span></span>${node('is-dir', 'people/governance', 'orgDir', 'orgDirT', 1)}<span class="cm-adv"><i class="cm-h" style="--k:1"></i>${node('is-ot', 'people/open-table', 'orgOt', 'orgOtT', 2)}</span></div>
+        <i class="cm-v" style="--k:2"></i>
+        <button type="button" class="cm-gr" data-open-path="people/groups" style="--k:3"><span class="cm-grh"><b>${E(T('orgGroups'))}</b><span>${E(T('orgGroupsT'))}</span></span>
+          <span class="cm-grl">${[1, 2, 3, 4, 5, 6, 7].map((n, i) => `<span style="--c:${ORG_COL[i]}"><i></i>${E(T('g' + n))}</span>`).join('')}</span></button>
+        <i class="cm-v" style="--k:3"></i>
+        ${node('is-vol', 'support/volunteer', 'orgVol', 'orgVolT', 4)}
+      </div></div>`;
+  }
+  /* the Open Table in short, with the way to apply; the whole story is its sub-page */
+  function openTableHTML(s) {
+    const T = ST.text, E = ST.esc, P = ST.pick, ot = (s.children || []).find(k => k.id === 'open-table');
+    if (!ot) return '';
+    const steps = (ot.items || []).map(P);
+    return `<div class="cm-otb rv">
+      <div class="cm-otl"><p class="cm-eb">${E(P(ot.title))}</p><h3 class="cm-oth">${E(P(ot.intro))}</h3><p class="cm-otp">${E(T('otText'))}</p>
+        <div class="cm-otbtn"><a class="cm-btn" href="#join/table">${E(T('otApply'))} <i aria-hidden="true">→</i></a><button type="button" class="cm-more" data-open-path="${s.id}/open-table">${E(T('otMore'))} →</button></div></div>
+      <div class="cm-ots">${steps.map((t, i) => { const k = t.search(/[:։]/); return `<p style="--c:${ORG_COL[i]};--k:${i}"><b>${E(k > 0 ? t.slice(0, k) : t)}</b>${k > 0 ? `<span>${E(t.slice(k + 1).trim())}</span>` : ''}</p>`; }).join('')}</div>
+      <p class="cm-vol"><span>${E(T('volLine'))}</span><a href="#join/volunteer">${E(T('volBtn'))} →</a></p>
+    </div>`;
+  }
   function communityHTML(s, aud, part) {
     const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [];
     const soon = k => /^Nothing has been published/.test((k.intro || [''])[0]);
@@ -303,17 +332,8 @@
               <span class="cm-txt"><strong>${E(a)}</strong><span>${E(b)}</span></span></li>`; }).join('')}</ul>
         </div>
       </div>` : ''}
-      ${part ? `<div class="cm-part rv" id="show-${s.id}-${part.id}">
-        <div class="cm-part-l"><p class="cm-eb">${E(P(part.eyebrow) || T('cmB'))}</p>
-          <p class="cm-big">${words.map((w, i) => `<span class="cm-w" style="--w:${i}"><span>${E(w)}</span></span>`).join(' ')}</p></div>
-        <div class="cm-part-r"><p>${E(P(part.intro))}</p>
-          <a class="cm-btn" href="#support/partner">${E(T('cmPartnerBtn'))} <i aria-hidden="true">→</i></a></div>
-      </div>` : ''}
-      ${kids.length ? `<div class="cm-people rv">
-        <p class="cm-eb">${E(T('cmC'))}${allSoon ? `<em class="cm-tba">${E(T('soonBadge'))}</em>` : ''}</p>
-        <div class="cm-pg">${ringsHTML(s, kids, soon)}
-          <div class="cm-pt"><p>${E(T('cmRingText'))}</p><small>${E(T('cmRingNote'))}</small></div></div>
-      </div>` : ''}
+      ${orgHTML()}
+      ${openTableHTML(s)}
     </div>`;
   }
 
@@ -388,21 +408,22 @@
         <div class="sg-g">${kids.map((k, i) => { const later = k.id === 'financial';
           return `<button type="button" class="sg-w${later ? ' is-later' : ''}" id="row-${s.id}-${k.id}" data-open-path="${s.id}/${k.id}" style="--c:${SG_COL[i % 4]};--k:${i}">
             <b class="sg-word">${E(T('sgW' + (i + 1)))}.</b><strong>${E(P(k.title))}</strong><span>${E(P(k.intro))}</span><em>${E(later ? T('gvLater') : T('showMoreShort') + ' →')}</em></button>`; }).join('')}</div></div>
+      <div class="sg-org rv"><div><p class="sg-eb">${E(T('sgOrgH'))}</p><p class="sg-ot">${E(T('sgOrgT'))}</p><p class="sg-on">${E(T('sgOrgN'))}</p></div>
+        <div class="sg-ob"><a class="cm-btn" href="#join/partner">${E(T('gwParA'))} <i aria-hidden="true">→</i></a><a class="sg-out" href="#join/support">${E(T('jkSupport'))} <i aria-hidden="true">→</i></a></div></div>
       <div class="sg-unit rv"><div class="sg-ul"><p class="sg-eb">${E(T('gvB'))}</p><p class="sg-line">${E(T('sgLine'))}</p>
           ${note ? `<p class="sg-note">${icon('shield')}<span>${E(note)}</span></p>` : ''}</div>
         <div class="sg-ur"><span class="sg-soon">${E(T('sgOnce'))}</span><span class="sg-soon">${E(T('sgMonthly'))}</span><em>${E(T('sgSoon'))}</em></div></div>
     </div>`;
   }
-  const JN_GROUPS = [['jgLearn', '#2f7b80', ['students']], ['jgShare', '#b08a45', ['professionals', 'researchers', 'volunteer']], ['jgBuild', '#4a6b8a', ['partner', 'idea', 'contact']]];
+  const WAYS = [['table', 'jkTable', 'gwTable', 'gwTableA', '#2f7b80', '#join/table'], ['volunteer', 'jkVolunteer', 'gwVol', 'gwVolA', '#b08a45', '#join/volunteer'],
+    ['students', 'gwStu', 'gwStuT', 'gwStuA', '#4a6b8a', ''], ['partner', 'jkPartner', 'gwPar', 'gwParA', '#9db6cf', '#join/partner'],
+    ['support', 'jkSupport', 'gwSup', 'gwSupA', '#8b2c10', '#join/support'], ['question', 'jkQuestion', 'gwQ', 'gwQA', '#4f7a4a', '#join/question']];
   function join2D(s) {
-    const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [], used = new Set();
-    const cols = JN_GROUPS.map(([key, c, ids], g) => { const rows = ids.map(id => kids.find(k => k.id === id)).filter(Boolean); rows.forEach(k => used.add(k.id)); return [key, c, rows, g]; });
-    const rest = kids.filter(k => !used.has(k.id)); if (rest.length) cols[2][2].push(...rest);
-    const opp = SITE_CONTENT.feeds['opportunities-feed'];
+    const T = ST.text, E = ST.esc, P = ST.pick, opp = SITE_CONTENT.feeds['opportunities-feed'];
     return `<div class="jg">
-      <div class="jg-find rv"><p class="jg-eb">${E(T('jnA'))}</p>
-        <div class="jg-cols">${cols.map(([key, c, rows, g]) => `<div class="jg-col" style="--c:${c};--g:${g}"><p class="jg-h">${E(T(key))}</p>
-          ${rows.map((k, i) => `<button type="button" class="jg-r" id="row-${s.id}-${k.id}" data-open-path="${s.id}/${k.id}" style="--k:${i}"><span><b>${E(P(k.title))}</b><span>${E(P(k.intro))}</span></span><i aria-hidden="true">→</i></button>`).join('')}</div>`).join('')}</div></div>
+      <div class="jg-find rv"><p class="jg-eb">${E(T('gwH'))}</p>
+        <div class="jg-ways">${WAYS.map(([id, t, d, a, c, href], i) => `${href ? `<a class="jg-w" href="${href}"` : `<button type="button" class="jg-w" data-open-path="${s.id}/${id}"`} style="--c:${c};--k:${i}">
+          <b>${E(T(t))}</b><span>${E(T(d))}</span><em>${E(T(a))} →</em>${href ? '</a>' : '</button>'}`).join('')}</div></div>
       <div class="jg-opp rv"><p class="jg-eb">${E(P(opp.title))}</p><p class="jg-ol"><i aria-hidden="true"></i>${E(P(opp.intro))}</p></div>
       ${formHTML2D()}
     </div>`;
@@ -637,7 +658,7 @@
   const SUB_COL = {
     initiatives: ['#b08a45', '#2f7b80', '#17262c', '#8b2c10', '#4a6b8a'],
     impact: ['#2f7b80', '#4a6b8a', '#b08a45'],
-    people: ['#2f7b80', '#8b2c10', '#b08a45', '#4a6b8a', '#17262c', '#4f7a4a'],
+    people: ['#17262c', '#4a6b8a', '#2f7b80'],   /* governance · our groups · the Open Table */
     transparency: ['#2f7b80', '#4a6b8a', '#8b2c10', '#b08a45'],
     donate: ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'],
     support: ['#2f7b80', '#b08a45', '#b08a45', '#4a6b8a', '#b08a45', '#4a6b8a', '#4a6b8a']   /* learn · share · build together */
@@ -672,7 +693,80 @@
       ${(child.items || []).map(d => `<div class="sub-reg-r"><span>${E(P(d))}</span><span class="sub-reg-d">— — ——</span><span class="sub-reg-s"><i></i>${E(T('trPending'))}</span></div>`).join('')}
       ${bank ? `<div class="sub-reg-r is-arch"><span><b>${E(P(bank.title))}</b><small>${E(P(bank.intro))}</small></span><span class="sub-reg-d">${n} ${E(T('stored'))}</span><button type="button" class="sub-reg-open" data-open-memory="reports">${E(P(bank.open))} →</button></div>` : ''}</div>`;
   }
+  /* the one form for every way to join (a sub-page of Get involved): the choice decides the fields; what is typed stays
+     when the choice changes. It sends to the ERP when SITE_CONTENT.erp.applications is set. */
+  const JOIN = ['table', 'volunteer', 'partner', 'support', 'question'];
+  const JK = { table: 'jkTable', volunteer: 'jkVolunteer', partner: 'jkPartner', support: 'jkSupport', question: 'jkQuestion' };
+  const JL = { table: 'jlTable', volunteer: 'jlVolunteer', partner: 'jlPartner', support: 'jlSupport', question: 'jlQuestion' };
+  const JC = { table: '#2f7b80', volunteer: '#b08a45', partner: '#17262c', support: '#8b2c10', question: '#4a6b8a' };
+  function joinPageHTML(entry) {
+    const T = ST.text, E = ST.esc, P = ST.pick, as = JOIN.includes(entry.as) ? entry.as : 'question', sec = sections.find(x => x.id === 'support');
+    const f = (forr, key, name, type, extra) => `<label class="jn-f" data-for="${forr}"><span>${E(T(key))}</span>${type === 'area' ? `<textarea name="${name}" rows="4"${extra ? ` placeholder="${E(extra)}"` : ''}></textarea>` : `<input type="${type}" name="${name}"${extra ? ` autocomplete="${extra}"` : ''}>`}</label>`;
+    const chips = (forr, key, name, opts, multi) => `<fieldset class="jn-c" data-for="${forr}"><legend>${E(T(key))}</legend>${opts.map(([v, l], i) => `<label><input type="${multi ? 'checkbox' : 'radio'}" name="${name}" value="${E(v)}"${!multi && !i ? ' checked' : ''}><span>${E(l)}</span></label>`).join('')}</fieldset>`;
+    const tables = (SITE_CONTENT.openTables || []).map(t => [t.id, P(t.name)]).concat([['unsure', T('notSure')]]);
+    const steps = [['n1', 'n1t'], ['n2', 'n2t'], ['n3', 'n3t'], ['n4', 'n4t']];
+    return `<header class="sub-hero jn-hero" data-as="${as}" style="--sc:${JC[as]};--si:#f4f2ea"><div class="sub-w">
+      <div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(P(sec.label))}</button>
+        <nav class="sub-crumb"><button type="button" data-sub-back>${E(P(sec.label))}</button><i aria-hidden="true">/</i><span aria-current="page">${E(T('jnTitle'))}</span></nav></div>
+      <div class="sub-hgrid"><div class="sub-hl"><p class="sub-eb">${E(P(sec.label))}</p><h1 class="sub-title">${E(T('jnTitle'))}</h1>
+        <p class="jn-sub">${JOIN.map(k => `<span data-for="${k}">${E(T(JK[k]))}</span>`).join('')}</p>
+        <p class="sub-lead">${JOIN.map(k => `<span data-for="${k}">${E(T(JL[k]))}</span>`).join('')}</p></div></div></div></header>
+    <div class="sub-body"><div class="sub-w">
+      <form class="jn" data-as="${as}" novalidate>
+        <div class="jn-main">
+          <fieldset class="jn-as"><legend>${E(T('jnAs'))}</legend>${JOIN.map(k => `<label style="--jc:${JC[k]}"><input type="radio" name="as" value="${k}"${k === as ? ' checked' : ''}><span>${E(T(JK[k]))}</span></label>`).join('')}</fieldset>
+          <div class="jn-g">
+            ${f('table volunteer partner support question', 'fName', 'name', 'text', 'name')}
+            ${f('table volunteer partner support question', 'fEmail', 'email', 'email', 'email')}
+            ${f('table volunteer', 'fPhone', 'phone', 'tel', 'tel')}
+            ${chips('table partner', 'fOrgType', 'orgType', [1, 2, 3, 4, 5].map(n => [SITE_CONTENT.ui['ot' + n][0], T('ot' + n)]))}
+            ${f('table partner support', 'fOrgName', 'organisation', 'text', 'organization')}
+            ${f('table partner', 'fRole', 'role', 'text', 'organization-title')}
+            ${chips('table', 'fTable', 'table', tables)}
+            ${chips('volunteer', 'fHelp', 'help', [1, 2, 3, 4, 5, 6].map(n => [SITE_CONTENT.ui['h' + n][0], T('h' + n)]), true)}
+            ${f('volunteer', 'fWhen', 'availability', 'text', '')}
+            ${chips('support', 'fKind', 'kind', [1, 2, 3].map(n => [SITE_CONTENT.ui['k' + n][0], T('k' + n)]), true)}
+            ${f('table volunteer', 'fAbout', 'about', 'area', T('fAboutHint'))}
+            ${f('partner', 'fPartner', 'proposal', 'area', '')}
+            ${f('support question', 'fMessage', 'message', 'area', '')}
+            ${f('table', 'fLink', 'link', 'url', 'url')}
+          </div>
+          <div class="jn-end"><label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
+            <button type="submit" class="jn-send"${SITE_CONTENT.erp && SITE_CONTENT.erp.applications ? '' : ' disabled'}>${E(T('jnSend'))} <span aria-hidden="true">→</span></button></div>
+          ${SITE_CONTENT.erp && SITE_CONTENT.erp.applications ? '' : `<p class="jn-note">${E(T('formUnavailable'))}</p>`}
+          <p class="jn-done" hidden>${E(T('jnSent'))}</p>
+        </div>
+        <aside class="jn-next"><p class="sub-k">${E(T('jnNext'))}</p>${steps.map(([a, b], i) => `<div class="sub-fact"${i === 3 ? ' data-for="table"' : ''}><b>${E(T(a))}</b><span class="jn-nt">${E(T(b))}</span></div>`).join('')}</aside>
+      </form>
+    </div></div>`;
+  }
+  function joinSend(form) {
+    const url = SITE_CONTENT.erp && SITE_CONTENT.erp.applications; if (!url) return;
+    const fd = new FormData(form), data = { kind: form.dataset.as, lang: document.documentElement.lang, page: location.href };
+    [...form.querySelectorAll('[data-for]')].filter(el => el.offsetParent !== null).forEach(el => el.querySelectorAll('input,textarea').forEach(i => {
+      if (i.type === 'checkbox' && i.name !== 'consent') { if (i.checked) (data[i.name] = data[i.name] || []).push(i.value); }
+      else if (i.type === 'radio') { if (i.checked) data[i.name] = i.value; }
+      else if (i.name && i.value) data[i.name] = i.value.trim(); }));
+    data.consent = !!fd.get('consent');
+    if (!data.name || !data.email || !data.consent) { form.classList.add('is-check'); return; }
+    const btn = form.querySelector('.jn-send'); btn.disabled = true;
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(r => { if (!r.ok) throw new Error(r.status); form.querySelector('.jn-done').hidden = false; form.classList.add('is-sent'); })
+      .catch(() => { btn.disabled = false; form.querySelector('.jn-note') || btn.insertAdjacentHTML('afterend', `<p class="jn-note">${ST.esc(ST.text('formUnavailable'))}</p>`); });
+  }
+  /* "#join/<choice>" links (in content.js, the page and the ending) open the form with the choice made */
+  const joinOf = href => { const m = /^#join(?:\/([a-z]+))?$/.exec(href || ''); return m ? (m[1] || 'question') : null; };
+  ST.joinOpen = (as, how) => {
+    if (document.documentElement.dataset.mode === '3d') { ST.go(['support', 'join']); return; }
+    subOpen({ kind: 'path', path: ['support', 'join'], as }, how || 'push');
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#join"]'); if (!a || !on) return;
+    const as = joinOf(a.getAttribute('href')); if (!as) return;
+    e.preventDefault(); e.stopPropagation(); ST.joinOpen(as);
+  }, true);
   function subHTML(entry) {
+    if (entry.kind === 'path' && entry.path[0] === 'support' && entry.path[1] === 'join') return joinPageHTML(entry);
     const T = ST.text, E = ST.esc, P = ST.pick;
     const sid = subSecOf(entry), s = sections.find(x => x.id === sid) || sections[0], label = P(s.label), col = subColor(entry);
     const top = `<div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(label)}</button>
@@ -692,9 +786,9 @@
         ${c.id === 'reports' && sid === 'transparency' ? subRegister(c) : ''}
         ${ST.pathEventsHTML(c)}
         ${(c.showcase || []).length ? `<div class="dr-list-wrap">${showcaseHTML(c.showcase, entry.path.join('/')).replace('class="pc-show', 'class="pc-show dr-list')}</div>` : ''}`;
-      const others = kids.map((k, j) => [k, j]).filter(([k]) => k.id !== c.id);
+      const others = kids.map((k, j) => [k, j]).filter(([k]) => k.id !== c.id && k.id !== 'join');
       foot = `${others.length ? `<div class="sub-more"><p class="sub-k">${E(T('subMoreIn'))} ${E(label)}</p><div class="sub-more-g">${others.map(([k, j]) => `<button type="button" class="sub-mc" data-sub-path="${sid}/${k.id}" style="--mc:${(SUB_COL[sid] || [])[j] || '#17262c'}"><b>${E(P(k.title))}</b><span>${E(subSoon(k) ? T('soonBadge') : P(k.intro))}</span><em>${E(T('subOpen'))} →</em></button>`).join('')}</div></div>` : ''}
-        <div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(label)}</b></button>${kids[i + 1] ? `<button type="button" class="is-next" data-sub-path="${sid}/${kids[i + 1].id}"><small>${E(T('subNext'))}</small><b>${E(P(kids[i + 1].title))} →</b></button>` : ''}</div>`;
+        <div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(label)}</b></button>${kids[i + 1] && kids[i + 1].id !== 'join' ? `<button type="button" class="is-next" data-sub-path="${sid}/${kids[i + 1].id}"><small>${E(T('subNext'))}</small><b>${E(P(kids[i + 1].title))} →</b></button>` : ''}</div>`;
     } else {
       const list = cardList(entry), item = list[entry.idx];
       if (!item) return '';
@@ -726,6 +820,13 @@
       if (sc && !e.target.closest('.psc-links a')) { subOpen({ kind: 'card', key: sc.closest('.pc-show').dataset.showKey, idx: +sc.dataset.show }, 'push'); return; }
       const m = e.target.closest('[data-media]'); if (m) { ST.openMedia(m.dataset.media, m.dataset.mediaTitle); return; }
     });
+    el.addEventListener('change', e => {
+      const r = e.target.closest('.jn-as input'); if (!r) return;
+      const form = r.closest('.jn'), hero = el.querySelector('.jn-hero');
+      form.dataset.as = r.value; if (hero) { hero.dataset.as = r.value; hero.style.setProperty('--sc', JC[r.value]); }
+      const top = sub.stack[sub.stack.length - 1]; if (top) { top.as = r.value; history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', location.hash); }
+    });
+    el.addEventListener('submit', e => { const form = e.target.closest('.jn'); if (form) { e.preventDefault(); joinSend(form); } });
     el.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); subBack(); } });
     sub.el = el; return el;
   }
@@ -1432,7 +1533,7 @@
       const gb = e.target.closest('[data-give]');
       if (gb) { giveMode = gb.dataset.give; const panel = gb.closest('.give-panel'); panel.dataset.modeGive = giveMode; panel.querySelectorAll('[data-give]').forEach(b => b.setAttribute('aria-pressed', String(b === gb))); }
     });
-    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
+    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const j = joinOf(location.hash); if (j) { ST.joinOpen(j, 'replace'); return; } const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
   };
   /* where each step of the ending sits in its pinned scroll (used when switching views inside the ending) */
   const END_AT = [0, .05, .05, .05, .75];
@@ -1450,6 +1551,9 @@
     else scrollToPath(path, true);
     measure(); readScroll();
     snap = true; smooth = target; reveal(); map.resize(); map.setScroll(mapP()); reveal(); snap = false;
+    /* an address of the join form (#join/<choice>): the page goes to Get involved and the form opens over it */
+    const j = joinOf(location.hash);
+    if (j) { scrollToPath(['support'], true); measure(); readScroll(); ST.joinOpen(j, 'load'); }
   };
   R.afterEnter = function (from) {
     const root = document.documentElement;

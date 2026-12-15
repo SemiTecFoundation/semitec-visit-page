@@ -925,118 +925,189 @@ const SITE_CONTENT = {
       "media": "gathering",
       "children": [
         {
-          "id": "founders",
+          "id": "governance",
           "title": [
-            "Our founders",
-            "Մեր հիմնադիրները"
+            "Governance",
+            "Կառավարում"
+          ],
+          "short": [
+            "Governance",
+            "Կառավարում"
           ],
           "intro": [
-            "Nothing has been published here yet. Follow our updates for future opportunities.",
-            "Առայժմ հրապարակումներ չկան։ Հետևեք մեր նորություններին՝ տեղեկանալու նոր հնարավորությունների մասին։"
+            "How SemiTec is governed: the Board of Trustees, the Director, and the groups that carry out the work.",
+            "Ինչպես է կառավարվում SemiTec-ը՝ հոգաբարձուների խորհուրդը, տնօրենը և աշխատանքն իրականացնող խմբերը։"
           ],
-          "items": [],
+          "text": [
+            [
+              "The Board of Trustees is the foundation’s highest governing body. It takes the main decisions and oversees the foundation’s work under its charter and the Law on Foundations.",
+              "Հոգաբարձուների խորհուրդը հիմնադրամի կառավարման բարձրագույն մարմինն է։ Այն ընդունում է հիմնական որոշումները և վերահսկում է հիմնադրամի գործունեությունը՝ կանոնադրությանը և «Հիմնադրամների մասին» օրենքին համապատասխան։"
+            ],
+            [
+              "The Director manages the foundation day to day, leads the groups and reports to the Board.",
+              "Տնօրենը ղեկավարում է հիմնադրամի ամենօրյա գործունեությունը, համակարգում է խմբերը և հաշվետու է խորհրդին։"
+            ],
+            [
+              "The Open Table advises the Director: engineers, researchers and lecturers name the problems and define the solutions that the groups then build.",
+              "Բաց սեղանը խորհուրդ է տալիս տնօրենին․ ինժեներները, հետազոտողները և դասախոսները մատնանշում են խնդիրները և սահմանում լուծումները, որոնք հետո իրականացնում են խմբերը։"
+            ]
+          ],
+          "items": [
+            [
+              "Board of Trustees: the highest governing body",
+              "Հոգաբարձուների խորհուրդ: կառավարման բարձրագույն մարմին"
+            ],
+            [
+              "Director: day-to-day management",
+              "Տնօրեն: ամենօրյա ղեկավարում"
+            ],
+            [
+              "The Open Table: advises on problems and solutions",
+              "Բաց սեղան: խորհուրդ՝ խնդիրների և լուծումների վերաբերյալ"
+            ],
+            [
+              "Groups: seven groups carry out the work",
+              "Խմբեր: աշխատանքն իրականացնում են յոթ խմբեր"
+            ]
+          ],
+          "links": [
+            {
+              "href": "#people/groups",
+              "label": [
+                "Our groups",
+                "Մեր խմբերը"
+              ]
+            },
+            {
+              "href": "#people/open-table",
+              "label": [
+                "The Open Table",
+                "Բաց սեղան"
+              ]
+            }
+          ],
           "children": [],
-          "text": [],
-          "media": "gathering",
-          "short": [
-            "Founders",
-            "Հիմնադիրներ"
-          ]
+          "media": "gathering"
         },
         {
-          "id": "leadership",
+          "id": "groups",
           "title": [
-            "Leadership and governance",
-            "Ղեկավարություն և կառավարում"
+            "Our groups",
+            "Մեր խմբերը"
+          ],
+          "short": [
+            "Groups",
+            "Խմբեր"
           ],
           "intro": [
-            "Nothing has been published here yet. Follow our updates for future opportunities.",
-            "Առայժմ հրապարակումներ չկան։ Հետևեք մեր նորություններին՝ տեղեկանալու նոր հնարավորությունների մասին։"
+            "Seven groups carry out the foundation’s work, each with its own lead, goals and projects.",
+            "Հիմնադրամի աշխատանքն իրականացնում են յոթ խմբեր, որոնցից յուրաքանչյուրն ունի իր ղեկավարը, նպատակները և նախագծերը։"
           ],
-          "items": [],
+          "text": [
+            [
+              "Each group looks after one part of the work and reports to the Director. Volunteers help the groups at events, in teaching and in the labs.",
+              "Յուրաքանչյուր խումբ պատասխանատու է աշխատանքի մեկ մասի համար և հաշվետու է տնօրենին։ Կամավորներն օգնում են խմբերին միջոցառումներում, դասավանդման և լաբորատորիաների աշխատանքում։"
+            ]
+          ],
+          "items": [
+            [
+              "Laboratories: labs at universities and education centres, with their equipment",
+              "Լաբորատորիաներ: լաբորատորիաներ համալսարաններում և կրթական կենտրոններում՝ իրենց սարքավորումներով"
+            ],
+            [
+              "Digital library: the courses, trainings and learning materials of SemiTec Academy",
+              "Թվային գրադարան: SemiTec ակադեմիայի դասընթացները, վերապատրաստումները և ուսումնական նյութերը"
+            ],
+            [
+              "Student projects: diploma, thesis and research projects",
+              "Ուսանողական նախագծեր: դիպլոմային, ավարտական և հետազոտական նախագծեր"
+            ],
+            [
+              "Hackathons and conferences: hackathons, conferences, competitions and summer schools",
+              "Հաքաթոններ և գիտաժողովներ: հաքաթոններ, գիտաժողովներ, մրցույթներ և ամառային դպրոցներ"
+            ],
+            [
+              "Engineer meetings and lectures: meetings with engineers, guest lectures and workshops",
+              "Հանդիպումներ և դասախոսություններ: հանդիպումներ ինժեներների հետ, հրավիրյալ դասախոսություններ և սեմինարներ"
+            ],
+            [
+              "Consulting: help for students with grants and scholarships",
+              "Խորհրդատվություն: օգնություն ուսանողներին դրամաշնորհների և կրթաթոշակների հարցում"
+            ],
+            [
+              "Operations: finance, administration and partners",
+              "Գործառնություններ: ֆինանսներ, վարչարարություն և գործընկերներ"
+            ]
+          ],
+          "links": [
+            {
+              "href": "#support/volunteer",
+              "label": [
+                "Volunteers",
+                "Կամավորներ"
+              ]
+            }
+          ],
           "children": [],
-          "media": "gathering",
-          "text": [],
-          "short": [
-            "Leadership",
-            "Ղեկավարություն"
-          ]
+          "media": "gathering"
         },
         {
-          "id": "mentors",
+          "id": "open-table",
           "title": [
-            "Professionals and mentors",
-            "Մասնագետներ և մենթորներ"
+            "The Open Table",
+            "Բաց սեղան"
+          ],
+          "short": [
+            "Open Table",
+            "Բաց սեղան"
           ],
           "intro": [
-            "Nothing has been published here yet. Follow our updates for future opportunities.",
-            "Առայժմ հրապարակումներ չկան։ Հետևեք մեր նորություններին՝ տեղեկանալու նոր հնարավորությունների մասին։"
+            "Where industry tells us what to build.",
+            "Այնտեղ, որտեղ արդյունաբերությունը մեզ ասում է, թե ինչ ստեղծել։"
           ],
-          "items": [],
+          "text": [
+            [
+              "After the Board and the Director, the Open Table is the heart of SemiTec. Engineers, researchers and lecturers meet at one table, one table for each area of the industry, to talk about real problems: what the industry needs, where education falls short and what students are missing.",
+              "Խորհրդից և տնօրենից հետո Բաց սեղանը SemiTec-ի սիրտն է։ Ինժեներները, հետազոտողները և դասախոսները հավաքվում են մեկ սեղանի շուրջ՝ արդյունաբերության յուրաքանչյուր ոլորտի համար մեկ սեղան, քննարկելու իրական խնդիրներ՝ ինչ է պետք արդյունաբերությանը, որտեղ է կրթությունը թերանում և ինչ է պակասում ուսանողներին։"
+            ],
+            [
+              "Together they define solutions, and the foundation builds them: new courses and trainings in SemiTec Academy, practice projects for the labs, topics for the event series, and student projects. Members come back to review the results, teach, mentor and bring new questions.",
+              "Միասին նրանք սահմանում են լուծումներ, և հիմնադրամն իրականացնում է դրանք՝ նոր դասընթացներ և վերապատրաստումներ SemiTec ակադեմիայում, գործնական նախագծեր լաբորատորիաների համար, թեմաներ հանդիպումների շարքի համար և ուսանողական նախագծեր։ Անդամները վերադառնում են՝ գնահատելու արդյունքները, դասավանդելու, մենթորություն անելու և նոր հարցեր բերելու։"
+            ],
+            [
+              "Anyone who works in the field can apply: engineers in companies, researchers in research centres and institutes, lecturers and chairs at universities. We read every application and invite you to the table that fits your work. On the site your organisation and role are shown, never your name.",
+              "Կարող է դիմել ոլորտում աշխատող յուրաքանչյուր ոք՝ ընկերությունների ինժեներներ, հետազոտական կենտրոնների և ինստիտուտների հետազոտողներ, համալսարանների դասախոսներ և ամբիոնների ներկայացուցիչներ։ Մենք կարդում ենք յուրաքանչյուր հայտ և հրավիրում ձեզ այն սեղանի շուրջ, որը համապատասխանում է ձեր աշխատանքին։ Կայքում երևում են ձեր կազմակերպությունը և դերը, երբեք՝ ձեր անունը։"
+            ]
+          ],
+          "items": [
+            [
+              "They meet: one table for each area of the industry",
+              "Հանդիպում են: մեկ սեղան՝ արդյունաբերության յուրաքանչյուր ոլորտի համար"
+            ],
+            [
+              "They name the problems: industry, education, students",
+              "Մատնանշում են խնդիրները: արդյունաբերություն, կրթություն, ուսանողներ"
+            ],
+            [
+              "They define solutions: courses, labs, event topics, projects",
+              "Սահմանում են լուծումներ: դասընթացներ, լաբորատորիաներ, թեմաներ, նախագծեր"
+            ],
+            [
+              "They come back: to review, teach and mentor",
+              "Վերադառնում են: գնահատելու, դասավանդելու և մենթորություն անելու"
+            ]
+          ],
+          "links": [
+            {
+              "href": "#join/table",
+              "label": [
+                "Apply to sit at the Open Table",
+                "Դիմել Բաց սեղանին միանալու համար"
+              ]
+            }
+          ],
           "children": [],
-          "text": [],
-          "media": "gathering",
-          "short": [
-            "Mentors",
-            "Մենթորներ"
-          ]
-        },
-        {
-          "id": "universities",
-          "title": [
-            "Universities and research institutions",
-            "Համալսարաններ և հետազոտական հաստատություններ"
-          ],
-          "intro": [
-            "Nothing has been published here yet. Follow our updates for future opportunities.",
-            "Առայժմ հրապարակումներ չկան։ Հետևեք մեր նորություններին՝ տեղեկանալու նոր հնարավորությունների մասին։"
-          ],
-          "items": [],
-          "children": [],
-          "text": [],
-          "media": "gathering",
-          "short": [
-            "Universities",
-            "Համալսարաններ"
-          ]
-        },
-        {
-          "id": "partners",
-          "title": [
-            "Industry and organizational partners",
-            "Արդյունաբերական և կազմակերպական գործընկերներ"
-          ],
-          "intro": [
-            "Nothing has been published here yet. Follow our updates for future opportunities.",
-            "Առայժմ հրապարակումներ չկան։ Հետևեք մեր նորություններին՝ տեղեկանալու նոր հնարավորությունների մասին։"
-          ],
-          "items": [],
-          "children": [],
-          "text": [],
-          "media": "gathering",
-          "short": [
-            "Partners",
-            "Գործընկերներ"
-          ]
-        },
-        {
-          "id": "wider",
-          "title": [
-            "The wider community",
-            "Լայն համայնք"
-          ],
-          "intro": [
-            "Nothing has been published here yet. Follow our updates for future opportunities.",
-            "Առայժմ հրապարակումներ չկան։ Հետևեք մեր նորություններին՝ տեղեկանալու նոր հնարավորությունների մասին։"
-          ],
-          "items": [],
-          "children": [],
-          "text": [],
-          "media": "gathering",
-          "short": [
-            "Community",
-            "Համայնք"
-          ]
+          "media": "gathering"
         }
       ],
       "eyebrow": [
@@ -1319,7 +1390,7 @@ const SITE_CONTENT = {
       ],
       "links": [
         {
-          "href": "#support/contact",
+          "href": "#join/support",
           "label": [
             "Discuss Support Opportunities",
             "Քննարկել աջակցության հնարավորությունները"
@@ -1442,18 +1513,11 @@ const SITE_CONTENT = {
           "media": "gathering",
           "links": [
             {
+              "href": "#join/partner",
               "label": [
-                "Use SemiTec Academy in your courses",
-                "Օգտագործեք SemiTec Ակադեմիան ձեր դասընթացներում"
-              ],
-              "href": "https://semitecfoundation.github.io/semitec-academy/"
-            },
-            {
-              "label": [
-                "Publish your own materials",
-                "Հրապարակեք ձեր նյութերը"
-              ],
-              "href": "https://github.com/SemiTecFoundation/semitec-academy-skills"
+                "Become a partner",
+                "Դառնալ գործընկեր"
+              ]
             }
           ],
           "eyebrow": [
@@ -1475,7 +1539,32 @@ const SITE_CONTENT = {
             "Contribute your time and skills.",
             "Տրամադրեք ձեր ժամանակն ու հմտությունները։"
           ],
-          "items": [],
+          "items": [
+            [
+              "Events: organising and hosting",
+              "Միջոցառումներ: կազմակերպում և վարում"
+            ],
+            [
+              "Mentoring: students and project teams",
+              "Մենթորություն: ուսանողներ և նախագծային թիմեր"
+            ],
+            [
+              "Teaching: a session or a workshop",
+              "Դասավանդում: դասընթաց կամ սեմինար"
+            ],
+            [
+              "Translation and writing",
+              "Թարգմանություն և գրառումներ"
+            ],
+            [
+              "Design and media",
+              "Դիզայն և մեդիա"
+            ],
+            [
+              "Labs: setting up and helping",
+              "Լաբորատորիաներ: կազմակերպում և օգնություն"
+            ]
+          ],
           "children": [],
           "text": [
             [
@@ -1487,6 +1576,15 @@ const SITE_CONTENT = {
           "short": [
             "Volunteer",
             "Կամավորներ"
+          ],
+          "links": [
+            {
+              "href": "#join/volunteer",
+              "label": [
+                "Become a volunteer",
+                "Դառնալ կամավոր"
+              ]
+            }
           ]
         },
         {
@@ -1535,6 +1633,25 @@ const SITE_CONTENT = {
             "Contact",
             "Կապ"
           ]
+        },
+        {
+          "id": "join",
+          "title": [
+            "Join the SemiTec community",
+            "Միացեք SemiTec համայնքին"
+          ],
+          "short": [
+            "Join",
+            "Միանալ"
+          ],
+          "intro": [
+            "One form for every way to take part: the Open Table, volunteering, partnership, support, or a question.",
+            "Մեկ ձև մասնակցության բոլոր ձևերի համար՝ Բաց սեղան, կամավորություն, գործընկերություն, աջակցություն կամ հարց։"
+          ],
+          "text": [],
+          "items": [],
+          "children": [],
+          "media": "gathering"
         }
       ],
       "eyebrow": [
@@ -1543,7 +1660,7 @@ const SITE_CONTENT = {
       ],
       "links": [
         {
-          "href": "#support/contact",
+          "href": "#join/question",
           "label": [
             "Contact Us to Get Involved",
             "Կապ հաստատել մասնակցության համար"
@@ -3353,6 +3470,370 @@ const SITE_CONTENT = {
     "feedEmpty": [
       "Nothing has been published here yet. Follow our updates for future opportunities.",
       "Առայժմ հրապարակումներ չկան։ Հետևեք մեր նորություններին՝ տեղեկանալու նոր հնարավորությունների մասին։"
+    ],
+    "cmOrgH": [
+      "How SemiTec is organised",
+      "Ինչպես է կազմակերպված SemiTec-ը"
+    ],
+    "orgBoard": [
+      "Board of Trustees",
+      "Հոգաբարձուների խորհուրդ"
+    ],
+    "orgBoardT": [
+      "takes the main decisions and oversees",
+      "ընդունում է հիմնական որոշումները և վերահսկում"
+    ],
+    "orgDir": [
+      "Director",
+      "Տնօրեն"
+    ],
+    "orgDirT": [
+      "manages the work",
+      "ղեկավարում է աշխատանքը"
+    ],
+    "orgOt": [
+      "The Open Table",
+      "Բաց սեղան"
+    ],
+    "orgOtT": [
+      "advises: problems and solutions",
+      "խորհուրդ է տալիս՝ խնդիրներ և լուծումներ"
+    ],
+    "orgGroups": [
+      "Our groups",
+      "Մեր խմբերը"
+    ],
+    "orgGroupsT": [
+      "seven groups do the work",
+      "աշխատանքն իրականացնում են յոթ խմբեր"
+    ],
+    "orgVol": [
+      "Volunteers",
+      "Կամավորներ"
+    ],
+    "orgVolT": [
+      "help the groups",
+      "օգնում են խմբերին"
+    ],
+    "g1": [
+      "Laboratories",
+      "Լաբորատորիաներ"
+    ],
+    "g2": [
+      "Digital library",
+      "Թվային գրադարան"
+    ],
+    "g3": [
+      "Student projects",
+      "Ուսանողական նախագծեր"
+    ],
+    "g4": [
+      "Hackathons and conferences",
+      "Հաքաթոններ և գիտաժողովներ"
+    ],
+    "g5": [
+      "Engineer meetings and lectures",
+      "Հանդիպումներ և դասախոսություններ"
+    ],
+    "g6": [
+      "Consulting",
+      "Խորհրդատվություն"
+    ],
+    "g7": [
+      "Operations",
+      "Գործառնություններ"
+    ],
+    "otText": [
+      "Engineers, researchers and lecturers meet at one table for each area of the industry, to name real problems and define the solutions the foundation builds.",
+      "Ինժեներները, հետազոտողները և դասախոսները հավաքվում են մեկ սեղանի շուրջ՝ արդյունաբերության յուրաքանչյուր ոլորտի համար, մատնանշելու իրական խնդիրներ և սահմանելու լուծումներ, որոնք իրականացնում է հիմնադրամը։"
+    ],
+    "otApply": [
+      "Apply to sit at the Open Table",
+      "Դիմել Բաց սեղանին միանալու համար"
+    ],
+    "otMore": [
+      "How the Open Table works",
+      "Ինչպես է աշխատում Բաց սեղանը"
+    ],
+    "volLine": [
+      "Not at the table? Help the groups as a volunteer: at events, in teaching, mentoring or the labs.",
+      "Սեղանի շուրջ չե՞ք։ Օգնեք խմբերին որպես կամավոր՝ միջոցառումներում, դասավանդման, մենթորության կամ լաբորատորիաների աշխատանքում։"
+    ],
+    "volBtn": [
+      "Become a volunteer",
+      "Դառնալ կամավոր"
+    ],
+    "jnTitle": [
+      "Join the SemiTec community",
+      "Միացեք SemiTec համայնքին"
+    ],
+    "jnAs": [
+      "I want to join as",
+      "Ցանկանում եմ միանալ որպես"
+    ],
+    "jkTable": [
+      "The Open Table",
+      "Բաց սեղան"
+    ],
+    "jkVolunteer": [
+      "Volunteer",
+      "Կամավոր"
+    ],
+    "jkPartner": [
+      "Partner (organisation)",
+      "Գործընկեր (կազմակերպություն)"
+    ],
+    "jkSupport": [
+      "Offer support",
+      "Աջակցություն"
+    ],
+    "jkQuestion": [
+      "A question",
+      "Հարց"
+    ],
+    "jlTable": [
+      "For engineers, researchers and lecturers who want to talk about real problems and shape what students learn.",
+      "Ինժեներների, հետազոտողների և դասախոսների համար, ովքեր ցանկանում են քննարկել իրական խնդիրներ և ձևավորել այն, ինչ սովորում են ուսանողները։"
+    ],
+    "jlVolunteer": [
+      "Give your time and skills: events, mentoring, teaching, translation, design or the labs.",
+      "Տրամադրեք ձեր ժամանակն ու հմտությունները՝ միջոցառումներ, մենթորություն, դասավանդում, թարգմանություն, դիզայն կամ լաբորատորիաներ։"
+    ],
+    "jlPartner": [
+      "For companies, universities and research centres that want to build programmes, labs or research with us.",
+      "Ընկերությունների, համալսարանների և հետազոտական կենտրոնների համար, որոնք ցանկանում են մեզ հետ ստեղծել ծրագրեր, լաբորատորիաներ կամ հետազոտություններ։"
+    ],
+    "jlSupport": [
+      "Offer expertise, equipment or sponsorship for a defined initiative.",
+      "Առաջարկեք փորձագիտություն, սարքավորումներ կամ հովանավորություն կոնկրետ նախաձեռնության համար։"
+    ],
+    "jlQuestion": [
+      "Ask us anything: we answer every message.",
+      "Հարցրեք մեզ ցանկացած բան․ մենք պատասխանում ենք յուրաքանչյուր հաղորդագրության։"
+    ],
+    "fPhone": [
+      "Phone (optional)",
+      "Հեռախոս (ըստ ցանկության)"
+    ],
+    "fOrgType": [
+      "Organisation type",
+      "Կազմակերպության տեսակ"
+    ],
+    "ot1": [
+      "Company",
+      "Ընկերություն"
+    ],
+    "ot2": [
+      "Research centre",
+      "Հետազոտական կենտրոն"
+    ],
+    "ot3": [
+      "University",
+      "Համալսարան"
+    ],
+    "ot4": [
+      "Institute",
+      "Ինստիտուտ"
+    ],
+    "ot5": [
+      "Other",
+      "Այլ"
+    ],
+    "fOrgName": [
+      "Organisation",
+      "Կազմակերպություն"
+    ],
+    "fRole": [
+      "Your position or role",
+      "Ձեր պաշտոնը կամ դերը"
+    ],
+    "fTable": [
+      "Which table interests you",
+      "Որ սեղանն է ձեզ հետաքրքրում"
+    ],
+    "notSure": [
+      "Not sure",
+      "Վստահ չեմ"
+    ],
+    "fAbout": [
+      "Tell us about yourself",
+      "Պատմեք ձեր մասին"
+    ],
+    "fAboutHint": [
+      "Your work, your experience, the problems you see, what you would like to discuss. We read it to choose the right table for you.",
+      "Ձեր աշխատանքը, փորձը, ձեր տեսած խնդիրները, այն, ինչ կցանկանայիք քննարկել։ Մենք կարդում ենք այն՝ ձեզ համար ճիշտ սեղանն ընտրելու համար։"
+    ],
+    "fLink": [
+      "LinkedIn or CV link (optional)",
+      "LinkedIn-ի կամ CV-ի հղում (ըստ ցանկության)"
+    ],
+    "fHelp": [
+      "How would you like to help",
+      "Ինչպես կցանկանայիք օգնել"
+    ],
+    "h1": [
+      "Events",
+      "Միջոցառումներ"
+    ],
+    "h2": [
+      "Mentoring",
+      "Մենթորություն"
+    ],
+    "h3": [
+      "Teaching a session",
+      "Դասընթաց վարել"
+    ],
+    "h4": [
+      "Translation and writing",
+      "Թարգմանություն և գրառումներ"
+    ],
+    "h5": [
+      "Design and media",
+      "Դիզայն և մեդիա"
+    ],
+    "h6": [
+      "Labs",
+      "Լաբորատորիաներ"
+    ],
+    "fWhen": [
+      "When you are available",
+      "Երբ եք հասանելի"
+    ],
+    "fPartner": [
+      "What would you like to build with us",
+      "Ինչ կցանկանայիք ստեղծել մեզ հետ"
+    ],
+    "fKind": [
+      "Kind of support",
+      "Աջակցության տեսակ"
+    ],
+    "k1": [
+      "Expertise and time",
+      "Փորձագիտություն և ժամանակ"
+    ],
+    "k2": [
+      "Equipment",
+      "Սարքավորումներ"
+    ],
+    "k3": [
+      "Sponsorship",
+      "Հովանավորություն"
+    ],
+    "jnSend": [
+      "Send",
+      "Ուղարկել"
+    ],
+    "jnSent": [
+      "Thank you. Your message has reached us; we will write to you.",
+      "Շնորհակալություն։ Ձեր հաղորդագրությունը հասել է մեզ, մենք կգրենք ձեզ։"
+    ],
+    "jnNext": [
+      "What happens next",
+      "Ինչ է լինում հետո"
+    ],
+    "n1": [
+      "It reaches the Director",
+      "Այն հասնում է տնօրենին"
+    ],
+    "n1t": [
+      "as a new application in our system.",
+      "որպես նոր հայտ՝ մեր համակարգում։"
+    ],
+    "n2": [
+      "We read it",
+      "Մենք կարդում ենք այն"
+    ],
+    "n2t": [
+      "and choose who answers, or which table fits your work.",
+      "և որոշում, թե ով կպատասխանի կամ որ սեղանն է համապատասխանում ձեր աշխատանքին։"
+    ],
+    "n3": [
+      "We write to you",
+      "Մենք գրում ենք ձեզ"
+    ],
+    "n3t": [
+      "with the next step: a meeting, an invitation or an answer.",
+      "հաջորդ քայլով՝ հանդիպում, հրավեր կամ պատասխան։"
+    ],
+    "n4": [
+      "You are at the table",
+      "Դուք սեղանի շուրջ եք"
+    ],
+    "n4t": [
+      "Your organisation and role appear under it, never your name.",
+      "Ձեր կազմակերպությունն ու դերը երևում են դրա տակ, երբեք՝ ձեր անունը։"
+    ],
+    "gwH": [
+      "Ways in",
+      "Ինչպես մասնակցել"
+    ],
+    "gwTable": [
+      "Sit with engineers, researchers and lecturers of your area.",
+      "Նստեք ձեր ոլորտի ինժեներների, հետազոտողների և դասախոսների հետ։"
+    ],
+    "gwTableA": [
+      "Apply",
+      "Դիմել"
+    ],
+    "gwVol": [
+      "Help at events, mentor students, teach a session, translate.",
+      "Օգնեք միջոցառումներում, մենթորություն արեք, դասընթաց վարեք, թարգմանեք։"
+    ],
+    "gwVolA": [
+      "Volunteer",
+      "Կամավորել"
+    ],
+    "gwStu": [
+      "Students",
+      "Ուսանողներ"
+    ],
+    "gwStuT": [
+      "Learn with the Academy, join events and supervised projects.",
+      "Սովորեք ակադեմիայում, մասնակցեք միջոցառումների և ղեկավարվող նախագծերի։"
+    ],
+    "gwStuA": [
+      "Start",
+      "Սկսել"
+    ],
+    "gwPar": [
+      "Joint labs, programmes, research and internships.",
+      "Համատեղ լաբորատորիաներ, ծրագրեր, հետազոտություններ և պրակտիկա։"
+    ],
+    "gwParA": [
+      "Become a partner",
+      "Դառնալ գործընկեր"
+    ],
+    "gwSup": [
+      "Expertise, equipment or sponsorship for a defined initiative.",
+      "Փորձագիտություն, սարքավորումներ կամ հովանավորություն կոնկրետ նախաձեռնության համար։"
+    ],
+    "gwSupA": [
+      "Offer",
+      "Առաջարկել"
+    ],
+    "gwQ": [
+      "Anything else: we answer every message.",
+      "Մնացած ամեն ինչ․ մենք պատասխանում ենք յուրաքանչյուր հաղորդագրության։"
+    ],
+    "gwQA": [
+      "Write",
+      "Գրել"
+    ],
+    "sgOrgH": [
+      "For organizations",
+      "Կազմակերպությունների համար"
+    ],
+    "sgOrgT": [
+      "Companies, universities and research centres: become a partner, or offer a specific kind of support.",
+      "Ընկերություններ, համալսարաններ և հետազոտական կենտրոններ․ դարձեք գործընկեր կամ առաջարկեք աջակցության կոնկրետ տեսակ։"
+    ],
+    "sgOrgN": [
+      "Each opens a short form that reaches the Director.",
+      "Յուրաքանչյուրը բացում է կարճ ձև, որը հասնում է տնօրենին։"
+    ],
+    "sgDonH": [
+      "Donate",
+      "Նվիրաբերել"
     ]
   },
   "partners": [],
@@ -4199,7 +4680,47 @@ const SITE_CONTENT = {
     }
   },
   "programs": [],
-  "resources": []
+  "resources": [],
+  "openTables": [
+    {
+      "id": "digital",
+      "name": [
+        "Digital design and verification",
+        "Թվային նախագծում և ստուգում"
+      ]
+    },
+    {
+      "id": "physical",
+      "name": [
+        "Physical design and manufacturing",
+        "Ֆիզիկական նախագծում և արտադրություն"
+      ]
+    },
+    {
+      "id": "analog",
+      "name": [
+        "Analog and mixed-signal",
+        "Անալոգային և խառը ազդանշանային սխեմաներ"
+      ]
+    },
+    {
+      "id": "embedded",
+      "name": [
+        "Embedded systems and FPGA",
+        "Ներկառուցված համակարգեր և FPGA"
+      ]
+    },
+    {
+      "id": "test",
+      "name": [
+        "Test and reliability",
+        "Թեստավորում և հուսալիություն"
+      ]
+    }
+  ],
+  "erp": {
+    "applications": ""
+  }
 };
 
 /* ---------------------------------------------------------------------------
