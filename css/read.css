@@ -2619,3 +2619,20 @@ html[lang^="hy"][data-mode="2d"] .sg-word{font-size:clamp(22px,2.1vw,32px)}
   html.map-strip[data-mode="2d"] .sub{top:calc(var(--header) + 72px)}
   html[data-mode="2d"] .map-dock.is-badge{z-index:45}
 }
+
+/* the join form: the CV (Open Table) */
+[data-mode] .jn-file input[type=file]{font:inherit;font-size:14px;padding:10px 0;border:0;border-bottom:1px solid var(--line);width:100%;color:var(--text)}
+[data-mode] .jn-file em{display:block;margin-top:6px;font-style:normal;font-size:12.5px;color:var(--muted)}
+[data-mode] .jn-f.is-missing span{color:#b4542a}
+[data-mode] .jn-f.is-missing input[type=file]{border-bottom-color:#b4542a}
+/* Governance: the people with their photos (from the ERP) */
+.pg{display:flex;flex-direction:column;gap:34px;margin-top:46px;padding-top:30px;border-top:1px solid var(--line)}
+.pg-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:26px 24px;margin-top:14px}
+.pg-p{margin:0;display:flex;flex-direction:column;gap:12px}
+.pg-ph{display:grid;place-items:center;aspect-ratio:4/5;overflow:hidden;background:#17262c;color:#eac883;border-radius:2px}
+.pg-ph img{width:100%;height:100%;object-fit:cover;filter:saturate(.92)}
+.pg-ph b{font-size:30px;font-weight:500;letter-spacing:.06em}
+.pg-p figcaption{display:flex;flex-direction:column;gap:3px}
+.pg-p strong{font-size:16px;font-weight:600}
+.pg-p figcaption span{font-size:13.5px;color:var(--muted)}
+@media (max-width:900px){.pg-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}}

@@ -502,7 +502,8 @@
   function erpLoad() {
     if (!ST.erp.base || !window.fetch) return;
     const get = p => fetch(ST.erpUrl(p), { mode: 'cors', signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    Promise.all([get('tables'), get('events').catch(() => null)]).then(([tables, events]) => {
+    Promise.all([get('tables'), get('events').catch(() => null), get('people').catch(() => null)]).then(([tables, events, people]) => {
+      if (Array.isArray(people)) SITE_CONTENT.sitePeople = people;
       if (Array.isArray(tables) && tables.length) SITE_CONTENT.openTables = tables.map(t => ({ id: t.id, name: t.name, description: t.description, members: t.members, shown: t.shown }));
       if (Array.isArray(events)) SITE_CONTENT.events = events.map(e => ({ ...e, link: e.link ? { href: e.link, label: ['Registration', 'Գրանցում'] } : null }));
       ST.erp.ok = true;

@@ -3547,8 +3547,8 @@ const SITE_CONTENT = {
       "Ձեր աշխատանքը, փորձը, ձեր տեսած խնդիրները, այն, ինչ կցանկանայիք քննարկել։ Մենք կարդում ենք այն՝ ձեզ համար ճիշտ սեղանն ընտրելու համար։"
     ],
     "fLink": [
-      "LinkedIn or CV link (optional)",
-      "LinkedIn-ի կամ CV-ի հղում (ըստ ցանկության)"
+      "LinkedIn (optional)",
+      "LinkedIn (ըստ ցանկության)"
     ],
     "fHelp": [
       "How would you like to help",
@@ -3769,6 +3769,26 @@ const SITE_CONTENT = {
     "mapOpenMini": [
       "Open the chip map",
       "Բացել չիպի քարտեզը"
+    ],
+    "fCv": [
+      "Your CV",
+      "Ձեր ինքնակենսագրությունը"
+    ],
+    "fCvHint": [
+      "PDF or Word, up to 5 MB. Needed for the Open Table.",
+      "PDF կամ Word, մինչև 5 ՄԲ։ Անհրաժեշտ է Բաց սեղանի համար։"
+    ],
+    "pgDirector": [
+      "Director",
+      "Տնօրեն"
+    ],
+    "pgBoard": [
+      "Board of Trustees",
+      "Հոգաբարձուների խորհուրդ"
+    ],
+    "pgTeam": [
+      "The team",
+      "Թիմը"
     ]
   },
   "partners": [],

@@ -726,6 +726,7 @@
             ${f('partner', 'fPartner', 'proposal', 'area', '')}
             ${f('support question', 'fMessage', 'message', 'area', '')}
             ${f('table', 'fLink', 'link', 'url', 'url')}
+            <label class="jn-f jn-file" data-for="table"><span>${E(T('fCv'))}</span><input type="file" name="cv" accept=".pdf,.doc,.docx,.odt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><em>${E(T('fCvHint'))}</em></label>
           </div>
           <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
           <div class="jn-end"><label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
@@ -743,14 +744,20 @@
     const fd = new FormData(form), data = { kind: form.dataset.as, lang: document.documentElement.lang, page: location.href };
     const parts = form.classList.contains('wl') ? [form] : [...form.querySelectorAll('[data-for]')].filter(el => el.offsetParent !== null);
     parts.forEach(el => el.querySelectorAll('input,textarea').forEach(i => {
+      if (i.type === 'file') return;
       if (i.type === 'checkbox' && i.name !== 'consent') { if (i.checked) (data[i.name] = data[i.name] || []).push(i.value); }
       else if (i.type === 'radio') { if (i.checked) data[i.name] = i.value; }
       else if (i.name && i.value) data[i.name] = i.value.trim(); }));
     data.consent = !!fd.get('consent');
     data.website = fd.get('website') || '';
-    if (!data.name || !data.email || !data.consent) { form.classList.add('is-check'); return; }
+    const cvIn = data.kind === 'table' ? form.querySelector('input[name="cv"]') : null, cv = cvIn && cvIn.files && cvIn.files[0];
+    if (!data.name || !data.email || !data.consent || (cvIn && !cv)) { form.classList.add('is-check'); if (cvIn && !cv) cvIn.closest('.jn-f').classList.add('is-missing'); return; }
+    if (cv && cv.size > 5 * 1024 * 1024) { cvIn.closest('.jn-f').classList.add('is-missing'); return; }
     const btn = form.querySelector('.jn-send'); btn.disabled = true;
-    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+    let body, headers = {};
+    if (cv) { body = new FormData(); Object.entries(data).forEach(([k, v]) => body.append(k, Array.isArray(v) ? JSON.stringify(v) : String(v))); body.append('cv', cv, cv.name); }
+    else { body = JSON.stringify(data); headers = { 'Content-Type': 'application/json' }; }
+    fetch(url, { method: 'POST', headers, body })
       .then(r => { if (!r.ok) throw new Error(r.status); form.querySelector('.jn-done').hidden = false; form.classList.add('is-sent'); })
       .catch(() => { btn.disabled = false; form.querySelector('.jn-note') || btn.insertAdjacentHTML('afterend', `<p class="jn-note">${ST.esc(ST.text('formUnavailable'))}</p>`); });
   }
@@ -780,6 +787,15 @@
     if (from) return ST.pick(from.label);
     return ST.pick((sections.find(x => x.id === subSecOf(entry)) || sections[0]).label);
   }
+  /* the Director, the Board and the team with their photos (ERP: Profile › On semitec.org); none until the ERP gives them */
+  function peopleHTML() {
+    const T = ST.text, E = ST.esc, list = SITE_CONTENT.sitePeople || [];
+    if (!list.length) return '';
+    const groups = [['director', 'pgDirector'], ['board', 'pgBoard'], ['team', 'pgTeam']].map(([g, k]) => [k, list.filter(p => p.group === g)]).filter(([, l]) => l.length);
+    return `<div class="pg">${groups.map(([k, l]) => `<div class="pg-g"><p class="sub-k">${E(T(k))}</p><div class="pg-list">${l.map(p => `<figure class="pg-p">
+      <span class="pg-ph">${p.photo ? `<img src="${E(ST.erp.base + p.photo)}" alt="" loading="lazy">` : `<b>${E(p.name.split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</b>`}</span>
+      <figcaption><strong>${E(p.name)}</strong><span>${E(p.title || '')}</span></figcaption></figure>`).join('')}</div></div>`).join('')}</div>`;
+  }
   function subHTML(entry) {
     if (entry.kind === 'path' && entry.path[0] === 'support' && entry.path[1] === 'join') return joinPageHTML(entry);
     const T = ST.text, E = ST.esc, P = ST.pick;
@@ -801,6 +817,7 @@
         ${facts ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${facts}</aside>` : ''}</div>` : ''}
         ${c.id === 'reports' && sid === 'transparency' ? subRegister(c) : ''}
         ${ST.pathEventsHTML(c)}
+        ${sid === 'people' && c.id === 'governance' ? peopleHTML() : ''}
         ${(c.showcase || []).length ? `<div class="dr-list-wrap">${showcaseHTML(c.showcase, entry.path.join('/')).replace('class="pc-show', 'class="pc-show dr-list')}</div>` : ''}`;
       const others = kids.map((k, j) => [k, j]).filter(([k]) => k.id !== c.id && k.id !== 'join');
       foot = `${others.length ? `<div class="sub-more"><p class="sub-k">${E(T('subMoreIn'))} ${E(label)}</p><div class="sub-more-g">${others.map(([k, j]) => `<button type="button" class="sub-mc" data-sub-path="${sid}/${k.id}" style="--mc:${(SUB_COL[sid] || [])[j] || '#17262c'}"><b>${E(P(k.title))}</b><span>${E(subSoon(k) ? T('soonBadge') : P(k.intro))}</span><em>${E(T('subOpen'))} →</em></button>`).join('')}</div></div>` : ''}`;
