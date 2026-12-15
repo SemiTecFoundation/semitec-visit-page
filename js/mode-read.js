@@ -285,16 +285,13 @@
       <svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="cm-rb" x1="0" y1="${by}" x2="${W}" y2="${by}"/>${rings}
         <path class="cm-rc" d="M ${cx - 58} ${by} A 58 58 0 0 1 ${cx + 58} ${by} Z"/><text class="cm-rct" x="${cx}" y="${by - 14}">SemiTec</text></svg>${labels}</div>`;
   }
-  /* the people of SemiTec, one under another: founders, Board, Director, the Open Table, volunteers; each opens its
-     sub-page (governance, the Open Table, volunteers), and the way to join ends the list */
-  const ORG = [['orgF', 'orgFT', 'people/governance', '#14262c'], ['orgBoard', 'orgBoardT', 'people/governance', '#4a6b8a'], ['orgDir', 'orgDirT', 'people/governance', '#b08a45'],
-    ['orgOt', 'orgOtT', 'people/open-table', '#2f7b80'], ['orgVol', 'orgVolT', 'people/volunteers', '#4f7a4a']];
+  /* Governance in short: founders, Board, Director side by side (no hierarchy drawn); each opens the governance sub-page */
+  const ORG = [['orgF', 'orgFT', '#14262c'], ['orgBoard', 'orgBoardT', '#4a6b8a'], ['orgDir', 'orgDirT', '#b08a45']];
   const ORG_COL = ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'];
-  function orgHTML() {
-    const T = ST.text, E = ST.esc;
-    return `<div class="cm-org rv"><p class="cm-eb">${E(T('cmOrgH'))}</p>
-      <div class="cm-tree">${ORG.map(([t, d, path, c], k) => `${k ? `<i class="cm-v" style="--k:${k - 1}"></i>` : ''}<button type="button" class="cm-node" data-open-path="${path}" style="--k:${k};--nc:${c}"><b>${E(T(t))}</b><span>${E(T(d))}</span></button>`).join('')}
-        <i class="cm-v" style="--k:4"></i><a class="cm-join" href="#join/table" style="--k:5">${E(T('orgJoin'))} <i aria-hidden="true">→</i></a></div></div>`;
+  function orgHTML(s) {
+    const T = ST.text, E = ST.esc, P = ST.pick, g = (s.children || []).find(k => k.id === 'governance');
+    return `<div class="cm-gov rv"><p class="cm-eb">${E(g ? P(g.title) : T('orgGov'))}</p>
+      <div class="cm-gov-g">${ORG.map(([t, d, c], k) => `<button type="button" class="cm-gv" data-open-path="${s.id}/governance" style="--k:${k};--nc:${c}"><b>${E(T(t))}</b><span>${E(T(d))}</span><em aria-hidden="true">→</em></button>`).join('')}</div></div>`;
   }
   /* the Open Table in short, with the way to apply; the whole story is its sub-page */
   function openTableHTML(s) {
@@ -326,7 +323,7 @@
               <span class="cm-txt"><strong>${E(a)}</strong><span>${E(b)}</span></span></li>`; }).join('')}</ul>
         </div>
       </div>` : ''}
-      ${orgHTML()}
+      ${orgHTML(s)}
       ${openTableHTML(s)}
     </div>`;
   }
@@ -802,8 +799,7 @@
         ${ST.pathEventsHTML(c)}
         ${(c.showcase || []).length ? `<div class="dr-list-wrap">${showcaseHTML(c.showcase, entry.path.join('/')).replace('class="pc-show', 'class="pc-show dr-list')}</div>` : ''}`;
       const others = kids.map((k, j) => [k, j]).filter(([k]) => k.id !== c.id && k.id !== 'join');
-      foot = `${others.length ? `<div class="sub-more"><p class="sub-k">${E(T('subMoreIn'))} ${E(label)}</p><div class="sub-more-g">${others.map(([k, j]) => `<button type="button" class="sub-mc" data-sub-path="${sid}/${k.id}" style="--mc:${(SUB_COL[sid] || [])[j] || '#17262c'}"><b>${E(P(k.title))}</b><span>${E(subSoon(k) ? T('soonBadge') : P(k.intro))}</span><em>${E(T('subOpen'))} →</em></button>`).join('')}</div></div>` : ''}
-        <div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(back)}</b></button>${kids[i + 1] && kids[i + 1].id !== 'join' ? `<button type="button" class="is-next" data-sub-path="${sid}/${kids[i + 1].id}"><small>${E(T('subNext'))}</small><b>${E(P(kids[i + 1].title))} →</b></button>` : ''}</div>`;
+      foot = `${others.length ? `<div class="sub-more"><p class="sub-k">${E(T('subMoreIn'))} ${E(label)}</p><div class="sub-more-g">${others.map(([k, j]) => `<button type="button" class="sub-mc" data-sub-path="${sid}/${k.id}" style="--mc:${(SUB_COL[sid] || [])[j] || '#17262c'}"><b>${E(P(k.title))}</b><span>${E(subSoon(k) ? T('soonBadge') : P(k.intro))}</span><em>${E(T('subOpen'))} →</em></button>`).join('')}</div></div>` : ''}`;
     } else {
       const list = cardList(entry), item = list[entry.idx];
       if (!item) return '';
@@ -815,8 +811,7 @@
           ${(item.items || []).length ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${subFacts(item.items)}</aside>` : ''}</div>
           ${pics.length ? `<div class="dr-strip sub-strip">${pics.map(id => { const m = SITE_CONTENT.media[id]; return `<figure><button type="button" data-media="${E(id)}" data-media-title="${E(P(m.title))}" aria-label="${E(T('viewImage'))}"><img src="${E(m.src)}" alt="${E(P(m.alt))}" loading="lazy"><span class="dr-zoom" aria-hidden="true">⤢</span></button><figcaption><strong>${E(P(m.title))}</strong>${m.caption ? `<span>${E(P(m.caption))}</span>` : ''}</figcaption></figure>`; }).join('')}</div>` : ''}`;
       const n = list.length, prev = n > 1 ? list[(entry.idx - 1 + n) % n] : null, next = n > 1 ? list[(entry.idx + 1) % n] : null;
-      foot = `<div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(back)}</b></button>
-        ${next ? `<span class="sub-pn">${prev !== next ? `<button type="button" data-sub-step="-1"><small>${E(T('subPrev'))}</small><b>← ${E(P(prev.short || prev.title))}</b></button>` : ''}<button type="button" class="is-next" data-sub-step="1"><small>${E(T('subNext'))}</small><b>${E(P(next.short || next.title))} →</b></button></span>` : ''}</div>`;
+      foot = '';
     }
     return `${head}<div class="sub-body"><div class="sub-w">${body}${foot}</div></div>`;
   }
@@ -1177,6 +1172,24 @@
     placeDock();
   }
   let state = 'center', anim = null, cur = null, dockRaf = 0;
+  /* desktop: the chip map is a small card in a corner (dragged, it settles in the nearest corner; remembered),
+     a click opens it big, its × makes it a small oval that brings it back */
+  let corner = 'br', oval = false, drag = null;
+  try { const c = localStorage.getItem('st-map-corner'); if (/^[tb][lr]$/.test(c || '')) corner = c; oval = localStorage.getItem('st-map-oval') === '1'; } catch (e) {}
+  const MINI_W = 232, MINI_H = 214, OVAL_W = 156, OVAL_H = 44;
+  function deskRect(vw, vh, header, nav) {
+    const w = oval ? OVAL_W : MINI_W, h = oval ? OVAL_H : MINI_H, m = 22;
+    if (drag && drag.moved) return { l: ST.clamp(drag.l, 8, vw - w - 8), t: ST.clamp(drag.t, header + 8, vh - nav - h - 8), w, h };
+    return { l: corner[1] === 'l' ? m : vw - w - m, t: corner[0] === 't' ? header + 16 : vh - nav - h - 16, w, h };
+  }
+  function setOval(v) {
+    if (v === oval) return;
+    oval = v;
+    try { localStorage.setItem('st-map-oval', v ? '1' : '0'); } catch (e) {}
+    if (cur && !ST.state.reduced) anim = { from: { ...cur }, start: performance.now() };
+    if (ST.sound) ST.sound.tick();
+    placeDock();
+  }
   function dockRects() {
     const stage = $('.choose .choose-stage'), space = $('.map-space');
     const vw = innerWidth, vh = innerHeight, header = $('.header').offsetHeight, nav = $('.chapter-nav').offsetHeight;
@@ -1185,7 +1198,7 @@
     let left;
     /* phones: a slim strip under the header (C), or minimised to a badge in the corner (A) */
     if (narrow.matches) left = mini === 'badge' ? { l: vw - 128 - 12, t: vh - nav - 112 - 14, w: 128, h: 112 } : { l: 0, t: header, w: vw, h: STRIP_H };
-    else { const sp = space.getBoundingClientRect(), pad = vw * .032; left = { l: sp.left + pad, t: header + 18, w: sp.width - pad, h: vh - header - nav - 36 }; }
+    else left = deskRect(vw, vh, header, nav);
     return { center, left, st, vh, header };
   }
   function applyRect(r, show) {
@@ -1196,39 +1209,8 @@
   /* the ending's dock rect: the map lands so that its die is exactly where the package will be */
   function endRect(fallback) { return ST.eco.packMapRect() || fallback; }
   const lerpRect = (a, b, e) => ({ l: ST.lerp(a.l, b.l, e), t: ST.lerp(a.t, b.t, e), w: ST.lerp(a.w, b.w, e), h: ST.lerp(a.h, b.h, e) });
-  /* ---------- desktop: the chip map can be switched off (saved). Off, the sections use the whole width (full-width
-     bands); on, the same bands keep their colours, the content moves right and the map slides in on the left. The
-     opening and the ending use the chip map either way. Phones keep their strip and badge. ---------- */
-  let mapOn = false;
-  try { mapOn = localStorage.getItem('st-chip-map') === 'on'; } catch (e) {}
-  let mapSwitch = null;                                            // { start }: the slide between the two, ~0.55 s
-  const MAP_MS = 550;
-  function mapClass() {
-    const off = !mapOn && !narrow.matches;
-    document.documentElement.classList.toggle('map-off', off);
-    const b = $('#chip-switch'); if (b) b.setAttribute('aria-pressed', String(mapOn));
-  }
-  function setMapOn(v) {
-    if (v === mapOn) return;
-    /* stay where you are: the section under the reading line keeps the same place on screen while the layout changes */
-    const line = $('.header').offsetHeight + (innerHeight - $('.header').offsetHeight) * .3;
-    const anchor = $$('.read-grid .sec').find(el => { const r = el.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
-    const ratio = anchor ? (line - anchor.getBoundingClientRect().top) / anchor.offsetHeight : 0;
-    mapOn = v;
-    try { localStorage.setItem('st-chip-map', v ? 'on' : 'off'); } catch (e) {}
-    mapSwitch = ST.state.reduced ? null : { start: performance.now() };
-    mapClass();
-    if (ST.sound) ST.sound.tick();
-    placeDock();
-    /* the sections change width (and height) while they move: keep the reader's place every frame, then measure again */
-    const t0 = performance.now();
-    const keep = () => {
-      if (anchor) { const r = anchor.getBoundingClientRect(), d = r.top + ratio * anchor.offsetHeight - line; if (Math.abs(d) > .5) scrollTo({ top: scrollY + d, behavior: 'instant' }); }
-      if (performance.now() - t0 < MAP_MS + 200) requestAnimationFrame(keep); else if (on) { measure(); readScroll(); placeDock(); }
-    };
-    requestAnimationFrame(keep);
-  }
-  R.setMapOn = setMapOn;
+  /* desktop 2D: the sections always use the whole width (html.map-off); the chip map is the small card */
+  function mapClass() { document.documentElement.classList.toggle('map-off', !narrow.matches); }
   let snap = false;   /* entering the view: place the map without animating it */
   let ecoQ = 0, endStage = 0, endAnim = null, endFade = null, endShow = 1;
   function placeDock() {
@@ -1306,28 +1288,20 @@
     dock.classList.toggle('is-badge', phone && mini === 'badge');
     dock.classList.toggle('is-strip', phone && mini === 'strip');
     document.documentElement.classList.toggle('map-strip', phone && mini === 'strip');
-    if (endStage === 0) { map.setOutro(0); map.setPacking(phone); map.setFocus(phone || (subIsOpen() && mapOn && !narrow.matches)); }   /* phones: zoomed to the current block, top view */
+    const desk = !narrow.matches && state === 'left' && endStage === 0 && !map.expanded;
+    dock.classList.toggle('is-mini', desk && !oval);
+    dock.classList.toggle('is-oval', desk && oval);
+    if (desk) { const k = ST.pick(sections[Math.max(0, index)].label); if (dock.dataset.cap !== k) { dock.dataset.cap = k; dock.querySelector('.dc-t').textContent = k; } }
+    map.setMini(desk);
+    dock.tabIndex = desk && !oval ? 0 : -1; dock.setAttribute('role', desk && !oval ? 'button' : 'presentation');
+    if (endStage === 0) { map.setOutro(0); map.setPacking(phone); map.setFocus(phone); }   /* phones: zoomed to the current block, top view */
     if (phone) {
-      const sec = sections[Math.max(0, index)], k = `${ST.pad(Math.max(0, index))} · ${ST.pick(sec.label)}`;
+      const sec = sections[Math.max(0, index)], k = ST.pick(sec.label);
       if (dock.dataset.label !== k) {
         dock.dataset.label = k;
         dock.querySelector('.ds-k').textContent = k;
         dock.querySelector('.ds-t').textContent = ST.pick(sec.title).replace(/\s*\n\s*/g, ' ');
       }
-    }
-    /* desktop, map switched off: while reading it is not there (docking from the opening it fades as it moves aside);
-       switching slides it in from the left or out to it; it comes back for the ending */
-    if (!narrow.matches) {
-      let k = 1;
-      if (mapSwitch) {
-        k = ST.clamp((performance.now() - mapSwitch.start) / MAP_MS);
-        if (k >= 1) mapSwitch = null; else if (!dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; placeDock(); });
-      }
-      if (state === 'left' && endStage === 0) {
-        const vis = mapOn ? ST.easeInOut(k) : (dockT < 1 ? 1 - dockT : 1 - ST.easeInOut(k));
-        show *= vis;
-        if (!anim) r = { ...r, l: r.l - (1 - vis) * (r.w * .35 + r.l) };
-      } else if (state === 'left' && !mapOn && endAnim) show *= ST.clamp((performance.now() - endAnim.start) / (DOCK_MS * 1.3));
     }
     cur = r; applyRect(r, show);
     dockShown = show;
@@ -1470,6 +1444,13 @@
     if (sm.pin._film) sm.pin._film.stop();
     scrollTo({ top: Math.round(sm.toY(ST.story.length(sm.pin))), behavior: 'instant' });
   });
+  function deskLabels() {
+    const d = $('.map-dock'); if (!d || !d.querySelector('.dock-x')) return;
+    d.querySelector('.dock-x').setAttribute('aria-label', ST.text('mapHide'));
+    d.querySelector('.dock-oval').setAttribute('aria-label', ST.text('mapShow'));
+    d.querySelector('.do-t').textContent = ST.text('chipMap');
+    d.setAttribute('aria-label', ST.text('mapOpenMini'));
+  }
   R.init = function () {
     main = $('#read-sections'); intro = $('#read-intro'); outro = $('#read-outro');
     map = new ST.ChipMap($('#chipmap'), { onSelect: path => { if (map.expanded) map.setExpanded(false); R.go(path); } });
@@ -1479,7 +1460,39 @@
     /* phones: the strip and the badge */
     const dockEl = $('.map-dock');
     dockEl.insertAdjacentHTML('beforeend', `<div class="dock-strip" aria-hidden="true"><span class="ds-k"></span><b class="ds-t"></b></div>
-      <button type="button" class="dock-min" data-ui-label="mapMinimize" aria-label="Minimise">_</button>`);
+      <button type="button" class="dock-min" data-ui-label="mapMinimize" aria-label="Minimise">_</button>
+      <div class="dock-cap" aria-hidden="true"><i></i><span class="dc-t"></span><em>⤢</em></div>
+      <button type="button" class="dock-x" aria-label="">×</button>
+      <button type="button" class="dock-oval" aria-label=""><span class="do-chip" aria-hidden="true"></span><span class="do-t"></span></button>`);
+    deskLabels();
+    /* desktop: drag the card (it settles in the nearest corner), click it to open the map, × makes it an oval */
+    dockEl.addEventListener('pointerdown', e => {
+      if (!dockEl.classList.contains('is-mini') || e.button !== 0 || e.target.closest('.dock-x')) return;
+      const r = dockEl.getBoundingClientRect();
+      drag = { x: e.clientX, y: e.clientY, l0: r.left, t0: r.top, l: r.left, t: r.top, moved: false, id: e.pointerId };
+      dockEl.setPointerCapture(e.pointerId);
+    });
+    dockEl.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      drag.moved = true; drag.l = drag.l0 + dx; drag.t = drag.t0 + dy; anim = null;
+      dockEl.classList.add('is-drag'); placeDock();
+    });
+    const dragEnd = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null; dockEl.classList.remove('is-drag');
+      if (!d.moved) { if (e.type === 'pointerup') map.setExpanded(true); return; }
+      const cx = d.l + MINI_W / 2, cy = d.t + MINI_H / 2;
+      corner = (cy < innerHeight / 2 ? 't' : 'b') + (cx < innerWidth / 2 ? 'l' : 'r');
+      try { localStorage.setItem('st-map-corner', corner); } catch (e2) {}
+      if (cur && !ST.state.reduced) anim = { from: { ...cur }, start: performance.now() };
+      placeDock();
+    };
+    dockEl.addEventListener('pointerup', dragEnd); dockEl.addEventListener('pointercancel', dragEnd);
+    dockEl.addEventListener('keydown', e => { if (dockEl.classList.contains('is-mini') && e.target === dockEl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); map.setExpanded(true); } });
+    dockEl.querySelector('.dock-x').addEventListener('click', e => { e.stopPropagation(); setOval(true); });
+    dockEl.querySelector('.dock-oval').addEventListener('click', e => { e.stopPropagation(); setOval(false); });
     let lastTap = 0, tapT = 0;
     dockEl.addEventListener('click', e => {
       const badge = dockEl.classList.contains('is-badge'), strip = dockEl.classList.contains('is-strip');
@@ -1493,11 +1506,6 @@
       lastTap = now; tapT = setTimeout(() => { if (dockEl.classList.contains('is-badge')) map.setExpanded(true); }, 320);
     }, true);
     render(); measure();
-    /* the chip map switch, in the header (desktop 2D) */
-    const ms = $('.mode-switch');
-    ms.insertAdjacentHTML('afterend', `<button type="button" id="chip-switch" class="chip-switch" aria-pressed="false"><span class="cs-t" data-ui="chipMap"></span><span class="cs-track" aria-hidden="true"><i></i></span></button>`);
-    $('#chip-switch').addEventListener('click', () => setMapOn(!mapOn));
-    $('#chip-switch .cs-t').textContent = ST.text('chipMap'); $('#chip-switch').title = ST.text('chipMapNote');
     mapClass(); narrow.addEventListener('change', () => { mapClass(); if (on) { measure(); readScroll(); placeDock(); } });
     /* News & Events: pointing at a kind of event shows only its examples */
     main.addEventListener('mouseover', e => {
@@ -1601,7 +1609,7 @@
   R.onLanguage = function () {
     if (!main) return;
     render(); map.text();
-    const cs = $('#chip-switch'); if (cs) { cs.querySelector('.cs-t').textContent = ST.text('chipMap'); cs.title = ST.text('chipMapNote'); }
+    deskLabels();
     if (on) { measure(); readScroll(); reveal(); }
   };
 })();

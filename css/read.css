@@ -2559,3 +2559,48 @@ html[lang^="hy"][data-mode="2d"] .sg-word{font-size:clamp(22px,2.1vw,32px)}
   [data-mode="2d"] .wl-act{align-items:stretch;width:100%}
   [data-mode="2d"] .wl-act .jn-send{justify-content:center}
 }
+
+/* Community: governance in short (founders, Board, Director side by side), the Open Table under it */
+[data-mode="2d"] .cm-gov{margin-top:72px}
+[data-mode="2d"] .cm-gov-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 3vw;margin-top:6px}
+[data-mode="2d"] .cm-gv{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:8px;padding:18px 34px 20px 0;border-top:3px solid var(--nc);cursor:pointer}
+[data-mode="2d"] .cm-gv b{font-size:clamp(20px,1.7vw,25px);font-weight:600;letter-spacing:-.01em;color:var(--text)}
+[data-mode="2d"] .cm-gv span{font-size:15px;line-height:1.5;color:var(--muted)}
+[data-mode="2d"] .cm-gv em{position:absolute;right:4px;top:20px;font-style:normal;color:var(--nc);opacity:.55;transition:transform .25s,opacity .25s}
+[data-mode="2d"] .cm-gv:hover em,[data-mode="2d"] .cm-gv:focus-visible em{opacity:1;transform:translateX(4px)}
+[data-mode="2d"] .cm-gv:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+[data-mode="2d"] .cm-gov.rv .cm-gv{opacity:0;transform:translateY(14px);transition:opacity .6s calc(var(--k)*.12s),transform .6s calc(var(--k)*.12s)}
+[data-mode="2d"] .cm-gov.rv.is-in .cm-gv{opacity:1;transform:none}
+@media (max-width:900px){
+  [data-mode="2d"] .cm-gov{margin-top:48px}
+  [data-mode="2d"] .cm-gov-g{grid-template-columns:1fr;gap:0}
+  [data-mode="2d"] .cm-gv{padding:14px 30px 16px 0;border-top-width:2px}
+}
+
+/* desktop: the chip map as a small card in a corner (js/mode-read.js deskRect), and as a small oval */
+.dock-cap,.dock-x,.dock-oval{display:none}
+[data-mode="2d"] .map-dock.is-mini{box-sizing:border-box;padding:9px 9px 32px;border-radius:12px;background:color-mix(in srgb,var(--surface) 95%,transparent);
+  box-shadow:0 22px 44px -18px #0b1c2280,0 0 0 1px var(--line);cursor:grab;touch-action:none;transition:box-shadow .25s}
+[data-mode="2d"] .map-dock.is-mini:hover{box-shadow:0 26px 50px -18px #0b1c2299,0 0 0 1px color-mix(in srgb,var(--accent) 60%,var(--line))}
+[data-mode="2d"] .map-dock.is-mini:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[data-mode="2d"] .map-dock.is-drag{cursor:grabbing;box-shadow:0 30px 60px -18px #0b1c22aa,0 0 0 3px color-mix(in srgb,var(--accent) 55%,transparent)}
+[data-mode="2d"] .map-dock.is-mini .chipmap{pointer-events:none;border-radius:6px;overflow:hidden;background:#12292d}
+[data-mode="2d"] .map-dock.is-mini .chipmap :is(.cm-controls,.cm-top-ui,.cm-sup-labels,.cm-pad-card,.cm-hint,.cm-caption,.cm-minimap){display:none!important}
+[data-mode="2d"] .map-dock.is-mini .chipmap .cm-viewport{bottom:0!important;top:0}
+[data-mode="2d"] .map-dock.is-mini .dock-cap{display:flex;align-items:center;gap:8px;position:absolute;left:12px;right:12px;bottom:8px;font:500 12.5px/1.2 var(--font);color:var(--text);pointer-events:none}
+[data-mode="2d"] .dock-cap i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+[data-mode="2d"] .dock-cap span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-mode="2d"] .dock-cap em{font-style:normal;color:var(--muted);opacity:.7}
+[data-mode="2d"] .map-dock.is-mini .dock-x{display:grid;place-items:center;position:absolute;right:-9px;top:-9px;width:24px;height:24px;padding:0;border:1px solid var(--line);border-radius:50%;
+  background:var(--surface);color:var(--text);font:500 15px/1 var(--font);cursor:pointer;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s;box-shadow:0 4px 10px -4px #0b1c2266}
+[data-mode="2d"] .map-dock.is-mini:hover .dock-x,[data-mode="2d"] .map-dock.is-mini:focus-within .dock-x,[data-mode="2d"] .map-dock.is-mini .dock-x:focus-visible{opacity:1;transform:none}
+[data-mode="2d"] .map-dock.is-mini .dock-x:hover{background:var(--text);color:var(--surface)}
+[data-mode="2d"] .map-dock.is-oval{border-radius:999px;background:color-mix(in srgb,var(--surface) 96%,transparent);box-shadow:0 14px 30px -14px #0b1c2280,0 0 0 1px var(--line)}
+[data-mode="2d"] .map-dock.is-oval .chipmap{opacity:0;pointer-events:none}
+[data-mode="2d"] .map-dock.is-oval .dock-oval{all:unset;box-sizing:border-box;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;font:500 13.5px/1 var(--font);color:var(--text);cursor:pointer}
+[data-mode="2d"] .map-dock.is-oval .dock-oval:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+[data-mode="2d"] .map-dock.is-oval .dock-oval:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[data-mode="2d"] .do-chip{position:relative;width:22px;height:17px;border-radius:3px;background:#17353a;box-shadow:inset 0 0 0 1px #3a6266}
+[data-mode="2d"] .do-chip:after{content:'';position:absolute;left:4px;top:4px;width:6px;height:5px;border-radius:1px;background:#e3bd6a}
+html.sub-open[data-mode="2d"] .map-dock.is-mini:not(:hover){opacity:.55!important}
+@media (prefers-reduced-motion:reduce){[data-mode="2d"] .map-dock .dock-x{transition:none}}

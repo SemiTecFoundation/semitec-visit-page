@@ -3287,8 +3287,8 @@ const SITE_CONTENT = {
       "Ոլորեք՝ կարդալու համար"
     ],
     "chooseReadNote": [
-      "Section by section. The chip map beside the text can be switched on or off at the top.",
-      "Բաժին առ բաժին։ Տեքստի կողքին չիպի քարտեզը կարելի է միացնել կամ անջատել վերևում։"
+      "Section by section, with the chip in a corner: click it to move through the sections.",
+      "Բաժին առ բաժին, չիպը՝ անկյունում․ սեղմեք դրա վրա՝ բաժինների միջով անցնելու համար։"
     ],
     "choose3dNote": [
       "Travel along the signal, through the chip.",
@@ -3757,6 +3757,18 @@ const SITE_CONTENT = {
     "wlSend": [
       "Send the letter",
       "Ուղարկել նամակը"
+    ],
+    "mapHide": [
+      "Hide the chip map",
+      "Թաքցնել չիպի քարտեզը"
+    ],
+    "mapShow": [
+      "Show the chip map",
+      "Ցույց տալ չիպի քարտեզը"
+    ],
+    "mapOpenMini": [
+      "Open the chip map",
+      "Բացել չիպի քարտեզը"
     ]
   },
   "partners": [],
