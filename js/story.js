@@ -149,7 +149,7 @@
         card.classList.toggle('is-brief2', lvl > 1 && !open);
         const h = card.offsetHeight;
         const k = h > room ? Math.max(.62, room / h) : 1;
-        const top = top0 + Math.max(0, (room - h * k) / (phone ? 1e9 : 2));
+        const top = top0;   /* every text starts at the top of the free space, level with the top of the drawing */
         if (card._top !== Math.round(top)) { card._top = Math.round(top); card.style.top = card._top + 'px'; card.style.marginTop = '0px'; }
         card.style.transformOrigin = card.classList.contains('is-right') && !phone ? '100% 0' : '0 0';
         return k;

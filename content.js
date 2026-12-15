@@ -2355,8 +2355,8 @@ const SITE_CONTENT = {
       "Երիտասարդներ ամբողջ Հայաստանից՝ կապված աշխատանքի, պրակտիկայի և նախագծերի հետ։"
     ],
     "imB": [
-      "How we will measure it",
-      "Ինչպես ենք չափելու"
+      "Our results in numbers",
+      "Մեր արդյունքները թվերով"
     ],
     "imBnote": [
       "We will publish these numbers as the work grows, and show the activities behind them.",
@@ -2481,6 +2481,10 @@ const SITE_CONTENT = {
     "cmRingNote": [
       "Each ring turns solid and shows its names once they are published. Click a ring to open its page.",
       "Յուրաքանչյուր օղակ ամբողջանում է և ցույց է տալիս անունները, երբ դրանք հրապարակվեն։ Սեղմեք օղակին՝ նրա էջը բացելու համար։"
+    ],
+    "navIntro": [
+      "Intro",
+      "Ներածություն"
     ],
     "subStatus": [
       "Status",

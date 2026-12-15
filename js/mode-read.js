@@ -245,7 +245,6 @@
         ${kick('B', T('imB'))}
         <ul class="xs-meter">${meas.map((m, i) => { const t = P(m), n = (t.match(/[:։]\s*([\d\s.,]+)\s*$/) || [])[1], label = n ? t.slice(0, t.search(/[:։]\s*[\d\s.,]+\s*$/)) : t;
           return `<li style="--k:${i}">${icon(MI[i % MI.length])}<span>${E(label)}</span><b class="xs-num"${n ? ` data-n="${E(n.replace(/[\s,]/g, ''))}"` : ''}>${n ? '0' : '—'}</b></li>`; }).join('')}</ul>
-        <p class="xs-note">${icon('clock')}${E(T('imBnote'))}</p>
       </div>` : ''}
     </div>`;
   }
@@ -983,7 +982,7 @@
     main.querySelectorAll('#focus .sec-text').forEach(p => p.classList.add('rv', 'sy-txt'));
     /* Directions: the full presentation comes right after the five directions */
     const dw = main.querySelector('#initiatives .about-x > .ab-watch'), dd = main.querySelector('#initiatives .xs-dirs');
-    if (dw && dd) { dw.classList.add('xs-dir-watch'); dd.after(dw); }
+    if (dw) dw.remove();   /* no presentation of all five directions on the page (each direction keeps its own) */
     revealRows();
     symbolInit(); aboutThumb();
     ST.eco.render(outro);

@@ -436,6 +436,8 @@
     $('.languages').setAttribute('aria-label', ST.text('language'));
     $('.chapter-nav').setAttribute('aria-label', ST.text('mainNav'));
     $('.start-link').setAttribute('aria-label', ST.text('home'));
+    /* the opening (the animation) has its own place in the bar, named, before About */
+    $('.start-link').innerHTML = `<span aria-hidden="true">◉</span><em class="start-t">${ST.esc(ST.text('navIntro'))}</em>`;
     renderNav();
     Object.values(ST.modes).forEach(m => m.onLanguage && m.onLanguage(lang));
     ST.soundPaint && ST.soundPaint();

@@ -935,9 +935,10 @@
     }
     const ctx = () => ({ labDone: st.labDone, labSt: st.labSt, idle: st.idleOn && st.P === 3 ? idlePart() : null });
     function place(W, H) {
-      const phone = W < 900, top = phone ? 96 : 130, bottom = phone ? H - top - H * .36 : 40;
-      const s = Math.min(W * (phone ? 1 : .64) / FW, (H - top - bottom) / FH), w = FW * s, h = FH * s;
-      const normal = { x: ST.clamp((W - w) / 2 - (phone ? 0 : st.sideNow * W * .17), 0, Math.max(0, W - w)), y: top + (H - top - bottom - h) / 2, s };
+      /* a little larger than before (Dec 2026): on desktops it reaches from just under the title to the foot of the screen */
+      const phone = W < 900, top = phone ? 96 : 112, bottom = phone ? H - top - H * .36 : 18;
+      const s = Math.min(W * (phone ? 1 : .7) / FW, (H - top - bottom) / FH), w = FW * s, h = FH * s;
+      const normal = { x: ST.clamp((W - w) / 2 - (phone ? 0 : st.sideNow * W * .17), 0, Math.max(0, W - w)), y: top + (phone ? (H - top - bottom - h) / 2 : 0), s };
       if (!st.align) return normal;
       const sa = st.align.w / (DIE.w * FW), al = { x: st.align.l - DIE.l * FW * sa, y: st.align.t - DIE.t * FH * sa, s: sa }, k = st.align.k;
       return { x: lerp(normal.x, al.x, k), y: lerp(normal.y, al.y, k), s: lerp(normal.s, al.s, k) };

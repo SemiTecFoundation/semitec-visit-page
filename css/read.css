@@ -2362,3 +2362,20 @@ html[lang^="hy"][data-mode="2d"] .sg-word{font-size:clamp(22px,2.1vw,32px)}
   html[lang^="hy"][data-mode="2d"] .sg-word{font-size:17px;overflow-wrap:anywhere}
   [data-mode="2d"] .sg-word{overflow-wrap:anywhere}
 }
+
+/* the bottom bar: the opening (the animation) is shown and named before About */
+[data-mode="2d"] .chapter-nav .start-link>span:first-child{display:inline;font-size:13px;color:var(--accent)}
+.chapter-nav .start-t{font-style:normal}
+[data-mode="2d"] .chapter-nav .start-link{gap:6px}
+[data-mode="3d"] .chapter-nav .start-t{display:none}
+
+/* the opening's texts: larger, darker and clearer at first look; each starts at the top, beside the drawing */
+.story .story-card{width:min(440px,30vw)}
+.story .sc-k,.story .story-card.is-section .sc-k{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.18em;font-weight:600}
+.story .sc-k::before{content:"";width:22px;height:2px;background:var(--accent)}
+.story .sc-t{font-size:clamp(30px,2.7vw,42px);font-weight:600}
+.story .sc-p,.story .story-card.is-section .sc-p,.story .story-card.is-pair .sc-p{font-size:17px;line-height:1.6;color:color-mix(in srgb,var(--text) 82%,var(--background))}
+.story .story-card .sc-more{font-size:15.5px;color:var(--muted)}
+.intro-3d .sc-p,.intro-3d .story-card.is-section .sc-p{color:#c6d6d6}
+@media (max-width:900px){ .story .sc-t{font-size:23px}.story .sc-p,.story .story-card.is-section .sc-p{font-size:14.5px} }
+@media (max-width:599px){ .story .sc-t{font-size:22px}.story .sc-p,.story .story-card.is-section .sc-p,.story .story-card.is-pair .sc-p{font-size:14px;line-height:1.55} .story .sc-k::before{width:14px} }
