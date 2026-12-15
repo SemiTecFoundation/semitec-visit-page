@@ -2602,7 +2602,6 @@ html[lang^="hy"][data-mode="2d"] .sg-word{font-size:clamp(22px,2.1vw,32px)}
 [data-mode="2d"] .map-dock.is-oval .dock-oval:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 [data-mode="2d"] .do-chip{position:relative;width:22px;height:17px;border-radius:3px;background:#17353a;box-shadow:inset 0 0 0 1px #3a6266}
 [data-mode="2d"] .do-chip:after{content:'';position:absolute;left:4px;top:4px;width:6px;height:5px;border-radius:1px;background:#e3bd6a}
-html.sub-open[data-mode="2d"] .map-dock.is-mini:not(:hover){opacity:.55!important}
 @media (prefers-reduced-motion:reduce){[data-mode="2d"] .map-dock .dock-x{transition:none}}
 
 /* the ending: Get involved is dark, so the dark board is there from the start (no light page between them) */
@@ -2612,3 +2611,11 @@ html.sub-open[data-mode="2d"] .map-dock.is-mini:not(:hover){opacity:.55!importan
 [data-mode="2d"] .outro .eco-p .eco-text{color:#a9c0c0}
 [data-mode="2d"] .outro .eco-p .sec-eyebrow{color:#eac883}
 [data-mode] .jn-hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* the chip map stays over the sub-pages too (desktop card and oval; phones: the strip, with the sub-page below it) */
+[data-mode="2d"] .map-dock:is(.is-mini,.is-oval){z-index:45}
+@media (max-width:900px){
+  html.map-strip[data-mode="2d"] .map-dock.is-strip,html.map-strip[data-mode="2d"] .map-dock.is-badge{z-index:45}
+  html.map-strip[data-mode="2d"] .sub{top:calc(var(--header) + 72px)}
+  html[data-mode="2d"] .map-dock.is-badge{z-index:45}
+}
