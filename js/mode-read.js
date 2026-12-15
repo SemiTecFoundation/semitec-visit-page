@@ -285,22 +285,16 @@
       <svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="cm-rb" x1="0" y1="${by}" x2="${W}" y2="${by}"/>${rings}
         <path class="cm-rc" d="M ${cx - 58} ${by} A 58 58 0 0 1 ${cx + 58} ${by} Z"/><text class="cm-rct" x="${cx}" y="${by - 14}">SemiTec</text></svg>${labels}</div>`;
   }
-  /* how SemiTec is organised: Board › Director (the Open Table beside him) › the groups › volunteers; each opens its sub-page */
-  const ORG_COL = ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10', '#17262c', '#4f7a4a', '#6a5a8a'];
+  /* the people of SemiTec, one under another: founders, Board, Director, the Open Table, volunteers; each opens its
+     sub-page (governance, the Open Table, volunteers), and the way to join ends the list */
+  const ORG = [['orgF', 'orgFT', 'people/governance', '#14262c'], ['orgBoard', 'orgBoardT', 'people/governance', '#4a6b8a'], ['orgDir', 'orgDirT', 'people/governance', '#b08a45'],
+    ['orgOt', 'orgOtT', 'people/open-table', '#2f7b80'], ['orgVol', 'orgVolT', 'people/volunteers', '#4f7a4a']];
+  const ORG_COL = ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'];
   function orgHTML() {
     const T = ST.text, E = ST.esc;
-    const node = (cls, path, t, d, k) => `<button type="button" class="cm-node ${cls}" data-open-path="${path}" style="--k:${k}"><b>${E(T(t))}</b><span>${E(T(d))}</span></button>`;
     return `<div class="cm-org rv"><p class="cm-eb">${E(T('cmOrgH'))}</p>
-      <div class="cm-tree">
-        ${node('is-board', 'people/governance', 'orgBoard', 'orgBoardT', 0)}
-        <i class="cm-v" style="--k:0"></i>
-        <div class="cm-mid"><span></span>${node('is-dir', 'people/governance', 'orgDir', 'orgDirT', 1)}<span class="cm-adv"><i class="cm-h" style="--k:1"></i>${node('is-ot', 'people/open-table', 'orgOt', 'orgOtT', 2)}</span></div>
-        <i class="cm-v" style="--k:2"></i>
-        <button type="button" class="cm-gr" data-open-path="people/groups" style="--k:3"><span class="cm-grh"><b>${E(T('orgGroups'))}</b><span>${E(T('orgGroupsT'))}</span></span>
-          <span class="cm-grl">${[1, 2, 3, 4, 5, 6, 7].map((n, i) => `<span style="--c:${ORG_COL[i]}"><i></i>${E(T('g' + n))}</span>`).join('')}</span></button>
-        <i class="cm-v" style="--k:3"></i>
-        ${node('is-vol', 'support/volunteer', 'orgVol', 'orgVolT', 4)}
-      </div></div>`;
+      <div class="cm-tree">${ORG.map(([t, d, path, c], k) => `${k ? `<i class="cm-v" style="--k:${k - 1}"></i>` : ''}<button type="button" class="cm-node" data-open-path="${path}" style="--k:${k};--nc:${c}"><b>${E(T(t))}</b><span>${E(T(d))}</span></button>`).join('')}
+        <i class="cm-v" style="--k:4"></i><a class="cm-join" href="#join/table" style="--k:5">${E(T('orgJoin'))} <i aria-hidden="true">→</i></a></div></div>`;
   }
   /* the Open Table in short, with the way to apply; the whole story is its sub-page */
   function openTableHTML(s) {
@@ -428,18 +422,22 @@
       ${formHTML2D()}
     </div>`;
   }
-  /* the form with lines instead of boxes; "I am a" is a row of choices. Sending is connected later. */
+  /* Write to us: a letter on a light page ("Dear SemiTec," on ruled lines, the name and email as the signature).
+     It sends as a question when SITE_CONTENT.erp.applications is set. */
   function formHTML2D() {
-    const T = ST.text, E = ST.esc, P = ST.pick, rows = (SITE_CONTENT.contact && SITE_CONTENT.contact.rows) || [];
-    const f = (k, name, type, ac) => `<label class="jf-f"><span>${E(T(k))}</span><input type="${type}" name="${name}"${ac ? ` autocomplete="${ac}"` : ''}></label>`;
+    const T = ST.text, E = ST.esc, P = ST.pick, rows = (SITE_CONTENT.contact && SITE_CONTENT.contact.rows) || [], live = !!(SITE_CONTENT.erp && SITE_CONTENT.erp.applications);
     return `<div class="jf rv"><p class="jg-eb">${E(T('jnB'))}</p>
       <div class="jf-g"><div class="jf-info">${rows.map(r => `<div class="jf-row"><span>${E(P(r.label))}</span><strong>${r.href ? `<a href="${E(r.href)}">${E(P(r.value))}</a>` : E(P(r.value))}</strong></div>`).join('')}</div>
-        <form class="jf-form" onsubmit="return false">
-          <div class="jf-two">${f('fName', 'name', 'text', 'name')}${f('fEmail', 'email', 'email', 'email')}${f('fOrg', 'organization', 'text', 'organization')}${f('fArea', 'area', 'text', '')}</div>
-          <fieldset class="jf-who"><legend>${E(T('fCategory'))}</legend>${(SITE_CONTENT.formCategories || []).map((c, i) => `<label><input type="radio" name="category" value="${E(P(c))}"${i ? '' : ' checked'}><span>${E(P(c))}</span></label>`).join('')}</fieldset>
-          <label class="jf-f"><span>${E(T('fMessage'))}</span><textarea name="message" rows="3"></textarea></label>
-          <div class="jf-end"><label class="jf-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label><button type="submit" class="jf-send" disabled>${E(T('fSend'))}</button></div>
-          <p class="jf-note">${E(T('formUnavailable'))}</p>
+        <form class="wl" data-as="question" novalidate>
+          <p class="wl-dear">${E(T('wlDear'))}</p>
+          <label class="wl-body"><span class="sr-only">${E(T('fMessage'))}</span><textarea name="message" rows="5" placeholder="${E(T('wlBody'))}"></textarea></label>
+          <div class="wl-foot"><div class="wl-sign"><span class="wl-reg">${E(T('wlRegards'))}</span>
+              <label><span class="sr-only">${E(T('wlName'))}</span><input name="name" autocomplete="name" placeholder="${E(T('wlName'))}"></label>
+              <label><span class="sr-only">${E(T('wlEmail'))}</span><input name="email" type="email" autocomplete="email" placeholder="${E(T('wlEmail'))}"></label>
+              <label><span class="sr-only">${E(T('wlOrg'))}</span><input name="organisation" autocomplete="organization" placeholder="${E(T('wlOrg'))}"></label></div>
+            <div class="wl-act"><label class="wl-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
+              <button type="submit" class="jn-send"${live ? '' : ' disabled'}>${E(T('wlSend'))} <span aria-hidden="true">→</span></button></div></div>
+          ${live ? '' : `<p class="jn-note">${E(T('formUnavailable'))}</p>`}<p class="jn-done" hidden>${E(T('jnSent'))}</p>
         </form></div></div>`;
   }
   const SECX2 = Object.assign({}, SECX, { transparency: trust2D, donate: give2D, support: join2D });
@@ -658,7 +656,7 @@
   const SUB_COL = {
     initiatives: ['#b08a45', '#2f7b80', '#17262c', '#8b2c10', '#4a6b8a'],
     impact: ['#2f7b80', '#4a6b8a', '#b08a45'],
-    people: ['#17262c', '#4a6b8a', '#2f7b80'],   /* governance · our groups · the Open Table */
+    people: ['#17262c', '#2f7b80', '#4f7a4a'],   /* governance · the Open Table · volunteers */
     transparency: ['#2f7b80', '#4a6b8a', '#8b2c10', '#b08a45'],
     donate: ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'],
     support: ['#2f7b80', '#b08a45', '#b08a45', '#4a6b8a', '#b08a45', '#4a6b8a', '#4a6b8a']   /* learn · share · build together */
@@ -706,7 +704,7 @@
     const tables = (SITE_CONTENT.openTables || []).map(t => [t.id, P(t.name)]).concat([['unsure', T('notSure')]]);
     const steps = [['n1', 'n1t'], ['n2', 'n2t'], ['n3', 'n3t'], ['n4', 'n4t']];
     return `<header class="sub-hero jn-hero" data-as="${as}" style="--sc:${JC[as]};--si:#f4f2ea"><div class="sub-w">
-      <div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(P(sec.label))}</button>
+      <div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(subBackLabel(entry))}</button>
         <nav class="sub-crumb"><button type="button" data-sub-back>${E(P(sec.label))}</button><i aria-hidden="true">/</i><span aria-current="page">${E(T('jnTitle'))}</span></nav></div>
       <div class="sub-hgrid"><div class="sub-hl"><p class="sub-eb">${E(P(sec.label))}</p><h1 class="sub-title">${E(T('jnTitle'))}</h1>
         <p class="jn-sub">${JOIN.map(k => `<span data-for="${k}">${E(T(JK[k]))}</span>`).join('')}</p>
@@ -743,7 +741,8 @@
   function joinSend(form) {
     const url = SITE_CONTENT.erp && SITE_CONTENT.erp.applications; if (!url) return;
     const fd = new FormData(form), data = { kind: form.dataset.as, lang: document.documentElement.lang, page: location.href };
-    [...form.querySelectorAll('[data-for]')].filter(el => el.offsetParent !== null).forEach(el => el.querySelectorAll('input,textarea').forEach(i => {
+    const parts = form.classList.contains('wl') ? [form] : [...form.querySelectorAll('[data-for]')].filter(el => el.offsetParent !== null);
+    parts.forEach(el => el.querySelectorAll('input,textarea').forEach(i => {
       if (i.type === 'checkbox' && i.name !== 'consent') { if (i.checked) (data[i.name] = data[i.name] || []).push(i.value); }
       else if (i.type === 'radio') { if (i.checked) data[i.name] = i.value; }
       else if (i.name && i.value) data[i.name] = i.value.trim(); }));
@@ -765,11 +764,27 @@
     const as = joinOf(a.getAttribute('href')); if (!as) return;
     e.preventDefault(); e.stopPropagation(); ST.joinOpen(as);
   }, true);
+  const isJoin = e => e && e.kind === 'path' && e.path[0] === 'support' && e.path[1] === 'join';
+  function subTitleOf(e) {
+    const P = ST.pick;
+    if (isJoin(e)) return ST.text('jnTitle');
+    if (e.kind === 'path') { const s = sections.find(x => x.id === e.path[0]), k = s && (s.children || []).find(x => x.id === e.path[1]); return k ? P(k.title) : ''; }
+    const it = cardList(e)[e.idx]; return it ? P(it.short || it.title) : '';
+  }
+  /* the label of Back: the page before this one (a sub-page), else the section that was being read, else the page's own section */
+  function subBackLabel(entry) {
+    const st = sub.stack, i = st.indexOf(entry);
+    if (i > 0) return subTitleOf(st[i - 1]);
+    const from = sub.from && sections.find(x => x.id === sub.from);
+    if (from) return ST.pick(from.label);
+    return ST.pick((sections.find(x => x.id === subSecOf(entry)) || sections[0]).label);
+  }
   function subHTML(entry) {
     if (entry.kind === 'path' && entry.path[0] === 'support' && entry.path[1] === 'join') return joinPageHTML(entry);
     const T = ST.text, E = ST.esc, P = ST.pick;
     const sid = subSecOf(entry), s = sections.find(x => x.id === sid) || sections[0], label = P(s.label), col = subColor(entry);
-    const top = `<div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(label)}</button>
+    const back = subBackLabel(entry);
+    const top = `<div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(back)}</button>
       <nav class="sub-crumb"><button type="button" data-sub-back>${E(label)}</button><i aria-hidden="true">/</i><span aria-current="page">__T__</span></nav></div>`;
     const hero = (title, lead, side, kicker) => `<header class="sub-hero" style="--sc:${col};--si:${subInk(col)}"><div class="sub-w">${top.replace('__T__', E(title))}
       <div class="sub-hgrid"><div class="sub-hl"><p class="sub-eb">${E(kicker || label)}</p><h1 class="sub-title">${E(title)}</h1>${lead ? `<p class="sub-lead">${E(lead)}</p>` : ''}</div>${side ? `<div class="sub-hs">${side}</div>` : ''}</div></div></header>`;
@@ -788,7 +803,7 @@
         ${(c.showcase || []).length ? `<div class="dr-list-wrap">${showcaseHTML(c.showcase, entry.path.join('/')).replace('class="pc-show', 'class="pc-show dr-list')}</div>` : ''}`;
       const others = kids.map((k, j) => [k, j]).filter(([k]) => k.id !== c.id && k.id !== 'join');
       foot = `${others.length ? `<div class="sub-more"><p class="sub-k">${E(T('subMoreIn'))} ${E(label)}</p><div class="sub-more-g">${others.map(([k, j]) => `<button type="button" class="sub-mc" data-sub-path="${sid}/${k.id}" style="--mc:${(SUB_COL[sid] || [])[j] || '#17262c'}"><b>${E(P(k.title))}</b><span>${E(subSoon(k) ? T('soonBadge') : P(k.intro))}</span><em>${E(T('subOpen'))} →</em></button>`).join('')}</div></div>` : ''}
-        <div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(label)}</b></button>${kids[i + 1] && kids[i + 1].id !== 'join' ? `<button type="button" class="is-next" data-sub-path="${sid}/${kids[i + 1].id}"><small>${E(T('subNext'))}</small><b>${E(P(kids[i + 1].title))} →</b></button>` : ''}</div>`;
+        <div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(back)}</b></button>${kids[i + 1] && kids[i + 1].id !== 'join' ? `<button type="button" class="is-next" data-sub-path="${sid}/${kids[i + 1].id}"><small>${E(T('subNext'))}</small><b>${E(P(kids[i + 1].title))} →</b></button>` : ''}</div>`;
     } else {
       const list = cardList(entry), item = list[entry.idx];
       if (!item) return '';
@@ -800,7 +815,7 @@
           ${(item.items || []).length ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${subFacts(item.items)}</aside>` : ''}</div>
           ${pics.length ? `<div class="dr-strip sub-strip">${pics.map(id => { const m = SITE_CONTENT.media[id]; return `<figure><button type="button" data-media="${E(id)}" data-media-title="${E(P(m.title))}" aria-label="${E(T('viewImage'))}"><img src="${E(m.src)}" alt="${E(P(m.alt))}" loading="lazy"><span class="dr-zoom" aria-hidden="true">⤢</span></button><figcaption><strong>${E(P(m.title))}</strong>${m.caption ? `<span>${E(P(m.caption))}</span>` : ''}</figcaption></figure>`; }).join('')}</div>` : ''}`;
       const n = list.length, prev = n > 1 ? list[(entry.idx - 1 + n) % n] : null, next = n > 1 ? list[(entry.idx + 1) % n] : null;
-      foot = `<div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(label)}</b></button>
+      foot = `<div class="sub-pager"><button type="button" data-sub-back><small>${E(T('subBack'))}</small><b>← ${E(back)}</b></button>
         ${next ? `<span class="sub-pn">${prev !== next ? `<button type="button" data-sub-step="-1"><small>${E(T('subPrev'))}</small><b>← ${E(P(prev.short || prev.title))}</b></button>` : ''}<button type="button" class="is-next" data-sub-step="1"><small>${E(T('subNext'))}</small><b>${E(P(next.short || next.title))} →</b></button></span>` : ''}</div>`;
     }
     return `${head}<div class="sub-body"><div class="sub-w">${body}${foot}</div></div>`;
@@ -824,7 +839,7 @@
       const r = e.target.closest('.jn-as input'); if (!r) return;
       const form = r.closest('.jn'), hero = el.querySelector('.jn-hero');
       form.dataset.as = r.value; if (hero) { hero.dataset.as = r.value; hero.style.setProperty('--sc', JC[r.value]); }
-      const top = sub.stack[sub.stack.length - 1]; if (top) { top.as = r.value; history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', location.hash); }
+      const top = sub.stack[sub.stack.length - 1]; if (top) { top.as = r.value; history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', '#join/' + r.value); }
     });
     el.addEventListener('submit', e => { const form = e.target.closest('.jn'); if (form) { e.preventDefault(); joinSend(form); } });
     el.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); subBack(); } });
@@ -848,9 +863,11 @@
   function subOpen(entry, how) {
     const el = subEnsure(), was = subIsOpen();
     if (how === 'push' && was) sub.stack.push(entry); else sub.stack = [entry];
-    const hash = '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
+    const hash = isJoin(entry) ? '#join/' + (JOIN.includes(entry.as) ? entry.as : 'question') : '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
     /* the entry we leave is the main page where it is read now: Back returns to this section, not to an older link */
     if (how === 'push' && !was && index > 0) history.replaceState(history.state, '', '#' + sections[index].id);
+    /* where Back leads: the page before this one, or the section that was being read */
+    if (!was) sub.from = how === 'push' && index > 0 ? sections[index].id : null;
     if (how === 'push') { history.pushState({ stSub: sub.stack.map(x => ({ ...x })) }, '', hash); sub.pushed = true; }
     else history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', hash);
     if (entry.kind === 'path') openPath = [...entry.path];
@@ -1487,6 +1504,7 @@
       const ev2 = e.target.closest('.ev2'); if (!ev2) return;
       const k = e.target.closest('.ev2-kind'); if (k) evKind(ev2, k.dataset.kind); else if (!e.target.closest('.ev2-ring')) evKind(ev2, '');
     });
+    main.addEventListener('submit', e => { const f = e.target.closest('.wl'); if (f) { e.preventDefault(); joinSend(f); } });
     /* People behind SemiTec: pointing at a ring or its name lights both */
     main.addEventListener('mouseover', e => {
       const box = main.querySelector('.cm-rings'); if (!box) return;

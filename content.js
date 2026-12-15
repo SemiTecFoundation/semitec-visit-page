@@ -935,24 +935,28 @@ const SITE_CONTENT = {
             "Կառավարում"
           ],
           "intro": [
-            "How SemiTec is governed: the Board of Trustees, the Director, and the groups that carry out the work.",
-            "Ինչպես է կառավարվում SemiTec-ը՝ հոգաբարձուների խորհուրդը, տնօրենը և աշխատանքն իրականացնող խմբերը։"
+            "Who leads SemiTec: its founders, the Board of Trustees and the Director.",
+            "Ովքեր են ղեկավարում SemiTec-ը՝ հիմնադիրները, հոգաբարձուների խորհուրդը և տնօրենը։"
           ],
           "text": [
+            [
+              "SemiTec was established by its founders, who set out its purpose and its charter and form the Board of Trustees.",
+              "SemiTec-ը ստեղծվել է իր հիմնադիրների կողմից, որոնք սահմանել են նրա նպատակը և կանոնադրությունը և ձևավորում են հոգաբարձուների խորհուրդը։"
+            ],
             [
               "The Board of Trustees is the foundation’s highest governing body. It takes the main decisions and oversees the foundation’s work under its charter and the Law on Foundations.",
               "Հոգաբարձուների խորհուրդը հիմնադրամի կառավարման բարձրագույն մարմինն է։ Այն ընդունում է հիմնական որոշումները և վերահսկում է հիմնադրամի գործունեությունը՝ կանոնադրությանը և «Հիմնադրամների մասին» օրենքին համապատասխան։"
             ],
             [
-              "The Director manages the foundation day to day, leads the groups and reports to the Board.",
-              "Տնօրենը ղեկավարում է հիմնադրամի ամենօրյա գործունեությունը, համակարգում է խմբերը և հաշվետու է խորհրդին։"
-            ],
-            [
-              "The Open Table advises the Director: engineers, researchers and lecturers name the problems and define the solutions that the groups then build.",
-              "Բաց սեղանը խորհուրդ է տալիս տնօրենին․ ինժեներները, հետազոտողները և դասախոսները մատնանշում են խնդիրները և սահմանում լուծումները, որոնք հետո իրականացնում են խմբերը։"
+              "The Director manages the foundation day to day and reports to the Board.",
+              "Տնօրենը ղեկավարում է հիմնադրամի ամենօրյա գործունեությունը և հաշվետու է խորհրդին։"
             ]
           ],
           "items": [
+            [
+              "Founders: established the foundation and its charter",
+              "Հիմնադիրներ: ստեղծել են հիմնադրամը և նրա կանոնադրությունը"
+            ],
             [
               "Board of Trustees: the highest governing body",
               "Հոգաբարձուների խորհուրդ: կառավարման բարձրագույն մարմին"
@@ -960,94 +964,9 @@ const SITE_CONTENT = {
             [
               "Director: day-to-day management",
               "Տնօրեն: ամենօրյա ղեկավարում"
-            ],
-            [
-              "The Open Table: advises on problems and solutions",
-              "Բաց սեղան: խորհուրդ՝ խնդիրների և լուծումների վերաբերյալ"
-            ],
-            [
-              "Groups: seven groups carry out the work",
-              "Խմբեր: աշխատանքն իրականացնում են յոթ խմբեր"
             ]
           ],
-          "links": [
-            {
-              "href": "#people/groups",
-              "label": [
-                "Our groups",
-                "Մեր խմբերը"
-              ]
-            },
-            {
-              "href": "#people/open-table",
-              "label": [
-                "The Open Table",
-                "Բաց սեղան"
-              ]
-            }
-          ],
-          "children": [],
-          "media": "gathering"
-        },
-        {
-          "id": "groups",
-          "title": [
-            "Our groups",
-            "Մեր խմբերը"
-          ],
-          "short": [
-            "Groups",
-            "Խմբեր"
-          ],
-          "intro": [
-            "Seven groups carry out the foundation’s work, each with its own lead, goals and projects.",
-            "Հիմնադրամի աշխատանքն իրականացնում են յոթ խմբեր, որոնցից յուրաքանչյուրն ունի իր ղեկավարը, նպատակները և նախագծերը։"
-          ],
-          "text": [
-            [
-              "Each group looks after one part of the work and reports to the Director. Volunteers help the groups at events, in teaching and in the labs.",
-              "Յուրաքանչյուր խումբ պատասխանատու է աշխատանքի մեկ մասի համար և հաշվետու է տնօրենին։ Կամավորներն օգնում են խմբերին միջոցառումներում, դասավանդման և լաբորատորիաների աշխատանքում։"
-            ]
-          ],
-          "items": [
-            [
-              "Laboratories: labs at universities and education centres, with their equipment",
-              "Լաբորատորիաներ: լաբորատորիաներ համալսարաններում և կրթական կենտրոններում՝ իրենց սարքավորումներով"
-            ],
-            [
-              "Digital library: the courses, trainings and learning materials of SemiTec Academy",
-              "Թվային գրադարան: SemiTec ակադեմիայի դասընթացները, վերապատրաստումները և ուսումնական նյութերը"
-            ],
-            [
-              "Student projects: diploma, thesis and research projects",
-              "Ուսանողական նախագծեր: դիպլոմային, ավարտական և հետազոտական նախագծեր"
-            ],
-            [
-              "Hackathons and conferences: hackathons, conferences, competitions and summer schools",
-              "Հաքաթոններ և գիտաժողովներ: հաքաթոններ, գիտաժողովներ, մրցույթներ և ամառային դպրոցներ"
-            ],
-            [
-              "Engineer meetings and lectures: meetings with engineers, guest lectures and workshops",
-              "Հանդիպումներ և դասախոսություններ: հանդիպումներ ինժեներների հետ, հրավիրյալ դասախոսություններ և սեմինարներ"
-            ],
-            [
-              "Consulting: help for students with grants and scholarships",
-              "Խորհրդատվություն: օգնություն ուսանողներին դրամաշնորհների և կրթաթոշակների հարցում"
-            ],
-            [
-              "Operations: finance, administration and partners",
-              "Գործառնություններ: ֆինանսներ, վարչարարություն և գործընկերներ"
-            ]
-          ],
-          "links": [
-            {
-              "href": "#support/volunteer",
-              "label": [
-                "Volunteers",
-                "Կամավորներ"
-              ]
-            }
-          ],
+          "links": [],
           "children": [],
           "media": "gathering"
         },
@@ -1108,6 +1027,64 @@ const SITE_CONTENT = {
           ],
           "children": [],
           "media": "gathering"
+        },
+        {
+          "id": "volunteers",
+          "title": [
+            "Volunteers",
+            "Կամավորներ"
+          ],
+          "intro": [
+            "Give your time and skills to the foundation’s work.",
+            "Տրամադրեք ձեր ժամանակն ու հմտությունները հիմնադրամի աշխատանքին։"
+          ],
+          "items": [
+            [
+              "Events: organising and hosting",
+              "Միջոցառումներ: կազմակերպում և վարում"
+            ],
+            [
+              "Mentoring: students and project teams",
+              "Մենթորություն: ուսանողներ և նախագծային թիմեր"
+            ],
+            [
+              "Teaching: a session or a workshop",
+              "Դասավանդում: դասընթաց կամ սեմինար"
+            ],
+            [
+              "Translation and writing",
+              "Թարգմանություն և գրառումներ"
+            ],
+            [
+              "Design and media",
+              "Դիզայն և մեդիա"
+            ],
+            [
+              "Labs: setting up and helping",
+              "Լաբորատորիաներ: կազմակերպում և օգնություն"
+            ]
+          ],
+          "children": [],
+          "text": [
+            [
+              "Volunteers can support event organization, educational materials, communication activities, technical initiatives, and other foundation activities. Contributions from technical and nontechnical backgrounds are welcome.",
+              "Կամավորները կարող են աջակցել միջոցառումների կազմակերպմանը, կրթական նյութերին, հաղորդակցությանը, տեխնիկական նախաձեռնություններին և հիմնադրամի այլ գործողություններին։ Ողջունելի են ինչպես տեխնիկական, այնպես էլ ոչ տեխնիկական ոլորտների մասնագետների ներդրումները։"
+            ]
+          ],
+          "media": "gathering",
+          "short": [
+            "Volunteers",
+            "Կամավորներ"
+          ],
+          "links": [
+            {
+              "href": "#join/volunteer",
+              "label": [
+                "Become a volunteer",
+                "Դառնալ կամավոր"
+              ]
+            }
+          ]
         }
       ],
       "eyebrow": [
@@ -1527,64 +1504,6 @@ const SITE_CONTENT = {
           "short": [
             "Partners",
             "Գործընկերներ"
-          ]
-        },
-        {
-          "id": "volunteer",
-          "title": [
-            "Volunteer with us",
-            "Կամավորեք մեզ հետ"
-          ],
-          "intro": [
-            "Contribute your time and skills.",
-            "Տրամադրեք ձեր ժամանակն ու հմտությունները։"
-          ],
-          "items": [
-            [
-              "Events: organising and hosting",
-              "Միջոցառումներ: կազմակերպում և վարում"
-            ],
-            [
-              "Mentoring: students and project teams",
-              "Մենթորություն: ուսանողներ և նախագծային թիմեր"
-            ],
-            [
-              "Teaching: a session or a workshop",
-              "Դասավանդում: դասընթաց կամ սեմինար"
-            ],
-            [
-              "Translation and writing",
-              "Թարգմանություն և գրառումներ"
-            ],
-            [
-              "Design and media",
-              "Դիզայն և մեդիա"
-            ],
-            [
-              "Labs: setting up and helping",
-              "Լաբորատորիաներ: կազմակերպում և օգնություն"
-            ]
-          ],
-          "children": [],
-          "text": [
-            [
-              "Volunteers can support event organization, educational materials, communication activities, technical initiatives, and other foundation activities. Contributions from technical and nontechnical backgrounds are welcome.",
-              "Կամավորները կարող են աջակցել միջոցառումների կազմակերպմանը, կրթական նյութերին, հաղորդակցությանը, տեխնիկական նախաձեռնություններին և հիմնադրամի այլ գործողություններին։ Ողջունելի են ինչպես տեխնիկական, այնպես էլ ոչ տեխնիկական ոլորտների մասնագետների ներդրումները։"
-            ]
-          ],
-          "media": "gathering",
-          "short": [
-            "Volunteer",
-            "Կամավորներ"
-          ],
-          "links": [
-            {
-              "href": "#join/volunteer",
-              "label": [
-                "Become a volunteer",
-                "Դառնալ կամավոր"
-              ]
-            }
           ]
         },
         {
@@ -3472,16 +3391,16 @@ const SITE_CONTENT = {
       "Առայժմ հրապարակումներ չկան։ Հետևեք մեր նորություններին՝ տեղեկանալու նոր հնարավորությունների մասին։"
     ],
     "cmOrgH": [
-      "How SemiTec is organised",
-      "Ինչպես է կազմակերպված SemiTec-ը"
+      "The people of SemiTec",
+      "SemiTec-ի մարդիկ"
     ],
     "orgBoard": [
       "Board of Trustees",
       "Հոգաբարձուների խորհուրդ"
     ],
     "orgBoardT": [
-      "takes the main decisions and oversees",
-      "ընդունում է հիմնական որոշումները և վերահսկում"
+      "takes the main decisions",
+      "ընդունում է հիմնական որոշումները"
     ],
     "orgDir": [
       "Director",
@@ -3496,52 +3415,16 @@ const SITE_CONTENT = {
       "Բաց սեղան"
     ],
     "orgOtT": [
-      "advises: problems and solutions",
-      "խորհուրդ է տալիս՝ խնդիրներ և լուծումներ"
-    ],
-    "orgGroups": [
-      "Our groups",
-      "Մեր խմբերը"
-    ],
-    "orgGroupsT": [
-      "seven groups do the work",
-      "աշխատանքն իրականացնում են յոթ խմբեր"
+      "industry, research and teaching at one table",
+      "արդյունաբերությունը, գիտությունը և դասավանդումը՝ մեկ սեղանի շուրջ"
     ],
     "orgVol": [
       "Volunteers",
       "Կամավորներ"
     ],
     "orgVolT": [
-      "help the groups",
-      "օգնում են խմբերին"
-    ],
-    "g1": [
-      "Laboratories",
-      "Լաբորատորիաներ"
-    ],
-    "g2": [
-      "Digital library",
-      "Թվային գրադարան"
-    ],
-    "g3": [
-      "Student projects",
-      "Ուսանողական նախագծեր"
-    ],
-    "g4": [
-      "Hackathons and conferences",
-      "Հաքաթոններ և գիտաժողովներ"
-    ],
-    "g5": [
-      "Engineer meetings and lectures",
-      "Հանդիպումներ և դասախոսություններ"
-    ],
-    "g6": [
-      "Consulting",
-      "Խորհրդատվություն"
-    ],
-    "g7": [
-      "Operations",
-      "Գործառնություններ"
+      "give their time and skills",
+      "տրամադրում են իրենց ժամանակն ու հմտությունները"
     ],
     "otText": [
       "Engineers, researchers and lecturers meet at one table for each area of the industry, to name real problems and define the solutions the foundation builds.",
@@ -3834,6 +3717,46 @@ const SITE_CONTENT = {
     "sgDonH": [
       "Donate",
       "Նվիրաբերել"
+    ],
+    "orgF": [
+      "Founders",
+      "Հիմնադիրներ"
+    ],
+    "orgFT": [
+      "established the foundation",
+      "ստեղծել են հիմնադրամը"
+    ],
+    "orgJoin": [
+      "Join the SemiTec community",
+      "Միացեք SemiTec համայնքին"
+    ],
+    "wlDear": [
+      "Dear SemiTec,",
+      "Հարգելի SemiTec,"
+    ],
+    "wlBody": [
+      "I would like to…",
+      "Ես կցանկանայի…"
+    ],
+    "wlRegards": [
+      "With regards,",
+      "Հարգանքով՝"
+    ],
+    "wlName": [
+      "Your name",
+      "Ձեր անունը"
+    ],
+    "wlEmail": [
+      "Your email",
+      "Ձեր էլ. փոստը"
+    ],
+    "wlOrg": [
+      "Organisation (optional)",
+      "Կազմակերպություն (ըստ ցանկության)"
+    ],
+    "wlSend": [
+      "Send the letter",
+      "Ուղարկել նամակը"
     ]
   },
   "partners": [],

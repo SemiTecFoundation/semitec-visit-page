@@ -2526,3 +2526,36 @@ html[lang^="hy"][data-mode="2d"] .sg-word{font-size:clamp(22px,2.1vw,32px)}
 .jn-next .sub-fact .jn-nt{font-size:14px;letter-spacing:0;text-transform:none;color:var(--muted);line-height:1.5}
 .jn-next .sub-fact b{font-size:16px}
 @media (max-width:900px){ html:not([lang^="hy"])[data-mode="2d"] .sg-word{font-size:24px;overflow-wrap:normal} }
+/* the people of SemiTec: one under another, then the way to join */
+[data-mode="2d"] .read-grid .cm-node{min-width:260px}
+[data-mode="2d"] .read-grid .cm-join{display:inline-flex;gap:10px;align-items:center;padding:14px 26px;border-radius:999px;background:#14262c;color:#f1eee6;text-decoration:none;font-size:15px;font-weight:500}
+[data-mode="2d"] .read-grid .cm-join i{font-style:normal;transition:transform .25s}
+[data-mode="2d"] .read-grid .cm-join:hover i{transform:translateX(4px)}
+@media (prefers-reduced-motion:no-preference){
+  [data-mode="2d"] .read-grid .cm-org.rv .cm-join{opacity:0;transform:translateY(14px);transition:opacity .5s calc(.1s + var(--k) * .22s),transform .7s var(--ease-out) calc(.1s + var(--k) * .22s)}
+  [data-mode="2d"] .read-grid .cm-org.rv.is-in .cm-join{opacity:1;transform:none}
+}
+@media (max-width:900px){ [data-mode="2d"] .read-grid .cm-node{min-width:0} }
+
+/* Write to us: a letter on a light page */
+[data-mode="2d"] .wl{display:flex;flex-direction:column;gap:18px;padding:40px 46px 36px;background:#f4f2ea;color:#14262c;box-shadow:0 30px 60px -30px #000a;--text:#14262c;--muted:#5f6e6b;--faint:#8a958f}
+[data-mode="2d"] .wl-dear{margin:0;font-size:26px;font-weight:500;letter-spacing:-.01em}
+[data-mode="2d"] .wl-body textarea{display:block;width:100%;box-sizing:border-box;min-height:185px;padding:0;border:0;background:repeating-linear-gradient(transparent 0 36px,#dcdcd0 36px 37px);background-attachment:local;font:inherit;font-size:18px;line-height:37px;color:#14262c;resize:vertical}
+[data-mode="2d"] .wl-body textarea:focus{outline:none}
+[data-mode="2d"] .wl-body textarea::placeholder,[data-mode="2d"] .wl-sign input::placeholder{color:#8a958f}
+[data-mode="2d"] .wl-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+[data-mode="2d"] .wl-sign{display:flex;flex-direction:column;gap:6px;min-width:min(300px,100%)}
+[data-mode="2d"] .wl-reg{font-size:15px;color:#8a958f}
+[data-mode="2d"] .wl-sign input{width:100%;box-sizing:border-box;padding:7px 0;border:0;border-bottom:1px solid #14262c55;background:none;font:inherit;font-size:16px;color:#14262c}
+[data-mode="2d"] .wl-sign input:focus{outline:none;border-bottom-color:#b08a45}
+[data-mode="2d"] .wl-act{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+[data-mode="2d"] .wl-ok{display:flex;gap:10px;align-items:center;max-width:300px;font-size:13px;line-height:1.4;color:#5f6e6b;cursor:pointer}
+[data-mode="2d"] .wl-ok input{flex:none;width:16px;height:16px;accent-color:#b08a45}
+[data-mode="2d"] .wl .jn-note{color:#b4542a}
+@media (max-width:900px){
+  [data-mode="2d"] .wl{padding:26px 22px 24px}
+  [data-mode="2d"] .wl-dear{font-size:21px}
+  [data-mode="2d"] .wl-body textarea{font-size:16px;min-height:150px}
+  [data-mode="2d"] .wl-act{align-items:stretch;width:100%}
+  [data-mode="2d"] .wl-act .jn-send{justify-content:center}
+}

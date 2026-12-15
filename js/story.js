@@ -19,6 +19,10 @@
     return out;
   }
   const storySections = () => sections.slice(1).filter(s => CHIP_LAYOUT && buildChipLayout(sections, CHIP_LAYOUT, SITE_CONTENT.partners || []).blocks[s.id]);
+  /* which side each text stands on (the drawing takes the other): the first on the left; from the open table on the
+     right; from the map of Armenia (step 11) to the end on the left again */
+  const MAP_STEP = 11;
+  function storySide(k, n) { return k >= 1 && k < Math.min(MAP_STEP, n - 1) ? 1 : -1; }
   function storyCards(mode) {
     /* the foundation's story, one text per step of the film (SITE_CONTENT.story.film), then the two ways on */
     const cards = ((SITE_CONTENT.story || {}).film || []).map((it, i) => `<article class="story-card" data-card="film" data-i="${i}">
@@ -40,7 +44,7 @@
           <a class="choose-opt is-3d" href="#overview" data-travel="overview"><span class="ms-icon ms-3d" aria-hidden="true"></span><span><strong>${ST.esc(ST.text('enter3d'))} ↗</strong><small>${ST.esc(ST.text('choose3dNote'))}</small></span></a>
         </div></article>`);
     /* in turn on the left and on the right of the film; the last one (the two ways) on the right of the chip */
-    return cards.map((c, k) => c.replace('class="story-card', `class="story-card ${k === cards.length - 1 || k % 2 === 1 ? 'is-right' : 'is-left'}`)).join('');
+    return cards.map((c, k) => c.replace('class="story-card', `class="story-card ${storySide(k, cards.length) > 0 ? 'is-right' : 'is-left'}`)).join('');
   }
 
   let last = -1;
@@ -88,7 +92,7 @@
       const shift = ST.smoothstep(ST.clamp((P - (E + .4)) / .55));
       const cr = { l: ST.lerp(mid.l, aside.l, shift), t: ST.lerp(mid.t, aside.t, shift), w: ST.lerp(mid.w, aside.w, shift), h: ST.lerp(mid.h, aside.h, shift) };
       root.style.setProperty('--shift', shift.toFixed(3));
-      const sideOf = k => k >= n - 1 ? 1 : (k % 2 === 1 ? 1 : -1);
+      const sideOf = k => storySide(k, n);
       /* step s plays from P = s-1 to s: first the move to the next station, then the work; its text (card s) is on
          from the end of the move (ST.film.textP) until the next step starts */
       const textIn = s => s === 0 ? -1 : ST.film ? ST.film.textP(s) : s - .7;
