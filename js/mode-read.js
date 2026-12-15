@@ -899,7 +899,7 @@
     return ST.pick((sections.find(x => x.id === subSecOf(entry)) || sections[0]).label);
   }
   /* the Director, the Board and the team with their photos (ERP: Profile › On semitec.org); none until the ERP gives them */
-  function peopleHTML() {
+  function photosHTML() {
     const T = ST.text, E = ST.esc, list = SITE_CONTENT.sitePeople || [];
     if (!list.length) return '';
     const groups = [['director', 'pgDirector'], ['board', 'pgBoard'], ['team', 'pgTeam']].map(([g, k]) => [k, list.filter(p => p.group === g)]).filter(([, l]) => l.length);
@@ -929,7 +929,7 @@
         ${facts ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${facts}</aside>` : ''}</div>` : ''}
         ${c.id === 'reports' && sid === 'transparency' ? subRegister(c) : ''}
         ${ST.pathEventsHTML(c)}
-        ${sid === 'people' && c.id === 'governance' ? peopleHTML() : ''}
+        ${sid === 'people' && c.id === 'governance' ? photosHTML() : ''}
         ${(c.showcase || []).length ? `<div class="dr-list-wrap">${showcaseHTML(c.showcase, entry.path.join('/')).replace('class="pc-show', 'class="pc-show dr-list')}</div>` : ''}`;
       const others = kids.map((k, j) => [k, j]).filter(([k]) => k.id !== c.id && k.id !== 'join');
       foot = `${others.length ? `<div class="sub-more"><p class="sub-k">${E(T('subMoreIn'))} ${E(label)}</p><div class="sub-more-g">${others.map(([k, j]) => `<button type="button" class="sub-mc" data-sub-path="${sid}/${k.id}" style="--mc:${(SUB_COL[sid] || [])[j] || '#17262c'}"><b>${E(P(k.title))}</b><span>${E(subSoon(k) ? T('soonBadge') : P(k.intro))}</span><em>${E(T('subOpen'))} →</em></button>`).join('')}</div></div>` : ''}`;
