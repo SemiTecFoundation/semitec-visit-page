@@ -1291,7 +1291,7 @@
     const desk = !narrow.matches && state === 'left' && endStage === 0 && !map.expanded;
     dock.classList.toggle('is-mini', desk && !oval);
     dock.classList.toggle('is-oval', desk && oval);
-    if (desk) { const k = ST.pick(sections[Math.max(0, index)].label); if (dock.dataset.cap !== k) { dock.dataset.cap = k; dock.querySelector('.dc-t').textContent = k; } }
+    if (desk) { const k = ST.text('chipMap') + ': ' + ST.pick(sections[Math.max(0, index)].label); if (dock.dataset.cap !== k) { dock.dataset.cap = k; dock.querySelector('.dc-t').textContent = k; } }
     map.setMini(desk);
     dock.tabIndex = desk && !oval ? 0 : -1; dock.setAttribute('role', desk && !oval ? 'button' : 'presentation');
     if (endStage === 0) { map.setOutro(0); map.setPacking(phone); map.setFocus(phone); }   /* phones: zoomed to the current block, top view */

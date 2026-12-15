@@ -2604,3 +2604,10 @@ html[lang^="hy"][data-mode="2d"] .sg-word{font-size:clamp(22px,2.1vw,32px)}
 [data-mode="2d"] .do-chip:after{content:'';position:absolute;left:4px;top:4px;width:6px;height:5px;border-radius:1px;background:#e3bd6a}
 html.sub-open[data-mode="2d"] .map-dock.is-mini:not(:hover){opacity:.55!important}
 @media (prefers-reduced-motion:reduce){[data-mode="2d"] .map-dock .dock-x{transition:none}}
+
+/* the ending: Get involved is dark, so the dark board is there from the start (no light page between them) */
+[data-mode="2d"] .outro{background:#0b1e24}
+[data-mode="2d"] .outro .eco-board{opacity:1}
+[data-mode="2d"] .outro .eco-p .eco-title{color:#f1eee6}
+[data-mode="2d"] .outro .eco-p .eco-text{color:#a9c0c0}
+[data-mode="2d"] .outro .eco-p .sec-eyebrow{color:#eac883}

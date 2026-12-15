@@ -22,7 +22,8 @@
   /* which side each text stands on (the drawing takes the other): the first on the left; from the open table on the
      right; from the map of Armenia (step 11) to the end on the left again */
   const MAP_STEP = 11;
-  function storySide(k, n) { return k >= 1 && k < Math.min(MAP_STEP, n - 1) ? 1 : -1; }
+  /* the two ways (the last card) stand on the right: the chip moves aside to the left */
+  function storySide(k, n) { return k === n - 1 || (k >= 1 && k < Math.min(MAP_STEP, n - 1)) ? 1 : -1; }
   function storyCards(mode) {
     /* the foundation's story, one text per step of the film (SITE_CONTENT.story.film), then the two ways on */
     const cards = ((SITE_CONTENT.story || {}).film || []).map((it, i) => `<article class="story-card" data-card="film" data-i="${i}">
