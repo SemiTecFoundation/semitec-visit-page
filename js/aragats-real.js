@@ -57,14 +57,37 @@
   };
   SUMMITS.forEach(s => { s.h = Math.max(hAt(s.u, s.v), hAt(s.u + .004, s.v), hAt(s.u - .004, s.v), hAt(s.u, s.v + .004), hAt(s.u, s.v - .004)); });
 
-  function camera(t) {
-    const tilt = seg(t, T0, T1), low = seg(t, T2, T3), tour = clamp((t - T1) / (T2 - T1), 0, 1);
-    const near = soft(t, T2, T3) * (1 - soft(t, M0 + .4, T4));   // going down, the camera comes close to the summits; it backs away as the mark grows
-    let el = mix(1.5608, .56, tilt), az = mix(0, -.55, tilt) + .9 * tour;
-    el = mix(el, .3, low); az = mix(az, 0, low);
-    const dist = mix(mix(mix(3.1, 2.75, tilt) - .3 * Math.sin(Math.PI * tour), 2.35, low) - .12 * seg(t, 0, T0), 1.55, near);
-    const ty = mix(mix(0, (3000 - H0) * K, tilt) * (1 - .35 * low), (3550 - H0) * K, near);
-    return { el: el + .06 * near, az, dist, ty, rise: seg(t, T0 + .1, T1), dy: mix(0, -.18, low) * (1 - near) };
+  /* the camera's stops, tuned in tools/aragats-tuner.html: el = how high it looks from (radians above the horizon),
+     az = from which side (0 = from the south, + turns towards the east), dist = how far, ty = the height it looks at,
+     dy = the picture moved up or down. peaks: when a summit is shown (also when it is clicked); final: the massif
+     just before the mark appears; logo: while the mark grows and stays. */
+  const POSES = {                                                  // set by Arman with tools/aragats-tuner.html (16 Dec 2026)
+    peaks: [
+      { el: .324, az: -1.615, dist: 1.954, ty: .165, dy: 0 },
+      { el: .481, az: -2.336, dist: 1.792, ty: .165, dy: 0 },
+      { el: .298, az: -4.397, dist: 1.93, ty: .165, dy: 0 },
+      { el: .265, az: -6.25, dist: 2.079, ty: .165, dy: 0 }
+    ],
+    final: { el: .224, az: -.488, dist: 1.85, ty: .248, dy: 0 },
+    logo: { el: .224, az: -.488, dist: 1.85, ty: .248, dy: 0 }
+  };
+  const TOP = { el: 1.5608, az: 0, dist: 3.1, ty: 0, dy: 0 };
+  const KEYS = ['el', 'az', 'dist', 'ty', 'dy'];
+  /* the side (az) turns the short way round: -6.25 to -0.49 is a small turn, not almost a full circle back */
+  const near = (a, b) => b + 2 * Math.PI * Math.round((a - b) / (2 * Math.PI));
+  const blend = (a, b, k) => { const o = {}; KEYS.forEach(n => { o[n] = n === 'az' ? mix(a.az, near(a.az, b.az), k) : mix(a[n], b[n], k); }); return o; };
+  function camera(t, P) {
+    P = P || POSES;
+    let c;
+    if (t < T0) c = Object.assign({}, TOP, { dist: TOP.dist - .12 * seg(t, 0, T0) });
+    else if (t < T1) c = blend(Object.assign({}, TOP, { dist: TOP.dist - .12 }), P.peaks[0], seg(t, T0, T1));
+    else if (t < T2) {                                              // each summit: the camera stays, then moves on to the next
+      const k = Math.min(3, Math.floor((t - T1) / TP)), u = (t - T1 - k * TP) / TP;
+      c = k < 3 && u > .7 ? blend(P.peaks[k], P.peaks[k + 1], soft(u, .7, 1)) : Object.assign({}, P.peaks[k]);
+    } else if (t < M0 + .9) c = blend(P.peaks[3], P.final, soft(t, T2, M0));   // at the final stop just as the mark begins
+    else c = blend(P.final, P.logo, soft(t, M0 + .9, T4));             // it stays while the lines appear on the summits
+    c.rise = seg(t, T0 + .1, T1);
+    return c;
   }
   function focus(t, k) {
     const a = T1 + k * TP, b = a + TP;
@@ -180,7 +203,7 @@
     }
     function draw(t) {
       lastT = t; size();
-      const cam = gl ? camera(t) : { el: 1.5608, az: 0, dist: 3, ty: 0, rise: 0, dy: 0 };
+      const cam = gl ? camera(t, opts.poses) : { el: 1.5608, az: 0, dist: 3, ty: 0, rise: 0, dy: 0 };
       const M = matrix(cam, W / Hh);
       const appear = seg(t, 0, .8), outline = soft(t, M0, M0 + .9), morph = soft(t, M0 + .6, T4), markIn = soft(t, M0 + .3, T4);
       const foc = [0, 1, 2, 3].map(k => focus(t, k));
@@ -299,6 +322,6 @@
     }
     return { draw, peakAt, END, tourStart: k => T1 + k * TP, tourEnd: T2, focus };
   }
-  window.AragatsReal = { create, END, T1, TP, T2, focus };
+  window.AragatsReal = { create, END, T0, T1, TP, T2, T3, M0, T4, focus, POSES };
 })();
 

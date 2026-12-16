@@ -674,6 +674,7 @@
     if (entry.kind === 'example') { const x = (SITE_CONTENT.eventExamples || [])[entry.idx]; return (x && SUB_EV[x.type]) || '#4a6b8a'; }
     if (entry.kind === 'event') { const e = ST.events()[entry.when === 'up' ? 'upcoming' : 'past'][entry.idx]; return (e && SUB_EV[e.type]) || '#4a6b8a'; }
     if (entry.kind === 'news') return '#4a6b8a';
+    if (entry.kind === 'ev') { const e = entry.view === 'event' && evBySlug(entry.slug); return e ? EVC[e.type] || '#2f7b80' : '#17262c'; }
     return entry.key.split('/')[0] === 'focus' ? '#2f7b80' : '#17262c';
   }
   /* facts under "At a glance": "Label: value" lines get a small label; status lines are badges in the top band */
@@ -701,6 +702,10 @@
     const chips = (forr, key, name, opts, multi) => `<fieldset class="jn-c" data-for="${forr}"><legend>${E(T(key))}</legend>${opts.map(([v, l], i) => `<label><input type="${multi ? 'checkbox' : 'radio'}" name="${name}" value="${E(v)}"${!multi && !i ? ' checked' : ''}><span>${E(l)}</span></label>`).join('')}</fieldset>`;
     const tables = (SITE_CONTENT.openTables || []).map(t => [t.id, P(t.name)]).concat([['unsure', T('notSure')]]);
     const steps = [['n1', 'n1t'], ['n2', 'n2t'], ['n3', 'n3t'], ['n4', 'n4t']];
+    /* a volunteer answering an event's call: the event and the role go with the form */
+    const cev = entry.event && evBySlug(entry.event), crole = cev && (cev.volunteers || []).find(r => r.id === entry.role);
+    const evCall = cev ? `<div class="jn-ev" data-for="volunteer"><input type="hidden" name="event" value="${E(cev.slug)}"><input type="hidden" name="role" value="${E(crole ? crole.id : '')}">
+      <p>${E(T('jnForEvent'))}: <b>${E(P(cev.title))}</b>${crole ? ` · ${E(T('jnRole'))}: <b>${E(P(crole.title))}</b>` : ''} <a href="#events/e/${E(cev.slug)}">${E(T('evDetails'))} →</a></p></div>` : '';
     return `<header class="sub-hero jn-hero" data-as="${as}" style="--sc:${JC[as]};--si:#f4f2ea"><div class="sub-w">
       <div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(subBackLabel(entry))}</button>
         <nav class="sub-crumb"><button type="button" data-sub-back>${E(P(sec.label))}</button><i aria-hidden="true">/</i><span aria-current="page">${E(T('jnTitle'))}</span></nav></div>
@@ -721,7 +726,8 @@
             ${chips('table', 'fTable', 'table', tables)}
             ${f('table', 'fSphere', 'sphere', 'text', '')}
             ${f('table', 'fProblems', 'problems', 'area', T('fProblemsHint'))}
-            ${chips('volunteer', 'fHelp', 'help', [1, 2, 3, 4, 5, 6].map(n => [SITE_CONTENT.ui['h' + n][0], T('h' + n)]), true)}
+            ${evCall}
+            ${chips('volunteer', 'fHelp', 'help', (SITE_CONTENT.volunteerWays || []).length ? SITE_CONTENT.volunteerWays.map(w => [w.title[0], P(w.title)]) : [1, 2, 3, 4, 5, 6].map(n => [SITE_CONTENT.ui['h' + n][0], T('h' + n)]), true)}
             ${f('volunteer', 'fWhen', 'availability', 'text', '')}
             ${chips('support', 'fKind', 'offer', [1, 2, 3].map(n => [SITE_CONTENT.ui['k' + n][0], T('k' + n)]), true)}
             ${f('table volunteer', 'fAbout', 'about', 'area', T('fAboutHint'))}
@@ -871,6 +877,350 @@
       .catch(() => { btn.disabled = false; form.querySelector('.jn-note') || btn.insertAdjacentHTML('afterend', `<p class="jn-note">${ST.esc(ST.text('formUnavailable'))}</p>`); });
   }
 
+  /* ---------- Events from the ERP: the section (what is next, the list, the past as an album), and one level down the
+     series and the one-time events, each event's page (register, volunteer, add to the calendar; after it is held: the
+     recap and the gallery) and "Propose an event" with the visitors' votes. Addresses: #events/upcoming, #events/past,
+     #events/series, #events/series/<slug>, #events/one-time, #events/e/<slug>, #events/propose. ---------- */
+  const EVC = { lecture: '#4a6b8a', meeting: '#2f7b80', workshop: '#b08a45', hackathon: '#8b2c10', conference: '#4f7a4a' };
+  const SHAPE_AR = { card: '16 / 9', header: '21 / 9', phone: '4 / 5', portrait: '1 / 1' };
+  const isEvE = e => e && e.kind === 'ev';
+  const evBySlug = slug => (SITE_CONTENT.events || []).find(e => e.slug === slug || e.id === slug);
+  const seriesBySlug = slug => (SITE_CONTENT.series || []).find(s => s.slug === slug || s.id === slug);
+  const evHash = e => '#events/' + (e.view === 'event' ? 'e/' + e.slug : e.view === 'serie' ? 'series/' + e.slug : { one: 'one-time' }[e.view] || e.view);
+  const evOf = h => {
+    const m = /^#events\/(upcoming|past|series|one-time|propose|e\/([^/?#]+)|series\/([^/?#]+))$/.exec(h || ''); if (!m) return null;
+    if (m[2]) return { kind: 'ev', view: 'event', slug: decodeURIComponent(m[2]) };
+    if (m[3]) return { kind: 'ev', view: 'serie', slug: decodeURIComponent(m[3]) };
+    return { kind: 'ev', view: m[1] === 'one-time' ? 'one' : m[1] };
+  };
+  ST.evOpen = (entry, how) => {
+    if (document.documentElement.dataset.mode === '3d') { ST.go(['events']); return; }
+    subOpen(entry, how || 'push');
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#events/"]'); if (!a || !on) return;
+    const entry = evOf(a.getAttribute('href')); if (!entry) return;
+    e.preventDefault(); e.stopPropagation(); ST.evOpen(entry);
+  }, true);
+  const evLoc = () => (ST.state.lang === 'hy' ? 'hy-AM' : 'en-GB');
+  const evFmt = (d, o) => new Intl.DateTimeFormat(evLoc(), o).format(d);
+  const evD = s => new Date(s + 'T12:00:00');
+  function evDay(e, long) {
+    const a = evD(e.date), b = e.dateEnd && e.dateEnd !== e.date ? evD(e.dateEnd) : null;
+    if (b) return `${evFmt(a, a.getMonth() === b.getMonth() ? { day: 'numeric' } : { day: 'numeric', month: 'short' })}–${evFmt(b, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    return evFmt(a, long ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  const evTime = e => (e.time ? (e.timeEnd ? `${e.time}–${e.timeEnd}` : e.time) : '');
+  const evPast = e => evD(e.dateEnd || e.date) < ST.today;
+  const evVolOpen = e => (e.volunteers || []).filter(r => !r.count || r.found < r.count);
+  const evRegOpen = e => !!(e.registration && e.registration.open);
+  /* a photo cut as the Director set it in the ERP (the same rule as the ERP's preview); none: a pattern in the kind's colour */
+  function evPh(ph, shape, type, cls) {
+    const f = ph && ph.crop && ph.crop[shape];
+    if (!ph) return `<div class="evx-ph is-none ${cls || ''}" style="aspect-ratio:${SHAPE_AR[shape]};--c:${EVC[type] || '#2f7b80'}" aria-hidden="true"></div>`;
+    let bg = `background-image:url('${ph.url}');background-size:cover;background-position:center`;
+    if (f) bg = `background-image:url('${ph.url}');background-size:${100 / f.w}% ${100 / f.h}%;background-position:${f.w >= 1 ? 0 : (f.x / (1 - f.w)) * 100}% ${f.h >= 1 ? 0 : (f.y / (1 - f.h)) * 100}%;background-repeat:no-repeat`;
+    return `<div class="evx-ph ${cls || ''}" style="aspect-ratio:${SHAPE_AR[shape]};${bg}" role="img" aria-label=""></div>`;
+  }
+  const evCover = (e, cls) => (e.cover ? `<div class="evx-ph ${cls || ''}" style="aspect-ratio:16 / 9;background:url('${e.cover}') center/cover"></div>` : evPh(e.photo, 'card', e.type, cls));
+  function evChips(e, opts) {
+    const T = ST.text, E = ST.esc, P = ST.pick, out = [];
+    if (e.format === 'series' && e.series) {
+      const s = seriesBySlug(e.series.slug), n = e.sessionNo, of = s && s.planned;
+      out.push(`<span class="evx-chip is-s">${E(T('evSeries'))}${n ? ` · ${n}${of ? ` ${E(T('evOf'))} ${of}` : ''}` : ''}</span>`);
+    } else out.push(`<span class="evx-chip is-o">${E(T('evOneTime'))}</span>`);
+    if (!(opts && opts.past) && evVolOpen(e).length) out.push(`<span class="evx-chip is-v">● ${E(T('evNeedsVol'))}</span>`);
+    if (opts && opts.past) out.push(`<span class="evx-chip is-h">${E(T('evHeld'))}</span>`);
+    return out.join('');
+  }
+  /* ---------- add to the calendar: Google, or an .ics file for Apple and Outlook ---------- */
+  function evCal(e) {
+    const hm = s => { const m = /(\d{1,2})[:.](\d{2})/.exec(s || ''); return m ? m[1].padStart(2, '0') + m[2] + '00' : null; };
+    const d1 = e.date.replace(/-/g, ''), d2 = (e.dateEnd || e.date).replace(/-/g, ''), t1 = hm(e.time), t2 = hm(e.timeEnd);
+    if (!t1) { const end = new Date(evD(e.dateEnd || e.date).getTime() + 864e5).toISOString().slice(0, 10).replace(/-/g, ''); return { allDay: true, start: d1, end }; }
+    let end = t2 ? `${d2}T${t2}` : null;
+    if (!end) { const h = (+t1.slice(0, 2) + 2) % 24; end = `${d2}T${String(h).padStart(2, '0')}${t1.slice(2)}`; }
+    return { start: `${d1}T${t1}`, end };
+  }
+  const evUrl = e => `${location.origin}${location.pathname}#events/e/${e.slug}`;
+  function evGoogle(e) {
+    const P = ST.pick, c = evCal(e);
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(P(e.title))}&dates=${c.start}/${c.end}&ctz=Asia/Yerevan&location=${encodeURIComponent(e.place ? P(e.place) : '')}&details=${encodeURIComponent((e.text ? P(e.text) + '\n\n' : '') + evUrl(e))}`;
+  }
+  function evIcs(list, name) {
+    const P = ST.pick, esc = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    const ev = list.map(e => { const c = evCal(e); return ['BEGIN:VEVENT', `UID:${e.id}@semitec.org`, `DTSTAMP:${stamp}`,
+      c.allDay ? `DTSTART;VALUE=DATE:${c.start}` : `DTSTART;TZID=Asia/Yerevan:${c.start}`, c.allDay ? `DTEND;VALUE=DATE:${c.end}` : `DTEND;TZID=Asia/Yerevan:${c.end}`,
+      `SUMMARY:${esc(P(e.title))}`, `LOCATION:${esc(e.place ? P(e.place) : '')}`, `DESCRIPTION:${esc((e.text ? P(e.text) + '\n\n' : '') + evUrl(e))}`, `URL:${evUrl(e)}`, 'END:VEVENT'].join('\r\n'); });
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SemiTec Foundation//semitec.org//EN', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = `${name || 'semitec-event'}.ics`;
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function evCalBtn(e, cls) {
+    const T = ST.text, E = ST.esc;
+    return `<span class="evx-cal ${cls || ''}"><button type="button" class="evx-b is-l" data-cal-toggle aria-expanded="false">＋ ${E(T('evAddCal'))}</button>
+      <span class="evx-calm" hidden><a href="${E(evGoogle(e))}" target="_blank" rel="noopener">${E(T('evGoogle'))}</a><button type="button" data-ics="${E(e.slug)}">${E(T('evIcs'))}</button></span></span>`;
+  }
+  document.addEventListener('click', e => {
+    const tg = e.target.closest('[data-cal-toggle]');
+    document.querySelectorAll('.evx-calm').forEach(m => { if (!tg || m.parentNode !== tg.parentNode) { m.hidden = true; const b = m.parentNode.querySelector('[data-cal-toggle]'); if (b) b.setAttribute('aria-expanded', 'false'); } });
+    if (tg) { const m = tg.parentNode.querySelector('.evx-calm'); m.hidden = !m.hidden; tg.setAttribute('aria-expanded', String(!m.hidden)); return; }
+    const ic = e.target.closest('[data-ics]'); if (ic) { const ev = evBySlug(ic.dataset.ics); if (ev) evIcs([ev], ev.slug); return; }
+    const icsS = e.target.closest('[data-ics-series]'); if (icsS) { const s = seriesBySlug(icsS.dataset.icsSeries); if (s) evIcs(ST.events().upcoming.filter(x => x.series && x.series.slug === s.slug), s.slug); return; }
+    const sh = e.target.closest('[data-share]'); if (sh) { const ev = evBySlug(sh.dataset.share); if (!ev) return;
+      if (navigator.share) navigator.share({ title: ST.pick(ev.title), url: evUrl(ev) }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(evUrl(ev)).then(() => { sh.textContent = ST.text('evCopied'); }).catch(() => {});
+    }
+  });
+
+  /* ---------- the section ---------- */
+  const evS = { tab: 'up', f: 'all' };
+  const evFilter = (list, f) => list.filter(e => f === 'all' || (f === 'series' ? e.format === 'series' : f === 'one' ? e.format !== 'series' : evVolOpen(e).length > 0));
+  function evRow(e, past) {
+    const E = ST.esc, P = ST.pick, d = evD(e.date);
+    return `<a class="evx-row" href="#events/e/${E(e.slug)}" style="--c:${EVC[e.type] || '#2f7b80'}">
+      <span class="evx-date"><b>${d.getDate()}</b><span>${E(evFmt(d, { month: 'short' }))}</span></span>
+      <span class="evx-rb"><span class="evx-chips">${evChips(e, { past })}</span><strong>${E(P(e.title))}</strong>
+        <small>${E([evDay(e), evTime(e), e.place ? P(e.place) : ''].filter(Boolean).join(' · '))}</small></span>
+      <span class="evx-go">${E(ST.text('evDetails'))} →</span></a>`;
+  }
+  function evNextCard(e) {
+    const T = ST.text, E = ST.esc, P = ST.pick, vol = evVolOpen(e), need = vol.reduce((n, r) => n + Math.max(0, (r.count || 0) - r.found), 0);
+    return `<article class="evx-next" style="--c:${EVC[e.type] || '#2f7b80'}">
+      <a href="#events/e/${E(e.slug)}" class="evx-nph" aria-label="${E(P(e.title))}">${evPh(e.photo, 'card', e.type)}</a>
+      <div class="evx-nb"><div class="evx-nt"><span class="evx-k">${E(T('evNext'))} · ${E(evDay(e, true))}${e.time ? ` · ${E(e.time)}` : ''}</span><span class="evx-chips">${evChips(e)}</span></div>
+        <h3><a href="#events/e/${E(e.slug)}">${E(P(e.title))}</a></h3>
+        ${e.text ? `<p>${E(P(e.text).slice(0, 220))}${P(e.text).length > 220 ? '…' : ''}</p>` : ''}${e.place ? `<p class="evx-pl">${E(P(e.place))}</p>` : ''}
+        <div class="evx-acts">${evRegOpen(e) ? `<a class="evx-b is-g" href="#events/e/${E(e.slug)}">${E(T('evRegister'))} →</a>` : ''}
+          ${vol.length ? `<a class="evx-b is-l" href="#events/e/${E(e.slug)}">${E(T('evVolunteer'))}${need ? ` · ${need}` : ''}</a>` : ''}${evCalBtn(e)}</div></div></article>`;
+  }
+  function evAList() {
+    const T = ST.text, E = ST.esc, { upcoming, past } = ST.events();
+    if (evS.tab === 'past') {
+      const list = evFilter(past, evS.f);
+      return list.length ? `<div class="evx-album">${list.slice(0, 8).map(e => evAlbumTile(e)).join('')}</div>${past.length > 8 ? `<a class="evx-more" href="#events/past">${E(T('evAllPast'))} →</a>` : ''}`
+        : `<p class="evx-none">${E(T(past.length ? 'evNoneFilter' : 'evNonePast'))}</p>`;
+    }
+    const list = evFilter(upcoming, evS.f);
+    if (!list.length) return `<div class="evx-empty"><p><b>${E(T(upcoming.length ? 'evNoneFilter' : 'evNoneUp'))}</b>${upcoming.length ? '' : ` ${E(T('evNoneUpMore'))}`}</p><a class="evx-b is-l" href="#events/propose">${E(T('evProposeT'))} →</a></div>`;
+    return `<div class="evx-up">${evNextCard(list[0])}<div class="evx-then">${list.length > 1 ? `<p class="evx-k">${E(T('evThen'))}</p>${list.slice(1, 5).map(e => evRow(e)).join('')}` : ''}
+      <a class="evx-more" href="#events/upcoming">${E(T('evAllUpcoming'))} →</a></div></div>`;
+  }
+  function evAlbumTile(e, big) {
+    const E = ST.esc, P = ST.pick, T = ST.text, n = [e.photos ? `${e.photos} ${T(e.photos === 1 ? 'evPastPhoto' : 'evPastPhotos')}` : '', e.videos ? `${e.videos} ${T(e.videos === 1 ? 'evPastVideo' : 'evPastVideos')}` : ''].filter(Boolean).join(' · ');
+    return `<a class="evx-tile${big ? ' is-big' : ''}" href="#events/e/${E(e.slug)}">${evCover(e)}<span class="evx-tt"><span>${E(evFmt(evD(e.date), { month: 'short', year: 'numeric' }))}</span><strong>${E(P(e.title))}</strong>${n ? `<small>${E(n)}</small>` : ''}</span></a>`;
+  }
+  function eventsPanel() {
+    const T = ST.text, E = ST.esc, P = ST.pick;
+    const { upcoming, past } = ST.events(), types = SITE_CONTENT.eventTypes || {}, ex = SITE_CONTENT.eventExamples || [], news = ST.news();
+    const series = SITE_CONTENT.series || [], one = (SITE_CONTENT.events || []).filter(e => e.format !== 'series');
+    const chip = (k, l) => `<button type="button" class="evx-f${evS.f === k ? ' on' : ''}" data-evf="${k}">${E(T(l))}</button>`;
+    return `<div class="evx rv">
+      <div class="evx-bar"><span class="evx-tabs" role="tablist">
+          <button type="button" role="tab" data-evt="up" aria-selected="${evS.tab === 'up'}">${E(T('evUpcoming'))}<i>${upcoming.length}</i></button>
+          <button type="button" role="tab" data-evt="past" aria-selected="${evS.tab === 'past'}">${E(T('evPastTab'))}<i>${past.length}</i></button></span>
+        <span class="evx-fs">${chip('all', 'evAll')}${chip('series', 'evSeries')}${chip('one', 'evOneTime')}${chip('vol', 'evNeedsVol')}</span></div>
+      <div class="evx-list xs-rv" id="evx-list">${evAList()}</div>
+      <div class="evx-doors xs-rv">
+        <a class="evx-door is-s" href="#events/series"><span class="evx-k">${E(T('evSeriesTitle'))}</span><b>${E(T('evSeriesDoorT'))}</b><span>${E(T('evSeriesDoor'))}</span><em>${series.length} ${E(T('evNSeries'))} →</em></a>
+        <a class="evx-door is-o" href="#events/one-time"><span class="evx-k">${E(T('evOneTitle'))}</span><b>${E(T('evOneDoorT'))}</b><span>${E(T('evOneDoor'))}</span><em>${one.length} ${E(T(one.length === 1 ? 'evNEvent' : 'evNEvents'))} →</em></a></div>
+      ${past.length ? `<div class="evx-past xs-rv"><div class="evx-ph-head"><p class="evx-k">${E(T('evPastTitle'))}</p><a class="evx-more" href="#events/past">${E(T('evAllPast'))} →</a></div>
+        <div class="evx-album is-a">${past.slice(0, 4).map((e, i) => evAlbumTile(e, i === 0)).join('')}</div></div>` : ''}
+      <div class="evx-looks ev2 rv">
+        <div class="ev2-ring" role="img" aria-label="${E(T('evLooks'))}">
+          <span class="ev2-disc" aria-hidden="true"></span>
+          <span class="ev2-core"><b>${E(T('evRingTitle'))}</b><span>${E(T('evRingText'))}</span></span>
+          ${EV_ORDER.filter(k => types[k]).map((k, i) => `<span class="ev2-kind t-${k}" style="--i:${i}">${icon(EV_ICONS[k])}<span>${E(P(types[k].label))}</span></span>`).join('')}
+        </div>
+        <div class="evx-ex"><p class="evx-k">${E(T('evLooks'))}</p>
+          ${ex.map(x => { const t = types[x.type] || {}; return `<div class="evx-exr" style="--c:${EVC[x.type] || '#2f7b80'}"><strong>${E(P(x.title))}</strong><span>${E(P(t.label || ''))} · ${E(P(x.format || ''))}</span></div>`; }).join('')}
+          <p class="evx-exn">${E(T('evLooksNote'))}</p></div></div>
+      <a class="evx-prop" href="#events/propose"><span>${E(T('evPropRow'))}</span><b>${E(T('evProposeT'))} →</b></a>
+      ${news.length ? `<section class="evx-news"><p class="evx-k">${E(T('evNews'))}</p><ol class="news-list">${news.map((n, k) => `<li><button type="button" data-news="${k}"><span class="nl-date">${E(ST.fmtNewsDate(n))}</span><strong>${E(P(n.title))}</strong></button></li>`).join('')}</ol></section>` : ''}
+    </div>`;
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('.evx [data-evt]'), f = e.target.closest('.evx [data-evf]'); if (!t && !f) return;
+    if (t) evS.tab = t.dataset.evt; if (f) evS.f = f.dataset.evf;
+    const root = (t || f).closest('.evx');
+    root.querySelectorAll('[data-evt]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.evt === evS.tab)));
+    root.querySelectorAll('[data-evf]').forEach(b => b.classList.toggle('on', b.dataset.evf === evS.f));
+    const l = root.querySelector('#evx-list'); l.innerHTML = evAList(); l.classList.remove('is-in'); void l.offsetWidth; l.classList.add('is-in');
+  });
+
+  /* ---------- the pages one level down ---------- */
+  function evHero(entry, title, lead, eb, col, extra, photo) {
+    const T = ST.text, E = ST.esc, sec = sections.find(x => x.id === 'events');
+    return `<header class="sub-hero evx-hero${photo ? ' has-ph' : ''}" style="--sc:${col || '#17262c'};--si:#f4f2ea"><div class="sub-w">
+      <div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(subBackLabel(entry))}</button>
+        <nav class="sub-crumb"><button type="button" data-sub-back>${E(ST.pick(sec.label))}</button><i aria-hidden="true">/</i><span aria-current="page">${E(title)}</span></nav></div>
+      ${photo || ''}<p class="sub-eb">${E(eb || ST.pick(sec.label))}</p><h1 class="sub-title">${E(title)}</h1>${lead ? `<p class="sub-lead">${E(lead)}</p>` : ''}${extra || ''}</div></header>`;
+  }
+  function evSubTitle(entry) {
+    const T = ST.text, P = ST.pick;
+    if (entry.view === 'event') { const e = evBySlug(entry.slug); return e ? P(e.title) : T('evNotFound'); }
+    if (entry.view === 'serie') { const s = seriesBySlug(entry.slug); return s ? P(s.title) : T('evSeriesTitle'); }
+    return T({ upcoming: 'evUpTitle', past: 'evPastTitle', series: 'evSeriesTitle', one: 'evOneTitle', propose: 'evProposeT' }[entry.view] || 'evUpTitle');
+  }
+  function evPageHTML(entry) {
+    const T = ST.text, E = ST.esc, P = ST.pick, { upcoming, past } = ST.events();
+    const list = (l, isPast) => (l.length ? `<div class="evx-rows">${l.map(e => evRow(e, isPast)).join('')}</div>` : `<p class="evx-none">${E(T(isPast ? 'evNonePast' : 'evNoneUp'))}</p>`);
+    const wrap = (head, body) => `${head}<div class="sub-body evx-sub"><div class="sub-w">${body}</div></div>`;
+    if (entry.view === 'upcoming') return wrap(evHero(entry, T('evUpTitle'), T('evUpLead')), list(upcoming));
+    if (entry.view === 'past') return wrap(evHero(entry, T('evPastTitle'), T('evPastLead')), past.length ? `<div class="evx-album is-all">${past.map(e => evAlbumTile(e)).join('')}</div>` : list(past, true));
+    if (entry.view === 'one') {
+      const up = upcoming.filter(e => e.format !== 'series'), pa = past.filter(e => e.format !== 'series');
+      return wrap(evHero(entry, T('evOneTitle'), T('evOneLead'), '', '#8a6a2f'), `<p class="evx-k">${E(T('evUpcoming'))}</p>${list(up)}${pa.length ? `<p class="evx-k evx-gap">${E(T('evPastTab'))}</p><div class="evx-album is-all">${pa.map(e => evAlbumTile(e)).join('')}</div>` : ''}`);
+    }
+    if (entry.view === 'series') {
+      const ss = SITE_CONTENT.series || [];
+      return wrap(evHero(entry, T('evSeriesTitle'), T('evSeriesLead'), '', '#2f7b80'), ss.length ? `<div class="evx-sgrid">${ss.map(s => {
+        const n = upcoming.filter(e => e.series && e.series.slug === s.slug), nx = n[0];
+        return `<a class="evx-scard" href="#events/series/${E(s.slug)}">${evPh(s.photo, 'card', 'meeting')}<span class="evx-sb"><span class="evx-k">${E(T('evSeries'))}${s.howOften ? ` · ${E(P(s.howOften))}` : ''}</span><strong>${E(P(s.title))}</strong>
+          ${s.text ? `<span>${E(P(s.text).slice(0, 160))}${P(s.text).length > 160 ? '…' : ''}</span>` : ''}<em>${nx ? `${E(T('evNext'))}: ${E(evDay(nx))} · ${E(P(nx.title))}` : E(T('evNoSessions'))}</em></span></a>`; }).join('')}</div>` : `<p class="evx-none">${E(T('evNoSeries'))}</p>`);
+    }
+    if (entry.view === 'serie') {
+      const s = seriesBySlug(entry.slug);
+      if (!s) return wrap(evHero(entry, T('evSeriesTitle'), T('evNotFound')), '');
+      const up = upcoming.filter(e => e.series && e.series.slug === s.slug), pa = past.filter(e => e.series && e.series.slug === s.slug);
+      const extra = `<div class="evx-facts">${s.howOften ? `<div><span>${E(T('evHowOften'))}</span><b>${E(P(s.howOften))}</b></div>` : ''}${s.planned ? `<div><span>${E(T('evSessions'))}</span><b>${s.planned} ${E(T('evPlanned'))}</b></div>` : ''}</div>
+        ${up.length ? `<div class="evx-acts"><button type="button" class="evx-b is-g" data-ics-series="${E(s.slug)}">＋ ${E(T('evFollow'))}</button></div>` : ''}`;
+      const ph = s.photo ? `<div class="evx-hph">${evPh(s.photo, 'header', 'meeting', 'is-d')}${evPh(s.photo, 'phone', 'meeting', 'is-m')}</div>` : '';
+      return wrap(evHero(entry, P(s.title), s.text ? P(s.text) : '', T('evSeries'), '#2f7b80', extra, ph),
+        `<p class="evx-k">${E(T('evUpcoming'))}</p>${list(up)}${pa.length ? `<p class="evx-k evx-gap">${E(T('evPastTab'))}</p><div class="evx-album is-all">${pa.map(e => evAlbumTile(e)).join('')}</div>` : ''}`);
+    }
+    if (entry.view === 'propose') return wrap(evHero(entry, T('evProposeT'), T('evProposeLead'), '', '#4a6b8a'), proposeHTML());
+    const e = evBySlug(entry.slug);
+    if (!e) return wrap(evHero(entry, T('evNotFound'), ''), `<a class="evx-more" href="#events/upcoming">${E(T('evAllUpcoming'))} →</a>`);
+    return eventPageHTML(entry, e);
+  }
+  function eventPageHTML(entry, e) {
+    const T = ST.text, E = ST.esc, P = ST.pick, past = evPast(e), col = EVC[e.type] || '#2f7b80';
+    const series = e.series && seriesBySlug(e.series.slug);
+    const reg = e.registration, vol = e.volunteers || [];
+    const left = reg && reg.places ? Math.max(0, reg.places - reg.taken) : null;
+    const facts = `<div class="evx-facts"><div><span>${E(T('evWhen'))}</span><b>${E(evDay(e, true))}</b>${evTime(e) ? `<small>${E(evTime(e))}</small>` : ''}</div>
+      ${e.place ? `<div><span>${E(T('evWhere'))}</span><b>${E(P(e.place))}</b></div>` : ''}
+      ${e.whoFor ? `<div><span>${E(T('evFor'))}</span><b>${E(P(e.whoFor))}</b>${reg && reg.places && !past ? `<small>${reg.places} ${E(T('evPlaces'))} · ${reg.taken} ${E(T('evTaken'))}</small>` : ''}</div>` : reg && reg.places && !past ? `<div><span>${E(T('evPlaces'))}</span><b>${left} ${E(T('evPlacesLeft'))}</b></div>` : ''}</div>`;
+    const acts = past ? '' : `<div class="evx-acts">${evRegOpen(e) ? `<a class="evx-b is-g" href="#evx-reg" data-jump="evx-reg">${E(T('evRegister'))} →</a>` : e.link && e.link.href ? `<a class="evx-b is-g" href="${E(e.link.href)}" target="_blank" rel="noopener">${E(T('evRegister'))} ↗</a>` : ''}
+      ${evVolOpen(e).length ? `<a class="evx-b is-l" href="#evx-vol" data-jump="evx-vol">${E(T('evVolunteer'))}</a>` : ''}${evCalBtn(e)}<button type="button" class="evx-b is-l" data-share="${E(e.slug)}">${E(T('evShare'))}</button></div>`;
+    const chips = `<div class="evx-chips">${evChips(e, { past })}${series ? `<a class="evx-chip is-sl" href="#events/series/${E(series.slug)}">${E(P(series.title))} →</a>` : ''}</div>`;
+    const ph = `<div class="evx-hph">${evPh(e.photo, 'header', e.type, 'is-d')}${evPh(e.photo, 'phone', e.type, 'is-m')}</div>`;
+    const head = evHero(entry, P(e.title), '', past ? `${T('evHeld')} · ${evDay(e, true)}` : P((SITE_CONTENT.eventTypes || {})[e.type]?.label || ''), col, chips + facts + acts, ph);
+    const prog = e.programme ? P(e.programme).split('\n').map(l => l.trim()).filter(Boolean).map(l => { const m = /^(.+?)\s+[–—-]\s+(.+)$/.exec(l); return m ? `<div class="evx-pr"><b>${E(m[1])}</b><span>${E(m[2])}</span></div>` : `<div class="evx-pr"><span>${E(l)}</span></div>`; }).join('') : '';
+    let body = '';
+    if (!past) {
+      if (e.text || prog) body += `<div class="evx-main">${e.text ? `<div class="evx-text">${P(e.text).split(/\n{2,}/).map(t => `<p>${E(t)}</p>`).join('')}</div>` : ''}
+        ${prog ? `<div><p class="evx-k">${E(T('evProgramme'))}</p>${prog}</div>` : ''}</div>`;
+      if (reg) body += `<section class="evx-reg" id="evx-reg"><h2>${E(T('evRegTitle'))}</h2>${reg.open ? `<form class="evx-rf" data-ev="${E(e.slug)}" novalidate>
+          <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+          <div class="evx-rg"><input name="name" autocomplete="name" placeholder="${E(T('fName'))}"><input name="email" type="email" autocomplete="email" placeholder="${E(T('fEmail'))}"><input name="organisation" autocomplete="organization" placeholder="${E(T('fOrgName'))}"></div>
+          <label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
+          <div class="evx-acts"><button type="submit" class="evx-b is-g"${ST.erp.ok ? '' : ' disabled'}>${E(T('evRegSend'))} →</button>${left !== null ? `<span class="evx-left">${left} ${E(T('evPlacesLeft'))}</span>` : ''}${reg.closes ? `<span class="evx-left">${E(T('evRegCloses'))} ${E(evFmt(evD(reg.closes), { day: 'numeric', month: 'short' }))}</span>` : ''}</div>
+          <p class="jn-done" hidden>${E(T('evRegDone'))}</p><p class="evx-err" hidden></p></form>` : `<p class="evx-none">${E(T(reg.places && reg.taken >= reg.places ? 'evFull' : 'evRegClosed'))}</p>`}</section>`;
+      if (vol.length) body += `<section class="evx-vol" id="evx-vol"><h2>${E(T('evVolNeeded'))}</h2><p class="evx-vn">${E(T('evVolNote'))}</p>
+        ${vol.map(r => { const full = r.count && r.found >= r.count; return `<div class="evx-role"><div><b>${E(P(r.title))}</b>${r.when && P(r.when) ? `<small>${E(P(r.when))}</small>` : ''}</div>
+          <span class="evx-left">${r.found} ${E(T('evOf'))} ${r.count} ${E(T('evFound'))}</span>${full ? `<span class="evx-chip is-h">${E(T('evRoleFull'))}</span>` : `<button type="button" class="evx-b is-l" data-vol="${E(e.slug)}|${E(r.id)}">${E(T('evICanHelp'))}</button>`}</div>`; }).join('')}</section>`;
+    } else {
+      body += `<div class="evx-nums">${e.photos ? `<div><b>${e.photos}</b><span>${E(T(e.photos === 1 ? 'evPastPhoto' : 'evPastPhotos'))}</span></div>` : ''}${e.videos ? `<div><b>${e.videos}</b><span>${E(T(e.videos === 1 ? 'evPastVideo' : 'evPastVideos'))}</span></div>` : ''}</div>
+        ${e.recap ? `<div class="evx-text"><p class="evx-k">${E(T('evRecap'))}</p>${P(e.recap).split(/\n{2,}/).map(t => `<p>${E(t)}</p>`).join('')}</div>` : e.text ? `<div class="evx-text">${P(e.text).split(/\n{2,}/).map(t => `<p>${E(t)}</p>`).join('')}</div>` : ''}
+        ${(e.gallery || []).length ? `<section class="evx-gal"><p class="evx-k">${E(T('evGallery'))}</p><div class="evx-gg">${e.gallery.map((g, i) => `<button type="button" class="evx-gi${g.kind === 'video' ? ' is-v' : ''}" data-gal="${E(e.slug)}|${i}" aria-label="${E(g.caption ? P(g.caption) : T('viewImage'))}">${g.kind === 'video' ? `<video src="${E(g.url)}#t=0.5" preload="metadata" muted playsinline></video><i aria-hidden="true">▶</i>` : `<img src="${E(g.url)}" alt="${E(g.caption ? P(g.caption) : '')}" loading="lazy">`}</button>`).join('')}</div>
+          <p class="evx-vn">${E(T('evGalleryNote'))}</p></section>` : ''}`;
+    }
+    const nx = series && ST.events().upcoming.find(x => x.series && x.series.slug === series.slug && x.slug !== e.slug);
+    if (nx) body += `<a class="evx-nextin" href="#events/e/${E(nx.slug)}"><span class="evx-k">${E(T('evNextInSeries'))}</span><b>${nx.sessionNo ? `${nx.sessionNo} · ` : ''}${E(P(nx.title))} · ${E(evDay(nx))}</b><em>${E(T('evDetails'))} →</em></a>`;
+    /* phones: the actions stay in a bar at the bottom while the page is read */
+    const pbar = past || !(evRegOpen(e) || evVolOpen(e).length) ? '' : `<div class="evx-pbar">${evRegOpen(e) ? `<a class="evx-b is-g" href="#evx-reg" data-jump="evx-reg">${E(T('evRegister'))}</a>` : ''}${evVolOpen(e).length ? `<a class="evx-b is-l" href="#evx-vol" data-jump="evx-vol">${E(T('evVolunteer'))}</a>` : ''}${evCalBtn(e, 'is-up')}</div>`;
+    return `${head}<div class="sub-body evx-sub"><div class="sub-w">${body}</div>${pbar}</div>`;
+  }
+  /* ---------- propose an event, and vote for the ones the Director listed ---------- */
+  function proposeHTML() {
+    const T = ST.text, E = ST.esc, P = ST.pick, types = SITE_CONTENT.eventTypes || {}, list = SITE_CONTENT.proposals || [];
+    return `<div class="evx-pp"><form class="evx-pf" novalidate>
+        <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+        <label class="jn-f"><span>${E(T('pfTitle'))}</span><input name="title" maxlength="160"></label>
+        <fieldset class="jn-c"><legend>${E(T('pfType'))}</legend>${EV_ORDER.filter(k => types[k]).map((k, i) => `<label><input type="radio" name="type" value="${k}"${i ? '' : ' checked'}><span>${E(P(types[k].label))}</span></label>`).join('')}</fieldset>
+        <label class="jn-f"><span>${E(T('pfText'))}</span><textarea name="text" rows="4"></textarea></label>
+        <div class="evx-rg"><input name="name" autocomplete="name" placeholder="${E(T('fName'))}"><input name="email" type="email" autocomplete="email" placeholder="${E(T('fEmail'))}"><input name="organisation" autocomplete="organization" placeholder="${E(T('fOrgName'))}"></div>
+        <label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
+        <div class="evx-acts"><button type="submit" class="evx-b is-g"${ST.erp.ok ? '' : ' disabled'}>${E(T('pfSend'))} →</button></div>
+        ${ST.erp.ok ? '' : `<p class="jn-note">${E(T('formUnavailable'))}</p>`}<p class="jn-done" hidden>${E(T('pfDone'))}</p><p class="evx-err" hidden></p></form>
+      <section class="evx-pl"><p class="evx-k">${E(T('pvTitle'))}</p>${list.length ? list.map(p => `<article class="evx-prp" data-prop="${E(p.id)}">
+          <div class="evx-pv"><b>${p.votes}</b><span>${E(T('pvVotes'))}</span></div>
+          <div class="evx-pt">${p.type && types[p.type] ? `<span class="evx-k">${E(P(types[p.type].label))}</span>` : ''}<strong>${E(p.title)}</strong>${p.text ? `<p>${E(p.text)}</p>` : ''}${p.by ? `<small>${E(T('pvBy'))} ${E(p.by)}</small>` : ''}
+            ${p.status === 'planned' ? `<span class="evx-chip is-s">${E(T('pvPlanned'))}</span>` : `<button type="button" class="evx-b is-l" data-vote-open>${E(T('pvVote'))}</button>
+            <form class="evx-vf" hidden novalidate><label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+              <div class="evx-rg"><input name="name" autocomplete="name" placeholder="${E(T('fName'))}"><input name="email" type="email" autocomplete="email" placeholder="${E(T('fEmail'))}"><input name="organisation" autocomplete="organization" placeholder="${E(T('fOrgName'))}"></div>
+              <label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
+              <div class="evx-acts"><button type="submit" class="evx-b is-g">${E(T('pvVoteFor'))} →</button><span class="evx-left">${E(T('pvVoteNote'))}</span></div><p class="evx-err" hidden></p></form>`}</div></article>`).join('') : `<p class="evx-none">${E(T('pvNone'))}</p>`}</section></div>`;
+  }
+  /* sending: registration, a proposal, a vote */
+  function evPost(form, path, data, done) {
+    const fd = new FormData(form), d = { ...data, lang: ST.state.lang, website: fd.get('website') || '', consent: !!fd.get('consent') };
+    ['name', 'email', 'organisation', 'title', 'text', 'type'].forEach(k => { if (fd.get(k) !== null) d[k] = String(fd.get(k)).trim(); });
+    const err = form.querySelector('.evx-err'); if (err) err.hidden = true;
+    const bad = !d.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || '') || !d.consent || ('title' in d && !d.title);
+    form.classList.toggle('is-check', bad); if (bad || !ST.erp.ok) return;
+    const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+    fetch(ST.erpUrl(path), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
+      .then(r => r.json().then(j => ({ ok: r.ok, status: r.status, j })))
+      .then(({ ok, status, j }) => {
+        if (!ok) { btn.disabled = false; if (err) { err.hidden = false; err.textContent = status === 409 && path.includes('/vote') ? ST.text('pvAlready') : (j && j.error) || ST.text('formUnavailable'); } return; }
+        done(j);
+      }).catch(() => { btn.disabled = false; if (err) { err.hidden = false; err.textContent = ST.text('formUnavailable'); } });
+  }
+  document.addEventListener('submit', e => {
+    const rf = e.target.closest('.evx-rf'), pf = e.target.closest('.evx-pf'), vf = e.target.closest('.evx-vf'); if (!rf && !pf && !vf) return;
+    e.preventDefault();
+    if (rf) evPost(rf, 'register', { event: rf.dataset.ev }, j => { rf.classList.add('is-sent'); const d = rf.querySelector('.jn-done'); d.hidden = false; if (j.already) d.textContent = ST.text('evRegAlready'); });
+    if (pf) evPost(pf, 'proposals', {}, () => { pf.classList.add('is-sent'); pf.querySelector('.jn-done').hidden = false; });
+    if (vf) { const card = vf.closest('[data-prop]'); evPost(vf, `proposals/${card.dataset.prop}/vote`, {}, j => {
+      card.querySelector('.evx-pv b').textContent = j.votes; vf.hidden = true; const b = card.querySelector('[data-vote-open]'); b.outerHTML = `<span class="evx-chip is-h">${ST.esc(ST.text('pvVoted'))}</span>`;
+      const p = (SITE_CONTENT.proposals || []).find(x => x.id === card.dataset.prop); if (p) p.votes = j.votes; }); }
+  });
+  document.addEventListener('click', e => {
+    const vo = e.target.closest('[data-vote-open]'); if (vo) { const f = vo.parentNode.querySelector('.evx-vf'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input[name=name]').focus(); return; }
+    const j = e.target.closest('[data-jump]'); if (j) { e.preventDefault(); const t = document.getElementById(j.dataset.jump); if (t) t.scrollIntoView({ behavior: ST.state.reduced ? 'auto' : 'smooth', block: 'start' }); return; }
+    const v = e.target.closest('[data-vol]'); if (v) { const [slug, role] = v.dataset.vol.split('|'); subOpen({ kind: 'path', path: ['support', 'join'], as: 'volunteer', event: slug, role }, 'push'); return; }
+    const sp = e.target.closest('[data-subpath]'); if (sp) { subOpen({ kind: 'path', path: sp.dataset.subpath.split('/') }, 'push'); return; }
+    const g = e.target.closest('[data-gal]'); if (g) { const [slug, i] = g.dataset.gal.split('|'); evLightbox(evBySlug(slug), +i); }
+  });
+  /* ---------- the gallery full screen: arrows, swipe, Escape ---------- */
+  function evLightbox(ev, i) {
+    if (!ev || !(ev.gallery || []).length) return;
+    const T = ST.text, E = ST.esc, P = ST.pick, list = ev.gallery;
+    let k = i, box = document.getElementById('evx-lb');
+    if (!box) { box = document.createElement('div'); box.id = 'evx-lb'; box.className = 'evx-lb'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); document.body.append(box); }
+    const show = () => { const g = list[k];
+      box.innerHTML = `<button type="button" class="evx-lbx" data-lb="x" aria-label="${E(T('evClose'))}">✕</button>
+        <button type="button" class="evx-lbn is-p" data-lb="-1" aria-label="${E(T('evPrev'))}">‹</button><button type="button" class="evx-lbn is-n" data-lb="1" aria-label="${E(T('evNextPh'))}">›</button>
+        <figure>${g.kind === 'video' ? `<video src="${E(g.url)}" controls autoplay playsinline></video>` : `<img src="${E(g.url)}" alt="${E(g.caption ? P(g.caption) : '')}">`}
+        <figcaption>${g.caption ? E(P(g.caption)) + ' · ' : ''}${k + 1} / ${list.length}</figcaption></figure>`; };
+    const close = () => { box.classList.remove('is-open'); box.innerHTML = ''; removeEventListener('keydown', key); };
+    const key = ev2 => { if (ev2.key === 'Escape') close(); if (ev2.key === 'ArrowRight') { k = (k + 1) % list.length; show(); } if (ev2.key === 'ArrowLeft') { k = (k - 1 + list.length) % list.length; show(); } };
+    box.onclick = ev2 => { const b = ev2.target.closest('[data-lb]'); if (b) { if (b.dataset.lb === 'x') close(); else { k = (k + +b.dataset.lb + list.length) % list.length; show(); } } else if (ev2.target === box) close(); };
+    let x0 = null; box.ontouchstart = t => { x0 = t.touches[0].clientX; }; box.ontouchend = t => { if (x0 === null) return; const dx = t.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) { k = (k + (dx < 0 ? 1 : -1) + list.length) % list.length; show(); } };
+    addEventListener('keydown', key); show(); box.classList.add('is-open');
+  }
+  /* ---------- volunteers: the events that need them (Support › Expertise and time, Community › Volunteers) ---------- */
+  function volEvents() { return ST.events().upcoming.filter(e => evVolOpen(e).length); }
+  function expertiseHTML() {
+    const T = ST.text, E = ST.esc, P = ST.pick, list = volEvents(), cols = ['#2f7b80', '#4a6b8a', '#8b2c10', '#b08a45'];
+    return `<div class="exw"><p class="sub-k">${E(T('exWays'))}</p><div class="exw-g">${[1, 2, 3, 4].map((n, i) => `<div style="--c:${cols[i]}"><b>${E(T('ex' + n))}.</b><span>${E(T('ex' + n + 't'))}</span></div>`).join('')}</div></div>
+      <div class="exn"><p class="sub-k">${E(T('exNow'))}</p>${list.length ? `<div class="exn-g">${list.map(e => `<article class="exn-c" style="--c:${EVC[e.type] || '#8b2c10'}">
+        <span class="evx-k">${E(evDay(e))}</span><a href="#events/e/${E(e.slug)}"><strong>${E(P(e.title))}</strong></a><small>${E(e.format === 'series' && e.series ? P(e.series.title) : T('evOneTime'))}</small>
+        ${evVolOpen(e).map(r => `<div class="exn-r"><span>${E(P(r.title))}</span><small>${r.found} ${E(T('evOf'))} ${r.count} ${E(T('evFound'))}</small><button type="button" class="evx-b is-l" data-vol="${E(e.slug)}|${E(r.id)}">${E(T('exForThis'))} →</button></div>`).join('')}</article>`).join('')}</div>`
+        : `<p class="evx-none">${E(T('exNone'))}</p>`}
+        <div class="evx-acts"><a class="evx-b is-g" href="#join/volunteer">${E(T('exAny'))} →</a><span class="evx-left">${E(T('exAnyNote'))}</span></div></div>`;
+  }
+  function volNowHTML() {
+    const T = ST.text, E = ST.esc, P = ST.pick, list = volEvents();
+    if (!list.length) return '';
+    return `<div class="voln"><span class="evx-k">${E(T('volNow'))}</span><b>${list.length} ${E(T('volNEvents'))}</b>
+      <span>${list.map(e => `<a href="#events/e/${E(e.slug)}">${E(P(e.title))} (${E(evDay(e))})</a>`).join(' · ')}</span><button type="button" class="evx-more" data-subpath="donate/expertise">${E(T('volSee'))} →</button></div>`;
+  }
+
   /* "#join/<choice>" links (in content.js, the page and the ending) open the form with the choice made */
   const joinOf = href => { const m = /^#join(?:\/([a-z]+))?$/.exec(href || ''); return m ? (m[1] || 'question') : null; };
   ST.joinOpen = (as, how) => {
@@ -887,6 +1237,7 @@
     const P = ST.pick;
     if (isJoin(e)) return ST.text('jnTitle');
     if (isGive(e)) return ST.text('sgW4');
+    if (isEvE(e)) return evSubTitle(e);
     if (e.kind === 'path') { const s = sections.find(x => x.id === e.path[0]), k = s && (s.children || []).find(x => x.id === e.path[1]); return k ? P(k.title) : ''; }
     const it = cardList(e)[e.idx]; return it ? P(it.short || it.title) : '';
   }
@@ -898,16 +1249,19 @@
     if (from) return ST.pick(from.label);
     return ST.pick((sections.find(x => x.id === subSecOf(entry)) || sections[0]).label);
   }
-  /* the Director, the Board and the team with their photos (ERP: Profile › On semitec.org); none until the ERP gives them */
+  /* the founders, the Board and the Director with their photos: chosen and cut by an administrator in the ERP
+     (Visit page › People on the site); none until the ERP gives them */
   function photosHTML() {
-    const T = ST.text, E = ST.esc, list = SITE_CONTENT.sitePeople || [];
+    const T = ST.text, E = ST.esc, P = ST.pick, list = SITE_CONTENT.sitePeople || [];
     if (!list.length) return '';
-    const groups = [['director', 'pgDirector'], ['board', 'pgBoard'], ['team', 'pgTeam']].map(([g, k]) => [k, list.filter(p => p.group === g)]).filter(([, l]) => l.length);
+    const groups = [['founder', 'pgFounders'], ['board', 'pgBoard'], ['director', 'pgDirector']].map(([g, k]) => [k, list.filter(p => p.group === g)]).filter(([, l]) => l.length);
+    const nm = p => P(p.name || ['', '']);
     return `<div class="pg">${groups.map(([k, l]) => `<div class="pg-g"><p class="sub-k">${E(T(k))}</p><div class="pg-list">${l.map(p => `<figure class="pg-p">
-      <span class="pg-ph">${p.photo ? `<img src="${E(ST.erp.base + p.photo)}" alt="" loading="lazy">` : `<b>${E(p.name.split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</b>`}</span>
-      <figcaption><strong>${E(p.name)}</strong><span>${E(p.title || '')}</span></figcaption></figure>`).join('')}</div></div>`).join('')}</div>`;
+      <span class="pg-ph">${p.photo ? evPh(p.photo, 'portrait', 'meeting', 'pg-img') : `<b>${E(nm(p).split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</b>`}</span>
+      <figcaption><strong>${E(nm(p))}</strong><span>${E(p.title ? P(p.title) : '')}</span></figcaption></figure>`).join('')}</div></div>`).join('')}</div>`;
   }
   function subHTML(entry) {
+    if (isEvE(entry)) return evPageHTML(entry);
     if (entry.kind === 'path' && entry.path[0] === 'support' && entry.path[1] === 'join') return joinPageHTML(entry);
     if (isGive(entry)) return givePageHTML(entry);
     const T = ST.text, E = ST.esc, P = ST.pick;
@@ -930,6 +1284,8 @@
         ${c.id === 'reports' && sid === 'transparency' ? subRegister(c) : ''}
         ${ST.pathEventsHTML(c)}
         ${sid === 'people' && c.id === 'governance' ? photosHTML() : ''}
+        ${sid === 'donate' && c.id === 'expertise' ? expertiseHTML() : ''}
+        ${sid === 'people' && c.id === 'volunteers' ? volNowHTML() : ''}
         ${(c.showcase || []).length ? `<div class="dr-list-wrap">${showcaseHTML(c.showcase, entry.path.join('/')).replace('class="pc-show', 'class="pc-show dr-list')}</div>` : ''}`;
       const others = kids.map((k, j) => [k, j]).filter(([k]) => k.id !== c.id && k.id !== 'join');
       foot = `${others.length ? `<div class="sub-more"><p class="sub-k">${E(T('subMoreIn'))} ${E(label)}</p><div class="sub-more-g">${others.map(([k, j]) => `<button type="button" class="sub-mc" data-sub-path="${sid}/${k.id}" style="--mc:${(SUB_COL[sid] || [])[j] || '#17262c'}"><b>${E(P(k.title))}</b><span>${E(subSoon(k) ? T('soonBadge') : P(k.intro))}</span><em>${E(T('subOpen'))} →</em></button>`).join('')}</div></div>` : ''}`;
@@ -995,7 +1351,7 @@
   function subOpen(entry, how) {
     const el = subEnsure(), was = subIsOpen();
     if (how === 'push' && was) sub.stack.push(entry); else sub.stack = [entry];
-    const hash = isJoin(entry) ? '#join/' + (JOIN.includes(entry.as) ? entry.as : 'question') : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
+    const hash = isEvE(entry) ? evHash(entry) : isJoin(entry) ? '#join/' + (JOIN.includes(entry.as) ? entry.as : 'question') : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
     /* the entry we leave is the main page where it is read now: Back returns to this section, not to an older link */
     if (how === 'push' && !was && index > 0) history.replaceState(history.state, '', '#' + sections[index].id);
     /* where Back leads: the page before this one, or the section that was being read */
@@ -1070,63 +1426,6 @@
       details: d.map(([k, v]) => [`${k}: ${ST.pick(v)}`, `${k}: ${ST.pick(v)}`]).concat(x.bring ? [[`${T('evBring')}: ${ST.pick(x.bring)}`, `${T('evBring')}: ${ST.pick(x.bring)}`]] : []).concat([[T('evExampleNote'), T('evExampleNote')]]),
       items: x.agenda || [], links: x.path ? [{ label: [T('evDirection'), T('evDirection')], href: '#' + x.path }] : [] };
   };
-  function eventsPanel() {
-    const T = ST.text, E = ST.esc, P = ST.pick;
-    const { upcoming, past } = ST.events(), news = ST.news(), types = SITE_CONTENT.eventTypes || {}, ex = SITE_CONTENT.eventExamples || [];
-    const badge = d => `<span class="evc-badge"><b>${d.getDate()}</b>${E(new Intl.DateTimeFormat(ST.state.lang === 'hy' ? 'hy-AM' : 'en-GB', { month: 'short' }).format(d))}</span>`;
-    const evCard = (e, k, kind) => { const t = types[e.type] || {}, m = SITE_CONTENT.media[e.media || t.media];
-      return `<article class="evc is-${kind}" data-ev-open="${kind}:${k}" tabindex="0">${m ? `<div class="evc-img"><img src="${E(m.src)}" alt="" loading="lazy"></div>` : ''}${badge(e.when)}
-        <div class="evc-body"><span class="evc-type">${E(P(t.label || ''))}</span><strong>${E(P(e.title))}</strong><small>${E(P(e.place || ''))}</small></div></article>`; };
-    const empty = (key, btn) => `<div class="xs-empty">${icon('clock')}<p>${E(T(key))}</p>${btn ? `<a class="xs-btn" href="#support/idea">${E(T('evPropose'))} →</a>` : ''}</div>`;
-    const evRing = `<div class="ev2 rv">
-      <div class="ev2-main">
-        <div class="ev2-ring" role="group" aria-label="${E(T('evTypesTitle'))}">
-          <span class="ev2-disc" aria-hidden="true"></span>
-          <span class="ev2-core"><b>${E(T('evRingTitle'))}</b><span>${E(T('evRingText'))}</span></span>
-          ${EV_ORDER.filter(k => types[k]).map((k, i) => `<button type="button" class="ev2-kind t-${k}" data-kind="${k}" style="--i:${i}" title="${E(T('evt_' + k))}">${icon(EV_ICONS[k])}<span>${E(P(types[k].label))}</span></button>`).join('')}
-        </div>
-        <div class="ev2-prog">
-          <p class="ev2-k">${E(T('evProgHead'))}</p>
-          ${ex.map((x, k) => { const t = types[x.type] || {}; return `<button type="button" class="ev2-row t-${E(x.type)}" data-ex-open="${k}" data-kind="${E(x.type)}" style="--i:${k}">
-            <strong>${E(P(x.title))}</strong><span>${E(P(t.label || ''))} · ${E(P(x.format || ''))}</span></button>`; }).join('')}
-          <p class="ev2-hint">${E(T('evRingHint'))}</p>
-        </div>
-      </div>
-      <div class="ev2-strip">
-        <b>${E(T('upcomingTitle'))}</b>
-        ${upcoming.length ? `<div class="evc-row">${upcoming.map((e, k) => evCard(e, k, 'up')).join('')}</div>` : `<span>${E(T('evNoneShort'))}</span><a href="#support/idea">${E(T('evPropose'))} →</a>`}
-        <i></i>
-        ${past.length || news.length ? `<button type="button" class="ev-open" data-open-memory="gallery">${E(T('evPast'))} ↗</button>` : `<span class="ev2-later">${E(T('evLater'))}</span>`}
-      </div>
-    </div>`;
-    return evRing + `<div class="about-x xs-events">
-      <div class="ab-block rv">
-        ${kick('A', T('evTypesTitle'))}
-        <ul class="xs-types">${EV_ORDER.filter(k => types[k]).map((k, i) => `<li style="--k:${i}" class="t-${k}">${icon(EV_ICONS[k])}<strong>${E(P(types[k].label))}</strong><span>${E(T('evt_' + k))}</span></li>`).join('')}</ul>
-      </div>
-      <section class="ab-block rv" id="show-events-upcoming">
-        ${kick('B', T('upcomingTitle'))}
-        ${upcoming.length ? `<div class="evc-row">${upcoming.map((e, k) => evCard(e, k, 'up')).join('')}</div>` : empty('evNoneUpcoming', true)}
-      </section>
-      ${ex.length ? `<section class="ab-block rv" id="show-events-examples">
-        ${kick('C', T('evExamples'))}
-        <p class="ab-body">${E(T('evExampleNote'))}</p>
-        <div class="xs-ex">${ex.map((x, k) => { const t = types[x.type] || {}; return `<button type="button" class="xs-exc t-${E(x.type)}" data-ex-open="${k}" style="--k:${k}">
-          <span class="xs-exb"><span class="xs-ic">${icon(EV_ICONS[x.type] || 'star')}</span><span class="xs-exl">${E(P(t.label || ''))}</span><span class="xs-stamp">${E(T('evExample'))}</span></span>
-          <strong>${E(P(x.title))}</strong><span class="xs-exi">${E(P(x.intro))}</span>
-          <span class="xs-exm"><span>${icon('users')}${E(P(x.who || ''))}</span><span>${icon('clock')}${E(P(x.format || ''))}</span></span></button>`; }).join('')}</div>
-      </section>` : ''}
-      <section class="ab-block rv" id="show-events-past">
-        ${kick(ex.length ? 'D' : 'C', T('evPast'))}${past.length ? ` <button type="button" class="ev-open" data-open-memory="gallery">${E(T('openGallery'))} ↗</button>` : ''}
-        ${past.length ? `<div class="evc-row">${past.slice().reverse().map((e, k) => evCard(e, past.length - 1 - k, 'past')).join('')}</div>` : empty('evNonePast')}
-      </section>
-      <section class="ab-block rv" id="show-events-news">
-        ${kick(ex.length ? 'E' : 'D', T('evNews'))}
-        <p class="ab-body">${E(P(SITE_CONTENT.feeds['news-feed'].intro))}</p>${news.length ? '' : empty('feedEmpty')}<ol class="news-list">${news.map((n, k) => `<li><button type="button" data-news="${k}"><span class="nl-date">${E(ST.fmtNewsDate(n))}</span><strong>${E(P(n.title))}</strong><span class="nl-go" aria-hidden="true">↗</span></button></li>`).join('')}</ol>
-      </section>
-      <section class="ev-group ev-propose rv" id="show-events-propose"><p>${E(T('evProposeNote'))}</p><a class="evc-btn" href="#support/idea">${E(T('evPropose'))} →</a></section>
-    </div>`;
-  }
   /* Impact / Trust: their memory bank (projects, reports) */
   function memoryPanel(bank) {
     const n = ST.memoryItems(bank.id).length;
@@ -1698,7 +1997,7 @@
       const gb = e.target.closest('[data-give]');
       if (gb) { giveMode = gb.dataset.give; const panel = gb.closest('.give-panel'); panel.dataset.modeGive = giveMode; panel.querySelectorAll('[data-give]').forEach(b => b.setAttribute('aria-pressed', String(b === gb))); }
     });
-    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const j = joinOf(location.hash); if (j) { ST.joinOpen(j, 'replace'); return; } const g = giveOf(location.hash); if (g) { ST.giveOpen(g, 'replace'); return; } const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
+    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const j = joinOf(location.hash); if (j) { ST.joinOpen(j, 'replace'); return; } const g = giveOf(location.hash); if (g) { ST.giveOpen(g, 'replace'); return; } const ev = evOf(location.hash); if (ev) { ST.evOpen(ev, 'replace'); return; } const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
   };
   /* where each step of the ending sits in its pinned scroll (used when switching views inside the ending) */
   const END_AT = [0, .05, .05, .05, .75];
@@ -1721,10 +2020,14 @@
     if (j) { scrollToPath(['support'], true); measure(); readScroll(); ST.joinOpen(j, 'load'); }
     const g = !j && giveOf(location.hash);
     if (g) { scrollToPath(['donate'], true); measure(); readScroll(); ST.giveOpen(g, 'load'); }
+    const ev = !j && !g && evOf(location.hash);                       // an event's address: the page opens over News & Events
+    if (ev) { scrollToPath(['events'], true); measure(); readScroll(); ST.evOpen(ev, 'load'); }
   };
   /* a new language or the ERP's answer draws the page again and moves what lies under an open sub-page: keep its own section under it */
   R.afterRedraw = function () {
     if (!on || !sub.stack.length) return;
+    const top = sub.stack[sub.stack.length - 1];
+    if (isEvE(top) || isJoin(top)) { const y = sub.el.scrollTop; subRender(); sub.el.scrollTop = y; }   // the ERP's events, series and ways to help
     const r = ST.resolve([subSecOf(sub.stack[sub.stack.length - 1])]); if (!r) return;
     measure(); scrollTo({ top: r.index === 0 ? 0 : Math.max(0, tops[r.index] - $('.header').offsetHeight - 8), behavior: 'instant' }); readScroll();
   };
