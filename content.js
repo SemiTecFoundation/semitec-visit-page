@@ -4477,6 +4477,78 @@ const SITE_CONTENT = {
     "pfSeriesTag": [
       "a series",
       "շարք"
+    ],
+    "govT": [
+      "Governance",
+      "Կառավարում"
+    ],
+    "govEbF": [
+      "Who started it",
+      "Ովքեր են այն հիմնել"
+    ],
+    "govEbB": [
+      "Who oversees it",
+      "Ով է այն վերահսկում"
+    ],
+    "govEbD": [
+      "Who runs it",
+      "Ով է այն ղեկավարում"
+    ],
+    "govTxtF": [
+      "Why they founded SemiTec, in their own words.",
+      "Ինչու են հիմնել SemiTec-ը՝ իրենց բառերով։"
+    ],
+    "govTxtB": [
+      "The members now in office, with their role on the Board.",
+      "Գործող անդամները՝ իրենց դերով Խորհրդում։"
+    ],
+    "govTxtD": [
+      "Who leads the foundation day to day.",
+      "Ով է ղեկավարում հիմնադրամի ամենօրյա աշխատանքը։"
+    ],
+    "govNF": [
+      "founders",
+      "հիմնադիր"
+    ],
+    "govNB": [
+      "members",
+      "անդամ"
+    ],
+    "govND": [
+      "The Director",
+      "Տնօրենը"
+    ],
+    "govLeadB": [
+      "The Board oversees the foundation: the plan, the budget, the Director’s reports.",
+      "Խորհուրդը վերահսկում է հիմնադրամը՝ ծրագիրը, բյուջեն, Տնօրենի հաշվետվությունները։"
+    ],
+    "govReports": [
+      "Reports to the Board",
+      "Հաշվետու է Խորհրդին"
+    ],
+    "govNone": [
+      "Nobody is shown here yet.",
+      "Այստեղ դեռ ոչ ոք ցուցադրված չէ։"
+    ],
+    "govAlsoF": [
+      "Also a founder",
+      "Նաև հիմնադիր"
+    ],
+    "govAlsoB": [
+      "Also on the Board",
+      "Նաև Խորհրդում"
+    ],
+    "govAlsoD": [
+      "Also the Director",
+      "Նաև Տնօրեն"
+    ],
+    "govNF1": [
+      "founder",
+      "հիմնադիր"
+    ],
+    "govNB1": [
+      "member",
+      "անդամ"
     ]
   },
   "partners": [],

@@ -2962,3 +2962,49 @@ button.evx-more{background:none;border:0;padding:0;font:inherit;font-size:14px;c
 .evx-pf.is-check .evx-other input:placeholder-shown{border-bottom-color:#b4542a}
 .evx-pf.is-check .jn-f:has(input[name="title"]:placeholder-shown) input{border-bottom-color:#b4542a}
 .pg-t{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ==========================================================================
+   Community › Governance: three doors, and a page for the founders, the Board and the Director (people from the ERP)
+   ========================================================================== */
+.gv-doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;margin-top:40px}
+.gv-door{display:flex;flex-direction:column;gap:6px;padding:22px 24px 24px;background:color-mix(in srgb,var(--text) 3%,transparent);border-top:4px solid var(--c);color:inherit;text-decoration:none;transition:transform .3s var(--ease-out),background .3s}
+.gv-door:hover{transform:translateY(-3px);background:color-mix(in srgb,var(--text) 5.5%,transparent)}
+.gv-eb{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.gv-door b{font-size:25px;letter-spacing:-.02em}
+.gv-faces{display:flex;margin:12px 0 4px}
+.gv-face{width:62px;height:62px;border-radius:50%;overflow:hidden;border:3px solid var(--bg,#f4f2ea);margin-left:-14px;flex:none;background:#17262c}
+.gv-face:first-child{margin-left:0}
+.gv-face .evx-ph{width:100%;height:100%;aspect-ratio:auto!important}
+.gv-txt{font-size:14.5px;line-height:1.55;color:var(--muted)}
+.gv-door em{font-style:normal;font-size:14px;color:var(--c);margin-top:6px}
+.gv-ini{display:grid;place-items:center;width:100%;height:100%;background:#17262c;color:#eac883;font-weight:600;letter-spacing:.04em}
+.gv-hero .sub-title{margin-bottom:4px}
+.gv-sub .sub-w{display:flex;flex-direction:column;gap:0}
+.gv-pic{width:100%;aspect-ratio:1/1!important;flex:none}
+.gv-pic.gv-ini{font-size:40px}
+.gv-row{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;padding:32px 0;border-top:1px solid color-mix(in srgb,var(--text) 14%,transparent)}
+.gv-row:first-child{border-top:0;padding-top:8px}
+.gv-row h2,.gv-card h2,.gv-dir h2{margin:0;font-size:28px;letter-spacing:-.02em}
+.gv-line{margin:6px 0 0;color:var(--muted);font-size:15px}
+.gv-text p{margin:14px 0 0;font-size:17px;line-height:1.65;max-width:720px}
+.gv-text.is-big p{font-size:19px;line-height:1.7}
+.gv-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.gv-also{display:inline-flex;align-items:center;padding:7px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 25%,transparent);color:inherit;text-decoration:none;font-size:13.5px;transition:box-shadow .2s}
+.gv-also:hover{box-shadow:inset 0 0 0 1.5px var(--text)}
+.gv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:32px 26px}
+.gv-card h2{font-size:20px;margin-top:14px}
+.gv-card .gv-text p{font-size:14.5px;line-height:1.55;margin-top:8px}
+.gv-dir{display:grid;grid-template-columns:minmax(260px,420px) minmax(0,1fr);gap:50px;align-items:start}
+.gv-dir h2{font-size:40px;letter-spacing:-.03em}
+.gv-rows .gv-row,.gv-grid .gv-card,.gv-dir{animation:gvIn .6s var(--ease-out) both}
+.gv-grid .gv-card:nth-child(2){animation-delay:.08s}.gv-grid .gv-card:nth-child(3){animation-delay:.16s}.gv-grid .gv-card:nth-child(4){animation-delay:.24s}
+@media (max-width:620px){
+  .gv-doors{grid-template-columns:1fr;gap:14px;margin-top:28px}
+  .gv-face{width:44px;height:44px}
+  .gv-row{grid-template-columns:1fr;gap:14px;padding:24px 0}
+  .gv-row .gv-pic{max-width:260px}
+  .gv-grid{grid-template-columns:1fr 1fr;gap:20px 14px}
+  .gv-card h2{font-size:16px}
+  .gv-dir{grid-template-columns:1fr;gap:18px}
+  .gv-dir h2{font-size:28px}
+}

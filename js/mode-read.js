@@ -667,6 +667,7 @@
   function subSecOf(entry) {
     if (entry.kind === 'path') return entry.path[0];
     if (entry.kind === 'card') return entry.key.split('/')[0];
+    if (entry.kind === 'gov') return 'people';
     return 'events';
   }
   function subColor(entry) {
@@ -675,6 +676,7 @@
     if (entry.kind === 'event') { const e = ST.events()[entry.when === 'up' ? 'upcoming' : 'past'][entry.idx]; return (e && SUB_EV[e.type]) || '#4a6b8a'; }
     if (entry.kind === 'news') return '#4a6b8a';
     if (entry.kind === 'ev') { const e = entry.view === 'event' && evBySlug(entry.slug); return e ? EVC[e.type] || '#2f7b80' : '#17262c'; }
+    if (entry.kind === 'gov') return GOV[entry.view].col;
     return entry.key.split('/')[0] === 'focus' ? '#2f7b80' : '#17262c';
   }
   /* facts under "At a glance": "Label: value" lines get a small label; status lines are badges in the top band */
@@ -1251,6 +1253,7 @@
     if (isJoin(e)) return ST.text('jnTitle');
     if (isGive(e)) return ST.text('sgW4');
     if (isEvE(e)) return evSubTitle(e);
+    if (isGovE(e)) return ST.text(GOV[e.view].title);
     if (e.kind === 'path') { const s = sections.find(x => x.id === e.path[0]), k = s && (s.children || []).find(x => x.id === e.path[1]); return k ? P(k.title) : ''; }
     const it = cardList(e)[e.idx]; return it ? P(it.short || it.title) : '';
   }
@@ -1261,6 +1264,55 @@
     const from = sub.from && sections.find(x => x.id === sub.from);
     if (from) return ST.pick(from.label);
     return ST.pick((sections.find(x => x.id === subSecOf(entry)) || sections[0]).label);
+  }
+  /* ---------- Community › Governance: three doors (Founders, Board of Trustees, Director), each opening its own page
+     with the people an administrator chose in the ERP (People on the site). One photo for each person; someone in two
+     groups (a founder who is the Director) is on both pages, each with the text for that role, linked to the other. ---------- */
+  const GOV = {
+    founders: { grp: 'founder', col: '#8a6a2f', eb: 'govEbF', title: 'pgFounders', txt: 'govTxtF', n: 'govNF' },
+    board: { grp: 'board', col: '#2f7b80', eb: 'govEbB', title: 'pgBoard', txt: 'govTxtB', n: 'govNB', lead: 'govLeadB' },
+    director: { grp: 'director', col: '#4a6b8a', eb: 'govEbD', title: 'pgDirector', txt: 'govTxtD', n: 'govND' },
+  };
+  const GOV_OF = { founder: 'founders', board: 'board', director: 'director' };
+  const isGovE = e => e && e.kind === 'gov';
+  const govOf = h => { const m = /^#governance\/(founders|board|director)$/.exec(h || ''); return m ? { kind: 'gov', view: m[1] } : null; };
+  const govPeople = view => (SITE_CONTENT.sitePeople || []).filter(p => p.group === GOV[view].grp);
+  const govName = p => ST.pick(p.name || ['', '']);
+  const govFace = (p, cls) => (p.photo ? evPh(p.photo, 'portrait', 'meeting', cls || '') : `<span class="gv-ini ${cls || ''}" aria-hidden="true">${ST.esc(govName(p).split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</span>`);
+  ST.govOpen = (entry, how) => { if (document.documentElement.dataset.mode === '3d') { ST.go(['people', 'governance']); return; } subOpen(entry, how || 'push'); };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#governance/"]'); if (!a || !on) return;
+    const entry = govOf(a.getAttribute('href')); if (!entry) return;
+    e.preventDefault(); e.stopPropagation(); ST.govOpen(entry);
+  }, true);
+  function govDoorsHTML() {
+    const T = ST.text, E = ST.esc, views = Object.keys(GOV).filter(v => govPeople(v).length);
+    if (!views.length) return '';
+    return `<div class="gv-doors">${views.map(v => { const g = GOV[v], l = govPeople(v); return `<a class="gv-door" href="#governance/${v}" style="--c:${g.col}">
+      <span class="gv-eb">${E(T(g.eb))}</span><b>${E(T(g.title))}</b>
+      <span class="gv-faces">${l.slice(0, 5).map(p => `<span class="gv-face">${govFace(p)}</span>`).join('')}</span>
+      <span class="gv-txt">${E(T(g.txt))}</span><em>${v === 'director' ? E(T(g.n)) : `${l.length} ${E(T(l.length === 1 ? g.n + '1' : g.n))}`} →</em></a>`; }).join('')}</div>`;
+  }
+  function govHero(entry, g) {
+    const T = ST.text, E = ST.esc, sec = sections.find(x => x.id === 'people');
+    return `<header class="sub-hero gv-hero" style="--sc:${g.col};--si:#f4f2ea"><div class="sub-w">
+      <div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(subBackLabel(entry))}</button>
+        <nav class="sub-crumb"><span>${E(ST.pick(sec.label))}</span><i aria-hidden="true">/</i><span>${E(T('govT'))}</span><i aria-hidden="true">/</i><span aria-current="page">${E(T(g.title))}</span></nav></div>
+      <p class="sub-eb">${E(T('govT'))}</p><h1 class="sub-title">${E(T(g.title))}</h1>${g.lead ? `<p class="sub-lead">${E(T(g.lead))}</p>` : ''}</div></header>`;
+  }
+  const GOV_ALSO = { founders: 'govAlsoF', board: 'govAlsoB', director: 'govAlsoD' };
+  const govAlso = p => (p.also || []).filter(x => GOV_OF[x]).map(x => `<a class="gv-also" href="#governance/${GOV_OF[x]}">${ST.esc(ST.text(GOV_ALSO[GOV_OF[x]]))} →</a>`).join('');
+  function govPageHTML(entry) {
+    const T = ST.text, E = ST.esc, P = ST.pick, v = entry.view, g = GOV[v], l = govPeople(v);
+    const line = p => (p.title ? P(p.title) : '');
+    const text = p => (p.text && P(p.text) ? P(p.text).split(/\n{2,}/).map(x => `<p>${E(x)}</p>`).join('') : '');
+    let body;
+    if (!l.length) body = `<p class="evx-none">${E(T('govNone'))}</p>`;
+    else if (v === 'founders') body = `<div class="gv-rows">${l.map(p => `<article class="gv-row">${govFace(p, 'gv-pic')}<div><h2>${E(govName(p))}</h2>${line(p) ? `<p class="gv-line">${E(line(p))}</p>` : ''}<div class="gv-text">${text(p)}</div><div class="gv-links">${govAlso(p)}</div></div></article>`).join('')}</div>`;
+    else if (v === 'board') body = `<div class="gv-grid">${l.map(p => `<article class="gv-card">${govFace(p, 'gv-pic')}<h2>${E(govName(p))}</h2>${line(p) ? `<p class="gv-line">${E(line(p))}</p>` : ''}<div class="gv-text">${text(p)}</div><div class="gv-links">${govAlso(p)}</div></article>`).join('')}</div>`;
+    else body = l.map(p => `<article class="gv-dir">${govFace(p, 'gv-pic')}<div><h2>${E(govName(p))}</h2>${line(p) ? `<p class="gv-line">${E(line(p))}</p>` : ''}<div class="gv-text is-big">${text(p)}</div>
+      <div class="gv-links">${govAlso(p)}<a class="gv-also" href="#governance/board">${E(T('govReports'))} →</a></div></div></article>`).join('');
+    return `${govHero(entry, g)}<div class="sub-body gv-sub"><div class="sub-w">${body}</div></div>`;
   }
   /* the founders, the Board and the Director with their photos: chosen and cut by an administrator in the ERP
      (Visit page › People on the site); none until the ERP gives them */
@@ -1275,6 +1327,7 @@
   }
   function subHTML(entry) {
     if (isEvE(entry)) return evPageHTML(entry);
+    if (isGovE(entry)) return govPageHTML(entry);
     if (entry.kind === 'path' && entry.path[0] === 'support' && entry.path[1] === 'join') return joinPageHTML(entry);
     if (isGive(entry)) return givePageHTML(entry);
     const T = ST.text, E = ST.esc, P = ST.pick;
@@ -1296,7 +1349,7 @@
         ${facts ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${facts}</aside>` : ''}</div>` : ''}
         ${c.id === 'reports' && sid === 'transparency' ? subRegister(c) : ''}
         ${ST.pathEventsHTML(c)}
-        ${sid === 'people' && c.id === 'governance' ? photosHTML() : ''}
+        ${sid === 'people' && c.id === 'governance' ? govDoorsHTML() : ''}
         ${sid === 'donate' && c.id === 'expertise' ? expertiseHTML() : ''}
         ${sid === 'people' && c.id === 'volunteers' ? volNowHTML() : ''}
         ${(c.showcase || []).length ? `<div class="dr-list-wrap">${showcaseHTML(c.showcase, entry.path.join('/')).replace('class="pc-show', 'class="pc-show dr-list')}</div>` : ''}`;
@@ -1364,7 +1417,7 @@
   function subOpen(entry, how) {
     const el = subEnsure(), was = subIsOpen();
     if (how === 'push' && was) sub.stack.push(entry); else sub.stack = [entry];
-    const hash = isEvE(entry) ? evHash(entry) : isJoin(entry) ? '#join/' + (JOIN.includes(entry.as) ? entry.as : 'question') : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
+    const hash = isGovE(entry) ? `#governance/${entry.view}` : isEvE(entry) ? evHash(entry) : isJoin(entry) ? '#join/' + (JOIN.includes(entry.as) ? entry.as : 'question') : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
     /* the entry we leave is the main page where it is read now: Back returns to this section, not to an older link */
     if (how === 'push' && !was && index > 0) history.replaceState(history.state, '', '#' + sections[index].id);
     /* where Back leads: the page before this one, or the section that was being read */
@@ -2015,7 +2068,7 @@
       const gb = e.target.closest('[data-give]');
       if (gb) { giveMode = gb.dataset.give; const panel = gb.closest('.give-panel'); panel.dataset.modeGive = giveMode; panel.querySelectorAll('[data-give]').forEach(b => b.setAttribute('aria-pressed', String(b === gb))); }
     });
-    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const j = joinOf(location.hash); if (j) { ST.joinOpen(j, 'replace'); return; } const g = giveOf(location.hash); if (g) { ST.giveOpen(g, 'replace'); return; } const ev = evOf(location.hash); if (ev) { ST.evOpen(ev, 'replace'); return; } const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
+    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const j = joinOf(location.hash); if (j) { ST.joinOpen(j, 'replace'); return; } const g = giveOf(location.hash); if (g) { ST.giveOpen(g, 'replace'); return; } const ev = evOf(location.hash); if (ev) { ST.evOpen(ev, 'replace'); return; } const gv = govOf(location.hash); if (gv) { ST.govOpen(gv, 'replace'); return; } const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
   };
   /* where each step of the ending sits in its pinned scroll (used when switching views inside the ending) */
   const END_AT = [0, .05, .05, .05, .75];
@@ -2040,12 +2093,14 @@
     if (g) { scrollToPath(['donate'], true); measure(); readScroll(); ST.giveOpen(g, 'load'); }
     const ev = !j && !g && evOf(location.hash);                       // an event's address: the page opens over News & Events
     if (ev) { scrollToPath(['events'], true); measure(); readScroll(); ST.evOpen(ev, 'load'); }
+    const gv = !j && !g && !ev && govOf(location.hash);              // #governance/founders|board|director
+    if (gv) { scrollToPath(['people'], true); measure(); readScroll(); ST.govOpen(gv, 'load'); }
   };
   /* a new language or the ERP's answer draws the page again and moves what lies under an open sub-page: keep its own section under it */
   R.afterRedraw = function () {
     if (!on || !sub.stack.length) return;
     const top = sub.stack[sub.stack.length - 1];
-    if (isEvE(top) || isJoin(top)) { const y = sub.el.scrollTop; subRender(); sub.el.scrollTop = y; }   // the ERP's events, series and ways to help
+    if (isEvE(top) || isJoin(top) || isGovE(top)) { const y = sub.el.scrollTop; subRender(); sub.el.scrollTop = y; }   // the ERP's events, series and ways to help
     const r = ST.resolve([subSecOf(sub.stack[sub.stack.length - 1])]); if (!r) return;
     measure(); scrollTo({ top: r.index === 0 ? 0 : Math.max(0, tops[r.index] - $('.header').offsetHeight - 8), behavior: 'instant' }); readScroll();
   };
