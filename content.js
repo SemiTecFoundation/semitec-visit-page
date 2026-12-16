@@ -2243,12 +2243,12 @@ const SITE_CONTENT = {
       "ճարտարագետներին, ովքեր դա անում են ամեն օր"
     ],
     "evRingTitle": [
-      "One group",
-      "Մեկ խումբ"
+      "SemiTec events",
+      "Միջոցառումներ SemiTec-ում"
     ],
     "evRingText": [
-      "The topics come from our Open Groups, where engineers, researchers and lecturers meet.",
-      "Թեմաները ծնվում են մեր Բաց խմբերում, որտեղ հանդիպում են ճարտարագետները, հետազոտողները և դասախոսները։"
+      "Where students meet engineers, researchers and lecturers.",
+      "Որտեղ ուսանողները հանդիպում են ինժեներների, հետազոտողների և դասախոսների։"
     ],
     "evProgHead": [
       "Examples · the programme could look like this",
@@ -3375,8 +3375,8 @@ const SITE_CONTENT = {
       "Գրանցվել"
     ],
     "evNext": [
-      "Next event",
-      "Հաջորդ միջոցառումը"
+      "Next",
+      "Հաջորդը"
     ],
     "evNoNext": [
       "No upcoming events yet",
@@ -3993,6 +3993,462 @@ const SITE_CONTENT = {
     "gvNeeds": [
       "This year’s needs",
       "Այս տարվա կարիքները"
+    ],
+    "evLooks": [
+      "What our events look like",
+      "Ինչպիսին են մեր միջոցառումները"
+    ],
+    "evLooksNote": [
+      "Examples of each kind; the real events are above.",
+      "Յուրաքանչյուր տեսակի օրինակներ․ իրական միջոցառումները վերևում են։"
+    ],
+    "evPastTab": [
+      "Past",
+      "Անցած"
+    ],
+    "evAll": [
+      "All",
+      "Բոլորը"
+    ],
+    "evSeries": [
+      "Series",
+      "Շարքեր"
+    ],
+    "evOneTime": [
+      "One-time",
+      "Միանվագ"
+    ],
+    "evNeedsVol": [
+      "Needs volunteers",
+      "Կամավորներ են պետք"
+    ],
+    "evThen": [
+      "Then",
+      "Այնուհետև"
+    ],
+    "evDetails": [
+      "Details",
+      "Մանրամասներ"
+    ],
+    "evAllUpcoming": [
+      "All upcoming events",
+      "Բոլոր առաջիկա միջոցառումները"
+    ],
+    "evAllPast": [
+      "All past events",
+      "Բոլոր անցած միջոցառումները"
+    ],
+    "evVolunteer": [
+      "Volunteer",
+      "Կամավոր դառնալ"
+    ],
+    "evAddCal": [
+      "Add to calendar",
+      "Ավելացնել օրացույցում"
+    ],
+    "evShare": [
+      "Share",
+      "Կիսվել"
+    ],
+    "evCopied": [
+      "Link copied",
+      "Հղումը պատճենվեց"
+    ],
+    "evGoogle": [
+      "Google Calendar",
+      "Google Calendar"
+    ],
+    "evIcs": [
+      "Apple, Outlook (.ics)",
+      "Apple, Outlook (.ics)"
+    ],
+    "evSeriesDoorT": [
+      "Events that repeat",
+      "Կրկնվող միջոցառումներ"
+    ],
+    "evSeriesDoor": [
+      "Meetings and lectures that come back. Follow a series and add every session to your calendar.",
+      "Հանդիպումներ և դասախոսություններ, որոնք կրկնվում են։ Հետևեք շարքին և ավելացրեք բոլոր նիստերը ձեր օրացույցում։"
+    ],
+    "evOneDoorT": [
+      "Hackathons, conferences, workshops",
+      "Հաքաթոններ, գիտաժողովներ, սեմինարներ"
+    ],
+    "evOneDoor": [
+      "Each with its own page: what, when, where, for whom, registration and the volunteers it needs.",
+      "Յուրաքանչյուրն իր էջով՝ ինչ, երբ, որտեղ, ում համար, գրանցում և անհրաժեշտ կամավորներ։"
+    ],
+    "evNSeries": [
+      "series",
+      "շարք"
+    ],
+    "evNEvents": [
+      "events",
+      "միջոցառում"
+    ],
+    "evNoneUp": [
+      "No event is announced yet.",
+      "Դեռ ոչ մի միջոցառում հայտարարված չէ։"
+    ],
+    "evNoneUpMore": [
+      "New ones appear here as soon as they are planned.",
+      "Նորերը կհայտնվեն այստեղ, հենց որ պլանավորվեն։"
+    ],
+    "evNoneFilter": [
+      "Nothing of this kind for now.",
+      "Այս տեսակից առայժմ ոչինչ չկա։"
+    ],
+    "evPastPhotos": [
+      "photos",
+      "լուսանկար"
+    ],
+    "evPastVideos": [
+      "videos",
+      "տեսանյութ"
+    ],
+    "evHeld": [
+      "Held",
+      "Անցկացված"
+    ],
+    "evSessionOf": [
+      "Session",
+      "Նիստ"
+    ],
+    "evOf": [
+      "of",
+      "ից"
+    ],
+    "evWhen": [
+      "When",
+      "Երբ"
+    ],
+    "evWhere": [
+      "Where",
+      "Որտեղ"
+    ],
+    "evProgramme": [
+      "Programme",
+      "Ծրագիր"
+    ],
+    "evPlaces": [
+      "places",
+      "տեղ"
+    ],
+    "evTaken": [
+      "taken",
+      "զբաղված"
+    ],
+    "evPlacesLeft": [
+      "places left",
+      "տեղ է մնացել"
+    ],
+    "evFull": [
+      "Full",
+      "Տեղեր չկան"
+    ],
+    "evRegClosed": [
+      "Registration is closed",
+      "Գրանցումը փակ է"
+    ],
+    "evRegCloses": [
+      "Registration closes on",
+      "Գրանցումը փակվում է"
+    ],
+    "evVolNeeded": [
+      "Volunteers needed",
+      "Անհրաժեշտ են կամավորներ"
+    ],
+    "evVolNote": [
+      "Choose a role; we write to you before the event.",
+      "Ընտրեք դերը․ մենք կգրենք ձեզ միջոցառումից առաջ։"
+    ],
+    "evFound": [
+      "found",
+      "գտնված"
+    ],
+    "evICanHelp": [
+      "I can help",
+      "Կարող եմ օգնել"
+    ],
+    "evRoleFull": [
+      "Enough people",
+      "Բավական է"
+    ],
+    "evRegTitle": [
+      "Register for this event",
+      "Գրանցվել այս միջոցառմանը"
+    ],
+    "evRegSend": [
+      "Register",
+      "Գրանցվել"
+    ],
+    "evRegDone": [
+      "You are registered. See you there!",
+      "Դուք գրանցված եք։ Կհանդիպենք այնտեղ։"
+    ],
+    "evRegAlready": [
+      "This e-mail is already registered.",
+      "Այս էլ. հասցեն արդեն գրանցված է։"
+    ],
+    "evRecap": [
+      "How it went",
+      "Ինչպես անցավ"
+    ],
+    "evGallery": [
+      "Gallery",
+      "Պատկերասրահ"
+    ],
+    "evGalleryNote": [
+      "A photo opens full screen; arrows and swipe move through them.",
+      "Լուսանկարը բացվում է ամբողջ էկրանով․ սլաքներով և սահեցնելով անցեք հաջորդին։"
+    ],
+    "evNextInSeries": [
+      "Next in the series",
+      "Հաջորդը շարքում"
+    ],
+    "evFollow": [
+      "Add all sessions to the calendar",
+      "Բոլոր նիստերը՝ օրացույցում"
+    ],
+    "evSessions": [
+      "Sessions",
+      "Նիստեր"
+    ],
+    "evHowOften": [
+      "How often",
+      "Որքան հաճախ"
+    ],
+    "evPlanned": [
+      "planned this year",
+      "նախատեսված այս տարի"
+    ],
+    "evNoSessions": [
+      "No session is announced yet.",
+      "Դեռ ոչ մի նիստ հայտարարված չէ։"
+    ],
+    "evNoSeries": [
+      "No series yet.",
+      "Դեռ շարքեր չկան։"
+    ],
+    "evOneTitle": [
+      "One-time events",
+      "Միանվագ միջոցառումներ"
+    ],
+    "evSeriesTitle": [
+      "Series",
+      "Շարքեր"
+    ],
+    "evUpTitle": [
+      "Upcoming events",
+      "Առաջիկա միջոցառումներ"
+    ],
+    "evPastTitle": [
+      "Past events",
+      "Անցած միջոցառումներ"
+    ],
+    "evOneLead": [
+      "Hackathons, conferences, workshops and lectures that happen once.",
+      "Հաքաթոններ, գիտաժողովներ, սեմինարներ և դասախոսություններ, որոնք տեղի են ունենում մեկ անգամ։"
+    ],
+    "evSeriesLead": [
+      "Events that repeat. Each session has its own page.",
+      "Կրկնվող միջոցառումներ։ Յուրաքանչյուր նիստ ունի իր էջը։"
+    ],
+    "evUpLead": [
+      "Every event that is coming, series and one-time.",
+      "Բոլոր առաջիկա միջոցառումները՝ շարքեր և միանվագ։"
+    ],
+    "evPastLead": [
+      "What took place, with photos and videos.",
+      "Ինչ է տեղի ունեցել՝ լուսանկարներով և տեսանյութերով։"
+    ],
+    "evNotFound": [
+      "This event is not on the site any more.",
+      "Այս միջոցառումն այլևս կայքում չէ։"
+    ],
+    "evProposeT": [
+      "Propose an event",
+      "Առաջարկել միջոցառում"
+    ],
+    "evProposeLead": [
+      "A lecture, a workshop, a hackathon you would like to see? Propose it. The Director looks at every proposal; once it is listed here, others can vote for it.",
+      "Դասախոսություն, սեմինար, հաքաթոն, որ կցանկանայիք տեսնել։ Առաջարկեք։ Տնօրենը դիտարկում է յուրաքանչյուր առաջարկ․ երբ այն հայտնվի այստեղ, մյուսները կարող են քվեարկել։"
+    ],
+    "evPropRow": [
+      "Have an idea for an event? Propose it; others can vote for it.",
+      "Ունե՞ք միջոցառման գաղափար։ Առաջարկեք այն․ մյուսները կարող են քվեարկել։"
+    ],
+    "pfTitle": [
+      "The event you propose",
+      "Ձեր առաջարկած միջոցառումը"
+    ],
+    "pfType": [
+      "Kind",
+      "Տեսակ"
+    ],
+    "pfText": [
+      "What, and for whom",
+      "Ինչ և ում համար"
+    ],
+    "pfSend": [
+      "Send the proposal",
+      "Ուղարկել առաջարկը"
+    ],
+    "pfDone": [
+      "Thank you. The Director looks at it; when it is listed here, others can vote for it.",
+      "Շնորհակալություն։ Տնօրենը կդիտարկի այն․ երբ այն հայտնվի այստեղ, մյուսները կարող են քվեարկել։"
+    ],
+    "pvTitle": [
+      "Proposed by visitors",
+      "Այցելուների առաջարկները"
+    ],
+    "pvNone": [
+      "No proposal is listed yet. Be the first.",
+      "Դեռ ոչ մի առաջարկ չկա։ Եղեք առաջինը։"
+    ],
+    "pvVotes": [
+      "votes",
+      "քվե"
+    ],
+    "pvVote": [
+      "Vote",
+      "Քվեարկել"
+    ],
+    "pvVoted": [
+      "Thank you for your vote.",
+      "Շնորհակալություն քվեի համար։"
+    ],
+    "pvAlready": [
+      "This e-mail has already voted for it.",
+      "Այս էլ. հասցեով արդեն քվեարկել են։"
+    ],
+    "pvPlanned": [
+      "Being organised",
+      "Կազմակերպվում է"
+    ],
+    "pvBy": [
+      "from",
+      "կողմից"
+    ],
+    "pvVoteFor": [
+      "Vote for",
+      "Քվեարկել"
+    ],
+    "pvVoteNote": [
+      "One vote per e-mail.",
+      "Մեկ քվե՝ մեկ էլ. հասցեից։"
+    ],
+    "exWays": [
+      "Ways to give your time",
+      "Ժամանակ տրամադրելու ձևեր"
+    ],
+    "ex1": [
+      "Teach",
+      "Դասավանդել"
+    ],
+    "ex1t": [
+      "A guest lecture or a workshop at a university.",
+      "Հրավիրյալ դասախոսություն կամ սեմինար համալսարանում։"
+    ],
+    "ex2": [
+      "Mentor",
+      "Մենթորություն"
+    ],
+    "ex2t": [
+      "A student project or a hackathon team.",
+      "Ուսանողական նախագիծ կամ հաքաթոնի թիմ։"
+    ],
+    "ex3": [
+      "Help at events",
+      "Օգնել միջոցառումներին"
+    ],
+    "ex3t": [
+      "Registration, logistics, photos and video.",
+      "Գրանցում, կազմակերպում, լուսանկարներ և տեսանյութ։"
+    ],
+    "ex4": [
+      "Review",
+      "Գրախոսել"
+    ],
+    "ex4t": [
+      "Course material and lab tasks of the Academy.",
+      "Ակադեմիայի դասընթացի նյութերն ու լաբորատոր առաջադրանքները։"
+    ],
+    "exNow": [
+      "Events that need volunteers now",
+      "Միջոցառումներ, որոնց հիմա կամավորներ են պետք"
+    ],
+    "exNone": [
+      "No event needs volunteers right now. You can still offer your help any time.",
+      "Հիմա ոչ մի միջոցառման կամավորներ պետք չեն։ Կարող եք առաջարկել ձեր օգնությունը ցանկացած պահի։"
+    ],
+    "exForThis": [
+      "Volunteer for this",
+      "Կամավոր դառնալ"
+    ],
+    "exAny": [
+      "Become a volunteer",
+      "Դառնալ կամավոր"
+    ],
+    "exAnyNote": [
+      "without an event, any time",
+      "առանց միջոցառման, ցանկացած պահի"
+    ],
+    "exRoles": [
+      "roles",
+      "դեր"
+    ],
+    "jnForEvent": [
+      "For the event",
+      "Միջոցառման համար"
+    ],
+    "jnRole": [
+      "role",
+      "դեր"
+    ],
+    "jnChange": [
+      "change",
+      "փոխել"
+    ],
+    "volNow": [
+      "Now",
+      "Հիմա"
+    ],
+    "volNEvents": [
+      "events need volunteers",
+      "միջոցառման կամավորներ են պետք"
+    ],
+    "volSee": [
+      "See the roles",
+      "Տեսնել դերերը"
+    ],
+    "pgFounders": [
+      "Founders",
+      "Հիմնադիրներ"
+    ],
+    "evClose": [
+      "Close",
+      "Փակել"
+    ],
+    "evPrev": [
+      "Previous",
+      "Նախորդը"
+    ],
+    "evNextPh": [
+      "Next",
+      "Հաջորդը"
+    ],
+    "evNEvent": [
+      "event",
+      "միջոցառում"
+    ],
+    "evPastPhoto": [
+      "photo",
+      "լուսանկար"
+    ],
+    "evPastVideo": [
+      "video",
+      "տեսանյութ"
     ]
   },
   "partners": [],
