@@ -411,7 +411,7 @@
       const up = e => up2(e);
       v.addEventListener('pointerdown', e => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (this.mini && !this.expanded) return;   /* the small card is the dock's: a press there opens or moves it */
+        if (this.mini && !this.expanded && !ST.menuLayout) return;   /* the small card is the dock's: a press there opens or moves it */
         this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (this.pointers.size === 1) this.moved = 0;
         if (this.pointers.size === 2) this.pinch = this.pinchState();
@@ -456,7 +456,7 @@
       v.addEventListener('dblclick', e => { if (this.locked || e.target.closest('[data-path]')) return; this.free(); this.zoomAt(e.clientX, e.clientY, 1.8); });
       v.addEventListener('wheel', e => {
         if (this.locked) return;   /* the page scrolls on */
-        if (this.expanded || e.ctrlKey || e.metaKey) {
+        if (this.expanded || (this.mini && ST.menuLayout) || e.ctrlKey || e.metaKey) {   /* with pages the small card zooms too */
           e.preventDefault(); this.free();
           const k = e.ctrlKey && Math.abs(e.deltaY) < 40 ? .012 : .0025;   // trackpad pinch arrives as ctrl+wheel
           this.zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * k));

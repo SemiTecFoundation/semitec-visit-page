@@ -1609,6 +1609,7 @@
   function chipPage(top) {   /* a page or a sub-page: its module in the corner, its part lit */
     const slug = isSecE(top) ? top.sid : SEC_PAGE[subSecOf(top)] || 'events', k = CHIX(slug);
     if (k < 0) return;
+    if (!map.following) map.follow();   /* a new page: the card comes back to its module */
     map.setPage(k); map.setActive(k); map.setScroll(k);
     let cell = null;
     if (isGive(top)) cell = `support/financial/${top.freq === 'monthly' ? 'monthly' : 'once'}`;
@@ -2375,7 +2376,7 @@
       if (!dockEl.classList.contains('is-mini') || e.button !== 0 || e.target.closest('.dock-x')) return;
       /* with pages, the small card is a map too: a module or a part opens its page here, without the big map;
          the card is moved, or opened big, from its frame around the chip */
-      if (MENU_ON && e.target.closest('.cm-blocks [data-path]')) return;
+      if (MENU_ON && e.target.closest('.cm-viewport, .cm-top-ui, .cm-controls')) return;   /* inside the chip: drag moves the map, a click opens */
       const r = dockEl.getBoundingClientRect();
       drag = { x: e.clientX, y: e.clientY, l0: r.left, t0: r.top, l: r.left, t: r.top, moved: false, id: e.pointerId };
       dockEl.setPointerCapture(e.pointerId);

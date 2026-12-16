@@ -3314,3 +3314,16 @@ html.menu-layout .cm-die-label{display:none}
 html.menu-layout .map-dock.is-mini .chipmap .cm-blocks :is(.cm-top,.cm-cells button){pointer-events:auto;cursor:pointer}
 html.menu-layout .map-dock.is-mini{cursor:grab}
 html.menu-layout .map-dock.is-mini.is-drag{cursor:grabbing}
+/* the small card with pages: drag inside the chip to move around, scroll or − + to zoom, ⌖ to come back to the page */
+html.menu-layout .map-dock.is-mini .chipmap{pointer-events:auto}
+html.menu-layout .map-dock.is-mini .chipmap .cm-viewport{cursor:grab;touch-action:none}
+html.menu-layout .map-dock.is-mini .chipmap .cm-viewport.is-dragging{cursor:grabbing}
+html.menu-layout .map-dock.is-mini .chipmap .cm-controls{display:flex!important;right:6px;bottom:6px;flex-direction:row;gap:4px}
+html.menu-layout .map-dock.is-mini .chipmap .cm-controls :is(.cm-view,.cm-expand,.cm-zval){display:none}
+html.menu-layout .map-dock.is-mini .chipmap .cm-zoom{flex-direction:row;width:auto;gap:3px}
+html.menu-layout .map-dock.is-mini .chipmap .cm-zoom button{width:22px;height:22px;font-size:13px;line-height:1;padding:0}
+html.menu-layout .map-dock.is-mini .chipmap .cm-top-ui{display:flex!important;top:6px;right:6px;left:auto}
+html.menu-layout .map-dock.is-mini .chipmap .cm-top-ui .cm-caption{display:none}
+html.menu-layout .map-dock.is-mini .chipmap .cm-status{padding:0;min-height:0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.menu-layout .map-dock.is-mini .chipmap .cm-status :is(.cm-status-dot,.cm-status-text){display:none}
+html.menu-layout .map-dock.is-mini .chipmap .cm-follow{font-size:10px;padding:4px 9px}
