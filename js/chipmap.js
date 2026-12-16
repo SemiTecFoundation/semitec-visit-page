@@ -357,7 +357,8 @@
           /* the events and series come from the ERP after the map is built: draw the parts again with them */
           const box = el.querySelector('.cm-cells'), html = this.cellsHTML(s);
           if (box.dataset.sig !== html) { box.innerHTML = html; box.dataset.sig = html; const k = this.cellKey, sk = this.seenKey; this.cellKey = this.seenKey = undefined; this.setCell(k); this.setSeen(sk ? sk.split('|') : []); }
-          el.querySelectorAll('.cm-cells .cm-cell').forEach((btn, k) => { const c = cellsOf(s)[k]; btn.firstElementChild.textContent = ST.pick(c.title || c.short); });
+          el.querySelectorAll('.cm-cells .cm-cell').forEach((btn, k) => { const c = cellsOf(s)[k]; btn.firstElementChild.textContent = btn.title = ST.pick(c.title || c.short); });
+          el.querySelector('.cm-top').title = ST.pick(s.label);
           el.querySelectorAll('.cm-cells .cm-kid, .cm-cells .cm-dot').forEach(btn => { const t = this.kidLabels[btn.dataset.path]; if (!t) return; if (btn.firstElementChild) btn.firstElementChild.textContent = ST.pick(t); btn.title = ST.pick(t); btn.setAttribute('aria-label', ST.pick(t)); });
         } else el.querySelectorAll('.cm-cells button').forEach((btn, k) => btn.firstElementChild.textContent = ST.pick(cellsOf(s)[k].short || cellsOf(s)[k].title));   // short names fit the chip
         const kick = el.querySelector('.cm-kicker'); if (kick) kick.textContent = ST.text('powerUnit');

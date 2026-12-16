@@ -3310,3 +3310,7 @@ html.menu-layout .cm-die-label{display:none}
   .is-small .story-card.is-open{box-shadow:none!important;background:none!important}
   .is-small .story-card .sc-p{font-size:14px!important;line-height:1.55!important}
 }
+/* the small card with pages: its modules and parts are links (pointing lights them), the frame around the chip moves the card or opens it big */
+html.menu-layout .map-dock.is-mini .chipmap .cm-blocks :is(.cm-top,.cm-cells button){pointer-events:auto;cursor:pointer}
+html.menu-layout .map-dock.is-mini{cursor:grab}
+html.menu-layout .map-dock.is-mini.is-drag{cursor:grabbing}

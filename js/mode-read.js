@@ -2373,6 +2373,9 @@
     /* desktop: drag the card (it settles in the nearest corner), click it to open the map, × makes it an oval */
     dockEl.addEventListener('pointerdown', e => {
       if (!dockEl.classList.contains('is-mini') || e.button !== 0 || e.target.closest('.dock-x')) return;
+      /* with pages, the small card is a map too: a module or a part opens its page here, without the big map;
+         the card is moved, or opened big, from its frame around the chip */
+      if (MENU_ON && e.target.closest('.cm-blocks [data-path]')) return;
       const r = dockEl.getBoundingClientRect();
       drag = { x: e.clientX, y: e.clientY, l0: r.left, t0: r.top, l: r.left, t: r.top, moved: false, id: e.pointerId };
       dockEl.setPointerCapture(e.pointerId);
