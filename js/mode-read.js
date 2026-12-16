@@ -1415,7 +1415,7 @@
   /* the footer: every page, from every page */
   function footHTML() {
     const E = ST.esc, P = ST.pick, B = SITE_CONTENT.brand;
-    return `<footer class="ft"><div class="ft-w"><div class="ft-b">${A('home:', 'overview', 'ft-logo', `<img src="assets/logo.png" width="30" height="30" alt=""><span>SemiTec</span>`)}<p>${E(P(B.legalName))}</p></div>
+    return `<footer class="ft"><div class="ft-w"><div class="ft-b">${A('home:', 'overview', 'ft-logo', `<span class="ft-mark"><img src="assets/logo.png" width="40" height="40" alt=""></span><span class="ft-nm"><b>${E(P(B.name ? [B.name, B.name] : ['SemiTec', 'SemiTec']))}</b><small>${E(P(B.subtitle || ['FOUNDATION', 'ՀԻՄՆԱԴՐԱՄ']))}</small></span>`)}<p>${E(P(B.legalName))}</p></div>
       ${MENU().map(m => `<div class="ft-c">${A(m.go, m.href, 'ft-h', E(m.label))}${m.kids.filter(k => k.go !== m.go).map(k => A(k.go, k.href, '', E(k.label))).join('')}</div>`).join('')}</div></footer>`;
   }
 
@@ -1443,13 +1443,13 @@
     const top = first ? `<div class="pe-top">${evNextCard(first)}<div class="pe-then"><p class="pg-k">${E(T('evThen'))}</p>${then.map(e => evRow(e)).join('') || `<p class="pe-none">${E(T('evNoneUpMore'))}</p>`}
         ${A('ev:upcoming', 'events/upcoming', 'hm-more', `${E(T('evAllUpcoming'))} →`)}</div></div>`
       : `<p class="pe-none">${E(T('evNoneUp'))} ${E(T('evNoneUpMore'))}</p>`;
-    const ser = series.length ? `<section class="pg-sec"><div class="pp-w"><div class="pg-head"><div><p class="pg-k">${E(T('evSeriesTitle'))}</p><h2>${E(T('evSeriesDoorT'))}</h2></div>${A('ev:series', 'events/series', 'hm-more', `${E(T('hmAll'))} →`)}</div>
+    const ser = series.length ? `<section class="pg-sec" data-chip="events/series"><div class="pp-w"><div class="pg-head"><div><p class="pg-k">${E(T('evSeriesTitle'))}</p><h2>${E(T('evSeriesDoorT'))}</h2></div>${A('ev:series', 'events/series', 'hm-more', `${E(T('hmAll'))} →`)}</div>
         ${series.map(s => { const done = upcoming.concat(past).filter(e => e.series && e.series.slug === s.slug), n = s.planned || done.length, held = past.filter(e => e.series && e.series.slug === s.slug).length;
           return `<a class="pe-ser" href="#events/series/${E(s.slug)}"><span><b>${E(P(s.title))}</b>${s.text || s.intro ? `<span>${E(P(s.text || s.intro).slice(0, 160))}</span>` : ''}</span><span class="pe-dots" aria-hidden="true">${Array.from({ length: Math.min(n, 12) }, (_, k) => `<i class="${k < held ? 'is-done' : k === held ? 'is-next' : ''}"></i>`).join('')}</span></a>`; }).join('')}</div></section>` : '';
-    const pst = past.length ? `<section class="pg-sec"><div class="pp-w"><div class="pg-head"><div><p class="pg-k">${E(T('evPastTab'))}</p><h2>${E(T('evPastTitle'))}</h2></div>${A('ev:past', 'events/past', 'hm-more', `${E(T('evAllPast'))} →`)}</div>
+    const pst = past.length ? `<section class="pg-sec" data-chip="events/past"><div class="pp-w"><div class="pg-head"><div><p class="pg-k">${E(T('evPastTab'))}</p><h2>${E(T('evPastTitle'))}</h2></div>${A('ev:past', 'events/past', 'hm-more', `${E(T('evAllPast'))} →`)}</div>
         <div class="pe-past">${past.slice(0, 3).map(e => evAlbumTile(e)).join('')}</div></div></section>` : '';
-    return `<section class="pg-sec pe-looks read-grid"><div class="pp-w">${evLooksHTML()}</div></section><section class="pg-sec"><div class="pp-w">${top}</div></section>${ser}${pst}
-      <section class="pg-sec"><div class="pp-w"><a class="pg-cta is-gold" href="#events/propose"><span><small>${E(T('evProposeT'))}</small><b>${E(T('peTopic'))}</b><span>${E(T('evProposeLead'))}</span></span><em class="hm-btn">${E(T('evProposeT'))} →</em></a></div></section>`;
+    return `<section class="pg-sec pe-looks read-grid"><div class="pp-w">${evLooksHTML()}</div></section><section class="pg-sec" data-chip="events/upcoming"><div class="pp-w">${top}</div></section>${ser}${pst}
+      <section class="pg-sec" data-chip="events/propose"><div class="pp-w"><a class="pg-cta is-gold" href="#events/propose"><span><small>${E(T('evProposeT'))}</small><b>${E(T('peTopic'))}</b><span>${E(T('evProposeLead'))}</span></span><em class="hm-btn">${E(T('evProposeT'))} →</em></a></div></section>`;
   }
   function invBody() {
     const E = ST.esc, P = ST.pick, T = ST.text, s = SX('support'), K = id => (s.children || []).find(k => k.id === id) || {};
@@ -1460,7 +1460,8 @@
       <section class="pg-sec"><div class="pp-w pi-two">
         ${A('path:support/idea', ST.pageHash(['support', 'idea']), 'pi-act is-dark', `<small>${E(P(idea.title))}</small><b>${E(P(idea.intro))}</b><em class="hm-btn is-g">${E(P(idea.title))} →</em>`)}
         ${A('path:support/contact', ST.pageHash(['support', 'contact']), 'pi-act', `<small>${E(P(contact.title))}</small><b>${E(T('piAsk'))}</b><span>${E(T('piAskLine'))}</span><em class="hm-btn">${E(T('piWrite'))} →</em>`)}</div></section>
-      <section class="pg-sec"><div class="pp-w"><div class="pg-cta pi-join"><span><small>${E(P(join.title))}</small><b>${E(T('piOne'))}</b><span>${E(T('piChoose'))}</span></span><span class="pi-ways">${JOIN.map(k => `<a href="#join/${k}" style="--jc:${JC[k]}">${E(T(JK[k]))} →</a>`).join('')}</span></div></div></section>`;
+      <section class="pg-sec pi-join"><div class="pp-w"><div class="pg-head"><div><p class="pg-k">${E(P(join.title))}</p><h2>${E(T('piOne'))}</h2></div><p class="pi-jl">${E(T('piChoose'))}</p></div>
+        <div class="pi-ways">${JOIN.map(k => `<a href="#join/${k}" style="--jc:${JC[k]};--ji:${subInk(JC[k])}"><b>${E(T(JK[k]))}</b><span>${E(T(JL[k]))}</span><em>${E(T('piForm'))} <i aria-hidden="true">→</i></em></a>`).join('')}</div></div></section>`;
   }
   const SP_ICON = {
     expertise: '<circle cx="20" cy="20" r="15"/><path d="M20 11V20L26 24"/>',
@@ -1589,6 +1590,59 @@
     if (kidOf(sid, p[1])) { subOpen({ kind: 'sec', sid: slug }, 'load'); subOpen({ kind: 'path', path: [sid, p[1]] }, 'push'); return; }
     openPage(slug);
   }
+  /* ---- the chip map with pages: one module for the main page and one for each page of the menu ---- */
+  const CHIX = id => (ST.chipModules || []).findIndex(m => m.id === id);
+  const CELL_OF = { initiatives: 'directions', people: 'community', transparency: 'transparency', support: 'get-involved', donate: 'support' };
+  function chipP() {   /* the camera: the whole chip in the opening, the main page's module after it, a page's module in front */
+    if (!MENU_ON) return mapP();
+    const top = subIsOpen() && sub.stack[0];
+    if (top) { const slug = isSecE(top) ? top.sid : SEC_PAGE[subSecOf(top)]; const k = CHIX(slug); if (k > 0) return k; }
+    return ST.clamp(mapP(), 0, 1) * CHIX('main');
+  }
+  function chipMain() {   /* reading the main page: its module, the section being read as its cell */
+    if (!map) return;
+    map.setPage(null); map.setActive(CHIX('main'));
+    const id = sections[index] && sections[index].id;
+    map.setCell(index > 0 && MAIN.includes(id) ? `main/${id}` : null);
+  }
+  function chipPage(top) {   /* a page or a sub-page: its module in the corner, its part lit */
+    const slug = isSecE(top) ? top.sid : SEC_PAGE[subSecOf(top)] || 'events', k = CHIX(slug);
+    if (k < 0) return;
+    map.setPage(k); map.setActive(k); map.setScroll(k);
+    let cell = null;
+    if (top.kind === 'path') cell = top.path[1] === 'financial' ? 'support/financial' : `${CELL_OF[top.path[0]] || slug}/${top.path[1]}`;
+    else if (isEvE(top)) cell = `events/${{ serie: 'series', one: 'upcoming', event: 'upcoming' }[top.view] || top.view}`;
+    else if (isGovE(top)) cell = 'community/governance';
+    map.setCell(cell || slug + '/');
+    if (isSecE(top)) {   /* mark each part of the page with its cell, from where its links lead */
+      const pg = sub.el.querySelector('.sub-page');
+      pg.querySelectorAll('[data-open-path]').forEach(el => { const [a, b] = el.dataset.openPath.split('/'); if (CELL_OF[a]) el.dataset.chip = `${CELL_OF[a]}/${b}`; });
+      pg.querySelectorAll('[data-mgo^="path:"]').forEach(el => { const [a, b] = el.dataset.mgo.slice(5).split('/'); if (CELL_OF[a] && b) el.dataset.chip = `${CELL_OF[a]}/${b}`; });
+      pg.querySelectorAll('[data-mgo="give:"]').forEach(el => { el.dataset.chip = 'support/financial'; });
+      pg.querySelectorAll('a[href^="#governance/"]').forEach(el => { el.dataset.chip = 'community/governance'; });
+      [['#purpose', 'about/who'], ['#show-purpose-mission', 'about/mission'], ['#show-purpose-vision', 'about/vision'], ['#focus', 'about/symbol']].forEach(([q, k]) => { const el = pg.querySelector(q); if (el) el.dataset.chip = k; });
+      requestAnimationFrame(chipSpy);
+    }
+  }
+  /* scrolling a page lights the part being read: [data-chip] marks each part in the page */
+  function chipSpy() {
+    if (!MENU_ON || !subIsOpen() || !sub.el) return;
+    const top = sub.stack[sub.stack.length - 1]; if (!isSecE(top)) return;
+    let key = null;
+    sub.el.querySelectorAll('[data-chip]').forEach(el => { if (el.getBoundingClientRect().top < innerHeight * .45) key = el.dataset.chip; });
+    map.setCell(key || top.sid + '/');
+  }
+  /* the chip's blocks and cells (onSelect): a module opens its page (the main page's module: the main page), a cell its part */
+  function chipGo(path) {
+    const [m, c] = path;
+    if (m === 'main' || m === 'chip') { if (c) goHome(c); else goHome(); return; }
+    if (!PAGES[m]) { R.go(path); return; }
+    if (!c) { openPage(m); return; }
+    if (m === 'about') { openPage('about', c === 'who' ? null : c); return; }
+    if (m === 'events') { menuGo(`ev:${c}`); return; }
+    if (m === 'support' && c === 'financial') { menuGo('give:'); return; }
+    menuGo(`path:${PAGES[m].sec}/${c}`);
+  }
   /* a sub-page's path: SemiTec / its page / the sub-page, in place of Back */
   function subCrumb(page, top) {
     const cr = page.querySelector('.sub-crumb'), first = cr && cr.querySelector('[data-sub-back]'); if (!first) return;
@@ -1683,6 +1737,7 @@
     });
     el.addEventListener('submit', e => { const form = e.target.closest('.jn'); if (form) { e.preventDefault(); joinSend(form); return; } const g = e.target.closest('.gv-box'); if (g) { e.preventDefault(); gvSend(g); } });
     el.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); subBack(); } });
+    el.addEventListener('scroll', () => { if (MENU_ON) chipSpy(); }, { passive: true });
     sub.el = el; return el;
   }
   function subRender() {
@@ -1697,10 +1752,13 @@
     el.scrollTop = 0;
     el.classList.remove('is-in'); void el.offsetWidth; requestAnimationFrame(() => el.classList.add('is-in'));
     /* the chip map (when it is on) zooms into the section and lights this page's cell */
-    const key = top.kind === 'path' ? top.path.join('/') : '';
-    map.frame.querySelectorAll('.cm-cells button').forEach(b => b.classList.toggle('is-sub', b.dataset.path === key));
-    const si = sections.findIndex(x => x.id === subSecOf(top));
-    if (si > 0 && !isOff(sections[si].id) && !isSecE(top)) { map.setActive(si); map.setScroll(si); }
+    if (MENU_ON) chipPage(top);
+    else {
+      const key = top.kind === 'path' ? top.path.join('/') : '';
+      map.frame.querySelectorAll('.cm-cells button').forEach(b => b.classList.toggle('is-sub', b.dataset.path === key));
+      const si = sections.findIndex(x => x.id === subSecOf(top));
+      if (si > 0) { map.setActive(si); map.setScroll(si); }
+    }
     placeDock();
   }
   /* how: 'push' (a new page in the browser's history), 'replace' (next / previous / another page of the section), 'load' (from the address) */
@@ -1732,10 +1790,11 @@
     document.documentElement.classList.remove('sub-open');
     sub.stack = []; sub.pushed = false; openPath = null;
     map.frame.querySelectorAll('.cm-cells button.is-sub').forEach(b => b.classList.remove('is-sub'));
+    if (MENU_ON) chipMain();
     if (ST.filmWake) requestAnimationFrame(ST.filmWake);
     if (!keepHash && first) history.replaceState(null, '', MENU_ON ? location.pathname + location.search : '#' + subSecOf(first));
     if (MENU_ON) menuMark();
-    map.setScroll(mapP()); placeDock(); readScroll();
+    map.setScroll(chipP()); placeDock(); readScroll();
     const row = first && first.kind === 'path' && (document.getElementById(`row-${first.path[0]}-${first.path[1]}`) || main.querySelector(`[data-open-path="${first.path.join('/')}"]`));
     if (row) row.focus({ preventScroll: true });
   }
@@ -1943,7 +2002,7 @@
     target = ST.clamp(p, 0, LAST);
     if (ST.state.reduced) smooth = target;
     const i = Math.min(LAST, Math.floor(target + 1e-4));
-    if (i !== index) { index = i; ST.report(i, [sections[i].id]); map.setActive(i); $$('.sec').forEach(s => s.classList.toggle('is-active', +s.dataset.index === i)); }
+    if (i !== index) { index = i; ST.report(i, [sections[i].id]); if (MENU_ON) chipMain(); else map.setActive(i); $$('.sec').forEach(s => s.classList.toggle('is-active', +s.dataset.index === i)); }
     ST.progress(target / LAST);
     wake();
   }
@@ -1955,7 +2014,7 @@
     smooth += (target - smooth) * k;
     if (Math.abs(target - smooth) < .0004) smooth = target;
     reveal();
-    map.setScroll(mapP());
+    map.setScroll(chipP());
     if (smooth !== target) wake();
   }
   /* while you read a section the map stays on its block; it travels to the next one during the last part of the section */
@@ -2037,7 +2096,7 @@
       dock.classList.toggle('is-docked', state === 'left');
       document.documentElement.classList.toggle('map-docked', state === 'left');
       document.documentElement.style.setProperty('--split', state === 'center' ? '0' : '1');
-      map.setScroll(mapP());
+      map.setScroll(chipP());
       anim = cur && !ST.state.reduced && !snap ? { from: { ...cur }, start: performance.now() } : null;
       if (state !== 'left') map.setFocus(false);
       if (state !== 'left' && endStage) { endStage = 0; endAnim = endFade = null; endShow = 1; ST.eco.setStage(0); map.setOutro(0); map.setFlip(false); map.setPacking(false); map.frame.classList.remove('is-bare'); document.documentElement.classList.remove('map-end'); }
@@ -2274,7 +2333,7 @@
   }
   R.init = function () {
     main = $('#read-sections'); intro = $('#read-intro'); outro = $('#read-outro');
-    map = new ST.ChipMap($('#chipmap'), { onSelect: path => { if (map.expanded) map.setExpanded(false); R.go(path); } });
+    map = new ST.ChipMap($('#chipmap'), { onSelect: path => { if (map.expanded) map.setExpanded(false); if (MENU_ON) chipGo(path); else R.go(path); } });
     R.map = map;
     const setExpanded = map.setExpanded.bind(map);
     map.setExpanded = on => { setExpanded(on); if (!on) map.viewport.blur(); [60, 400, 1000].forEach(t => setTimeout(placeDock, t)); };   /* the switch runs inside a view transition */
@@ -2399,7 +2458,7 @@
     else if (path[0] === 'overview' && from === '3d' && ST.state.storyP != null) scrollToStory(ST.state.storyP);
     else scrollToPath(path, true);
     measure(); readScroll();
-    snap = true; smooth = target; reveal(); map.resize(); map.setScroll(mapP()); reveal(); snap = false;
+    snap = true; smooth = target; reveal(); map.resize(); map.setScroll(chipP()); reveal(); snap = false;
     /* an address of the join form (#join/<choice>): the page goes to Get involved and the form opens over it */
     const j = joinOf(location.hash);
     if (j) { scrollToPath(['support'], true); measure(); readScroll(); ST.joinOpen(j, 'load'); }

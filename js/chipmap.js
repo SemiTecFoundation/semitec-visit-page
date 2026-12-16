@@ -15,10 +15,27 @@
   /* a block's cells: its side paths, or (About) the cards on its main road */
   const cellsOf = s => (s.children && s.children.length ? s.children : s.showcase && s.showcase.length ? s.showcase : s.cells || []);
   const ST = window.ST;
-  const sections = SITE_CONTENT.sections;
-  /* with pages (the menu layout) the map shows the main page only: its sections, two by two */
-  const MAIN_IDS = ['overview', 'initiatives', 'events', 'impact', 'support'];
-  const L = ST.menuLayout ? buildChipLayout(sections.filter(s => MAIN_IDS.includes(s.id)), { ...CHIP_LAYOUT, columns: 2, power: '' }, SITE_CONTENT.partners || [])
+  /* the chip's blocks. The long page: one block per section. With pages (the menu layout): one module for the main page
+     (its sections as cells) and one for each page of the menu (its parts as cells), Support as the power unit. */
+  const SEC = SITE_CONTENT.sections, SX = id => SEC.find(x => x.id === id) || {};
+  function chipModules() {
+    const T = k => SITE_CONTENT.ui[k] || [k, k], kids = id => (SX(id).children || []).filter(k => k.id !== 'join');
+    const lab = (id, k) => ({ id: k.id, title: k.title, short: k.short || k.title });
+    return [
+      { id: 'chip', label: SITE_CONTENT.brand.name ? [SITE_CONTENT.brand.name, SITE_CONTENT.brand.name] : ['SemiTec', 'SemiTec'] },
+      { id: 'main', label: T('mainPage'), children: ['initiatives', 'events', 'impact', 'support'].map(id => ({ id, title: SX(id).label, short: SX(id).label })) },
+      { id: 'about', label: SX('purpose').label, children: [{ id: 'who', title: T('cmWho'), short: T('cmWho') }, ...(SX('purpose').showcase || []).slice(0, 2).map(c => ({ id: c.id, title: c.title, short: c.title })), { id: 'symbol', title: SX('focus').label, short: SX('focus').label }] },
+      { id: 'directions', label: SX('initiatives').label, children: kids('initiatives').map(k => lab('initiatives', k)) },
+      { id: 'events', label: SX('events').label, children: [['upcoming', 'evUpcoming'], ['past', 'evPastTab'], ['series', 'evSeries'], ['propose', 'evPropose']].map(([id, k]) => ({ id, title: T(k), short: T(k) })) },
+      { id: 'community', label: SX('people').label, children: kids('people').map(k => lab('people', k)) },
+      { id: 'transparency', label: SX('transparency').label, children: kids('transparency').map(k => lab('transparency', k)) },
+      { id: 'get-involved', label: SX('support').label, children: kids('support').map(k => lab('support', k)) },
+      { id: 'support', label: SX('donate').label, children: kids('donate').map(k => lab('donate', k)) }
+    ];
+  }
+  const sections = ST.menuLayout ? chipModules() : SEC;
+  ST.chipModules = sections;
+  const L = ST.menuLayout ? buildChipLayout(sections, { ...CHIP_LAYOUT, columns: 4, power: 'support' }, SITE_CONTENT.partners || [])
     : buildChipLayout(sections, CHIP_LAYOUT, SITE_CONTENT.partners || []);
   const NS = 'http://www.w3.org/2000/svg';
   const FOLLOW_ZOOM = 1.9, DIVE_ZOOM = 3.6, MIN_Z = .75, MAX_Z = 5;
@@ -177,7 +194,7 @@
       sections.forEach((s, i) => {
         const b = L.blocks[s.id]; if (!i || !b) return;
         const el = document.createElement('div');
-        el.className = 'cm-block' + (b.kind === 'power' ? ' cm-power' : ''); el.dataset.index = i; el.style.setProperty('--i', i);
+        el.className = 'cm-block' + (b.kind === 'power' ? ' cm-power' : ''); el.dataset.index = i; el.dataset.mod = s.id; el.style.setProperty('--i', i);
         Object.assign(el.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' });
         el.innerHTML = `<button type="button" class="cm-top" data-path="${s.id}">
             <span class="cm-num">${ST.pad(i)} /${b.kind === 'power' ? ' <b class="cm-kicker"></b>' : ''}</span><span class="cm-name"></span></button>
@@ -222,7 +239,7 @@
       const key = blocks.map(v => v.toFixed(2)).join() + route.toFixed(3) + pads.toFixed(3);
       if (key === this.storyKey) return; this.storyKey = key;
       const f = this.frame, set = (el, k, v) => el.style.setProperty(k, v.toFixed(3));
-      this.built = route >= 1 && pads >= 1 && blocks.every((v, i) => !i || !L.blocks[sections[i].id] || v >= 1) ? 1 : .5;
+      this.built = route >= 1 && pads >= 1 && blocks.every((v, i) => !i || !sections[i] || !L.blocks[sections[i].id] || v >= 1) ? 1 : .5;
       f.classList.toggle('is-building', this.built < 1);
       /* a block that has not landed yet (or a pad not yet shown) is not a link */
       this.blocks.forEach(({ el, i }) => {
@@ -325,7 +342,7 @@
       c.querySelector('.cm-pad-note').textContent = ST.text('padsNote');
       c.querySelector('.cm-pad-links').innerHTML =
         (p.url ? `<a href="${ST.esc(p.url)}" target="_blank" rel="noopener">${ST.esc(ST.text('visitSite'))} ↗</a>` : '') +
-        `<a href="#people/partners" data-path="${p.kind === 'supporter' ? 'donate' : 'people/partners'}">${ST.esc(p.kind === 'supporter' ? ST.pick(sections.find(s => s.id === 'donate')?.label || ['Support', 'Աջակցել']) : ST.text('openPartners'))} →</a>`;
+        `<a href="#people/partners" data-path="${p.kind === 'supporter' ? 'donate' : 'people/partners'}">${ST.esc(p.kind === 'supporter' ? ST.pick(SEC.find(s => s.id === 'donate')?.label || ['Support', 'Աջակցել']) : ST.text('openPartners'))} →</a>`;
       c.hidden = false;
     }
 
@@ -524,7 +541,12 @@
     follow() { this.following = true; this.paintStatus(); this.applyFollow(); this.wake(); }
     applyFollow() {
       /* phones (strip / badge): the current block fills the little frame, and the camera moves block to block */
-      if (this.mini && !this.expanded) { Object.assign(this.tgt, { x: L.width / 2, y: L.height / 2, z: 1, tilt: 0 }); return; }
+      if (this.mini && !this.expanded) {
+        const b = this.pageFocus != null && L.blocks[(sections[this.pageFocus] || {}).id];
+        if (b && this.W) Object.assign(this.tgt, { x: b.x + b.w / 2, y: b.y + b.h / 2, z: Math.min(.9 * this.W / b.w, .9 * this.H / b.h) / this.fit, tilt: 0 });
+        else Object.assign(this.tgt, { x: L.width / 2, y: L.height / 2, z: 1, tilt: 0 });
+        return;
+      }
       if (this.focusBlock && this.W) {
         const fitOf = i => { const b = L.blocks[(sections[i] || {}).id]; if (!b) return { x: L.width / 2, y: L.height / 2, z: 1 };
           return { x: b.x + b.w / 2, y: b.y + b.h / 2, z: Math.min(.88 * this.W / b.w, .88 * this.H / b.h) / this.fit }; };
@@ -553,6 +575,15 @@
       clearTimeout(this.hintT); this.hintT = setTimeout(() => this.hint.classList.remove('is-on'), 1400);
     }
 
+    /* with pages: the module of the page in front (null: the main page), and the part being read ('module/cell') */
+    setPage(i) { if (i === this.pageFocus) return; this.pageFocus = i; this.frame.classList.toggle('on-page', i != null); this.applyFollow(); this.wake(); }
+    setCell(key) {
+      if (key === this.cellKey) return; this.cellKey = key;
+      this.frame.querySelectorAll('.cm-cells button').forEach(b => b.classList.toggle('is-sub', b.dataset.path === key));
+      const mod = key && key.split('/')[0];
+      this.blocks.forEach(b => b.el.classList.toggle('is-lit', b.s.id === mod));
+      this.frame.classList.toggle('has-lit', !!mod);
+    }
     /* the page tells the map where the reader is (0…8, fractional) */
     setScroll(p) { this.p = p; if (this.following) this.applyFollow(); this.wake(); }
     setActive(i) {

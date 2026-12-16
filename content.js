@@ -2026,6 +2026,7 @@ const SITE_CONTENT = {
     }
   },
   "ui": {
+    "cmWho": ["Who we are","Ովքեր ենք մենք"],
     "tnStand": ["Where they stand","Որտեղ են այսօր"],
     "tnDocs": ["To be published","Կհրապարակվեն"],
     "evLooksNoteB": ["Examples of each kind; the real events are below.","Յուրաքանչյուր տեսակի օրինակներ․ իրական միջոցառումները ստորև են։"],
