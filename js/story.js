@@ -29,6 +29,7 @@
     const cards = ((SITE_CONTENT.story || {}).film || []).map((it, i) => `<article class="story-card" data-card="film" data-i="${i}">
         <p class="sc-k">${ST.esc(ST.pick(it.kicker))}</p>
         <h3 class="sc-t">${ST.esc(ST.pick(it.title))}</h3>
+        <p class="sc-path" hidden></p>
         <p class="sc-p">${ST.esc(ST.pick(it.text))}</p>${it.more ? `
         <p class="sc-p sc-more">${ST.esc(ST.pick(it.more))}</p>
         <button type="button" class="sc-more-btn" aria-expanded="false"><span class="sc-more-o">${ST.esc(ST.text('storyMore'))} +</span><span class="sc-more-c">${ST.esc(ST.text('storyLess'))} −</span></button>` : ''}${(it.goals || []).length ? `
@@ -179,7 +180,7 @@
         card.classList.toggle('is-on', op > .5);
         card.inert = op < .5;
       });
-      map.setStory({ blocks: Array(sections.length).fill(1), route: 1, pads: 1 });
+      if (map && map.setStory) map.setStory({ blocks: Array(sections.length).fill(1), route: 1, pads: 1 });
       const s = Math.floor(P);
       if (s !== last) { if (last >= 0 && ST.sound) ST.sound.tick(); last = s; }
       root.classList.toggle('is-ready', P >= E + .4);

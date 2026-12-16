@@ -62,7 +62,7 @@
       table: ['OPEN TABLE', 'ENGINEERS · RESEARCHERS · LECTURERS'],
       board: ['CHALLENGES', 'GAPS', 'SOLUTIONS'],
       topics: 'TOPICS',
-      who: 'STUDENTS · RESEARCHERS · ENGINEERS',
+      who: 'STUDENTS · RESEARCHERS · ENGINEERS · ORGANISATIONS', partner: 'PARTNER',
       back: ['BACK AT THE TABLE', 'COURSES · TEACHING', 'ANSWERS', 'SPEAK', 'MENTOR · SUPERVISE'],
       street: ['STARTUPS', 'GLOBAL CHIP COMPANIES'], made: 'MADE IN ARMENIA',
       cities: ['YEREVAN', 'GYUMRI', 'VANADZOR', 'GORIS']
@@ -72,7 +72,7 @@
       table: ['ԲԱՑ ՍԵՂԱՆ', 'ԻՆԺԵՆԵՐՆԵՐ · ՀԵՏԱԶՈՏՈՂՆԵՐ · ԴԱՍԱԽՈՍՆԵՐ'],
       board: ['ԽՆԴԻՐՆԵՐ', 'ԲԱՑԵՐ', 'ԼՈՒԾՈՒՄՆԵՐ'],
       topics: 'ԹԵՄԱՆԵՐ',
-      who: 'ՈՒՍԱՆՈՂՆԵՐ · ՀԵՏԱԶՈՏՈՂՆԵՐ · ԻՆԺԵՆԵՐՆԵՐ',
+      who: 'ՈՒՍԱՆՈՂՆԵՐ · ՀԵՏԱԶՈՏՈՂՆԵՐ · ԻՆԺԵՆԵՐՆԵՐ · ԿԱԶՄԱԿԵՐՊՈՒԹՅՈՒՆՆԵՐ', partner: 'ԳՈՐԾԸՆԿԵՐ',
       back: ['ԿՐԿԻՆ ՍԵՂԱՆԻ ՇՈՒՐՋ', 'ԴԱՍԸՆԹԱՑՆԵՐ · ԴԱՍԱՎԱՆԴՈՒՄ', 'ՊԱՏԱՍԽԱՆՆԵՐ', 'ԵԼՈՒՅԹ', 'ՄԵՆԹՈՐ · ՂԵԿԱՎԱՐ'],
       street: ['ՍՏԱՐՏԱՓՆԵՐ', 'ՀԱՄԱՇԽԱՐՀԱՅԻՆ ԸՆԿԵՐՈՒԹՅՈՒՆՆԵՐ'], made: 'ՍՏԵՂԾՎԱԾ Է ՀԱՅԱՍՏԱՆՈՒՄ',
       cities: ['ԵՐԵՎԱՆ', 'ԳՅՈՒՄՐԻ', 'ՎԱՆԱՁՈՐ', 'ԳՈՐԻՍ']
@@ -119,7 +119,13 @@
   /* 05 projects and papers */
   const SUPER = 1096, PAPER = [1052, 146], MEDAL = [1082, 134];
   const TEACHER = 224, NEWBIES = [80, 100, 120];
-  const WHO = [506, 576, 646];                                // the mission: a student, a researcher, an engineer
+  const SPOTS = {
+    student: [[506, 352, 50], [278, 84, 100], [128, 512, 72], [372, 436, 62], [623, 368, 46], [830, 288, 74], [1024, 204, 46], null, null, null, null, null, null],
+    researcher: [[576, 346, 50], [204, 200, 40], [174, 503, 62], [488, 440, 42], [674, 368, 40], [904, 272, 42], [1096, 204, 42], null, null, null, null, null, null],
+    engineer: [[646, 352, 50], [160, 200, 40], [174, 503, 62], [366, 446, 38], [649, 368, 40], [734, 286, 42], [1060, 204, 42], null, null, null, null, null, null],
+    org: [[716, 360, 52], [270, 214, 118], [174, 503, 62], [376, 470, 44], [633, 380, 76], [788, 222, 52], [1052, 150, 40], null, null, null, [1440, 178, 120], null, null]
+  };
+  const WHO = [506, 576, 646, 716];                           // the mission: a student, a researcher, an engineer, an organisation
   const STOP = [98, null, SER.hero, 852, 1024];
   /* 9, 10 beyond the levels: the street of startups and the world's companies */
   const FOUNDER = 1140, TEAM2 = [1162, 1184];
@@ -226,7 +232,7 @@
     { x: 1240, y: 212, s: 1.7 }, { x: 1440, y: 178, s: 1.35 }, FULL];
   /* phones: the drawing fills the top half of the screen, so the camera comes close to the part each step is about
      (the whole frame only at the very end, where the drawing must lie on the chip map) */
-  const CAMS_PH = [{ x: 576, y: 410, s: 1.55 }, { x: 280, y: 175, s: 1.45 }, { x: 165, y: 495, s: 1.6 }, { x: 375, y: 455, s: 1.55 }, { x: 600, y: 375, s: 1.6 },
+  const CAMS_PH = [{ x: 611, y: 400, s: 1.3 }, { x: 280, y: 175, s: 1.45 }, { x: 165, y: 495, s: 1.6 }, { x: 375, y: 455, s: 1.55 }, { x: 600, y: 375, s: 1.6 },
     { x: 845, y: 270, s: 1.5 }, { x: 1060, y: 205, s: 1.6 }, { x: 600, y: 330, s: .95 }, { x: 576, y: 324, s: .95 }, { x: 1240, y: 212, s: 1.6 }, { x: 1440, y: 178, s: 1.4 }, FULL];
   function camAt(P, ph) {
     const C = ph ? CAMS_PH : CAMS;
@@ -240,6 +246,13 @@
     const cam = camAt(P, X && X.ph);
     c.save(); c.translate(FW / 2, FH / 2); c.scale(cam.s, cam.s); c.translate(-cam.x, -cam.y);
     scene(c, P, clock, X);
+    if (X && X.spot && X.spot.a > .01) {   /* the path being followed: the rest of the drawing steps back */
+      const { x, y, r, a } = X.spot, col = palette();
+      const g = c.createRadialGradient(x, y, r * .8, x, y, r + 48);
+      g.addColorStop(0, `rgba(${col.paper},0)`); g.addColorStop(1, `rgba(${col.paper},${(.72 * a).toFixed(3)})`);
+      c.fillStyle = g; c.fillRect(-3000, -3000, 8000, 8000);
+      c.setLineDash([4, 5]); c.strokeStyle = `rgba(${col.gold},${(.55 * a).toFixed(3)})`; c.lineWidth = 1.4; c.beginPath(); c.arc(x, y, r + 6, 0, TAU); c.stroke(); c.setLineDash([]);
+    }
     c.restore();
   }
   function scene(c, P, clock, X) {
@@ -325,6 +338,25 @@
     const industry = (x, y, face, a, extra = {}) => person(x, y, Object.assign({ s: 1.05, rgb: col.teal, a, face }, extra));
     const researcher = (x, y, face, a, extra = {}) => person(x, y, Object.assign({ s: 1.05, rgb: col.ink, a, face, coat: true }, extra));
     const headY = (y, s) => y - 54.5 * 1.22 * s;   // where the head of a standing person of size s is
+    /* an organisation: a small building with a flag (a company, a university, a public body) */
+    function building(x, y, a, s = 1) {
+      const A = a * SA; if (A <= .01) return;
+      const w = 30 * s, h = 46 * s;
+      c.fillStyle = rgba(col.slate, A); rr(x - w / 2, y - h, w, h, [3 * s, 3 * s, 0, 0]); c.fill();
+      c.fillStyle = rgba(col.paper, A * .95);
+      for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) c.fillRect(x - w / 2 + 5 * s + k * 7.5 * s, y - h + 6 * s + r * 9 * s, 4.5 * s, 5 * s);
+      c.fillRect(x - 3.5 * s, y - 10 * s, 7 * s, 10 * s);
+      c.strokeStyle = rgba(col.slate, A); c.lineWidth = 1.4; line(x, y - h, x, y - h - 14 * s);
+      c.fillStyle = rgba(col.gold, A); c.beginPath(); c.moveTo(x, y - h - 14 * s); c.lineTo(x + 10 * s, y - h - 11 * s); c.lineTo(x, y - h - 8 * s); c.closePath(); c.fill();
+    }
+    /* a partner's plate: what an organisation brought (on a bench, over a table) */
+    function plate(x, y, a, txt) {
+      const A = a * SA; if (A <= .01) return;
+      c.font = '700 7px "DM Sans", "Noto Sans Armenian", Arial, sans-serif'; const w = c.measureText(txt).width + 22;
+      c.fillStyle = rgba(col.paper, A); c.strokeStyle = rgba(col.slate, A); c.lineWidth = 1.2; rr(x - w / 2, y - 6, w, 12, 2); c.fill(); c.stroke();
+      c.fillStyle = rgba(col.slate, A); c.fillRect(x - w / 2 + 4, y - 3, 6, 6);
+      c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(txt, x - w / 2 + 14, y + .5); c.textBaseline = 'alphabetic';
+    }
     /* small things: a note (board), a problem card, a course card, a brief, a topic, a solution chip, a paper, a medal */
     function note(x, y, kind, a, s = 1) {
       const A = a * SA; if (A <= .01) return;
@@ -385,27 +417,29 @@
     /* ---- 0 · the mission: a student, a researcher and an engineer (the first animation), then they make room ---- */
     {
       const out = 1 - seg(P, .02, .3);
-      const ins = [0, 1, 2].map(j => seg(P, -.95 + j * .22, -.55 + j * .22) * out);
+      const ins = [0, 1, 2, 3].map(j => seg(P, -.95 + j * .19, -.55 + j * .19) * out);
       if (ins[0] > 0) {
         const st = seg(P, -1, -.35) * out;
         c.save(); c.beginPath(); c.rect(0, 0, 440 + 290 * seg(P, -1, -.35), FH); c.clip();
         c.strokeStyle = rgba(col.gold, .4 * st * SA); c.lineWidth = 2; c.beginPath(); c.moveTo(440, 430);
         for (let j = 0; j < 5; j++) { const x = 440 + j * 56, y = 430 - j * 34; c.lineTo(x, y - 34); c.lineTo(x + 56, y - 34); }
         c.stroke(); c.restore();
-        glow(576, 320, 170, col.gold, .12 * st * SA);
+        glow(611, 320, 190, col.gold, .12 * st * SA);
         const icon = (j, x, y, a) => {
           const A = a * SA; if (A <= .01) return;
           c.strokeStyle = rgba(j === 2 ? col.teal : col.gold, A); c.lineWidth = 1.6;
           if (j === 0) { c.beginPath(); c.moveTo(x, y - 8); c.lineTo(x - 13, y - 11); c.lineTo(x - 13, y + 7); c.lineTo(x, y + 10); c.lineTo(x + 13, y + 7); c.lineTo(x + 13, y - 11); c.closePath(); c.stroke(); line(x, y - 8, x, y + 10); }
           else if (j === 1) { c.beginPath(); c.moveTo(x - 4, y - 12); c.lineTo(x - 4, y - 2); c.lineTo(x - 12, y + 11); c.lineTo(x + 12, y + 11); c.lineTo(x + 4, y - 2); c.lineTo(x + 4, y - 12); c.stroke(); c.fillStyle = rgba(col.gold, A * .6); c.fillRect(x - 9, y + 5, 18, 6); }
+          else if (j === 3) { c.strokeStyle = rgba(col.slate, A); line(x - 6, y + 12, x - 6, y - 12); c.fillStyle = rgba(col.gold, A); c.beginPath(); c.moveTo(x - 6, y - 12); c.lineTo(x + 9, y - 7); c.lineTo(x - 6, y - 2); c.closePath(); c.fill(); }
           else { c.strokeRect(x - 9, y - 9, 18, 18); for (let k = -1; k <= 1; k++) { line(x + k * 5, y - 9, x + k * 5, y - 13); line(x + k * 5, y + 9, x + k * 5, y + 13); line(x - 9, y + k * 5, x - 13, y + k * 5); line(x + 9, y + k * 5, x + 13, y + k * 5); } }
         };
         const y0 = 400;
         student(WHO[0], y0, 1, ins[0], { s: 1.3 });
         researcher(WHO[1], y0 - 6, 1, ins[1], { s: 1.36 });
         industry(WHO[2], y0, -1, ins[2], { s: 1.36 });
-        [0, 1, 2].forEach(j => icon(j, WHO[j], 282 - (j === 1 ? 8 : 0) + Math.sin(clock * 1.4 + j) * 2.5, ins[j]));
-        label(tx.who, 576, 436, .8 * Math.min(...ins) * SA, 'center', col.gold, 11);
+        building(WHO[3], y0, ins[3], 1.25);
+        [0, 1, 2, 3].forEach(j => icon(j, WHO[j], 282 - (j === 1 ? 8 : 0) + Math.sin(clock * 1.4 + j) * 2.5, ins[j]));
+        label(tx.who, 611, 436, .8 * Math.min(...ins) * SA, 'center', col.gold, 11);
       }
     }
 
@@ -669,8 +703,13 @@
       industry(MENTOR, L[3].y, 1, seg(P, 4.35, 4.6) * (1 - backA), { arm: P > 4.6 && P < 6.4 ? 'point' : null });
     }
 
-    /* ---- 05 projects and papers: a researcher supervises ---- */
+    /* ---- 05 projects and papers: a researcher supervises, an engineer from industry helps with the topic ---- */
     researcher(SUPER, L[4].y, -1, seg(P, 5.3, 5.5), { arm: P > 5.5 && P < 6 ? 'point' : null });
+    industry(1060, L[4].y, -1, seg(P, 5.35, 5.55) * (1 - backA), { s: .98, arm: P > 5.6 && P < 6.2 ? 'point' : null });
+    /* the labs: a researcher helps the students at the bench */
+    researcher(488, floorY(488), -1, seg(P, 2.3, 2.6) * (1 - seg(K, 0, .3)), { s: .98, arm: P > 2.6 && P < 3.4 ? 'point' : null });
+    /* the conference: a researcher presents beside the engineer on the stage */
+    researcher(904, STAGE.y, -1, seg(P, 4.25, 4.45), { s: .96 });
 
     /* ---- the student we follow ---- */
     const up = seg(P, 5.82, 5.97);                 // the level-up into an engineer
@@ -731,6 +770,7 @@
       for (let i = 0; i <= 20; i++) { const x = o.x + 3 + i * (o.w - 12) / 20, y = o.y + o.h / 2 + Math.sin(i / 20 * TAU * 2 + (act === 3 ? clock * 5 : 0)) * (act === 3 ? 8 : 2.5); i ? c.lineTo(x, y) : c.moveTo(x, y); }
       c.stroke();
       c.fillStyle = rgba(col.gold, a); c.beginPath(); c.arc(o.x + o.w - 5, o.y + 9, 2, 0, TAU); c.arc(o.x + o.w - 5, o.y + 19, 2, 0, TAU); c.fill();
+      plate(b.x0 + 96, b.y + 16, a * seg(P, 2.4, 2.7), tx.partner);   // the boards and the instruments come from a partner
       if (act >= 0) for (let j = 0; j < 3; j++) {   // sparks of practice
         const t = (clock * .8 + j / 3) % 1, x = STA[act] + 12 + Math.cos(j * 1.9) * 16 * t, y = b.y - 34 - t * 26;
         c.fillStyle = rgba(col.gold, a * (1 - t)); c.fillRect(x - 2, y - 2, 4, 4);
@@ -786,6 +826,9 @@
         const cx = 818, cy = t.y - 12; c.fillStyle = rgba(col.paper, a); c.strokeStyle = rgba(col.ink, a * .7); c.lineWidth = 1.3;
         c.beginPath(); c.arc(cx, cy, 8, 0, TAU); c.fill(); c.stroke(); line(cx - 2.5, cy - 11, cx + 2.5, cy - 11);
         const ang = -Math.PI / 2 + (P > 4.3 ? clock * 1.5 : 0); c.strokeStyle = rgba(col.gold, a); line(cx, cy, cx + Math.cos(ang) * 6, cy + Math.sin(ang) * 6);
+        /* the challenge comes from a partner: its plate hangs over the table */
+        const pa = a * seg(P, 4.35, 4.6); c.strokeStyle = rgba(col.slate, pa * SA * .6); c.lineWidth = 1; line(t.x0 + 14, 200, t.x0 + 14, 214); line(t.x1 - 14, 200, t.x1 - 14, 214);
+        plate((t.x0 + t.x1) / 2, 220, pa, tx.partner);
       }
     }
 
@@ -929,7 +972,7 @@
        The labs: labDone (the first visit has shown all four parts), labSt (the place the student works at),
        idle (at rest in the labs the student keeps working, one part after another; idleT counts its seconds) */
     const st = { side: 0, sideNow: 0, align: null, raf: 0, P: 0, T: 0, dir: 0, rate: 1, last: 0, seen: true, intro: 0, idir: 0, irate: 1, heading: 0,
-      labDone: false, labSt: 3, idleOn: false, idleT: 0, idleBase: 3 };
+      labDone: false, labSt: 3, idleOn: false, idleT: 0, idleBase: 3, speed: 1, persona: null, spotOn: 0 };
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     /* the part the student is on while working in the labs at rest: k-th part, from one place to the next */
     function idlePart() {
@@ -938,7 +981,12 @@
       const wf = k === 0 ? 0 : Math.min(.6, Math.abs(STA[to] - STA[from]) / (45 * PART_S));
       return { k, f, from: k === 0 ? to : from, to, wf };
     }
-    const ctx = () => ({ labDone: st.labDone, labSt: st.labSt, idle: st.idleOn && st.P === 3 ? idlePart() : null, ph: st.ph });
+    const spotAt = P => {
+      const S = st.persona && SPOTS[st.persona]; if (!S) return null;
+      const k = clamp(Math.round(P), 0, S.length - 1), v = S[k]; if (!v) return null;
+      return { x: v[0], y: v[1], r: v[2], a: 1 - clamp((Math.abs(P - k) - .08) / .3) };
+    };
+    const ctx = () => { const sp = spotAt(st.P > .001 ? st.P : 0); if (sp) sp.a *= st.spotOn; return { labDone: st.labDone, labSt: st.labSt, idle: st.idleOn && st.P === 3 ? idlePart() : null, ph: st.ph, spot: sp }; };
     /* phones (under 600 px): the drawing takes the top half of the screen, wider than the screen and centred on what
        each step is about; while a text is open ("Read more") it becomes a lower band so it stays in view */
     const BAND_TOP = 34, band = H => H * (st.reading ? .26 : .5);
@@ -971,7 +1019,7 @@
         const fl = Math.floor(st.P + 1e-6), into = timeOf(st.P) - timeOf(fl);
         const calm = st.P < N - 1 && into < CALM;   // the first (or, going back, the last) 1.3 s of a step
         /* scrolling on (either way) makes the whole step faster, except the moment the text and the drawing change places */
-        const rate = calm ? 1 : st.rate;
+        const rate = (calm ? 1 : st.rate) * st.speed;
         const t = timeOf(st.P) + dt * rate * st.dir, Tt = timeOf(st.T);
         if ((Tt - t) * st.dir <= 0) { st.P = st.T; st.dir = 0; st.rate = 1; } else st.P = pOf(t);
       }
@@ -980,11 +1028,12 @@
       if (st.idleOn && st.P === 3 && !st.dir && st.seen && !reduce) st.idleT += dt;
       if (st.P !== 3 && !st.dir) st.idleOn = false;
       if (st.idir) {
-        st.intro = clamp(st.intro + dt / INTRO_S * st.irate * st.idir);
+        st.intro = clamp(st.intro + dt / INTRO_S * st.irate * st.idir * st.speed);
         if ((st.idir > 0 && st.intro >= 1) || (st.idir < 0 && st.intro <= 0)) { st.idir = 0; st.irate = 1; }
       }
       if (st.P > .02) st.intro = 1;
       st.sideNow += (st.side - st.sideNow) * .1;
+      const spotT = st.persona ? 1 : 0; st.spotOn += (spotT - st.spotOn) * .12; if (Math.abs(spotT - st.spotOn) < .005) st.spotOn = spotT;
       const r = holder.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
       const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)), p = place(W, H);
       const w = FW * p.s, h = FH * p.s, cw = Math.max(1, Math.round(w * dpr)), ch = Math.max(1, Math.round(h * dpr));
@@ -994,7 +1043,7 @@
       paint(c, st.P > .001 ? st.P : st.intro - 1, reduce ? 0 : now / 1000, ctx());
       const alive = !reduce && st.seen && st.P < END - .05 && !document.documentElement.classList.contains('sub-open');   // a page in front: the film rests
       const sizing = st.ph && !st.align && Math.abs(st.sNow - band(H) / FH) > 1e-3;
-      if (st.dir || st.idir || Math.abs(st.side - st.sideNow) > .002 || alive || sizing) st.raf = requestAnimationFrame(draw);
+      if (st.dir || st.idir || Math.abs(st.side - st.sideNow) > .002 || alive || sizing || st.spotOn !== (st.persona ? 1 : 0)) st.raf = requestAnimationFrame(draw);
     }
     const kick = () => { if (!st.raf) { st.last = 0; st.raf = requestAnimationFrame(draw); } };
     ST.filmWake = kick;   // the page in front closed: the film plays on
@@ -1033,6 +1082,10 @@
       heading: () => st.heading,
       bandBottom: (H, W) => (W || innerWidth) < 600 ? BAND_TOP + band(H) : 96 + H * .36,
       reading(on) { if (!!on !== !!st.reading) { st.reading = !!on; kick(); } },
+      /* the opening plays by itself (menu layout): its speed, and the path being followed (null: everyone) */
+      speed(v) { st.speed = v || 1; },
+      persona(p) { st.persona = p || null; kick(); },
+      intro: () => st.intro, introBusy: () => !!st.idir,
       P: () => st.P,
       meta: { width: FW, height: FH, die: DIE }
     };

@@ -2116,7 +2116,9 @@
     const dock = $('.map-dock'), stage = $('.choose .choose-stage'); if (!dock || !stage) return;
     const { center, left, st, vh, header } = dockRects();
     const line = header + 16;                                   /* the switching point of the opening */
-    const want = st.top < line + (state !== 'center' ? 8 : 0) ? 'left' : 'center';
+    /* the opening that plays by itself is one screen: the map goes to its corner once that screen is mostly scrolled away */
+    const chB = AUTO && $('.choose') ? $('.choose').getBoundingClientRect().bottom : 0;
+    const want = AUTO ? (chB < header + vh * (state !== 'center' ? .42 : .38) ? 'left' : 'center') : st.top < line + (state !== 'center' ? 8 : 0) ? 'left' : 'center';
     if (want !== state) {
       state = want;
       dock.classList.toggle('is-docked', state === 'left');
@@ -2125,6 +2127,7 @@
       map.setScroll(chipP());
       anim = cur && !ST.state.reduced && !snap ? { from: { ...cur }, start: performance.now() } : null;
       if (state !== 'left') map.setFocus(false);
+      if (AUTO && state === 'left') { map.frame.style.opacity = ''; map.frame.classList.remove('is-asleep', 'is-flat'); map.storyTilt = 1; if (map.applyFollow) map.applyFollow(); }
       if (state !== 'left' && endStage) { endStage = 0; endAnim = endFade = null; endShow = 1; ST.eco.setStage(0); map.setOutro(0); map.setFlip(false); map.setPacking(false); map.frame.classList.remove('is-bare'); document.documentElement.classList.remove('map-end'); }
     }
     let show = state === 'left' ? 1 : (ST.state.reduced ? (st.top < vh ? 1 : 0) : ST.clamp((vh * .95 - st.top) / (vh * .45)));
@@ -2212,16 +2215,21 @@
   function placeStory() {
     const ch = $('.choose'), pin = ch && ch.firstElementChild; if (!pin) return;
     const r = ch.getBoundingClientRect(), header = $('.header').offsetHeight;
-    const raw = ST.clamp((header - r.top) / Math.max(1, r.height - pin.offsetHeight));
-    const P = raw * ST.story.length(pin);
+    opUI(pin);
+    const film0 = pin._film;
+    const P = AUTO ? (op.jumpP != null ? op.jumpP : film0 ? Math.max(0, film0.P()) : 0) : ST.clamp((header - r.top) / Math.max(1, r.height - pin.offsetHeight)) * ST.story.length(pin);
+    const raw = AUTO ? P / ST.story.length(pin) : P / ST.story.length(pin);
     /* past the opening (or before it) nothing in it changes: it is not drawn again on every frame of scrolling the
        sections (redrawing the film's canvases and measuring its texts each frame made the chip map lag on laptops) */
-    const key = (raw >= 1 ? 'end' : raw <= 0 ? 'start' + Math.round(r.top) : '') + '|' + innerWidth + 'x' + innerHeight + '|' + ST.state.lang + '|' + state + '|' + narrow.matches;
+    const key = (AUTO ? 'a' + P.toFixed(4) + r.top.toFixed(0) + (op.persona || '') : raw >= 1 ? 'end' : raw <= 0 ? 'start' + Math.round(r.top) : '') + '|' + innerWidth + 'x' + innerHeight + '|' + ST.state.lang + '|' + state + '|' + narrow.matches;
     if (key[0] !== '|' && key === pin._storyKey && !(pin._film && pin._film.busy && pin._film.busy())) return;
     pin._storyKey = key;
-    const cr = ST.story.apply(pin, P, map, narrow.matches);
+    const cr = ST.story.apply(pin, P, AUTO && state === 'left' ? null : map, narrow.matches);
+    op.jumpP = null;
+    if (AUTO) opPaint(pin);
     const stage = pin.querySelector('.choose-stage');
     Object.assign(stage.style, { left: cr.l.toFixed(1) + 'px', top: cr.t.toFixed(1) + 'px', width: cr.w.toFixed(1) + 'px', height: cr.h.toFixed(1) + 'px' });
+    if (AUTO) placeDock();
     /* where the reader is in the story, so the 3D view can open at the same step */
     ST.state.storyP = state === 'center' && raw < 1 ? P : null;
   }
@@ -2285,6 +2293,171 @@
     if (instant) readScroll();
   }
 
+  /* ---------- the opening plays by itself (menu layout): chapters, speed, and a path to follow ----------
+     No scrolling through it: it is one screen at the top of the main page. A visitor chooses who they are (student,
+     researcher, engineer, organisation) or watches the story for everyone; each step plays, waits long enough to be read,
+     then the next one comes. Pause, back, next, any chapter, four speeds; the pointer on the text pauses it. */
+  const AUTO = MENU_ON;
+  const PATHS = ['student', 'researcher', 'engineer', 'org'];
+  const PCOL = { student: '#b08a45', researcher: '#17262c', engineer: '#2f7b80', org: '#4a6b8a' };
+  const PLINK = { student: ['#directions/academy', '#join/table', '#events/upcoming'], researcher: ['#get-involved/idea', '#directions/projects', '#join/table'],
+    engineer: ['#events/propose', '#join/volunteer', '#join/table'], org: ['#join/partner', '#support/equipment', '#support/sponsorship'] };
+  const SPEEDS = [.75, 1, 1.5, 2], LASTK = 13;
+  const op = { act: 0, k: 0, playing: false, wait: 0, speed: 1, persona: null, chosen: false, hold: false, raf: 0, last: 0, chooserT: 0, jumpP: null, choosing: true };
+  try { op.speed = SPEEDS.includes(+localStorage.getItem('st-op-speed')) ? +localStorage.getItem('st-op-speed') : 1; const p = localStorage.getItem('st-path'); if (p && (p === 'all' || PATHS.includes(p))) { op.persona = p === 'all' ? null : p; op.chosen = true; op.choosing = false; } } catch (e) {}
+  const opPin = () => $('.choose .choose-pin');
+  const opFilm = () => { const pin = opPin(); return pin && pin._film; };
+  const pT = (p, k) => ST.text(`pth_${p}_${k}`);
+  function opUI(pin) {
+    if (!AUTO || pin.querySelector('.op-bar')) return;
+    const T = ST.text, E = ST.esc, b = (o, l, c = '') => `<button type="button" class="${c}" data-op="${o}" aria-label="${E(l)}">`;
+    pin.insertAdjacentHTML('beforeend', `
+      <div class="op-choose" aria-live="polite"><p class="op-k">${E(T('pathAsk'))}</p><h3>${E(T('pathAskT'))}</h3><p class="op-p">${E(T('pathAskP'))}</p>
+        <div class="op-opts">${PATHS.map(p => `<button type="button" data-op-path="${p}" style="--pc:${PCOL[p]}"><b>${E(pT(p, 'me'))}</b><span>${E(p === 'org' ? pT(p, 'name') : pT(p, 'name'))}</span></button>`).join('')}</div>
+        <button type="button" class="op-all" data-op-path="all">${E(T('pathAll'))} →</button><p class="op-wait">${E(T('pathWait'))}</p></div>
+      <div class="op-bar">
+        ${b('toggle', T('opPause'), 'op-pb')}<i class="op-i-pause" aria-hidden="true"></i></button>
+        ${b('prev', T('opPrev'), 'op-nb')}‹</button>${b('next', T('opNext'), 'op-nb')}›</button>
+        <button type="button" class="op-who" data-op="choose"><i></i><span></span><em>${E(T('pathChange'))} ▾</em></button>
+        <div class="op-chs">${Array.from({ length: 13 }, (_, k) => `<button type="button" data-op-k="${k}" title="${E(T('chp_' + k))}"><i><b></b></i><span>${E(T('chp_' + k))}</span></button>`).join('')}</div>
+        <div class="op-spd" role="group" aria-label="${E(T('opSpeed'))}">${SPEEDS.map(v => `<button type="button" data-op-speed="${v}">${v}×</button>`).join('')}</div>
+      </div>
+      <p class="op-held-note">❚❚ ${E(T('opPaused'))}</p>
+      <div class="op-segs" aria-hidden="true">${Array.from({ length: 13 }, () => '<span><b></b></span>').join('')}</div>
+      <div class="op-tap" aria-hidden="true"><button type="button" class="l" data-op="prev" tabindex="-1"></button><button type="button" class="r" data-op="next" tabindex="-1"></button></div>
+      <div class="op-mini">${b('choose', T('pathChange'), 'op-mwho')}<i></i><span></span></button>${b('speed', T('opSpeed'), 'op-mspd')}1×</button>${b('toggle', T('opPause'), 'op-mpb')}<i class="op-i-pause" aria-hidden="true"></i></button></div>`);
+    const cards = pin.querySelector('.story-cards');
+    cards.addEventListener('mousemove', () => { if (performance.now() - op.act > 1500) op.hold = true; });
+    cards.addEventListener('mouseleave', () => { op.hold = false; });
+    opText(pin);
+    opWake();
+  }
+  /* the path's words: a line under each step, the name in the bar, the ending */
+  function opText(pin) {
+    pin = pin || opPin(); if (!pin) return;
+    const p = op.persona, E = ST.esc, T = ST.text;
+    pin.querySelectorAll('.story-card[data-card="film"]').forEach(card => {
+      const el = card.querySelector('.sc-path'), i = +card.dataset.i; if (!el) return;
+      el.hidden = !p; el.style.setProperty('--pc', p ? PCOL[p] : '');
+      el.innerHTML = p ? `<b>${E(pT(p, 'name'))}</b>${E(pT(p, Math.min(12, i)))}` : '';
+      card._mk = null;
+    });
+    pin.querySelectorAll('.op-who span, .op-mwho span').forEach(el => { el.textContent = p ? (p === 'org' ? `${T('pathFollow')} · ${pT(p, 'name')}` : `${T('pathFollow')} ${pT(p, 'name')} · ${pT(p, 'who')}`) : T('pathEveryone'); });
+    pin.style.setProperty('--pc', p ? PCOL[p] : '#b08a45');
+    const fin = pin.querySelector('.story-card.is-final');
+    if (fin) {
+      if (!fin._orig) fin._orig = fin.innerHTML;
+      fin.innerHTML = p ? `<p class="sc-k">${E(T('pathEnd'))}</p><h3 class="sc-t">${E(T('pathNext'))}${p !== 'org' ? ', ' + E(pT(p, 'name')) : ''}</h3>
+          <div class="op-next" style="--pc:${PCOL[p]}">${PLINK[p].map((h, k) => `<a href="${h}" class="${k ? '' : 'is-main'}">${E(pT(p, 'n' + k))} <i aria-hidden="true">→</i></a>`).join('')}</div>
+          <p class="op-other">${E(T('pathOther'))}: ${PATHS.filter(q => q !== p).map(q => `<button type="button" data-op-path="${q}">${E(pT(q, 'who'))}</button>`).join(' · ')}</p>
+          <p class="op-again"><button type="button" data-op="again">↺ ${E(T('opAgain'))}</button> · <span>${E(T('chooseRead'))} ↓</span></p>`
+        : fin._orig + `<p class="op-again"><button type="button" data-op="again">↺ ${E(T('opAgain'))}</button> · <button type="button" data-op="choose">${E(T('pathAsk'))}</button></p>`;
+    }
+    const film = pin._film; if (film && film.persona) film.persona(p);
+  }
+  /* the bar: where the story is, playing or not, the speed */
+  function opPaint(pin) {
+    const film = pin._film, P = film ? film.P() : 0, rs = ST.story.rests();
+    if (film && !film._op) { film._op = 1; if (film.speed) film.speed(op.speed); if (film.persona) film.persona(op.persona); }
+    pin.classList.toggle('op-choosing', op.choosing);
+    pin.classList.toggle('op-playing', op.playing);
+    pin.classList.toggle('op-held', op.playing && (op.hold || !!pin.querySelector('.story-card.is-on.is-open')));
+    pin.classList.toggle('op-end', op.k >= LASTK);
+    document.documentElement.classList.toggle('op-at-end', op.k >= LASTK);
+    const need = opNeed(op.k), f = op.k >= LASTK ? 1 : film && film.busy() ? 0 : ST.clamp(op.wait / need);
+    pin.querySelectorAll('.op-chs button').forEach((btn, k) => {
+      const done = k < op.k || (op.k >= LASTK), on = k === op.k && op.k < LASTK;
+      btn.classList.toggle('is-done', done); btn.classList.toggle('is-on', on);
+      btn.firstElementChild.firstElementChild.style.width = (done ? 100 : on ? f * 100 : 0) + '%';
+    });
+    pin.querySelectorAll('.op-segs span').forEach((sp, k) => { sp.firstElementChild.style.width = (k < op.k || op.k >= LASTK ? 100 : k === op.k ? f * 100 : 0) + '%'; });
+    pin.querySelectorAll('.op-spd button').forEach(btn => btn.classList.toggle('is-on', +btn.dataset.opSpeed === op.speed));
+    pin.querySelectorAll('.op-mspd').forEach(btn => { btn.textContent = op.speed + '×'; });
+    pin.querySelectorAll('[data-op="toggle"]').forEach(btn => { btn.classList.toggle('is-paused', !op.playing); btn.setAttribute('aria-label', ST.text(op.playing ? 'opPause' : 'opPlay')); });
+    /* an organisation's ending: a free contact on the chip's edge is its place */
+    const pad = map && map.frame.querySelector('.cm-pad.is-free.is-partner'); if (pad) pad.classList.toggle('is-yours', op.persona === 'org' && op.k >= LASTK);
+    void P; void rs;
+  }
+  /* how long a step stays: long enough to read its title, first paragraph and the path's line */
+  function opNeed(k) {
+    if (k >= LASTK) return 1;
+    const card = opPin() && opPin().querySelector(`.story-card[data-i="${k}"]`);
+    const words = card ? [...card.querySelectorAll('.sc-t, .sc-path, .sc-p:not(.sc-more)')].map(el => el.textContent).join(' ').split(/\s+/).length : 30;
+    return ST.clamp(words / 3.4, 4.5, 11);
+  }
+  function opGo(k, animate) {
+    const film = opFilm(), rs = ST.story.rests(); k = ST.clamp(k, 0, LASTK);
+    if (!film) return;
+    const from = op.k; op.k = k; op.wait = 0;
+    if (animate && k === from + 1) film.playTo(rs[k]);
+    else { film.stop(); op.jumpP = rs[k]; }
+    const pin = opPin(); if (pin) { pin.querySelectorAll('.story-card.is-open').forEach(c => c.classList.remove('is-open')); pin._storyKey = null; }
+    placeStory(); opWake();
+  }
+  function opChoose(p, quiet) {
+    op.persona = p === 'all' ? null : p; op.chosen = true; op.choosing = false; op.chooserT = 0;
+    if (!quiet) try { localStorage.setItem('st-path', p); } catch (e) {}
+    opText(); op.wait = 0; op.playing = !ST.state.reduced;
+    if (op.k >= LASTK && !quiet) opGo(0, false);
+    const pin = opPin(); if (pin) pin._storyKey = null; placeStory(); opWake();
+  }
+  function opVisible() { const pin = opPin(); if (!pin || document.hidden || subIsOpen() || map.expanded) return false; const r = pin.getBoundingClientRect(); return r.bottom > innerHeight * .45 && r.top < innerHeight * .5; }
+  function opTick(now) {
+    op.raf = 0;
+    const dt = Math.min(.1, (now - (op.last || now)) / 1000); op.last = now;
+    const pin = opPin(), film = pin && pin._film;
+    if (!pin) return;
+    const vis = opVisible();
+    if (vis && film) {
+      const reading = !!pin.querySelector('.story-card.is-on.is-open');
+      if (op.choosing && !ST.state.reduced && !op.chosen && !(film.introBusy && film.introBusy())) { op.chooserT += dt; if (op.chooserT > 9) opChoose('all', true); }
+      else if (op.playing && !op.hold && !reading && !film.busy() && !(film.introBusy && film.introBusy())) {
+        op.wait += dt * op.speed;
+        if (op.wait >= opNeed(op.k)) { if (op.k < LASTK) opGo(op.k + 1, true); else op.playing = false; }
+      }
+      placeStory();
+    }
+    if (op.k >= LASTK && film && !film.busy()) op.playing = false;
+    if (vis) op.raf = requestAnimationFrame(opTick);
+  }
+  function opWake() { if (AUTO && !op.raf) { op.last = 0; op.raf = requestAnimationFrame(opTick); } }
+  if (AUTO) {
+    document.documentElement.classList.add('op-auto');
+    document.addEventListener('click', e => {
+      const pin = opPin(); if (!pin || !e.target.closest) return;
+      const t = e.target.closest('[data-op],[data-op-path],[data-op-k],[data-op-speed]'); if (!t || !pin.contains(t)) return;
+      e.preventDefault(); op.act = performance.now(); op.hold = false;
+      const film = opFilm(); if (film && film.speed) film.speed(op.speed);
+      if (t.dataset.opPath) { opChoose(t.dataset.opPath); return; }
+      if (t.dataset.opK != null) { if (!op.chosen) opChoose('all', true); opGo(+t.dataset.opK, false); op.playing = !ST.state.reduced; return; }
+      if (t.dataset.opSpeed) { opSpeed(+t.dataset.opSpeed); return; }
+      const o = t.dataset.op;
+      if (o === 'toggle') { if (!op.chosen) opChoose('all', true); if (op.k >= LASTK && !op.playing) { opGo(0, false); op.playing = true; } else op.playing = !op.playing; op.wait = op.playing ? op.wait : op.wait; }
+      else if (o === 'next') { if (!op.chosen) opChoose('all', true); if (op.k < LASTK) opGo(op.k + 1, true); }
+      else if (o === 'prev') { if (op.k > 0) opGo(op.k - 1, false); }
+      else if (o === 'choose') { op.choosing = true; op.playing = false; op.chooserT = 0; op.chosen = true; }
+      else if (o === 'again') { opGo(0, false); op.playing = !ST.state.reduced; }
+      else if (o === 'speed') { const i = SPEEDS.indexOf(op.speed); opSpeed(SPEEDS[(i + 1) % SPEEDS.length]); }
+      pin._storyKey = null; placeStory(); opWake();
+    });
+    document.addEventListener('keydown', e => {
+      if (!opVisible() || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return;
+      const k = e.key, pin = opPin();
+      if (k === 'ArrowRight') { if (!op.chosen) opChoose('all', true); if (op.k < LASTK) opGo(op.k + 1, true); }
+      else if (k === 'ArrowLeft') { if (op.k > 0) opGo(op.k - 1, false); }
+      else if (k === ' ' && !e.target.closest('button,a')) { if (!op.chosen) opChoose('all', true); op.playing = !op.playing; }
+      else if (k === '>' || k === '.') opSpeed(SPEEDS[Math.min(SPEEDS.length - 1, SPEEDS.indexOf(op.speed) + 1)]);
+      else if (k === '<' || k === ',') opSpeed(SPEEDS[Math.max(0, SPEEDS.indexOf(op.speed) - 1)]);
+      else return;
+      e.preventDefault(); if (pin) pin._storyKey = null; placeStory(); opWake();
+    });
+    document.addEventListener('visibilitychange', opWake);
+    addEventListener('scroll', opWake, { passive: true });
+    /* a path remembered from an earlier visit: it plays at once */
+    if (op.chosen) op.playing = !ST.state.reduced;
+  }
+  function opSpeed(v) { op.speed = v; try { localStorage.setItem('st-op-speed', String(v)); } catch (e) {} const film = opFilm(); if (film && film.speed) film.speed(v); }
+
   /* ---------- view API ---------- */
   /* step-by-step scrolling: the opening story (one step per card: it lands on the chip, the connections, the contacts)
      and the ending (topology → I/O side → package → ecosystem). Durations: SITE_CONTENT.story.stepMs */
@@ -2303,7 +2476,7 @@
   /* the opening film plays step by step: a short scroll starts the next step, it plays to its end by itself
      (scrolling on meanwhile only makes it faster), then waits for the next scroll. Durations: story.stepMs.film */
   ST.stepRegion({
-    enabled: () => on && !map.expanded,
+    enabled: () => on && !map.expanded && !AUTO,
     positions: storySteps,
     ms: () => MS().film,
     hold: true,
@@ -2344,6 +2517,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('.story-skip.is-2d'); if (!b || !on) return;
     e.preventDefault();
+    if (AUTO) { if (!op.chosen) opChoose('all', true); op.playing = false; opGo(13, false); return; }
     const sm = storyMap(); if (!sm) return;
     if (ST.stepCancel) ST.stepCancel();
     if (ST.releaseHold) ST.releaseHold();
