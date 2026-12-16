@@ -667,6 +667,7 @@
   function subSecOf(entry) {
     if (entry.kind === 'path') return entry.path[0];
     if (entry.kind === 'card') return entry.key.split('/')[0];
+    if (entry.kind === 'gov') return 'people';
     return 'events';
   }
   function subColor(entry) {
@@ -675,6 +676,7 @@
     if (entry.kind === 'event') { const e = ST.events()[entry.when === 'up' ? 'upcoming' : 'past'][entry.idx]; return (e && SUB_EV[e.type]) || '#4a6b8a'; }
     if (entry.kind === 'news') return '#4a6b8a';
     if (entry.kind === 'ev') { const e = entry.view === 'event' && evBySlug(entry.slug); return e ? EVC[e.type] || '#2f7b80' : '#17262c'; }
+    if (entry.kind === 'gov') return GOV[entry.view].col;
     return entry.key.split('/')[0] === 'focus' ? '#2f7b80' : '#17262c';
   }
   /* facts under "At a glance": "Label: value" lines get a small label; status lines are badges in the top band */
@@ -881,7 +883,10 @@
      series and the one-time events, each event's page (register, volunteer, add to the calendar; after it is held: the
      recap and the gallery) and "Propose an event" with the visitors' votes. Addresses: #events/upcoming, #events/past,
      #events/series, #events/series/<slug>, #events/one-time, #events/e/<slug>, #events/propose. ---------- */
-  const EVC = { lecture: '#4a6b8a', meeting: '#2f7b80', workshop: '#b08a45', hackathon: '#8b2c10', conference: '#4f7a4a' };
+  const EVC0 = { lecture: '#4a6b8a', meeting: '#2f7b80', workshop: '#b08a45', hackathon: '#8b2c10', conference: '#4f7a4a' };
+  const EV_HEX = { gold: '#b08a45', teal: '#2f7b80', green: '#2f7d5a', rust: '#b4542a', blue: '#4a6b8a', grey: '#7a8487' };
+  /* a kind's colour: the one chosen in the ERP, else the site's own */
+  const EVC = new Proxy({}, { get: (o, k) => { const t = (SITE_CONTENT.eventTypes || {})[k]; return (t && EV_HEX[t.color]) || EVC0[k]; } });
   const SHAPE_AR = { card: '16 / 9', header: '21 / 9', phone: '4 / 5', portrait: '1 / 1' };
   const isEvE = e => e && e.kind === 'ev';
   const evBySlug = slug => (SITE_CONTENT.events || []).find(e => e.slug === slug || e.id === slug);
@@ -1015,6 +1020,7 @@
     const T = ST.text, E = ST.esc, P = ST.pick;
     const { upcoming, past } = ST.events(), types = SITE_CONTENT.eventTypes || {}, ex = SITE_CONTENT.eventExamples || [], news = ST.news();
     const series = SITE_CONTENT.series || [], one = (SITE_CONTENT.events || []).filter(e => e.format !== 'series');
+    const ring = evOrder().filter(k => types[k] && (types[k].ring !== undefined ? types[k].ring : k !== 'other'));
     const chip = (k, l) => `<button type="button" class="evx-f${evS.f === k ? ' on' : ''}" data-evf="${k}">${E(T(l))}</button>`;
     return `<div class="evx rv">
       <div class="evx-bar"><span class="evx-tabs" role="tablist">
@@ -1029,9 +1035,9 @@
         <div class="evx-album is-a">${past.slice(0, 4).map((e, i) => evAlbumTile(e, i === 0)).join('')}</div></div>` : ''}
       <div class="evx-looks ev2 rv">
         <div class="ev2-ring" role="img" aria-label="${E(T('evLooks'))}">
-          <span class="ev2-disc" aria-hidden="true"></span>
+          <span class="ev2-disc" aria-hidden="true" style="background:${evDisc(ring)}"></span>
           <span class="ev2-core"><b>${E(T('evRingTitle'))}</b><span>${E(T('evRingText'))}</span></span>
-          ${EV_ORDER.filter(k => types[k]).map((k, i) => `<span class="ev2-kind t-${k}" style="--i:${i}">${icon(EV_ICONS[k])}<span>${E(P(types[k].label))}</span></span>`).join('')}
+          ${ring.map((k, i) => `<span class="ev2-kind t-${k}" style="--i:${i};--a:${(i + .5) * 360 / ring.length - 90}deg;--ev:${EVC[k] || '#2f7b80'}">${icon(evIcon(k))}<span>${E(P(types[k].label))}</span></span>`).join('')}
         </div>
         <div class="evx-ex"><p class="evx-k">${E(T('evLooks'))}</p>
           ${ex.map(x => { const t = types[x.type] || {}; return `<div class="evx-exr" style="--c:${EVC[x.type] || '#2f7b80'}"><strong>${E(P(x.title))}</strong><span>${E(P(t.label || ''))} · ${E(P(x.format || ''))}</span></div>`; }).join('')}
@@ -1137,10 +1143,15 @@
   /* ---------- propose an event, and vote for the ones the Director listed ---------- */
   function proposeHTML() {
     const T = ST.text, E = ST.esc, P = ST.pick, types = SITE_CONTENT.eventTypes || {}, list = SITE_CONTENT.proposals || [];
+    /* the kinds a visitor can choose (from the ERP), with Other last */
+    const pkinds = evOrder().filter(k => types[k] && (types[k].propose !== undefined ? types[k].propose : true)).sort((a, b) => (a === 'other') - (b === 'other'));
+    if (!pkinds.includes('other')) { types.other = types.other || { label: ['Other', 'Այլ'] }; pkinds.push('other'); }
     return `<div class="evx-pp"><form class="evx-pf" novalidate>
         <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
         <label class="jn-f"><span>${E(T('pfTitle'))}</span><input name="title" maxlength="160"></label>
-        <fieldset class="jn-c"><legend>${E(T('pfType'))}</legend>${EV_ORDER.filter(k => types[k]).map((k, i) => `<label><input type="radio" name="type" value="${k}"${i ? '' : ' checked'}><span>${E(P(types[k].label))}</span></label>`).join('')}</fieldset>
+        <fieldset class="jn-c"><legend>${E(T('pfType'))}</legend>${pkinds.map((k, i) => `<label><input type="radio" name="type" value="${k}"${i ? '' : ' checked'}><span>${E(P(types[k].label))}</span></label>`).join('')}</fieldset>
+        <label class="jn-f evx-other" hidden><span>${E(T('pfOther'))}</span><input name="typeOther" maxlength="120" placeholder="${E(T('pfOtherPh'))}"></label>
+        <fieldset class="jn-c"><legend>${E(T('pfFormat'))}</legend><label><input type="radio" name="format" value="one_time" checked><span>${E(T('pfOne'))}</span></label><label><input type="radio" name="format" value="series"><span>${E(T('pfSeries'))}</span></label></fieldset>
         <label class="jn-f"><span>${E(T('pfText'))}</span><textarea name="text" rows="4"></textarea></label>
         <div class="evx-rg"><input name="name" autocomplete="name" placeholder="${E(T('fName'))}"><input name="email" type="email" autocomplete="email" placeholder="${E(T('fEmail'))}"><input name="organisation" autocomplete="organization" placeholder="${E(T('fOrgName'))}"></div>
         <label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
@@ -1148,7 +1159,7 @@
         ${ST.erp.ok ? '' : `<p class="jn-note">${E(T('formUnavailable'))}</p>`}<p class="jn-done" hidden>${E(T('pfDone'))}</p><p class="evx-err" hidden></p></form>
       <section class="evx-pl"><p class="evx-k">${E(T('pvTitle'))}</p>${list.length ? list.map(p => `<article class="evx-prp" data-prop="${E(p.id)}">
           <div class="evx-pv"><b>${p.votes}</b><span>${E(T('pvVotes'))}</span></div>
-          <div class="evx-pt">${p.type && types[p.type] ? `<span class="evx-k">${E(P(types[p.type].label))}</span>` : ''}<strong>${E(p.title)}</strong>${p.text ? `<p>${E(p.text)}</p>` : ''}${p.by ? `<small>${E(T('pvBy'))} ${E(p.by)}</small>` : ''}
+          <div class="evx-pt">${p.type && types[p.type] ? `<span class="evx-k">${E(P(types[p.type].label))}${p.typeOther ? `: ${E(p.typeOther)}` : ''}${p.format ? ` · ${E(T(p.format === 'series' ? 'pfSeriesTag' : 'pfOneTag'))}` : ''}</span>` : ''}<strong>${E(p.title)}</strong>${p.text ? `<p>${E(p.text)}</p>` : ''}${p.by ? `<small>${E(T('pvBy'))} ${E(p.by)}</small>` : ''}
             ${p.status === 'planned' ? `<span class="evx-chip is-s">${E(T('pvPlanned'))}</span>` : `<button type="button" class="evx-b is-l" data-vote-open>${E(T('pvVote'))}</button>
             <form class="evx-vf" hidden novalidate><label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
               <div class="evx-rg"><input name="name" autocomplete="name" placeholder="${E(T('fName'))}"><input name="email" type="email" autocomplete="email" placeholder="${E(T('fEmail'))}"><input name="organisation" autocomplete="organization" placeholder="${E(T('fOrgName'))}"></div>
@@ -1158,9 +1169,9 @@
   /* sending: registration, a proposal, a vote */
   function evPost(form, path, data, done) {
     const fd = new FormData(form), d = { ...data, lang: ST.state.lang, website: fd.get('website') || '', consent: !!fd.get('consent') };
-    ['name', 'email', 'organisation', 'title', 'text', 'type'].forEach(k => { if (fd.get(k) !== null) d[k] = String(fd.get(k)).trim(); });
+    ['name', 'email', 'organisation', 'title', 'text', 'type', 'typeOther', 'format'].forEach(k => { if (fd.get(k) !== null) d[k] = String(fd.get(k)).trim(); });
     const err = form.querySelector('.evx-err'); if (err) err.hidden = true;
-    const bad = !d.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || '') || !d.consent || ('title' in d && !d.title);
+    const bad = !d.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || '') || !d.consent || ('title' in d && !d.title) || (d.type === 'other' && !d.typeOther);
     form.classList.toggle('is-check', bad); if (bad || !ST.erp.ok) return;
     const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
     fetch(ST.erpUrl(path), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
@@ -1170,6 +1181,10 @@
         done(j);
       }).catch(() => { btn.disabled = false; if (err) { err.hidden = false; err.textContent = ST.text('formUnavailable'); } });
   }
+  document.addEventListener('change', e => {
+    const r = e.target.closest('.evx-pf input[name="type"]'); if (!r) return;
+    const box = r.form.querySelector('.evx-other'); box.hidden = r.value !== 'other'; if (!box.hidden) box.querySelector('input').focus();
+  });
   document.addEventListener('submit', e => {
     const rf = e.target.closest('.evx-rf'), pf = e.target.closest('.evx-pf'), vf = e.target.closest('.evx-vf'); if (!rf && !pf && !vf) return;
     e.preventDefault();
@@ -1238,6 +1253,7 @@
     if (isJoin(e)) return ST.text('jnTitle');
     if (isGive(e)) return ST.text('sgW4');
     if (isEvE(e)) return evSubTitle(e);
+    if (isGovE(e)) return ST.text(GOV[e.view].title);
     if (e.kind === 'path') { const s = sections.find(x => x.id === e.path[0]), k = s && (s.children || []).find(x => x.id === e.path[1]); return k ? P(k.title) : ''; }
     const it = cardList(e)[e.idx]; return it ? P(it.short || it.title) : '';
   }
@@ -1249,6 +1265,55 @@
     if (from) return ST.pick(from.label);
     return ST.pick((sections.find(x => x.id === subSecOf(entry)) || sections[0]).label);
   }
+  /* ---------- Community › Governance: three doors (Founders, Board of Trustees, Director), each opening its own page
+     with the people an administrator chose in the ERP (People on the site). One photo for each person; someone in two
+     groups (a founder who is the Director) is on both pages, each with the text for that role, linked to the other. ---------- */
+  const GOV = {
+    founders: { grp: 'founder', col: '#8a6a2f', eb: 'govEbF', title: 'pgFounders', txt: 'govTxtF', n: 'govNF' },
+    board: { grp: 'board', col: '#2f7b80', eb: 'govEbB', title: 'pgBoard', txt: 'govTxtB', n: 'govNB', lead: 'govLeadB' },
+    director: { grp: 'director', col: '#4a6b8a', eb: 'govEbD', title: 'pgDirector', txt: 'govTxtD', n: 'govND' },
+  };
+  const GOV_OF = { founder: 'founders', board: 'board', director: 'director' };
+  const isGovE = e => e && e.kind === 'gov';
+  const govOf = h => { const m = /^#governance\/(founders|board|director)$/.exec(h || ''); return m ? { kind: 'gov', view: m[1] } : null; };
+  const govPeople = view => (SITE_CONTENT.sitePeople || []).filter(p => p.group === GOV[view].grp);
+  const govName = p => ST.pick(p.name || ['', '']);
+  const govFace = (p, cls) => (p.photo ? evPh(p.photo, 'portrait', 'meeting', cls || '') : `<span class="gv-ini ${cls || ''}" aria-hidden="true">${ST.esc(govName(p).split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</span>`);
+  ST.govOpen = (entry, how) => { if (document.documentElement.dataset.mode === '3d') { ST.go(['people', 'governance']); return; } subOpen(entry, how || 'push'); };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#governance/"]'); if (!a || !on) return;
+    const entry = govOf(a.getAttribute('href')); if (!entry) return;
+    e.preventDefault(); e.stopPropagation(); ST.govOpen(entry);
+  }, true);
+  function govDoorsHTML() {
+    const T = ST.text, E = ST.esc, views = Object.keys(GOV).filter(v => govPeople(v).length);
+    if (!views.length) return '';
+    return `<div class="gv-doors">${views.map(v => { const g = GOV[v], l = govPeople(v); return `<a class="gv-door" href="#governance/${v}" style="--c:${g.col}">
+      <span class="gv-eb">${E(T(g.eb))}</span><b>${E(T(g.title))}</b>
+      <span class="gv-faces">${l.slice(0, 5).map(p => `<span class="gv-face">${govFace(p)}</span>`).join('')}</span>
+      <span class="gv-txt">${E(T(g.txt))}</span><em>${v === 'director' ? E(T(g.n)) : `${l.length} ${E(T(l.length === 1 ? g.n + '1' : g.n))}`} →</em></a>`; }).join('')}</div>`;
+  }
+  function govHero(entry, g) {
+    const T = ST.text, E = ST.esc, sec = sections.find(x => x.id === 'people');
+    return `<header class="sub-hero gv-hero" style="--sc:${g.col};--si:#f4f2ea"><div class="sub-w">
+      <div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(subBackLabel(entry))}</button>
+        <nav class="sub-crumb"><span>${E(ST.pick(sec.label))}</span><i aria-hidden="true">/</i><span>${E(T('govT'))}</span><i aria-hidden="true">/</i><span aria-current="page">${E(T(g.title))}</span></nav></div>
+      <p class="sub-eb">${E(T('govT'))}</p><h1 class="sub-title">${E(T(g.title))}</h1>${g.lead ? `<p class="sub-lead">${E(T(g.lead))}</p>` : ''}</div></header>`;
+  }
+  const GOV_ALSO = { founders: 'govAlsoF', board: 'govAlsoB', director: 'govAlsoD' };
+  const govAlso = p => (p.also || []).filter(x => GOV_OF[x]).map(x => `<a class="gv-also" href="#governance/${GOV_OF[x]}">${ST.esc(ST.text(GOV_ALSO[GOV_OF[x]]))} →</a>`).join('');
+  function govPageHTML(entry) {
+    const T = ST.text, E = ST.esc, P = ST.pick, v = entry.view, g = GOV[v], l = govPeople(v);
+    const line = p => (p.title ? P(p.title) : '');
+    const text = p => (p.text && P(p.text) ? P(p.text).split(/\n{2,}/).map(x => `<p>${E(x)}</p>`).join('') : '');
+    let body;
+    if (!l.length) body = `<p class="evx-none">${E(T('govNone'))}</p>`;
+    else if (v === 'founders') body = `<div class="gv-rows">${l.map(p => `<article class="gv-row">${govFace(p, 'gv-pic')}<div><h2>${E(govName(p))}</h2>${line(p) ? `<p class="gv-line">${E(line(p))}</p>` : ''}<div class="gv-text">${text(p)}</div><div class="gv-links">${govAlso(p)}</div></div></article>`).join('')}</div>`;
+    else if (v === 'board') body = `<div class="gv-grid">${l.map(p => `<article class="gv-card">${govFace(p, 'gv-pic')}<h2>${E(govName(p))}</h2>${line(p) ? `<p class="gv-line">${E(line(p))}</p>` : ''}<div class="gv-text">${text(p)}</div><div class="gv-links">${govAlso(p)}</div></article>`).join('')}</div>`;
+    else body = l.map(p => `<article class="gv-dir">${govFace(p, 'gv-pic')}<div><h2>${E(govName(p))}</h2>${line(p) ? `<p class="gv-line">${E(line(p))}</p>` : ''}<div class="gv-text is-big">${text(p)}</div>
+      <div class="gv-links">${govAlso(p)}<a class="gv-also" href="#governance/board">${E(T('govReports'))} →</a></div></div></article>`).join('');
+    return `${govHero(entry, g)}<div class="sub-body gv-sub"><div class="sub-w">${body}</div></div>`;
+  }
   /* the founders, the Board and the Director with their photos: chosen and cut by an administrator in the ERP
      (Visit page › People on the site); none until the ERP gives them */
   function photosHTML() {
@@ -1258,10 +1323,11 @@
     const nm = p => P(p.name || ['', '']);
     return `<div class="pg">${groups.map(([k, l]) => `<div class="pg-g"><p class="sub-k">${E(T(k))}</p><div class="pg-list">${l.map(p => `<figure class="pg-p">
       <span class="pg-ph">${p.photo ? evPh(p.photo, 'portrait', 'meeting', 'pg-img') : `<b>${E(nm(p).split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</b>`}</span>
-      <figcaption><strong>${E(nm(p))}</strong><span>${E(p.title ? P(p.title) : '')}</span></figcaption></figure>`).join('')}</div></div>`).join('')}</div>`;
+      <figcaption><strong>${E(nm(p))}</strong><span>${E(p.title ? P(p.title) : '')}</span>${p.text && P(p.text) ? `<p class="pg-t">${E(P(p.text))}</p>` : ''}</figcaption></figure>`).join('')}</div></div>`).join('')}</div>`;
   }
   function subHTML(entry) {
     if (isEvE(entry)) return evPageHTML(entry);
+    if (isGovE(entry)) return govPageHTML(entry);
     if (entry.kind === 'path' && entry.path[0] === 'support' && entry.path[1] === 'join') return joinPageHTML(entry);
     if (isGive(entry)) return givePageHTML(entry);
     const T = ST.text, E = ST.esc, P = ST.pick;
@@ -1283,7 +1349,7 @@
         ${facts ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${facts}</aside>` : ''}</div>` : ''}
         ${c.id === 'reports' && sid === 'transparency' ? subRegister(c) : ''}
         ${ST.pathEventsHTML(c)}
-        ${sid === 'people' && c.id === 'governance' ? photosHTML() : ''}
+        ${sid === 'people' && c.id === 'governance' ? govDoorsHTML() : ''}
         ${sid === 'donate' && c.id === 'expertise' ? expertiseHTML() : ''}
         ${sid === 'people' && c.id === 'volunteers' ? volNowHTML() : ''}
         ${(c.showcase || []).length ? `<div class="dr-list-wrap">${showcaseHTML(c.showcase, entry.path.join('/')).replace('class="pc-show', 'class="pc-show dr-list')}</div>` : ''}`;
@@ -1351,7 +1417,7 @@
   function subOpen(entry, how) {
     const el = subEnsure(), was = subIsOpen();
     if (how === 'push' && was) sub.stack.push(entry); else sub.stack = [entry];
-    const hash = isEvE(entry) ? evHash(entry) : isJoin(entry) ? '#join/' + (JOIN.includes(entry.as) ? entry.as : 'question') : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
+    const hash = isGovE(entry) ? `#governance/${entry.view}` : isEvE(entry) ? evHash(entry) : isJoin(entry) ? '#join/' + (JOIN.includes(entry.as) ? entry.as : 'question') : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
     /* the entry we leave is the main page where it is read now: Back returns to this section, not to an older link */
     if (how === 'push' && !was && index > 0) history.replaceState(history.state, '', '#' + sections[index].id);
     /* where Back leads: the page before this one, or the section that was being read */
@@ -1416,6 +1482,11 @@
   /* 04 News & Events: types of events, what is coming, examples of each type, what took place, news */
   const EV_ICONS = { hackathon: 'trophy', conference: 'stage', lecture: 'mic', meeting: 'meet', workshop: 'tool' };
   const EV_ORDER = ['lecture', 'meeting', 'workshop', 'hackathon', 'conference'];
+  /* the kinds in the ERP's order (Visit page › Events › Types), or the site's own five */
+  const evOrder = () => SITE_CONTENT.eventOrder || EV_ORDER;
+  const evIcon = k => { const t = (SITE_CONTENT.eventTypes || {})[k]; return (t && IC[t.icon] && t.icon) || EV_ICONS[k] || 'star'; };
+  /* the ring's coloured arcs, one for each kind, with a small gap between them */
+  const evDisc = ks => { const n = Math.max(1, ks.length), st = 360 / n; return `conic-gradient(${ks.map((k, i) => `${EVC[k] || '#2f7b80'} ${i * st + 1}deg ${(i + 1) * st - 1}deg,transparent ${(i + 1) * st - 1}deg ${(i + 1) * st + 1}deg`).join(',')})`; };
   ST.exampleCard = x => {
     const T = ST.text, t = (SITE_CONTENT.eventTypes || {})[x.type] || {};
     const d = [];
@@ -1997,7 +2068,7 @@
       const gb = e.target.closest('[data-give]');
       if (gb) { giveMode = gb.dataset.give; const panel = gb.closest('.give-panel'); panel.dataset.modeGive = giveMode; panel.querySelectorAll('[data-give]').forEach(b => b.setAttribute('aria-pressed', String(b === gb))); }
     });
-    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const j = joinOf(location.hash); if (j) { ST.joinOpen(j, 'replace'); return; } const g = giveOf(location.hash); if (g) { ST.giveOpen(g, 'replace'); return; } const ev = evOf(location.hash); if (ev) { ST.evOpen(ev, 'replace'); return; } const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
+    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const j = joinOf(location.hash); if (j) { ST.joinOpen(j, 'replace'); return; } const g = giveOf(location.hash); if (g) { ST.giveOpen(g, 'replace'); return; } const ev = evOf(location.hash); if (ev) { ST.evOpen(ev, 'replace'); return; } const gv = govOf(location.hash); if (gv) { ST.govOpen(gv, 'replace'); return; } const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
   };
   /* where each step of the ending sits in its pinned scroll (used when switching views inside the ending) */
   const END_AT = [0, .05, .05, .05, .75];
@@ -2022,12 +2093,14 @@
     if (g) { scrollToPath(['donate'], true); measure(); readScroll(); ST.giveOpen(g, 'load'); }
     const ev = !j && !g && evOf(location.hash);                       // an event's address: the page opens over News & Events
     if (ev) { scrollToPath(['events'], true); measure(); readScroll(); ST.evOpen(ev, 'load'); }
+    const gv = !j && !g && !ev && govOf(location.hash);              // #governance/founders|board|director
+    if (gv) { scrollToPath(['people'], true); measure(); readScroll(); ST.govOpen(gv, 'load'); }
   };
   /* a new language or the ERP's answer draws the page again and moves what lies under an open sub-page: keep its own section under it */
   R.afterRedraw = function () {
     if (!on || !sub.stack.length) return;
     const top = sub.stack[sub.stack.length - 1];
-    if (isEvE(top) || isJoin(top)) { const y = sub.el.scrollTop; subRender(); sub.el.scrollTop = y; }   // the ERP's events, series and ways to help
+    if (isEvE(top) || isJoin(top) || isGovE(top)) { const y = sub.el.scrollTop; subRender(); sub.el.scrollTop = y; }   // the ERP's events, series and ways to help
     const r = ST.resolve([subSecOf(sub.stack[sub.stack.length - 1])]); if (!r) return;
     measure(); scrollTo({ top: r.index === 0 ? 0 : Math.max(0, tops[r.index] - $('.header').offsetHeight - 8), behavior: 'instant' }); readScroll();
   };
