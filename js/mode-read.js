@@ -881,7 +881,10 @@
      series and the one-time events, each event's page (register, volunteer, add to the calendar; after it is held: the
      recap and the gallery) and "Propose an event" with the visitors' votes. Addresses: #events/upcoming, #events/past,
      #events/series, #events/series/<slug>, #events/one-time, #events/e/<slug>, #events/propose. ---------- */
-  const EVC = { lecture: '#4a6b8a', meeting: '#2f7b80', workshop: '#b08a45', hackathon: '#8b2c10', conference: '#4f7a4a' };
+  const EVC0 = { lecture: '#4a6b8a', meeting: '#2f7b80', workshop: '#b08a45', hackathon: '#8b2c10', conference: '#4f7a4a' };
+  const EV_HEX = { gold: '#b08a45', teal: '#2f7b80', green: '#2f7d5a', rust: '#b4542a', blue: '#4a6b8a', grey: '#7a8487' };
+  /* a kind's colour: the one chosen in the ERP, else the site's own */
+  const EVC = new Proxy({}, { get: (o, k) => { const t = (SITE_CONTENT.eventTypes || {})[k]; return (t && EV_HEX[t.color]) || EVC0[k]; } });
   const SHAPE_AR = { card: '16 / 9', header: '21 / 9', phone: '4 / 5', portrait: '1 / 1' };
   const isEvE = e => e && e.kind === 'ev';
   const evBySlug = slug => (SITE_CONTENT.events || []).find(e => e.slug === slug || e.id === slug);
@@ -1015,6 +1018,7 @@
     const T = ST.text, E = ST.esc, P = ST.pick;
     const { upcoming, past } = ST.events(), types = SITE_CONTENT.eventTypes || {}, ex = SITE_CONTENT.eventExamples || [], news = ST.news();
     const series = SITE_CONTENT.series || [], one = (SITE_CONTENT.events || []).filter(e => e.format !== 'series');
+    const ring = evOrder().filter(k => types[k] && (types[k].ring !== undefined ? types[k].ring : k !== 'other'));
     const chip = (k, l) => `<button type="button" class="evx-f${evS.f === k ? ' on' : ''}" data-evf="${k}">${E(T(l))}</button>`;
     return `<div class="evx rv">
       <div class="evx-bar"><span class="evx-tabs" role="tablist">
@@ -1029,9 +1033,9 @@
         <div class="evx-album is-a">${past.slice(0, 4).map((e, i) => evAlbumTile(e, i === 0)).join('')}</div></div>` : ''}
       <div class="evx-looks ev2 rv">
         <div class="ev2-ring" role="img" aria-label="${E(T('evLooks'))}">
-          <span class="ev2-disc" aria-hidden="true"></span>
+          <span class="ev2-disc" aria-hidden="true" style="background:${evDisc(ring)}"></span>
           <span class="ev2-core"><b>${E(T('evRingTitle'))}</b><span>${E(T('evRingText'))}</span></span>
-          ${EV_ORDER.filter(k => types[k]).map((k, i) => `<span class="ev2-kind t-${k}" style="--i:${i}">${icon(EV_ICONS[k])}<span>${E(P(types[k].label))}</span></span>`).join('')}
+          ${ring.map((k, i) => `<span class="ev2-kind t-${k}" style="--i:${i};--a:${(i + .5) * 360 / ring.length - 90}deg;--ev:${EVC[k] || '#2f7b80'}">${icon(evIcon(k))}<span>${E(P(types[k].label))}</span></span>`).join('')}
         </div>
         <div class="evx-ex"><p class="evx-k">${E(T('evLooks'))}</p>
           ${ex.map(x => { const t = types[x.type] || {}; return `<div class="evx-exr" style="--c:${EVC[x.type] || '#2f7b80'}"><strong>${E(P(x.title))}</strong><span>${E(P(t.label || ''))} · ${E(P(x.format || ''))}</span></div>`; }).join('')}
@@ -1137,10 +1141,15 @@
   /* ---------- propose an event, and vote for the ones the Director listed ---------- */
   function proposeHTML() {
     const T = ST.text, E = ST.esc, P = ST.pick, types = SITE_CONTENT.eventTypes || {}, list = SITE_CONTENT.proposals || [];
+    /* the kinds a visitor can choose (from the ERP), with Other last */
+    const pkinds = evOrder().filter(k => types[k] && (types[k].propose !== undefined ? types[k].propose : true)).sort((a, b) => (a === 'other') - (b === 'other'));
+    if (!pkinds.includes('other')) { types.other = types.other || { label: ['Other', 'Այլ'] }; pkinds.push('other'); }
     return `<div class="evx-pp"><form class="evx-pf" novalidate>
         <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
         <label class="jn-f"><span>${E(T('pfTitle'))}</span><input name="title" maxlength="160"></label>
-        <fieldset class="jn-c"><legend>${E(T('pfType'))}</legend>${EV_ORDER.filter(k => types[k]).map((k, i) => `<label><input type="radio" name="type" value="${k}"${i ? '' : ' checked'}><span>${E(P(types[k].label))}</span></label>`).join('')}</fieldset>
+        <fieldset class="jn-c"><legend>${E(T('pfType'))}</legend>${pkinds.map((k, i) => `<label><input type="radio" name="type" value="${k}"${i ? '' : ' checked'}><span>${E(P(types[k].label))}</span></label>`).join('')}</fieldset>
+        <label class="jn-f evx-other" hidden><span>${E(T('pfOther'))}</span><input name="typeOther" maxlength="120" placeholder="${E(T('pfOtherPh'))}"></label>
+        <fieldset class="jn-c"><legend>${E(T('pfFormat'))}</legend><label><input type="radio" name="format" value="one_time" checked><span>${E(T('pfOne'))}</span></label><label><input type="radio" name="format" value="series"><span>${E(T('pfSeries'))}</span></label></fieldset>
         <label class="jn-f"><span>${E(T('pfText'))}</span><textarea name="text" rows="4"></textarea></label>
         <div class="evx-rg"><input name="name" autocomplete="name" placeholder="${E(T('fName'))}"><input name="email" type="email" autocomplete="email" placeholder="${E(T('fEmail'))}"><input name="organisation" autocomplete="organization" placeholder="${E(T('fOrgName'))}"></div>
         <label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
@@ -1148,7 +1157,7 @@
         ${ST.erp.ok ? '' : `<p class="jn-note">${E(T('formUnavailable'))}</p>`}<p class="jn-done" hidden>${E(T('pfDone'))}</p><p class="evx-err" hidden></p></form>
       <section class="evx-pl"><p class="evx-k">${E(T('pvTitle'))}</p>${list.length ? list.map(p => `<article class="evx-prp" data-prop="${E(p.id)}">
           <div class="evx-pv"><b>${p.votes}</b><span>${E(T('pvVotes'))}</span></div>
-          <div class="evx-pt">${p.type && types[p.type] ? `<span class="evx-k">${E(P(types[p.type].label))}</span>` : ''}<strong>${E(p.title)}</strong>${p.text ? `<p>${E(p.text)}</p>` : ''}${p.by ? `<small>${E(T('pvBy'))} ${E(p.by)}</small>` : ''}
+          <div class="evx-pt">${p.type && types[p.type] ? `<span class="evx-k">${E(P(types[p.type].label))}${p.typeOther ? `: ${E(p.typeOther)}` : ''}${p.format ? ` · ${E(T(p.format === 'series' ? 'pfSeriesTag' : 'pfOneTag'))}` : ''}</span>` : ''}<strong>${E(p.title)}</strong>${p.text ? `<p>${E(p.text)}</p>` : ''}${p.by ? `<small>${E(T('pvBy'))} ${E(p.by)}</small>` : ''}
             ${p.status === 'planned' ? `<span class="evx-chip is-s">${E(T('pvPlanned'))}</span>` : `<button type="button" class="evx-b is-l" data-vote-open>${E(T('pvVote'))}</button>
             <form class="evx-vf" hidden novalidate><label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
               <div class="evx-rg"><input name="name" autocomplete="name" placeholder="${E(T('fName'))}"><input name="email" type="email" autocomplete="email" placeholder="${E(T('fEmail'))}"><input name="organisation" autocomplete="organization" placeholder="${E(T('fOrgName'))}"></div>
@@ -1158,9 +1167,9 @@
   /* sending: registration, a proposal, a vote */
   function evPost(form, path, data, done) {
     const fd = new FormData(form), d = { ...data, lang: ST.state.lang, website: fd.get('website') || '', consent: !!fd.get('consent') };
-    ['name', 'email', 'organisation', 'title', 'text', 'type'].forEach(k => { if (fd.get(k) !== null) d[k] = String(fd.get(k)).trim(); });
+    ['name', 'email', 'organisation', 'title', 'text', 'type', 'typeOther', 'format'].forEach(k => { if (fd.get(k) !== null) d[k] = String(fd.get(k)).trim(); });
     const err = form.querySelector('.evx-err'); if (err) err.hidden = true;
-    const bad = !d.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || '') || !d.consent || ('title' in d && !d.title);
+    const bad = !d.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || '') || !d.consent || ('title' in d && !d.title) || (d.type === 'other' && !d.typeOther);
     form.classList.toggle('is-check', bad); if (bad || !ST.erp.ok) return;
     const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
     fetch(ST.erpUrl(path), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
@@ -1170,6 +1179,10 @@
         done(j);
       }).catch(() => { btn.disabled = false; if (err) { err.hidden = false; err.textContent = ST.text('formUnavailable'); } });
   }
+  document.addEventListener('change', e => {
+    const r = e.target.closest('.evx-pf input[name="type"]'); if (!r) return;
+    const box = r.form.querySelector('.evx-other'); box.hidden = r.value !== 'other'; if (!box.hidden) box.querySelector('input').focus();
+  });
   document.addEventListener('submit', e => {
     const rf = e.target.closest('.evx-rf'), pf = e.target.closest('.evx-pf'), vf = e.target.closest('.evx-vf'); if (!rf && !pf && !vf) return;
     e.preventDefault();
@@ -1416,6 +1429,11 @@
   /* 04 News & Events: types of events, what is coming, examples of each type, what took place, news */
   const EV_ICONS = { hackathon: 'trophy', conference: 'stage', lecture: 'mic', meeting: 'meet', workshop: 'tool' };
   const EV_ORDER = ['lecture', 'meeting', 'workshop', 'hackathon', 'conference'];
+  /* the kinds in the ERP's order (Visit page › Events › Types), or the site's own five */
+  const evOrder = () => SITE_CONTENT.eventOrder || EV_ORDER;
+  const evIcon = k => { const t = (SITE_CONTENT.eventTypes || {})[k]; return (t && IC[t.icon] && t.icon) || EV_ICONS[k] || 'star'; };
+  /* the ring's coloured arcs, one for each kind, with a small gap between them */
+  const evDisc = ks => { const n = Math.max(1, ks.length), st = 360 / n; return `conic-gradient(${ks.map((k, i) => `${EVC[k] || '#2f7b80'} ${i * st + 1}deg ${(i + 1) * st - 1}deg,transparent ${(i + 1) * st - 1}deg ${(i + 1) * st + 1}deg`).join(',')})`; };
   ST.exampleCard = x => {
     const T = ST.text, t = (SITE_CONTENT.eventTypes || {})[x.type] || {};
     const d = [];

@@ -508,7 +508,7 @@
     const abs = u => (u && u.startsWith('/') ? ST.erp.base + u : u);
     const photo = ph => (ph && ph.url ? { ...ph, url: abs(ph.url) } : null);
     Promise.all([get('tables'), get('events').catch(() => null), get('people').catch(() => null), get('causes').catch(() => null),
-      get('series').catch(() => null), get('proposals').catch(() => null), get('volunteering').catch(() => null)]).then(([tables, events, people, causes, series, proposals, vol]) => {
+      get('series').catch(() => null), get('proposals').catch(() => null), get('volunteering').catch(() => null), get('event-types').catch(() => null)]).then(([tables, events, people, causes, series, proposals, vol, types]) => {
       if (Array.isArray(causes) && causes.length) SITE_CONTENT.causes = causes;
       if (Array.isArray(people)) SITE_CONTENT.sitePeople = people.map(p => ({ ...p, photo: photo(p.photo) }));
       if (Array.isArray(tables) && tables.length) SITE_CONTENT.openTables = tables.map(t => ({ id: t.id, name: t.name, description: t.description, members: t.members, shown: t.shown }));
@@ -517,6 +517,12 @@
       if (Array.isArray(series)) SITE_CONTENT.series = series.map(x => ({ ...x, photo: photo(x.photo) }));
       if (Array.isArray(proposals)) SITE_CONTENT.proposals = proposals;
       if (vol && Array.isArray(vol.ways)) SITE_CONTENT.volunteerWays = vol.ways;
+      /* the kinds of event as the Director keeps them in the ERP (Visit page › Events › Types); news stays the site's own */
+      if (Array.isArray(types) && types.length) {
+        const old = SITE_CONTENT.eventTypes || {}, next = { news: old.news };
+        types.forEach(x => { next[x.code] = { ...(old[x.code] || {}), label: x.title, color: x.color, icon: x.icon, ring: x.ring, propose: x.propose }; });
+        SITE_CONTENT.eventTypes = next; SITE_CONTENT.eventOrder = types.map(x => x.code);
+      }
       ST.erp.ok = true;
       setLanguage(state.lang);   /* draws everything again with what the ERP gave */
     }).catch(() => {});

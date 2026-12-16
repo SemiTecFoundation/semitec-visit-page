@@ -4449,6 +4449,34 @@ const SITE_CONTENT = {
     "evPastVideo": [
       "video",
       "տեսանյութ"
+    ],
+    "pfOther": [
+      "What kind of event?",
+      "Ի՞նչ տեսակի միջոցառում"
+    ],
+    "pfOtherPh": [
+      "For example: a reading club, a lab tour",
+      "Օրինակ՝ ընթերցանության ակումբ, լաբորատորիայի այց"
+    ],
+    "pfFormat": [
+      "Once, or a series?",
+      "Մեկ անգամ, թե շարք"
+    ],
+    "pfOne": [
+      "One-time",
+      "Մեկանգամյա"
+    ],
+    "pfSeries": [
+      "A series (it repeats)",
+      "Շարք (կրկնվում է)"
+    ],
+    "pfOneTag": [
+      "one-time",
+      "մեկանգամյա"
+    ],
+    "pfSeriesTag": [
+      "a series",
+      "շարք"
     ]
   },
   "partners": [],
