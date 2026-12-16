@@ -1329,25 +1329,53 @@
       <span class="pg-ph">${p.photo ? evPh(p.photo, 'portrait', 'meeting', 'pg-img') : `<b>${E(nm(p).split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</b>`}</span>
       <figcaption><strong>${E(nm(p))}</strong><span>${E(p.title ? P(p.title) : '')}</span>${p.text && P(p.text) ? `<p class="pg-t">${E(P(p.text))}</p>` : ''}</figcaption></figure>`).join('')}</div></div>`).join('')}</div>`;
   }
-  /* ---------- Main page + menu ("menu" layout, the default; ?layout=classic gives the long page back).
-     The main page keeps five sections (the opening, Directions, News & Events, Impact, Get Involved); About, Our
-     Symbol, Community, Transparency and Support become pages of their own, opened from the menu in the header (and
-     from any link to them, so every address still works). A page is the section itself, moved into the sub-page layer
-     and moved back when it closes. ---------- */
+  /* ---------- Pages ("menu" layout, the default; ?layout=classic gives the long page back).
+     The main page is short: the opening with the chip, and a teaser for Directions, the next events, Impact, Get
+     Involved and Support. Every section is a page of its own (About holds About, Our Symbol and Impact as tabs), with
+     its own address (#about, #about/symbol, #directions/labs, #community, #get-involved, #support …). Every menu
+     item, teaser and chip block opens a page; nothing scrolls the main page to another place.
+     A page = its header (the inside of its chip block: a floorplan whose parts are the page's sub-pages), its tabs,
+     the section itself (moved into the sub-page layer, moved back when the page closes), the next page's door and
+     the footer. ---------- */
   const MENU_ON = (() => {
     const q = new URLSearchParams(location.search).get('layout');
     try { if (q) localStorage.setItem('st-layout', q); return (q || localStorage.getItem('st-layout')) !== 'classic'; } catch (e) { return q !== 'classic'; }
   })();
+  ST.menuLayout = MENU_ON;
   document.documentElement.classList.toggle('menu-layout', MENU_ON);
-  const OFF = ['purpose', 'focus', 'people', 'transparency', 'donate'];
-  const isOff = id => MENU_ON && OFF.includes(id);
+  const PAGES = [
+    { slug: 'about', secs: ['purpose', 'focus', 'impact'], fp: 'hub', col: '#2f7b80' },
+    { slug: 'directions', secs: ['initiatives'], fp: 'cores', col: '#4a6b8a' },
+    { slug: 'events', secs: ['events'], fp: 'register', col: '#8b2c10' },
+    { slug: 'community', secs: ['people'], fp: 'tree', col: '#b08a45' },
+    { slug: 'transparency', secs: ['transparency'], fp: 'banks', col: '#2f7b80' },
+    { slug: 'get-involved', secs: ['support'], fp: 'io', col: '#4a6b8a' },
+    { slug: 'support', secs: ['donate'], fp: 'power', col: '#b08a45' }
+  ];
+  const TAB_SLUG = { focus: 'symbol' };
+  const pageOf = sid => PAGES.find(p => p.secs.includes(sid));
+  const isOff = id => MENU_ON && !!pageOf(id);
   const isSecE = e => e && e.kind === 'sec';
+  const SX = id => sections.find(x => x.id === id) || {};
+  /* internal path ⇄ the address people see */
+  ST.pageHash = path => {
+    const pg = MENU_ON && pageOf(path[0]); if (!pg) return path.join('/');
+    const i = pg.secs.indexOf(path[0]);
+    return [pg.slug, ...(i > 0 ? [TAB_SLUG[path[0]] || path[0]] : []), ...path.slice(1)].join('/');
+  };
+  ST.pageAlias = p => {
+    if (!MENU_ON || !p.length) return p;
+    const pg = PAGES.find(x => x.slug === p[0]); if (!pg) return p;
+    let q = [pg.secs[0], ...p.slice(1)];
+    if (p[1]) { const tab = pg.secs.find((s, i) => i > 0 && (TAB_SLUG[s] || s) === p[1]); if (tab) q = [tab, ...p.slice(2)]; }
+    return ST.resolve(q) || ST.isShowcase(q) || !(ST.resolve(p) || ST.isShowcase(p)) ? q : p;   // an old address (#support/partner) keeps its meaning
+  };
   let holder = null;
   function menuSplit() {
     if (!MENU_ON) return;
     if (!holder) { holder = document.createElement('div'); holder.id = 'read-pages'; holder.className = 'read-pages'; holder.hidden = true; $('.read').append(holder); }
     holder.innerHTML = '';
-    OFF.forEach(id => { const el = main.querySelector(`#${id}`); if (el) holder.append(el); });
+    PAGES.forEach(pg => pg.secs.forEach(id => { const el = main.querySelector(`#${id}`); if (el) holder.append(el); }));
   }
   /* the section shown as a page goes back to its place when the page changes or closes */
   function secDetach() { if (!holder || !sub.el) return; sub.el.querySelectorAll('.secpage > .sec').forEach(el => holder.append(el)); }
@@ -1356,33 +1384,130 @@
     const el = document.getElementById(host.dataset.host); if (!el) return;
     host.append(el);
     el.classList.add('is-active'); el.style.setProperty('--exit', 0); el.style.setProperty('--enter', 1);
-    el.querySelectorAll('.rv, .xs-rv').forEach(x => x.classList.add('is-in'));
-    const top = host.previousElementSibling, cs = getComputedStyle(el);   // the bar above wears the section's own colours
-    if (top && cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') { top.style.background = cs.backgroundColor; top.style.color = cs.color; }
+    el.querySelectorAll('.rv, .xs-rv, .pr-row').forEach(x => x.classList.add('is-in'));
     if (host.dataset.host === 'focus') { symbolInit(); setTimeout(symbolFrame, 60); }
   }
+
+  /* what is in each page: its parts (the floorplan's blocks, the tabs, the menu's panel, the footer) */
+  const MENU = () => {
+    const P = ST.pick, T = ST.text;
+    const kids = id => (SX(id).children || []).filter(k => k.id !== 'join').map(k => ({ id: k.id, label: P(k.title), line: P(k.intro), go: `path:${id}/${k.id}`, href: ST.pageHash([id, k.id]) }));
+    return PAGES.map(pg => {
+      const id = pg.secs[0], s = SX(id);
+      const ks = pg.secs.length > 1 ? pg.secs.map(x => ({ id: x, label: P(SX(x).label), line: P(SX(x).intro), go: `sec:${x}`, href: ST.pageHash([x]) }))
+        : id === 'events' ? [['upcoming', 'evUpTitle', 'evUpLead'], ['past', 'evPastTitle', 'evPastLead'], ['series', 'evSeriesTitle', 'evSeriesLead'], ['propose', 'evProposeT', 'evProposeLead']].map(([v, l, d]) => ({ id: v, label: T(l), line: T(d), go: `ev:${v}`, href: `events/${v}` }))
+        : kids(id);
+      return { pg, id, label: P(s.label), title: P(s.title), go: `page:${pg.slug}`, href: pg.slug, kids: ks };
+    });
+  };
+  const A = (go, href, cls, inner, extra) => `<a href="#${ST.esc(href)}" data-mgo="${ST.esc(go)}"${cls ? ` class="${cls}"` : ''}${extra || ''}>${inner}</a>`;
+
+  /* the floorplan: the inside of a page's chip block, a different drawing for each page; positions in % of a 2:1 box */
+  function floorHTML(m, cur) {
+    const E = ST.esc, T = ST.text, ks = m.kids, n = ks.length, fp = m.pg.fp;
+    const on = k => (k.go === `sec:${cur}` ? ' is-on' : '');
+    const blk = (k, x, y, w, h, extra) => A(k.go, k.href, `fp-b${on(k)}${extra || ''}`, `<b>${E(k.label)}</b>${extra && k.line ? `<small>${E(k.line)}</small>` : ''}`, ` style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"`);
+    const deco = (x, y, w, h, cls, inner) => `<span class="fp-d ${cls}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" aria-hidden="true">${inner || ''}</span>`;
+    const L = [];   // trace lines: [x1, y1, x2, y2] in %
+    let out = '';
+    if (fp === 'hub' || fp === 'cores') {
+      const P6 = fp === 'hub' ? (n === 3 ? [[4, 12], [72, 12], [38, 72]] : [[4, 10], [72, 10], [4, 66], [72, 66], [38, 74]]) : [[4, 40], [72, 40], [4, 8], [72, 8], [38, 74], [4, 72], [72, 72]];
+      out += deco(fp === 'hub' ? 40 : 39, fp === 'hub' ? 30 : 36, fp === 'hub' ? 20 : 22, fp === 'hub' ? 36 : 28, 'fp-core', '<span>SemiTec</span>');
+      ks.slice(0, P6.length).forEach((k, i) => { const [x, y] = P6[i]; out += blk(k, x, y, 24, 22); L.push([50, 50, x + 12, y + 11]); });
+    } else if (fp === 'register') {
+      const h = 84 / n;
+      ks.forEach((k, i) => {
+        const y = 8 + i * h; out += blk(k, 4, y + 2, 24, h - 8);
+        L.push([28, y + h / 2 - 2, 96, y + h / 2 - 2]);
+        out += deco(32, y + h / 2 - 9, 62, 14, 'fp-slots' + (i === 0 ? ' is-next' : ''));
+      });
+    } else if (fp === 'tree') {
+      out += A(`sec:${m.id}`, m.href, `fp-b fp-top${cur === m.id ? ' is-on' : ''}`, `<b>${E(m.label)}</b>`, ' style="left:28%;top:8%;width:44%;height:20%"');
+      const w = 92 / n;
+      L.push([50, 28, 50, 38]); L.push([4 + w / 2 - 1.5, 38, 4 + w * (n - .5) - 1.5, 38]);
+      ks.forEach((k, i) => { const x = 4 + i * w; out += blk(k, x, 48, w - 3, 44, ' fp-tall'); L.push([x + w / 2 - 1.5, 38, x + w / 2 - 1.5, 48]); });
+    } else if (fp === 'banks') {
+      const w = 92 / n;
+      ks.forEach((k, i) => { const x = 4 + i * w; out += blk(k, x, 8, w - 3, 22); out += deco(x, 36, w - 3, 50, 'fp-cells'); });
+      L.push([4, 92, 96, 92]);
+    } else if (fp === 'io') {
+      out += deco(32, 30, 36, 40, 'fp-core', `<span>${E(T('fpJoin'))}</span>`);
+      const half = Math.ceil(n / 2);
+      ks.forEach((k, i) => {
+        const left = i < half, j = left ? i : i - half, cnt = left ? half : n - half, h = 84 / cnt, y = 8 + j * h, x = left ? 3 : 73;
+        out += blk(k, x, y + 1, 24, h - 6); L.push(left ? [27, y + h / 2 - 2, 32, y + h / 2 - 2] : [68, y + h / 2 - 2, 73, y + h / 2 - 2]);
+      });
+    } else if (fp === 'power') {
+      const h = 84 / n;
+      out += deco(64, 28, 32, 44, 'fp-unit', `<span>${E(T('powerUnit'))}</span>`);
+      ks.forEach((k, i) => { const y = 8 + i * h; out += blk(k, 4, y + 1, 30, h - 6); L.push([34, y + h / 2 - 2, 56, y + h / 2 - 2]); L.push([56, y + h / 2 - 2, 56, 50]); });
+      L.push([56, 50, 64, 50]);
+    }
+    const svg = `<svg class="fp-l" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${L.map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join('')}</svg>`;
+    return `<nav class="fp fp-${fp}" aria-label="${E(m.label)}">${svg}${out}</nav>`;
+  }
+
+  /* the whole chip (main page): one block per page, Support as the power unit along the bottom */
+  function dieHTML() {
+    const E = ST.esc, T = ST.text, M = MENU(), mods = M.slice(0, 6), pw = M[6];
+    const mod = m => `<div class="dz-m" style="--mc:${m.pg.col}">${A(m.go, m.href, 'dz-t', `<b>${E(m.label)}</b>`)}<span class="dz-k">${m.kids.map(k => A(k.go, k.href, '', E(k.label))).join('')}</span></div>`;
+    return `<div class="dz"><nav class="dz-in" aria-label="${E(T('dieLabel'))}"><div class="dz-g">${mods.map(mod).join('')}</div>
+      <div class="dz-pw">${A(pw.go, pw.href, 'dz-t', `<small>${E(T('powerUnit'))}</small><b>${E(pw.label)}</b>`)}<span class="dz-k">${pw.kids.map(k => A(k.go, k.href, '', E(k.label))).join('')}</span></div></nav></div>`;
+  }
+  const miniDie = () => `<span class="dz-mini" aria-hidden="true">${'<i></i>'.repeat(6)}<i class="pw"></i></span>`;
+
+  /* the footer: every page, from every page */
+  function footHTML() {
+    const E = ST.esc, P = ST.pick, B = SITE_CONTENT.brand;
+    return `<footer class="ft"><div class="ft-w"><div class="ft-b">${A('home:', 'overview', 'ft-logo', `<img src="assets/logo.png" width="30" height="30" alt=""><span>SemiTec</span>`)}<p>${E(P(B.legalName))}</p></div>
+      ${MENU().map(m => `<div class="ft-c">${A(m.go, m.href, 'ft-h', E(m.label))}${m.kids.map(k => A(k.go, k.href, '', E(k.label))).join('')}</div>`).join('')}</div></footer>`;
+  }
+
+  /* the main page */
+  function homeHTML() {
+    const E = ST.esc, T = ST.text, P = ST.pick, M = MENU(), ov = SX('overview'), ini = SX('initiatives'), imp = SX('impact'), inv = SX('support'), give = SX('donate');
+    const dirs = M[1], first = s => { const t = P(s.intro) || ''; const k = t.indexOf('. '); return k > 40 ? t.slice(0, k + 1) : t; };
+    const { upcoming } = ST.events(), next = upcoming.slice(0, 3);
+    const evCard = e => `<a class="hm-ev" href="#events/e/${E(e.slug)}" style="--c:${EVC[e.type] || '#2f7b80'}"><span class="hm-evk">${E(evDay(e, true))}</span><b>${E(P(e.title))}</b>${e.place ? `<span class="hm-evp">${E(P(e.place))}</span>` : ''}</a>`;
+    return `<section class="hm-hero"><div class="hm-w hm-hg"><div class="hm-hl"><p class="hm-k">${E(ov.eyebrow ? P(ov.eyebrow) : T('beginning'))}</p><h1 class="hm-t">${title(P(ov.title))}</h1>
+        <p class="hm-lead">${E(P(ov.intro))}</p>${(ov.text || []).slice(0, 1).map(t => `<p class="hm-text">${E(P(t))}</p>`).join('')}
+        <div class="hm-acts">${A(dirs.go, dirs.href, 'hm-btn', `${E(dirs.label)} →`)}${A(M[5].go, M[5].href, 'hm-btn is-l', `${E(M[5].label)} →`)}</div></div>
+        <div class="hm-hr">${dieHTML()}<p class="hm-cap">${E(T('dieHint'))}</p></div></div></section>
+      <section class="hm-sec hm-dirs"><div class="hm-w"><div class="hm-head"><div><p class="hm-k">${E(P(ini.label))}</p><h2>${title(P(ini.title))}</h2></div>${A(dirs.go, dirs.href, 'hm-more', `${E(T('hmAll'))} →`)}</div>
+        <div class="hm-dg">${dirs.kids.map((k, i) => A(k.go, k.href, 'hm-d', `<b>${E(k.label)}</b><span>${E(k.line)}</span><em>${E(T('subOpen'))} →</em>`, ` style="--c:${(SUB_COL.initiatives || [])[i] || '#2f7b80'}"`)).join('')}</div></div></section>
+      <section class="hm-sec hm-evs"><div class="hm-w"><div class="hm-head"><div><p class="hm-k">${E(P(SX('events').label))}</p><h2>${E(T('hmNext'))}</h2></div><span class="hm-heads">${A('ev:propose', 'events/propose', 'hm-more', `${E(T('evProposeT'))} →`)}${A(M[2].go, M[2].href, 'hm-more', `${E(T('hmAll'))} →`)}</span></div>
+        ${next.length ? `<div class="hm-eg">${next.map(evCard).join('')}</div>` : `<p class="hm-none">${E(T('evNoneUp'))} ${E(T('evNoneUpMore'))}</p>`}</div></section>
+      <section class="hm-sec hm-imp"><div class="hm-w hm-2"><div><p class="hm-k">${E(P(imp.label))}</p><h2>${title(P(imp.title))}</h2></div>
+        <div><p class="hm-p">${E(first(imp))}</p>${A('sec:impact', ST.pageHash(['impact']), 'hm-more', `${E(T('hmMore'))} →`)}</div></div></section>
+      <section class="hm-split"><div class="hm-inv"><p class="hm-k">${E(P(inv.label))}</p><h3>${E(P(inv.title))}</h3><p>${E(first(inv))}</p>${A(M[5].go, M[5].href, 'hm-btn', `${E(T('subOpen'))} →`)}</div>
+        <div class="hm-give"><p class="hm-k">${E(P(give.label))}</p><h3>${E(P(give.title))}</h3><p>${E(first(give))}</p>${A(M[6].go, M[6].href, 'hm-btn', `${E(T('subOpen'))} →`)}</div></section>
+      ${footHTML()}`;
+  }
+  let home = null;
+  function homeBuild() {
+    if (!MENU_ON) return;
+    if (!home) { home = document.createElement('div'); home.id = 'home'; home.className = 'hm'; $('.read').prepend(home); }
+    home.innerHTML = homeHTML();
+  }
+
+  /* a page */
   function secPageHTML(entry) {
-    const T = ST.text, E = ST.esc, s = sections.find(x => x.id === entry.sid);
-    return `<div class="secpage-top"><div class="sub-w"><div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(subBackLabel(entry))}</button>
-      <nav class="sub-crumb"><span>SemiTec</span><i aria-hidden="true">/</i><span aria-current="page">${E(ST.pick(s.label))}</span></nav></div></div></div>
-      <div class="secpage" data-host="${E(entry.sid)}"></div>`;
+    const T = ST.text, E = ST.esc, P = ST.pick, pg = pageOf(entry.sid) || PAGES[0], pi = PAGES.indexOf(pg), M = MENU(), m = M[pi], s = SX(entry.sid);
+    const multi = pg.secs.length > 1, tab = multi && entry.sid !== pg.secs[0] ? P(s.label) : '';
+    const tabs = multi ? m.kids : [{ go: `sec:${m.id}`, href: m.href, label: m.label }, ...m.kids];
+    const next = M[pi + 1];
+    return `<header class="pp-hero" style="--pc:${pg.col}"><div class="pp-w">
+        <div class="pp-crumb">${A('home:', 'overview', '', 'SemiTec')}<i aria-hidden="true">/</i>${tab ? `${A(m.go, m.href, '', E(m.label))}<i aria-hidden="true">/</i><span aria-current="page">${E(tab)}</span>` : `<span aria-current="page">${E(m.label)}</span>`}
+          <span class="pp-sp"></span>${A('home:', 'overview', 'pp-all', `${miniDie()}<span>${E(T('allPages'))}</span>`)}</div>
+        <div class="pp-g"><div class="pp-l"><p class="pp-k">${E(m.label)}</p><h1 class="pp-t">${title(P(s.title))}</h1>${P(s.intro) ? `<p class="pp-lead">${E(P(s.intro))}</p>` : ''}</div>
+          <div class="pp-r">${floorHTML(m, entry.sid)}<p class="pp-hint">${E(T('fpHint'))}</p></div></div></div></header>
+      <nav class="pp-tabs" aria-label="${E(m.label)}"><div class="pp-w">${tabs.map(k => A(k.go, k.href, k.go === `sec:${entry.sid}` ? 'is-on' : '', E(k.label), k.go === `sec:${entry.sid}` ? ' aria-current="page"' : '')).join('')}</div></nav>
+      <div class="secpage" data-host="${E(entry.sid)}"></div>
+      ${next ? A(next.go, next.href, 'pp-next', `<span><small>${E(T('nextPage'))}</small><b>${E(next.label)}</b><span>${E(next.title)}</span></span><em aria-hidden="true">→</em>`) : A('home:', 'overview', 'pp-next', `<span><small>${E(T('nextPage'))}</small><b>${E(T('mainPage'))}</b><span>${E(P(SX('overview').title).replace(/\s+/g, ' '))}</span></span><em aria-hidden="true">→</em>`)}
+      ${footHTML()}`;
   }
   ST.secOpen = (sid, how) => { if (!isOff(sid)) { ST.go([sid]); return; } subOpen({ kind: 'sec', sid }, how || 'push'); };
 
-  /* the menu: the main page's sections scroll to their place, the others open as pages; each item lists what is in it */
-  const MENU = () => {
-    const S = id => sections.find(x => x.id === id) || {}, P = ST.pick, T = ST.text;
-    const kids = id => (S(id).children || []).filter(k => k.id !== 'join').map(k => ({ label: P(k.title), line: P(k.intro), go: { path: [id, k.id] } }));
-    return [
-      { id: 'purpose', label: P(S('purpose').label), go: { sec: 'purpose' }, kids: [{ label: P(S('purpose').label), line: P(S('purpose').intro), go: { sec: 'purpose' } }, { label: P(S('focus').label), line: P(S('focus').intro), go: { sec: 'focus' } }] },
-      { id: 'initiatives', label: P(S('initiatives').label), go: { scroll: 'initiatives' }, kids: kids('initiatives') },
-      { id: 'events', label: P(S('events').label), go: { scroll: 'events' }, kids: [['upcoming', 'evUpTitle', 'evUpLead'], ['past', 'evPastTitle', 'evPastLead'], ['series', 'evSeriesTitle', 'evSeriesLead'], ['propose', 'evProposeT', 'evProposeLead']].map(([v, l, d]) => ({ label: T(l), line: T(d), go: { ev: v } })) },
-      { id: 'people', label: P(S('people').label), go: { sec: 'people' }, kids: kids('people') },
-      { id: 'transparency', label: P(S('transparency').label), go: { sec: 'transparency' }, kids: kids('transparency') },
-      { id: 'support', label: P(S('support').label), go: { scroll: 'support' }, kids: kids('support') },
-    ];
-  };
-  const goAttr = g => (g.sec ? `data-mgo="sec:${g.sec}"` : g.scroll ? `data-mgo="scroll:${g.scroll}"` : g.ev ? `data-mgo="ev:${g.ev}"` : `data-mgo="path:${g.path.join('/')}"`);
   function menuBuild() {
     if (!MENU_ON) return;
     const E = ST.esc, T = ST.text, header = $('.header'); if (!header) return;
@@ -1394,39 +1519,82 @@
       btn.innerHTML = '<span aria-hidden="true"><i></i><i></i><i></i></span>';
       header.querySelector('.header-tools').append(btn);
       btn.addEventListener('click', () => menuSheet(btn.getAttribute('aria-expanded') !== 'true'));
+      const brand = header.querySelector('.brand'); if (brand) { brand.setAttribute('data-mgo', 'home:'); }
     }
     nav.setAttribute('aria-label', T('menuLabel'));
-    const m = MENU(), give = sections.find(x => x.id === 'donate');
-    nav.innerHTML = `<ul>${m.map(it => `<li class="tn-item"><button type="button" class="tn-top" ${goAttr(it.go)}>${E(it.label)}</button>
-      ${it.kids.length ? `<div class="tn-panel"><div class="tn-in">${it.kids.map(k => `<button type="button" class="tn-k" ${goAttr(k.go)}><b>${E(k.label)}</b>${k.line ? `<span>${E(k.line)}</span>` : ''}</button>`).join('')}</div></div>` : ''}</li>`).join('')}</ul>
-      <button type="button" class="tn-give" data-mgo="sec:donate">${E(ST.pick(give.label))}</button>`;
+    const M = MENU(), items = M.slice(0, 6), give = M[6];
+    nav.innerHTML = `<ul>${items.map(it => `<li class="tn-item" data-pg="${it.pg.slug}">${A(it.go, it.href, 'tn-top', E(it.label))}
+      ${it.kids.length ? `<div class="tn-panel"><div class="tn-in"><div class="tn-h">${A(it.go, it.href, '', `<b>${E(it.label)}</b><span>${E(it.title)}</span><em>${E(T('openPage'))} →</em>`)}</div><div class="tn-ks">${it.kids.map(k => A(k.go, k.href, 'tn-k', `<b>${E(k.label)}</b>${k.line ? `<span>${E(k.line)}</span>` : ''}`)).join('')}</div></div></div>` : ''}</li>`).join('')}</ul>
+      ${A(give.go, give.href, 'tn-give', E(give.label))}`;
     const mb = header.querySelector('.menu-btn'); mb.setAttribute('aria-label', T('menuLabel'));
     let sheet = document.getElementById('menu-sheet');
     if (!sheet) { sheet = document.createElement('div'); sheet.id = 'menu-sheet'; sheet.className = 'menu-sheet'; sheet.hidden = true; document.body.append(sheet); }
-    sheet.innerHTML = `<div class="ms-w">${m.map(it => `<section><button type="button" class="ms-top" ${goAttr(it.go)}>${E(it.label)} <span aria-hidden="true">→</span></button>
-      ${it.kids.length ? `<div class="ms-kids">${it.kids.map(k => `<button type="button" ${goAttr(k.go)}>${E(k.label)}</button>`).join('')}</div>` : ''}</section>`).join('')}
-      <button type="button" class="tn-give ms-give" data-mgo="sec:donate">${E(ST.pick(give.label))}</button></div>`;
+    sheet.innerHTML = `<div class="ms-w">${items.map(it => `<section>${A(it.go, it.href, 'ms-top', `${E(it.label)} <span aria-hidden="true">→</span>`)}
+      ${it.kids.length ? `<div class="ms-kids">${it.kids.map(k => A(k.go, k.href, '', E(k.label))).join('')}</div>` : ''}</section>`).join('')}
+      ${A(give.go, give.href, 'tn-give ms-give', E(give.label))}</div>`;
+    menuMark();
+  }
+  /* the menu item of the page you are on */
+  function menuMark() {
+    const top = sub.stack && sub.stack.find(isSecE), pg = subIsOpen() && top ? pageOf(top.sid) : null;
+    $$('.topnav .tn-item').forEach(li => li.classList.toggle('is-here', !!pg && li.dataset.pg === pg.slug));
+    const g = $('.topnav .tn-give'); if (g) g.classList.toggle('is-here', !!pg && pg.slug === 'support');
   }
   function menuSheet(open) {
     const sheet = document.getElementById('menu-sheet'), btn = $('.header .menu-btn'); if (!sheet || !btn) return;
     sheet.hidden = !open; btn.setAttribute('aria-expanded', String(open));
     document.documentElement.classList.toggle('menu-open', open);
   }
-  function menuGo(v) {
-    const [kind, arg] = [v.slice(0, v.indexOf(':')), v.slice(v.indexOf(':') + 1)];
+  /* open a page: from the main page it is a new page in the browser's history; between the tabs of one page it replaces */
+  function openSec(sid) {
+    const top = sub.stack[sub.stack.length - 1];
+    if (subIsOpen() && isSecE(top) && top.sid === sid) { sub.el.scrollTo({ top: 0, behavior: ST.state.reduced ? 'instant' : 'smooth' }); return; }
+    const same = subIsOpen() && isSecE(top) && pageOf(top.sid) === pageOf(sid);
+    subOpen({ kind: 'sec', sid }, same ? 'replace' : 'push');
+  }
+  /* a sub-page opens over its page, so Back leads to the page */
+  function ensurePage(sid) {
+    if (subIsOpen() && sub.stack.some(e => isSecE(e) && pageOf(e.sid) === pageOf(sid))) {
+      const k = sub.stack.findIndex(e => isSecE(e) && pageOf(e.sid) === pageOf(sid)); sub.stack = sub.stack.slice(0, k + 1); return;
+    }
+    subOpen({ kind: 'sec', sid: pageOf(sid).secs[0] }, 'push');
+  }
+  function goHome() {
+    if (subIsOpen()) subClose(true);
+    history.pushState(null, '', location.pathname + location.search);
+    scrollTo({ top: 0, behavior: 'instant' }); menuMark();
+  }
+  /* the chip's block grows into the page's header, then the page opens */
+  function zoomFrom(el, then) {
+    const r = el && el.getBoundingClientRect();
+    if (!r || ST.state.reduced) { then(); return; }
+    const z = document.createElement('div'); z.className = 'dz-zoom';
+    Object.assign(z.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    document.body.append(z);
+    requestAnimationFrame(() => { z.classList.add('is-go'); Object.assign(z.style, { left: '0px', top: '0px', width: innerWidth + 'px', height: innerHeight + 'px' }); });
+    setTimeout(() => { then(); z.classList.add('is-out'); setTimeout(() => z.remove(), 420); }, 430);
+  }
+  function menuGo(v, from) {
+    const i = v.indexOf(':'), kind = v.slice(0, i), arg = v.slice(i + 1);
     menuSheet(false);
     document.activeElement && document.activeElement.blur && document.activeElement.blur();
-    if (kind === 'sec') { if (subIsOpen() && isSecE(sub.stack[0]) && sub.stack[0].sid === arg && sub.stack.length === 1) return; subOpen({ kind: 'sec', sid: arg }, subIsOpen() ? 'replace' : 'push'); return; }
-    if (kind === 'ev') { ST.evOpen(evOf(`#events/${arg === 'one' ? 'one-time' : arg}`), subIsOpen() ? 'replace' : 'push'); return; }
-    if (kind === 'scroll') { if (subIsOpen()) subClose(true); history.replaceState(null, '', '#' + arg); scrollToPath([arg]); return; }
-    if (kind === 'path') { const p = arg.split('/'); if (subIsOpen()) subOpen({ kind: 'path', path: p }, 'replace'); else ST.go(p); }
+    if (kind === 'home') { goHome(); return; }
+    if (kind === 'page' || kind === 'sec') {
+      const sid = kind === 'page' ? PAGES.find(p => p.slug === arg).secs[0] : arg;
+      const mod = from && !subIsOpen() && from.closest('.dz-m, .dz-pw');
+      if (mod) zoomFrom(mod, () => openSec(sid)); else openSec(sid);
+      return;
+    }
+    if (kind === 'ev') { ensurePage('events'); ST.evOpen(evOf(`#events/${arg === 'one' ? 'one-time' : arg}`), 'push'); return; }
+    if (kind === 'path') { const p = arg.split('/'); ensurePage(p[0]); subOpen({ kind: 'path', path: p }, 'push'); }
   }
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-mgo]'); if (!b || !on) return;
-    e.preventDefault();
+    const b = e.target.closest('[data-mgo]'); if (!b || !on || !MENU_ON) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;   // a new tab gets the address
+    e.preventDefault(); e.stopPropagation();
     const nav = b.closest('.topnav'); if (nav) { nav.classList.add('is-shut'); nav.addEventListener('mouseleave', () => nav.classList.remove('is-shut'), { once: true }); }
-    menuGo(b.dataset.mgo);
-  });
+    menuGo(b.dataset.mgo, b);
+  }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentElement.classList.contains('menu-open')) menuSheet(false); });
   function subHTML(entry) {
     if (isSecE(entry)) return secPageHTML(entry);
@@ -1509,6 +1677,7 @@
     page.innerHTML = subHTML(top);
     secAttach();
     const gb = page.querySelector('.gv-box'); if (gb) gvUpdate(gb);
+    if (MENU_ON) menuMark();
     page.style.setProperty('--sc', subColor(top));
     el.scrollTop = 0;
     el.classList.remove('is-in'); void el.offsetWidth; requestAnimationFrame(() => el.classList.add('is-in'));
@@ -1523,9 +1692,9 @@
   function subOpen(entry, how) {
     const el = subEnsure(), was = subIsOpen();
     if (how === 'push' && was) sub.stack.push(entry); else sub.stack = [entry];
-    const hash = isSecE(entry) ? `#${entry.sid}` : isGovE(entry) ? `#governance/${entry.view}` : isEvE(entry) ? evHash(entry) : isJoin(entry) ? '#join/' + (JOIN.includes(entry.as) ? entry.as : 'question') : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : '#' + (entry.kind === 'path' ? entry.path.join('/') : subSecOf(entry));
+    const hash = isSecE(entry) ? '#' + ST.pageHash([entry.sid]) : isGovE(entry) ? `#governance/${entry.view}` : isEvE(entry) ? evHash(entry) : isJoin(entry) ? '#join/' + (JOIN.includes(entry.as) ? entry.as : 'question') : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : '#' + ST.pageHash(entry.kind === 'path' ? entry.path : [subSecOf(entry)]);
     /* the entry we leave is the main page where it is read now: Back returns to this section, not to an older link */
-    if (how === 'push' && !was && index > 0) history.replaceState(history.state, '', '#' + sections[index].id);
+    if (how === 'push' && !was && index > 0 && !MENU_ON) history.replaceState(history.state, '', '#' + sections[index].id);
     /* where Back leads: the page before this one, or the section that was being read */
     if (!was) sub.from = how === 'push' && index > 0 ? sections[index].id : null;
     if (how === 'push') { history.pushState({ stSub: sub.stack.map(x => ({ ...x })) }, '', hash); sub.pushed = true; }
@@ -1547,7 +1716,8 @@
     document.documentElement.classList.remove('sub-open');
     sub.stack = []; sub.pushed = false; openPath = null;
     map.frame.querySelectorAll('.cm-cells button.is-sub').forEach(b => b.classList.remove('is-sub'));
-    if (!keepHash && first) history.replaceState(null, '', '#' + subSecOf(first));
+    if (!keepHash && first) history.replaceState(null, '', MENU_ON ? location.pathname + location.search : '#' + subSecOf(first));
+    if (MENU_ON) menuMark();
     map.setScroll(mapP()); placeDock(); readScroll();
     const row = first && first.kind === 'path' && (document.getElementById(`row-${first.path[0]}-${first.path[1]}`) || main.querySelector(`[data-open-path="${first.path.join('/')}"]`));
     if (row) row.focus({ preventScroll: true });
@@ -1567,9 +1737,16 @@
       if (!subIsOpen()) { subEnsure().classList.add('is-open'); sub.el.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('sub-open'); }
       subRender(); return;
     }
+    if (MENU_ON) {   // a link to an address (#community, #directions/labs …) or Back to the main page
+      const h = location.hash, p = ST.readHash();
+      if (subIsOpen()) subClose(true);
+      sub.handledAt = performance.now();
+      if (!evOf(h) && !joinOf(h) && !giveOf(h) && !govOf(h) && p[0] !== 'overview') scrollToPath(p, true);
+      menuMark(); return;
+    }
     if (subIsOpen()) { const sec = subSecOf(sub.stack[0]); subClose(true); sub.closedSec = sec; sub.closedAt = performance.now(); }
   });
-  const subQuietHash = p => performance.now() - (sub.skipHash || 0) < 200 || (p.length === 1 && performance.now() - (sub.closedAt || 0) < 200);
+  const subQuietHash = p => performance.now() - (sub.skipHash || 0) < 200 || performance.now() - (sub.handledAt || 0) < 200 || (p.length === 1 && performance.now() - (sub.closedAt || 0) < 200);
   ST.subOpen = (e, how) => subOpen(e, how || 'push');
   /* Support = the chip's power unit. Payment links are placeholders until the foundation chooses a provider. */
   let giveMode = 'pulse';
@@ -1715,7 +1892,7 @@
     ST.eco.render(outro);
     cache = new WeakMap();
     if (drawer.el && drawer.el.classList.contains('is-open')) drawerRender();
-    secDetach(); menuSplit(); menuBuild();
+    secDetach(); menuSplit(); homeBuild(); menuBuild();
     if (subIsOpen()) subRender();
   }
 
@@ -1833,6 +2010,7 @@
   let snap = false;   /* entering the view: place the map without animating it */
   let ecoQ = 0, endStage = 0, endAnim = null, endFade = null, endShow = 1;
   function placeDock() {
+    if (MENU_ON) return;
     const dock = $('.map-dock'), stage = $('.choose .choose-stage'); if (!dock || !stage) return;
     const { center, left, st, vh, header } = dockRects();
     const line = header + 16;                                   /* the switching point of the opening */
@@ -1930,6 +2108,7 @@
   /* the opening story, scrubbed by the scroll: P runs 0 … number of steps through the pinned screen */
   /* the opening story, scrubbed by the scroll (the steps themselves are in js/story.js, shared with the 3D view) */
   function placeStory() {
+    if (MENU_ON) return;
     const ch = $('.choose'), pin = ch && ch.firstElementChild; if (!pin) return;
     const r = ch.getBoundingClientRect(), header = $('.header').offsetHeight;
     const raw = ST.clamp((header - r.top) / Math.max(1, r.height - pin.offsetHeight));
@@ -1954,6 +2133,7 @@
   R.isPlain = () => ST.state.storyP != null && ST.state.storyP > .05;   /* during the story both views show the same chip */
   /* the ending's progress 0…1 while its sticky stage is pinned */
   function placeEco() {
+    if (MENU_ON) return;
     const r = outro.getBoundingClientRect(), header = $('.header').offsetHeight;
     const stageH = outro.firstElementChild ? outro.firstElementChild.offsetHeight : innerHeight;
     ecoQ = ST.clamp((header - r.top) / Math.max(1, r.height - stageH));
@@ -1973,7 +2153,20 @@
     });
   }
   function scrollToPath(path, instant) {
-    if (path.length === 1 && isOff(path[0])) { ST.secOpen(path[0], 'load'); return; }   // a page of its own (the menu layout)
+    if (MENU_ON) {   // the menu layout: the main page, or a page (with its sub-page over it)
+      if (!isOff(path[0])) { drawerClose(true); if (subIsOpen()) subClose(true); scrollTo({ top: 0, behavior: 'instant' }); return; }
+      subOpen({ kind: 'sec', sid: path[0] }, 'load');
+      /* an address like #events is also the section's own id: the browser would scroll the page to it */
+      const top0 = () => { if (sub.el && sub.stack.length === 1) sub.el.scrollTop = 0; };
+      requestAnimationFrame(top0); setTimeout(top0, 60); setTimeout(top0, 300);
+      if (path.length > 1) {
+        const card = document.getElementById(`show-${path[0]}-${path[1]}`);
+        if (card) { requestAnimationFrame(() => { sub.el.scrollTo({ top: Math.max(0, card.getBoundingClientRect().top + sub.el.scrollTop - innerHeight * .3), behavior: 'instant' }); card.classList.add('is-pulse'); }); return; }
+        const sec = sections.find(x => x.id === path[0]);
+        if (sec && (sec.children || []).some(x => x.id === path[1])) subOpen({ kind: 'path', path: [path[0], path[1]] }, 'push');
+      }
+      return;
+    }
     /* a card on a section's main road (About): scroll to it and let it glow */
     const shown = path.length === 2 && document.getElementById(`show-${path[0]}-${path[1]}`);
     if (shown) {
@@ -2238,7 +2431,7 @@
   };
   R.go = function (path) {
     if (ST.releaseHold) ST.releaseHold();
-    history.replaceState(null, '', '#' + path.join('/'));
+    history.replaceState(null, '', '#' + ST.pageHash(path));
     scrollToPath(path, false);
   };
   R.openMap = () => map.setExpanded(true);

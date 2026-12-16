@@ -57,7 +57,7 @@ const SITE_CONTENT = {
             "Get Involved",
             "Միանալ նախաձեռնությանը"
           ],
-          "href": "#support"
+          "href": "#get-involved"
         }
       ]
     },
@@ -4557,6 +4557,50 @@ const SITE_CONTENT = {
     "menuHome": [
       "the main page",
       "գլխավոր էջ"
+    ],
+    "fpJoin": [
+      "How to join",
+      "Ինչպես միանալ"
+    ],
+    "dieLabel": [
+      "The SemiTec chip: one block for each page",
+      "SemiTec չիպը՝ մեկ բլոկ յուրաքանչյուր էջի համար"
+    ],
+    "dieHint": [
+      "Every block is a page. Click one to enter it.",
+      "Յուրաքանչյուր բլոկ էջ է։ Սեղմեք՝ ներս մտնելու համար։"
+    ],
+    "allPages": [
+      "All pages",
+      "Բոլոր էջերը"
+    ],
+    "fpHint": [
+      "Each part opens its page · gold is where you are",
+      "Յուրաքանչյուր մաս բացում է իր էջը · ոսկեգույնը՝ որտեղ եք"
+    ],
+    "nextPage": [
+      "Next page",
+      "Հաջորդ էջը"
+    ],
+    "mainPage": [
+      "Main page",
+      "Գլխավոր էջ"
+    ],
+    "hmAll": [
+      "See all",
+      "Տեսնել բոլորը"
+    ],
+    "hmNext": [
+      "Next events",
+      "Մոտակա միջոցառումները"
+    ],
+    "hmMore": [
+      "Read more",
+      "Կարդալ ավելին"
+    ],
+    "openPage": [
+      "Open the page",
+      "Բացել էջը"
     ]
   },
   "partners": [],
