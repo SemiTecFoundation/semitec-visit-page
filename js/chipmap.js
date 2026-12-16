@@ -349,14 +349,18 @@
     /* ---------- input ---------- */
     bind() {
       const v = this.viewport, f = this.frame;
+      const up = e => up2(e);
       v.addEventListener('pointerdown', e => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (this.mini && !this.expanded) return;   /* the small card is the dock's: a press there opens or moves it */
         this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (this.pointers.size === 1) this.moved = 0;
         if (this.pointers.size === 2) this.pinch = this.pinchState();
       });
       v.addEventListener('pointermove', e => {
         const p = this.pointers.get(e.pointerId); if (!p) return;
+        /* a press that ended somewhere else (the dock took the pointer, or it opened full window) is no drag */
+        if (e.pointerType === 'mouse' && !e.buttons) { up(e); return; }
         const dx = e.clientX - p.x, dy = e.clientY - p.y;
         p.x = e.clientX; p.y = e.clientY;
         if (this.locked) { this.moved += Math.abs(dx) + Math.abs(dy); return; }
@@ -374,11 +378,11 @@
           this.pinch = now;
         }
       });
-      const up = e => {
+      const up2 = e => {
         this.pointers.delete(e.pointerId); this.pinch = this.pointers.size === 2 ? this.pinchState() : null;
         if (!this.pointers.size) v.classList.remove('is-dragging');
       };
-      v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
+      v.addEventListener('pointerup', up2); v.addEventListener('pointercancel', up2);
       /* free pads: a tip on hover says what they are */
       v.addEventListener('pointerover', e => { if (this.frame.classList.contains('pads-pending')) return; const pad = e.target.closest('.cm-pad.is-free'); const id = pad ? pad.dataset.pad : null; if (id !== this.tipPad) { this.tipPad = id; this.draw(); } });
       v.addEventListener('pointerleave', () => { if (this.tipPad) { this.tipPad = null; this.draw(); } });
@@ -619,6 +623,7 @@
 
     setExpanded(on) {
       if (on === this.expanded) return;
+      this.pointers.clear(); this.pinch = null; this.moved = 0; this.viewport.classList.remove('is-dragging');
       const run = () => {
         this.expanded = on; this.frame.classList.toggle('is-expanded', on);
         document.documentElement.classList.toggle('map-expanded', on);
