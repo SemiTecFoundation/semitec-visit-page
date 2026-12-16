@@ -500,12 +500,14 @@
       /* served by a local ERP at /visit/ (start.command): the page reads that same ERP */
       if (!q && /^\/visit(\/|$)/.test(location.pathname) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) base = location.origin;
     } catch (e) {}
-    return { base: base.replace(/\/$/, ''), ok: false };
+    base = base.replace(/\/$/, '');
+    /* an ERP on this computer (start.command): read it fresh, and follow its changes while the page is open */
+    return { base, ok: false, local: /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base) };
   })();
   ST.erpUrl = p => ST.erp.base + '/api/site/' + p;
   function erpLoad() {
     if (!ST.erp.base || !window.fetch) return;
-    const get = p => fetch(ST.erpUrl(p), { mode: 'cors', signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const get = p => fetch(ST.erpUrl(p), { mode: 'cors', cache: ST.erp.local ? 'no-store' : 'default', signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
     /* photos and videos come from the ERP: their addresses get its base */
     const abs = u => (u && u.startsWith('/') ? ST.erp.base + u : u);
     const photo = ph => (ph && ph.url ? { ...ph, url: abs(ph.url) } : null);
@@ -527,7 +529,25 @@
       }
       ST.erp.ok = true;
       setLanguage(state.lang);   /* draws everything again with what the ERP gave */
+      erpFollow();
     }).catch(() => {});
+  }
+  /* Local testing: a change saved in the ERP shows here by itself (no reload). The ERP's data version is asked every
+     two seconds while the page is in view; not while someone types in a form on the page. */
+  let erpVersion = null, erpTimer = 0;
+  function erpFollow() {
+    if (!ST.erp.local || erpTimer) return;
+    const tick = () => {
+      if (document.hidden) return;
+      fetch(ST.erpUrl('version'), { cache: 'no-store' }).then(r => r.json()).then(({ v }) => {
+        if (erpVersion === null) { erpVersion = v; return; }
+        if (v === erpVersion) return;
+        const f = document.activeElement;
+        if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.type !== 'radio' && f.type !== 'checkbox') return;   /* after the typing */
+        erpVersion = v; erpLoad();
+      }).catch(() => {});
+    };
+    tick(); erpTimer = setInterval(tick, 2000);
   }
 
   /* ---------- start ---------- */
