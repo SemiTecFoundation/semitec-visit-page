@@ -53,8 +53,13 @@
   };
   /* section/card: a card on a section's main road (About) */
   ST.isShowcase = p => { const sec = p.length === 2 && sections.find(s => s.id === p[0]); return !!sec && [...(sec.showcase || []), ...(sec.cells || [])].some(c => c.id === p[1]); };
+  /* the layout: pages with a menu (default), or ?layout=classic for the one long page; remembered in this browser */
+  ST.menuLayout = (() => {
+    const q = new URLSearchParams(location.search).get('layout');
+    try { if (q) localStorage.setItem('st-layout', q); return (q || localStorage.getItem('st-layout')) !== 'classic'; } catch (e) { return q !== 'classic'; }
+  })();
   ST.readHash = () => {
-    try { const aliases = { hero: 'overview', about: 'purpose', ecosystem: 'focus', directions: 'initiatives', participate: 'support', partnerships: 'support/partner', 'support-us': 'donate', future: 'impact', contact: 'support/contact', 'interactive-lab': 'initiatives/academy', 'initiatives/interactive-lab': 'initiatives/academy', 'initiatives/library': 'initiatives/academy', audiences: 'people', 'initiatives/mentorship': 'initiatives/projects', 'initiatives/challenges': 'initiatives/projects' }; const hash = decodeURIComponent(location.hash.slice(1)); const raw = hash.split('/').filter(Boolean), pa = ST.pageAlias ? ST.pageAlias(raw) : raw; const p = pa !== raw ? pa : (aliases[hash] || (hash === 'get-involved' ? 'support' : hash)).split('/').filter(Boolean); return ST.resolve(p) || ST.isShowcase(p) ? p : ['overview']; }
+    try { const aliases = { hero: 'overview', about: 'purpose', ecosystem: 'focus', directions: 'initiatives', participate: 'support', partnerships: 'support/partner', 'support-us': 'donate', future: 'impact', contact: 'support/contact', 'interactive-lab': 'initiatives/academy', 'initiatives/interactive-lab': 'initiatives/academy', 'initiatives/library': 'initiatives/academy', audiences: 'people', 'initiatives/mentorship': 'initiatives/projects', 'initiatives/challenges': 'initiatives/projects' }; const hash = decodeURIComponent(location.hash.slice(1)); const raw = hash.split('/').filter(Boolean), pa = ST.pageAlias ? ST.pageAlias(raw) : raw; const p = pa !== raw ? pa : (aliases[hash] || (hash === 'get-involved' ? 'support' : hash)).split('/').filter(Boolean); return (p[0] && p[0][0] === '@') || ST.resolve(p) || ST.isShowcase(p) ? p : ['overview']; }
     catch (e) { return ['overview']; }
   };
   /* a tiny tween helper: ST.tween(ms, t => …) → Promise */

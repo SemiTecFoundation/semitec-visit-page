@@ -16,7 +16,10 @@
   const cellsOf = s => (s.children && s.children.length ? s.children : s.showcase && s.showcase.length ? s.showcase : s.cells || []);
   const ST = window.ST;
   const sections = SITE_CONTENT.sections;
-  const L = buildChipLayout(sections, CHIP_LAYOUT, SITE_CONTENT.partners || []);
+  /* with pages (the menu layout) the map shows the main page only: its sections, two by two */
+  const MAIN_IDS = ['overview', 'initiatives', 'events', 'impact', 'support'];
+  const L = ST.menuLayout ? buildChipLayout(sections.filter(s => MAIN_IDS.includes(s.id)), { ...CHIP_LAYOUT, columns: 2, power: '' }, SITE_CONTENT.partners || [])
+    : buildChipLayout(sections, CHIP_LAYOUT, SITE_CONTENT.partners || []);
   const NS = 'http://www.w3.org/2000/svg';
   const FOLLOW_ZOOM = 1.9, DIVE_ZOOM = 3.6, MIN_Z = .75, MAX_Z = 5;
 
