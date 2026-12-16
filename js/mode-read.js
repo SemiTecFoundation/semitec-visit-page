@@ -1395,13 +1395,13 @@
   /* what is in each page: the menu's panel, the footer */
   const MENU = () => {
     const P = ST.pick, T = ST.text;
-    const kids = id => (SX(id).children || []).filter(k => k.id !== 'join').map(k => ({ label: P(k.title), line: P(k.intro), go: id === 'donate' && k.id === 'financial' ? 'give:' : `path:${id}/${k.id}`, href: ST.pageHash([id, k.id]) }));
+    const kids = id => (SX(id).children || []).map((k, i) => ({ k, i })).filter(({ k }) => k.id !== 'join').map(({ k, i }) => ({ col: (SUB_COL[id] || [])[i], label: P(k.title), line: P(k.intro), go: id === 'donate' && k.id === 'financial' ? 'give:' : `path:${id}/${k.id}`, href: ST.pageHash([id, k.id]) }));
     const pur = SX('purpose');
     const parts = {
       about: [{ label: P(pur.label), line: P(pur.title), go: 'page:about', href: 'about' },
-        ...(pur.showcase || []).slice(0, 2).map(c => ({ label: P(c.title), line: P(c.short || c.intro || ''), go: `part:about/${c.id}`, href: `about/${c.id}` })),
-        { label: P(SX('focus').label), line: P(SX('focus').title), go: 'part:about/symbol', href: 'about/symbol' }],
-      events: [['upcoming', 'evUpTitle', 'evUpLead'], ['past', 'evPastTitle', 'evPastLead'], ['series', 'evSeriesTitle', 'evSeriesLead'], ['propose', 'evProposeT', 'evPropRow']].map(([v, l, d]) => ({ label: T(l), line: T(d), go: `ev:${v}`, href: `events/${v}` }))
+        ...(pur.showcase || []).slice(0, 2).map((c, i) => ({ col: ['#2f7b80', '#4a6b8a'][i], label: P(c.title), line: P(c.short || c.intro || ''), go: `part:about/${c.id}`, href: `about/${c.id}` })),
+        { col: '#b08a45', label: P(SX('focus').label), line: P(SX('focus').title), go: 'part:about/symbol', href: 'about/symbol' }],
+      events: [['upcoming', 'evUpTitle', 'evUpLead'], ['past', 'evPastTitle', 'evPastLead'], ['series', 'evSeriesTitle', 'evSeriesLead'], ['propose', 'evProposeT', 'evPropRow']].map(([v, l, d], i) => ({ col: ['#2f7b80', '#4a6b8a', '#397b80', '#b08a45'][i], label: T(l), line: T(d), go: `ev:${v}`, href: `events/${v}` }))
     };
     return ORDER.map(slug => {
       const pg = PAGES[slug], s = SX(pg.sec);
@@ -1489,6 +1489,23 @@
   }
   ST.secOpen = (sid, how) => { const slug = SEC_PAGE[sid]; if (!MENU_ON || !slug) { ST.go([sid]); return; } subOpen({ kind: 'sec', sid: slug }, how || 'push'); };
 
+  /* the wide panel under a menu name: the page in its colour with its button, its parts in two columns (each in the
+     colour of its own page), and a column of facts where the page has them */
+  function tnFacts(slug) {
+    const E = ST.esc, P = ST.pick, T = ST.text;
+    if (slug === 'directions') return { t: T('tnStand'), rows: (SX('initiatives').children || []).map(k => [P(k.short || k.title), P((k.items || [])[0] || '').replace(/^[^:։]*[:։]\s*/, '')]) };
+    if (slug === 'events') { const up = ST.events().upcoming.slice(0, 3); return up.length ? { t: T('hmNext'), rows: up.map(e => [evDay(e), P(e.title)]) } : null; }
+    if (slug === 'get-involved') return { t: T('piOne'), links: JOIN.map(k => [`#join/${k}`, T(JK[k]), JC[k]]) };
+    if (slug === 'transparency') { const d = ((SX('transparency').children || []).find(k => k.id === 'reports') || {}).items || []; return d.length ? { t: T('tnDocs'), rows: d.slice(0, 6).map(x => ['', P(x)]) } : null; }
+    return null;
+  }
+  function tnPanel(it) {
+    const E = ST.esc, T = ST.text, col = it.pg.col || '#17262c', f = tnFacts(it.slug), kids = it.kids.filter(k => k.go !== it.go);
+    const facts = f ? `<div class="tn-f"><p>${E(f.t)}</p>${f.rows ? f.rows.map(([a, b]) => `<div class="tn-fr">${a ? `<span>${E(a)}</span>` : ''}<b>${E(b)}</b></div>`).join('') : ''}${f.links ? f.links.map(([h, l, c]) => `<a class="tn-fl" href="${h}" style="--c:${c}">${E(l)} →</a>`).join('') : ''}</div>` : '';
+    return `<div class="tn-panel"><div class="tn-in${f ? ' has-f' : ''}" style="--pc:${col};--pi:${subInk(col)}">
+      ${A(it.go, it.href, 'tn-h', `<small>${E(it.label)}</small><b>${E(it.title)}</b><em>${E(T('openPage'))} →</em>`)}
+      <div class="tn-ks">${kids.map(k => A(k.go, k.href, 'tn-k', `<i style="background:${k.col || col}"></i><span><b>${E(k.label)}</b>${k.line ? `<span>${E(k.line)}</span>` : ''}</span><em aria-hidden="true">→</em>`)).join('')}</div>${facts}</div></div>`;
+  }
   function menuBuild() {
     if (!MENU_ON) return;
     const E = ST.esc, T = ST.text, header = $('.header'); if (!header) return;
@@ -1505,7 +1522,7 @@
     nav.setAttribute('aria-label', T('menuLabel'));
     const M = MENU(), items = M.slice(0, 6), give = M[6];
     nav.innerHTML = `<ul>${items.map(it => `<li class="tn-item" data-pg="${it.slug}">${A(it.go, it.href, 'tn-top', E(it.label))}
-      ${it.kids.length ? `<div class="tn-panel"><div class="tn-in"><div class="tn-h">${A(it.go, it.href, '', `<b>${E(it.label)}</b><span>${E(it.title)}</span><em>${E(T('openPage'))} →</em>`)}</div><div class="tn-ks">${it.kids.filter(k => k.go !== it.go).map(k => A(k.go, k.href, 'tn-k', `<b>${E(k.label)}</b>${k.line ? `<span>${E(k.line)}</span>` : ''}`)).join('')}</div></div></div>` : ''}</li>`).join('')}</ul>
+      ${it.kids.length ? tnPanel(it) : ''}</li>`).join('')}</ul>
       ${A(give.go, give.href, 'tn-give', E(give.label))}`;
     const mb = header.querySelector('.menu-btn'); mb.setAttribute('aria-label', T('menuLabel'));
     let sheet = document.getElementById('menu-sheet');

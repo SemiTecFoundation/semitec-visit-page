@@ -2026,6 +2026,8 @@ const SITE_CONTENT = {
     }
   },
   "ui": {
+    "tnStand": ["Where they stand","Որտեղ են այսօր"],
+    "tnDocs": ["To be published","Կհրապարակվեն"],
     "evLooksNoteB": ["Examples of each kind; the real events are below.","Յուրաքանչյուր տեսակի օրինակներ․ իրական միջոցառումները ստորև են։"],
     "piChoose": ["Choose what you want to do; the form opens ready for it.","Ընտրեք, թե ինչ եք ուզում անել, և ձևը կբացվի հենց դրա համար։"],
     "crumbs": ["Where you are","Որտեղ եք"],
