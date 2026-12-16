@@ -1578,6 +1578,14 @@
     const sid = subSecOf(top), slug = SEC_PAGE[sid], E = ST.esc, P = ST.pick;
     first.outerHTML = `${A('home:', 'overview', '', 'SemiTec')}<i aria-hidden="true">/</i>${slug ? A(`page:${slug}`, slug, '', E(P(SX(PAGES[slug].sec).label))) : A(`main:${sid}`, 'overview', '', E(P(SX(sid).label)))}`;
   }
+  /* a link to a place inside the page in front (an event's registration): scroll there, the page stays */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || !sub.el || !subIsOpen()) return;
+    const id = a.getAttribute('href').slice(1), t = id && !id.includes('/') && sub.el.querySelector(`[id="${CSS.escape(id)}"]`);
+    if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    sub.el.scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + sub.el.scrollTop - 90), behavior: ST.state.reduced ? 'instant' : 'smooth' });
+  }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-mgo]'); if (!b || !on || !MENU_ON) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;   // a new tab gets the address
