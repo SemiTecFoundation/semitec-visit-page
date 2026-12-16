@@ -1,5 +1,7 @@
 # SemiTec Foundation — Visit page
 
+> **Branch main-menu:** the 3D journey is removed (js/journey.js, js/scene.js, js/mode-signal.js, css/signal.css). The notes below about the 3D view describe main before this branch; that code is in git history.
+
 The SemiTec Foundation website: one page with a 2D reading view and a 3D journey. Open `index.html`, or the live preview at https://semitecfoundation.github.io/semitec-visit-page/. Open items that need a server or real content are in **[TODO.md](TODO.md)**.
 
 ## Content database
