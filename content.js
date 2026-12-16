@@ -3271,12 +3271,12 @@ const SITE_CONTENT = {
       "Գործընկերներն ու աջակիցները միանում են եզրին․ ազատ կոնտակտները սպասում են ձեզ։"
     ],
     "chooseKicker": [
-      "TWO WAYS TO EXPLORE",
-      "ԲԱՑԱՀԱՅՏԵԼՈՒ ԵՐԿՈՒ ՃԱՆԱՊԱՐՀ"
+      "START HERE",
+      "ՍԿՍԵՔ ԱՅՍՏԵՂԻՑ"
     ],
     "chooseTitle": [
-      "Read the page, or travel through the chip.",
-      "Կարդացեք էջը կամ ճամփորդեք չիպի միջով։"
+      "Scroll to read, or pick a page from the menu.",
+      "Ոլորեք՝ կարդալու համար, կամ ընտրեք էջ ընտրացանկից։"
     ],
     "chooseRead": [
       "Scroll to read",

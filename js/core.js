@@ -572,7 +572,6 @@
       const om = e.target.closest('[data-open-memory]'); if (om) { e.preventDefault(); ST.openMemory(om.dataset.openMemory || 'gallery'); return; }
       const bk = e.target.closest('#memory-banks [data-bank]'); if (bk) { ST.openMemory(bk.dataset.bank); return; }
       if (e.target.closest('#memory-close')) { $('#memory-dialog').close(); return; }
-      const tr = e.target.closest('[data-travel]'); if (tr) { e.preventDefault(); ST.setMode('3d', { path: tr.dataset.travel.split('/') }); }
     });
     addEventListener('keydown', e => {
       if (e.target.closest('input,textarea,select,[contenteditable],dialog') || e.metaKey || e.ctrlKey || e.altKey) return;
