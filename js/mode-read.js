@@ -1271,7 +1271,7 @@
     const nm = p => P(p.name || ['', '']);
     return `<div class="pg">${groups.map(([k, l]) => `<div class="pg-g"><p class="sub-k">${E(T(k))}</p><div class="pg-list">${l.map(p => `<figure class="pg-p">
       <span class="pg-ph">${p.photo ? evPh(p.photo, 'portrait', 'meeting', 'pg-img') : `<b>${E(nm(p).split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</b>`}</span>
-      <figcaption><strong>${E(nm(p))}</strong><span>${E(p.title ? P(p.title) : '')}</span></figcaption></figure>`).join('')}</div></div>`).join('')}</div>`;
+      <figcaption><strong>${E(nm(p))}</strong><span>${E(p.title ? P(p.title) : '')}</span>${p.text && P(p.text) ? `<p class="pg-t">${E(P(p.text))}</p>` : ''}</figcaption></figure>`).join('')}</div></div>`).join('')}</div>`;
   }
   function subHTML(entry) {
     if (isEvE(entry)) return evPageHTML(entry);

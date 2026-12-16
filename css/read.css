@@ -2961,3 +2961,4 @@ button.evx-more{background:none;border:0;padding:0;font:inherit;font-size:14px;c
 .evx-pf .evx-other{animation:gvIn .35s var(--ease-out)}
 .evx-pf.is-check .evx-other input:placeholder-shown{border-bottom-color:#b4542a}
 .evx-pf.is-check .jn-f:has(input[name="title"]:placeholder-shown) input{border-bottom-color:#b4542a}
+.pg-t{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
