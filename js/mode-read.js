@@ -1601,7 +1601,8 @@
   }
   function chipMain() {   /* reading the main page: its module, the section being read as its cell */
     if (!map) return;
-    map.setPage(null); map.setActive(CHIX('main'));
+    if (subIsOpen()) return;   /* a page is open: its module is in front */
+    map.setPage(null); map.setSeen([]); map.setActive(CHIX('main'));
     const id = sections[index] && sections[index].id;
     map.setCell(index > 0 && MAIN.includes(id) ? `main/${id}` : null);
   }
@@ -1610,31 +1611,54 @@
     if (k < 0) return;
     map.setPage(k); map.setActive(k); map.setScroll(k);
     let cell = null;
-    if (top.kind === 'path') cell = top.path[1] === 'financial' ? 'support/financial' : `${CELL_OF[top.path[0]] || slug}/${top.path[1]}`;
-    else if (isEvE(top)) cell = `events/${{ serie: 'series', one: 'upcoming', event: 'upcoming' }[top.view] || top.view}`;
-    else if (isGovE(top)) cell = 'community/governance';
+    if (isGive(top)) cell = `support/financial/${top.freq === 'monthly' ? 'monthly' : 'once'}`;
+    else if (top.kind === 'path') cell = top.path[1] === 'financial' ? 'support/financial' : `${CELL_OF[top.path[0]] || slug}/${top.path[1]}`;
+    else if (isEvE(top)) {   /* an event: its square under Upcoming or Past; a series: its part inside Series */
+      if (top.view === 'event') { const up = ST.events().upcoming.some(e => e.slug === top.slug); cell = `events/${up ? 'upcoming' : 'past'}/${top.slug}`; }
+      else if (top.view === 'serie') cell = `events/series/${top.slug}`;
+      else cell = `events/${top.view === 'one' ? 'one-time' : top.view}`;
+    }
+    else if (isGovE(top)) cell = `community/governance/${top.view}`;
+    chipHere = cell; chipHover = null; map.setSeen([]);
     map.setCell(cell || slug + '/');
     if (isSecE(top)) {   /* mark each part of the page with its cell, from where its links lead */
       const pg = sub.el.querySelector('.sub-page');
       pg.querySelectorAll('[data-open-path]').forEach(el => { const [a, b] = el.dataset.openPath.split('/'); if (CELL_OF[a]) el.dataset.chip = `${CELL_OF[a]}/${b}`; });
       pg.querySelectorAll('[data-mgo^="path:"]').forEach(el => { const [a, b] = el.dataset.mgo.slice(5).split('/'); if (CELL_OF[a] && b) el.dataset.chip = `${CELL_OF[a]}/${b}`; });
       pg.querySelectorAll('[data-mgo="give:"]').forEach(el => { el.dataset.chip = 'support/financial'; });
-      pg.querySelectorAll('a[href^="#governance/"]').forEach(el => { el.dataset.chip = 'community/governance'; });
+      pg.querySelectorAll('a[href^="#governance/"]').forEach(el => { el.dataset.chip = 'community/governance/' + el.getAttribute('href').split('/')[1]; });
+      pg.querySelectorAll('[data-mgo^="ev:"]').forEach(el => { const v = el.dataset.mgo.slice(3); el.dataset.chip = `events/${v === 'one-time' ? 'one-time' : v}`; });
       [['#purpose', 'about/who'], ['#show-purpose-mission', 'about/mission'], ['#show-purpose-vision', 'about/vision'], ['#focus', 'about/symbol']].forEach(([q, k]) => { const el = pg.querySelector(q); if (el) el.dataset.chip = k; });
       requestAnimationFrame(chipSpy);
     }
   }
   /* scrolling a page lights the part being read: [data-chip] marks each part in the page */
+  /* every part whose block is on the screen is lit; the part under the pointer is gold, as is the sub-page you are on */
+  let chipHere = null, chipHover = null;
   function chipSpy() {
     if (!MENU_ON || !subIsOpen() || !sub.el) return;
     const top = sub.stack[sub.stack.length - 1]; if (!isSecE(top)) return;
-    let key = null;
-    sub.el.querySelectorAll('[data-chip]').forEach(el => { if (el.getBoundingClientRect().top < innerHeight * .45) key = el.dataset.chip; });
-    map.setCell(key || top.sid + '/');
+    const seen = [], head = (document.querySelector('.header') || {}).offsetHeight || 0;
+    sub.el.querySelectorAll('[data-chip]').forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom > head + 20 && r.top < innerHeight - 20 && r.height) seen.push(el.dataset.chip); });
+    map.setSeen([...new Set(seen)]);
+    map.setCell(chipHover || top.sid + '/');
+  }
+  function chipPoint(e) {
+    if (!MENU_ON) return;
+    const t = e.type === 'mouseover' && e.target.closest && e.target.closest('[data-chip]'), k = t ? t.dataset.chip : null;
+    if (k === chipHover) return; chipHover = k;
+    const top = subIsOpen() && sub.stack[sub.stack.length - 1];
+    if (top && isSecE(top)) chipSpy(); else if (top) map.setCell(k || chipHere);
   }
   /* the chip's blocks and cells (onSelect): a module opens its page (the main page's module: the main page), a cell its part */
   function chipGo(path) {
-    const [m, c] = path;
+    const [m, c, d] = path;
+    if (d) {   /* the third level */
+      if (m === 'community' && c === 'governance') { openUnder('people', { kind: 'gov', view: d }); return; }
+      if (m === 'events' && c === 'series') { menuGo(`ev:series/${d}`); return; }
+      if (m === 'events') { menuGo(`ev:e/${d}`); return; }
+      if (m === 'support') { openUnder('donate', { kind: 'path', path: ['donate', 'financial'], freq: d === 'monthly' ? 'monthly' : 'once', mode: 'amount' }); return; }
+    }
     if (m === 'main' || m === 'chip') { if (c) goHome(c); else goHome(); return; }
     if (!PAGES[m]) { R.go(path); return; }
     if (!c) { openPage(m); return; }
@@ -1738,6 +1762,7 @@
     el.addEventListener('submit', e => { const form = e.target.closest('.jn'); if (form) { e.preventDefault(); joinSend(form); return; } const g = e.target.closest('.gv-box'); if (g) { e.preventDefault(); gvSend(g); } });
     el.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); subBack(); } });
     el.addEventListener('scroll', () => { if (MENU_ON) chipSpy(); }, { passive: true });
+    el.addEventListener('mouseover', e => chipPoint(e)); el.addEventListener('mouseleave', e => chipPoint(e));
     sub.el = el; return el;
   }
   function subRender() {
@@ -1789,7 +1814,7 @@
     secDetach();
     document.documentElement.classList.remove('sub-open');
     sub.stack = []; sub.pushed = false; openPath = null;
-    map.frame.querySelectorAll('.cm-cells button.is-sub').forEach(b => b.classList.remove('is-sub'));
+    map.setCell(null); map.setSeen([]);
     if (MENU_ON) chipMain();
     if (ST.filmWake) requestAnimationFrame(ST.filmWake);
     if (!keepHash && first) history.replaceState(null, '', MENU_ON ? location.pathname + location.search : '#' + subSecOf(first));

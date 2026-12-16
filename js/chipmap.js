@@ -26,17 +26,47 @@
       { id: 'main', label: T('mainPage'), children: ['initiatives', 'events', 'impact', 'support'].map(id => ({ id, title: SX(id).label, short: SX(id).label })) },
       { id: 'about', label: SX('purpose').label, children: [{ id: 'who', title: T('cmWho'), short: T('cmWho') }, ...(SX('purpose').showcase || []).slice(0, 2).map(c => ({ id: c.id, title: c.title, short: c.title })), { id: 'symbol', title: SX('focus').label, short: SX('focus').label }] },
       { id: 'directions', label: SX('initiatives').label, children: kids('initiatives').map(k => lab('initiatives', k)) },
-      { id: 'events', label: SX('events').label, children: [['upcoming', 'evUpcoming'], ['past', 'evPastTab'], ['series', 'evSeries'], ['propose', 'evPropose']].map(([id, k]) => ({ id, title: T(k), short: T(k) })) },
-      { id: 'community', label: SX('people').label, children: kids('people').map(k => lab('people', k)) },
+      { id: 'events', label: SX('events').label, children: [['upcoming', 'cmUp'], ['past', 'cmPast'], ['series', 'evSeries'], ['one-time', 'cmOne'], ['propose', 'evPropose']].map(([id, k]) => ({ id, title: T(k), short: T(k), dots: id === 'upcoming' || id === 'past' ? id : null, kids: id === 'series' ? 'series' : null })) },
+      { id: 'community', label: SX('people').label, children: kids('people').map(k => ({ ...lab('people', k), kids: k.id === 'governance' ? [['founders', 'pgFounders'], ['board', 'pgBoard'], ['director', 'pgDirector']].map(([id, t]) => ({ id, title: T(t) })) : null })) },
       { id: 'transparency', label: SX('transparency').label, children: kids('transparency').map(k => lab('transparency', k)) },
       { id: 'get-involved', label: SX('support').label, children: kids('support').map(k => lab('support', k)) },
-      { id: 'support', label: SX('donate').label, children: kids('donate').map(k => lab('donate', k)) }
+      { id: 'support', label: SX('donate').label, children: kids('donate').map(k => ({ ...lab('donate', k), kids: k.id === 'financial' ? [['once', 'cmOnce'], ['monthly', 'cmMonthly']].map(([id, t]) => ({ id, title: T(t) })) : null })) }
     ];
   }
   const sections = ST.menuLayout ? chipModules() : SEC;
   ST.chipModules = sections;
-  const L = ST.menuLayout ? buildChipLayout(sections, { ...CHIP_LAYOUT, columns: 4, power: 'support' }, SITE_CONTENT.partners || [])
+  /* with pages: the modules are as big as their parts need, the main page runs down the left side, the signal leaves it
+     along the middle lane to every page's module, Support (the power unit) spans the bottom */
+  function menuLayout(partners) {
+    const base = buildChipLayout(sections, { ...CHIP_LAYOUT, columns: 4, power: 'support' }, partners);
+    const R = { main: [34, 36, 196, 540], about: [246, 36, 190, 262], directions: [452, 36, 270, 262], events: [738, 36, 228, 262],
+      community: [246, 334, 230, 242], transparency: [492, 334, 216, 242], 'get-involved': [724, 334, 242, 242] };
+    const blocks = {};
+    Object.entries(R).forEach(([id, [x, y, w, h]]) => { blocks[id] = { x, y, w, h, row: y < 300 ? 0 : 1, kind: 'tile' }; });
+    blocks.support = { x: 34, y: 604, w: 932, h: 118, row: 2, kind: 'power' };
+    const c = id => [blocks[id].x + blocks[id].w / 2, blocks[id].y + blocks[id].h / 2], lane = 316, low = 590;
+    let d = `M${c('main')[0]} ${lane}`;
+    ['about', 'directions', 'events', 'community', 'transparency', 'get-involved'].forEach(id => { const [x, y] = c(id); d += `H${x}V${y}V${lane}`; });
+    d += `V${low}H${c('support')[0]}V${c('support')[1]}`;
+    const rails = ['main', 'community', 'transparency', 'get-involved'].map(id => { const b = blocks[id]; return `M${b.x + b.w - 22} 604V${b.y + b.h}`; });
+    return { ...base, blocks, route: d, quiet: [base.quiet[0], `M34 ${lane}H966`, `M34 ${low}H966`], rails };
+  }
+  const L = ST.menuLayout ? menuLayout(SITE_CONTENT.partners || [])
     : buildChipLayout(sections, CHIP_LAYOUT, SITE_CONTENT.partners || []);
+  /* where each part sits in its module (x, y, w, h as parts of the module's inner box), and where its own parts go */
+  const GEO = {
+    main: { initiatives: [0, 0, 1, .22], events: [0, .26, 1, .22], impact: [0, .52, 1, .22], support: [0, .78, 1, .22] },
+    about: { mission: [0, 0, .48, .28], vision: [.52, 0, .48, .28], who: [.14, .36, .72, .28], symbol: [.14, .72, .72, .28] },
+    directions: { labs: [0, 0, 1, .17], academy: [0, .2075, 1, .17], projects: [0, .415, 1, .17], hackathons: [0, .6225, 1, .17], meetings: [0, .83, 1, .17] },
+    events: { upcoming: [0, 0, .48, .34], past: [.52, 0, .48, .34], series: [0, .38, 1, .28], 'one-time': [0, .7, .48, .3], propose: [.52, .7, .48, .3] },
+    community: { governance: [0, 0, 1, .52], 'open-table': [0, .58, .48, .42], volunteers: [.52, .58, .48, .42] },
+    transparency: { commitment: [0, 0, .48, .33], governance: [.52, 0, .48, .33], reports: [0, .38, .48, .33], resources: [.52, .38, .48, .33] },
+    'get-involved': { students: [0, 0, .48, .28], professionals: [0, .36, .48, .28], researchers: [0, .72, .48, .28], partner: [.52, 0, .48, .28], idea: [.52, .36, .48, .28], contact: [.52, .72, .48, .28] },
+    support: { expertise: [0, 0, .235, 1], equipment: [.255, 0, .235, 1], sponsorship: [.51, 0, .2, 1], financial: [.73, 0, .27, 1] }
+  };
+  /* the third level: inside its part (x0, y0, x1, y1 as parts of the part); deeper levels are not drawn */
+  const KID_AREA = { governance: [.03, .42, .97, .9], series: [.3, .14, .98, .86], financial: [.34, .12, .98, .88] };
+  const pc = v => (v * 100).toFixed(2) + '%';
   const NS = 'http://www.w3.org/2000/svg';
   const FOLLOW_ZOOM = 1.9, DIVE_ZOOM = 3.6, MIN_Z = .75, MAX_Z = 5;
 
@@ -120,7 +150,7 @@
       this.route = buildRoute(L.route);
       this.view = 'tilt';                         // 'tilt' (3D) or 'top'
       try { const v = localStorage.getItem('st-map-view'); if (v === 'top' || v === 'tilt') this.view = v; } catch (e) {}
-      this.cam = { x: 500, y: 380, z: 1, tilt: this.view === 'tilt' ? 1 : 0, dive: 0, flip: 0 };
+      this.cam = { x: L.width / 2, y: L.height / 2, z: 1, tilt: this.view === 'tilt' ? 1 : 0, dive: 0, flip: 0 };
       this.tgt = { ...this.cam };
       this.p = 0; this.index = 0; this.following = true; this.expanded = false;
       this.pointers = new Map(); this.moved = 0; this.raf = 0; this.last = 0; this.anim = false;
@@ -198,7 +228,7 @@
         Object.assign(el.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' });
         el.innerHTML = `<button type="button" class="cm-top" data-path="${s.id}">
             <span class="cm-num">${ST.pad(i)} /${b.kind === 'power' ? ' <b class="cm-kicker"></b>' : ''}</span><span class="cm-name"></span></button>
-          <div class="cm-cells${cellsOf(s).length > 4 ? ' is-dense' : ''}">${cellsOf(s).map(c => `<button type="button" data-path="${s.id}/${c.id}"><span></span>${c.children && c.children.length ? `<em>+${c.children.length}</em>` : ''}</button>`).join('')}</div>`;
+          <div class="cm-cells${cellsOf(s).length > 4 && !ST.menuLayout ? ' is-dense' : ''}">${ST.menuLayout ? this.cellsHTML(s) : cellsOf(s).map(c => `<button type="button" data-path="${s.id}/${c.id}"><span></span>${c.children && c.children.length ? `<em>+${c.children.length}</em>` : ''}</button>`).join('')}</div>`;
         /* no archive bits on the blocks: they overlapped the path cells (the archive is in the section itself) */
         box.append(el); this.blocks.push({ el, i, s });
         const r = document.createElementNS(NS, 'rect');
@@ -210,6 +240,28 @@
       this.supLayer = f.querySelector('.cm-sup-labels'); this.supLines = f.querySelector('.cm-sup-lines'); this.supEls = [...f.querySelectorAll('.cm-sup-label')]; this.tip = f.querySelector('.cm-pad-tip');
       this.drawPath = f.querySelector('.cm-draw');
       this.built = -1;
+    }
+    /* the menu layout's parts: each where GEO puts it; the third level inside it (cells, or squares for single events) */
+    cellsHTML(s) {
+      const g = GEO[s.id] || {}, out = [];
+      this.kidLabels = this.kidLabels || {};
+      cellsOf(s).forEach(c => {
+        const [x, y, w, h] = g[c.id] || [0, 0, 1, 1], path = `${s.id}/${c.id}`;
+        out.push(`<button type="button" class="cm-cell" data-path="${path}" style="left:${pc(x)};top:${pc(y)};width:${pc(w)};height:${pc(h)}"><span></span></button>`);
+        let kids = Array.isArray(c.kids) ? c.kids : c.kids === 'series' ? (SITE_CONTENT.series || []).map(q => ({ id: q.slug, title: q.title || q.name })) : [];
+        if (c.dots && ST.events) {   /* single events: a small square each, the newest first, at most six */
+          const ev = (ST.events()[c.dots] || []).slice(0, 6);
+          ev.forEach((e, k) => { this.kidLabels[`${path}/${e.slug}`] = e.title;
+            out.push(`<button type="button" class="cm-dot" data-path="${path}/${e.slug}" style="left:calc(${pc(x)} + ${8 + k * 15}px);top:calc(${pc(y + h)} - 17px)"></button>`); });
+        }
+        kids = kids.slice(0, 4);
+        if (kids.length) {
+          const [a, b, c2, d] = KID_AREA[c.id] || [.03, .45, .97, .9], kw = (c2 - a) / kids.length;
+          kids.forEach((k, n) => { this.kidLabels[`${path}/${k.id}`] = k.title;
+            out.push(`<button type="button" class="cm-kid" data-path="${path}/${k.id}" style="left:${pc(x + w * (a + n * kw + .01))};top:${pc(y + h * b)};width:${pc(w * (kw - .02))};height:${pc(h * (d - b))}"><span></span></button>`); });
+        }
+      });
+      return out.join('');
     }
     /* The opening build-up (b 0…1, scroll-scrubbed by mode-read.js): the section blocks appear one by
        one in reading order, then the connections (signal route, bus lanes, power rails), then the
@@ -301,7 +353,13 @@
     text() {
       this.blocks.forEach(({ el, s }) => {
         el.querySelector('.cm-name').textContent = ST.pick(s.label);
-        el.querySelectorAll('.cm-cells button').forEach((btn, k) => btn.firstElementChild.textContent = ST.pick(cellsOf(s)[k].short || cellsOf(s)[k].title));   // short names fit the chip
+        if (ST.menuLayout) {
+          /* the events and series come from the ERP after the map is built: draw the parts again with them */
+          const box = el.querySelector('.cm-cells'), html = this.cellsHTML(s);
+          if (box.dataset.sig !== html) { box.innerHTML = html; box.dataset.sig = html; const k = this.cellKey, sk = this.seenKey; this.cellKey = this.seenKey = undefined; this.setCell(k); this.setSeen(sk ? sk.split('|') : []); }
+          el.querySelectorAll('.cm-cells .cm-cell').forEach((btn, k) => { const c = cellsOf(s)[k]; btn.firstElementChild.textContent = ST.pick(c.title || c.short); });
+          el.querySelectorAll('.cm-cells .cm-kid, .cm-cells .cm-dot').forEach(btn => { const t = this.kidLabels[btn.dataset.path]; if (!t) return; if (btn.firstElementChild) btn.firstElementChild.textContent = ST.pick(t); btn.title = ST.pick(t); btn.setAttribute('aria-label', ST.pick(t)); });
+        } else el.querySelectorAll('.cm-cells button').forEach((btn, k) => btn.firstElementChild.textContent = ST.pick(cellsOf(s)[k].short || cellsOf(s)[k].title));   // short names fit the chip
         const kick = el.querySelector('.cm-kicker'); if (kick) kick.textContent = ST.text('powerUnit');
         const sub = this.frame.querySelector('.cm-brand-sub'); if (sub) sub.textContent = ST.pick(SITE_CONTENT.brand.subtitle);
         el.querySelector('.cm-top').setAttribute('aria-label', ST.pick(s.label));
@@ -583,10 +641,15 @@
     setPage(i) { if (i === this.pageFocus) return; this.pageFocus = i; this.frame.classList.toggle('on-page', i != null); this.applyFollow(); this.wake(); }
     setCell(key) {
       if (key === this.cellKey) return; this.cellKey = key;
-      this.frame.querySelectorAll('.cm-cells button').forEach(b => b.classList.toggle('is-sub', b.dataset.path === key));
+      this.frame.querySelectorAll('.cm-cells button').forEach(b => { b.classList.toggle('is-sub', b.dataset.path === key); b.classList.toggle('is-in', !!key && key.startsWith(b.dataset.path + '/')); });
       const mod = key && key.split('/')[0];
       this.blocks.forEach(b => b.el.classList.toggle('is-lit', b.s.id === mod));
       this.frame.classList.toggle('has-lit', !!mod);
+    }
+    setSeen(keys) {
+      const k = (keys || []).join('|'); if (k === this.seenKey) return; this.seenKey = k;
+      const set = new Set(keys || []);
+      this.frame.querySelectorAll('.cm-cells button').forEach(b => b.classList.toggle('is-seen', set.has(b.dataset.path)));
     }
     /* the page tells the map where the reader is (0…8, fractional) */
     setScroll(p) { this.p = p; if (this.following) this.applyFollow(); this.wake(); }

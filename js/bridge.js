@@ -224,15 +224,20 @@
   const FULL = { x: 576, y: 324, s: 1 };
   const CAMS = [FULL, { x: 262, y: 186, s: 1.55 }, { x: 300, y: 330, s: 1.1 }, { x: 370, y: 335, s: 1.08 }, { x: 560, y: 345, s: 1.28 }, FULL, FULL, FULL, FULL,
     { x: 1240, y: 212, s: 1.7 }, { x: 1440, y: 178, s: 1.35 }, FULL];
-  function camAt(P) {
-    if (P <= 0) return CAMS[0];
-    if (P >= CAMS.length - 1) return CAMS[CAMS.length - 1];
-    const s = Math.ceil(P), a = CAMS[s - 1], b = CAMS[s], k = seg(P, s - 1, s - .45);
+  /* phones: the drawing fills the top half of the screen, so the camera comes close to the part each step is about
+     (the whole frame only at the very end, where the drawing must lie on the chip map) */
+  const CAMS_PH = [{ x: 576, y: 410, s: 1.55 }, { x: 280, y: 175, s: 1.45 }, { x: 165, y: 495, s: 1.6 }, { x: 375, y: 455, s: 1.55 }, { x: 600, y: 375, s: 1.6 },
+    { x: 845, y: 270, s: 1.5 }, { x: 1060, y: 205, s: 1.6 }, { x: 600, y: 330, s: .95 }, { x: 576, y: 324, s: .95 }, { x: 1240, y: 212, s: 1.6 }, { x: 1440, y: 178, s: 1.4 }, FULL];
+  function camAt(P, ph) {
+    const C = ph ? CAMS_PH : CAMS;
+    if (P <= 0) return C[0];
+    if (P >= C.length - 1) return C[C.length - 1];
+    const s = Math.ceil(P), a = C[s - 1], b = C[s], k = seg(P, s - 1, s - .45);
     return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), s: lerp(a.s, b.s, k) };
   }
   /* everything at story position P (below 0: the first animation, -1 … 0), with the clock for the life in between */
   function paint(c, P, clock, X) {
-    const cam = camAt(P);
+    const cam = camAt(P, X && X.ph);
     c.save(); c.translate(FW / 2, FH / 2); c.scale(cam.s, cam.s); c.translate(-cam.x, -cam.y);
     scene(c, P, clock, X);
     c.restore();
@@ -933,9 +938,16 @@
       const wf = k === 0 ? 0 : Math.min(.6, Math.abs(STA[to] - STA[from]) / (45 * PART_S));
       return { k, f, from: k === 0 ? to : from, to, wf };
     }
-    const ctx = () => ({ labDone: st.labDone, labSt: st.labSt, idle: st.idleOn && st.P === 3 ? idlePart() : null });
+    const ctx = () => ({ labDone: st.labDone, labSt: st.labSt, idle: st.idleOn && st.P === 3 ? idlePart() : null, ph: st.ph });
+    /* phones (under 600 px): the drawing takes the top half of the screen, wider than the screen and centred on what
+       each step is about; while a text is open ("Read more") it becomes a lower band so it stays in view */
+    const BAND_TOP = 34, band = H => H * (st.reading ? .26 : .5);
     function place(W, H) {
       /* a little larger than before (Dec 2026): on desktops it reaches from just under the title to the foot of the screen */
+      st.ph = W < 600;
+      if (st.ph && !st.align) { const s = band(H) / FH; st.sNow = st.sNow ? lerp(st.sNow, s, .18) : s; return { x: (W - FW * st.sNow) / 2, y: BAND_TOP, s: st.sNow }; }
+      if (st.ph) { const s = band(H) / FH, normal = { x: (W - FW * s) / 2, y: BAND_TOP, s }, sa = st.align.w / (DIE.w * FW), al = { x: st.align.l - DIE.l * FW * sa, y: st.align.t - DIE.t * FH * sa, s: sa }, k = st.align.k;
+        return { x: lerp(normal.x, al.x, k), y: lerp(normal.y, al.y, k), s: lerp(normal.s, al.s, k) }; }
       const phone = W < 900, top = phone ? 96 : 112, bottom = phone ? H - top - H * .36 : 18;
       const s = Math.min(W * (phone ? 1 : .7) / FW, (H - top - bottom) / FH), w = FW * s, h = FH * s;
       const normal = { x: ST.clamp((W - w) / 2 - (phone ? 0 : st.sideNow * W * .17), 0, Math.max(0, W - w)), y: top + (phone ? (H - top - bottom - h) / 2 : 0), s };
@@ -981,7 +993,8 @@
       c.setTransform(cw / FW, 0, 0, ch / FH, 0, 0); c.clearRect(0, 0, FW, FH);
       paint(c, st.P > .001 ? st.P : st.intro - 1, reduce ? 0 : now / 1000, ctx());
       const alive = !reduce && st.seen && st.P < END - .05 && !document.documentElement.classList.contains('sub-open');   // a page in front: the film rests
-      if (st.dir || st.idir || Math.abs(st.side - st.sideNow) > .002 || alive) st.raf = requestAnimationFrame(draw);
+      const sizing = st.ph && !st.align && Math.abs(st.sNow - band(H) / FH) > 1e-3;
+      if (st.dir || st.idir || Math.abs(st.side - st.sideNow) > .002 || alive || sizing) st.raf = requestAnimationFrame(draw);
     }
     const kick = () => { if (!st.raf) { st.last = 0; st.raf = requestAnimationFrame(draw); } };
     ST.filmWake = kick;   // the page in front closed: the film plays on
@@ -1018,7 +1031,8 @@
       busy: () => !!st.dir,
       /* the way the story last moved (1 on, -1 back): going back, the drawing moves aside before the earlier text comes */
       heading: () => st.heading,
-      bandBottom: H => 96 + H * .36,
+      bandBottom: (H, W) => (W || innerWidth) < 600 ? BAND_TOP + band(H) : 96 + H * .36,
+      reading(on) { if (!!on !== !!st.reading) { st.reading = !!on; kick(); } },
       P: () => st.P,
       meta: { width: FW, height: FH, die: DIE }
     };

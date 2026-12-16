@@ -127,7 +127,12 @@
       const navEl = document.querySelector('.chapter-nav'), skipEl = root.querySelector('.story-skip') || (root.parentElement && root.parentElement.querySelector('.story-skip'));
       const nr = navEl ? navEl.getBoundingClientRect() : null, sr = skipEl ? skipEl.getBoundingClientRect() : null;
       const lowest = Math.min(H, nr && nr.height && nr.top < innerHeight ? nr.top - pr.top : H, sr && sr.height ? sr.top - pr.top : H) - (phone ? 10 : 18);
-      const highest = phone ? (root._film && root._film.bandBottom ? root._film.bandBottom(H) : 96 + H * .36) + 8 : headH + 14;
+      /* small phones: the drawing fills the top half; a text opened with "Read more" makes it a lower band */
+      const small = phone && W < 600;
+      const reading = small && cards.some(c => c.classList.contains('is-open') && c.classList.contains('is-on'));
+      if (root._film && root._film.reading) root._film.reading(reading);
+      const highest = phone ? (root._film && root._film.bandBottom ? root._film.bandBottom(H, W) : 96 + H * .36) + (small ? 14 : 8) : headH + 14;
+      root.classList.toggle('is-small', small);
       /* phones: the scroll hint (before the first step) stands in the free strip at the foot of the film, so it
          meets neither the first text nor "Skip the intro" */
       const hintNode = root.querySelector('.story-hint');
@@ -144,10 +149,11 @@
           card._h0 = card.offsetHeight; card.classList.add('is-brief'); card._h1 = card.offsetHeight;
           card.classList.add('is-brief2'); card._h2 = card.offsetHeight; card.className = was; card._mk = key;
         }
-        const open = card.classList.contains('is-open'), top0 = open && phone ? titleB + 18 : highest;
+        const open = card.classList.contains('is-open'), top0 = open && phone && !small ? titleB + 18 : highest;
         const room = Math.max(60, lowest - top0), roomC = Math.max(60, lowest - highest);
-        const lvl = !more || card._h0 * .9 <= roomC ? 0 : !goals || card._h1 * .85 <= roomC ? 1 : 2;
-        card._openOK = !more || card._h0 * .85 <= Math.max(60, lowest - (phone ? titleB + 18 : highest));
+        /* small phones: every step shows its title and two lines first, the rest behind "Read more" */
+        const lvl = small && more ? (goals ? 2 : 1) : !more || card._h0 * .9 <= roomC ? 0 : !goals || card._h1 * .85 <= roomC ? 1 : 2;
+        card._openOK = small || !more || card._h0 * .85 <= Math.max(60, lowest - (phone ? titleB + 18 : highest));
         card.classList.toggle('has-brief', lvl > 0);
         card.classList.toggle('is-brief', lvl > 0 && !open);
         card.classList.toggle('is-brief2', lvl > 1 && !open);

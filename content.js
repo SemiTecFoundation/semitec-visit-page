@@ -2026,6 +2026,11 @@ const SITE_CONTENT = {
     }
   },
   "ui": {
+    "cmUp": ["Upcoming events","Առաջիկա միջոցառումներ"],
+    "cmPast": ["Past events","Անցած միջոցառումներ"],
+    "cmOne": ["One-time events","Միանվագ միջոցառումներ"],
+    "cmOnce": ["Once","Մեկանգամյա"],
+    "cmMonthly": ["Monthly","Ամսական"],
     "cmWho": ["Who we are","Ովքեր ենք մենք"],
     "tnStand": ["Where they stand","Որտեղ են այսօր"],
     "tnDocs": ["To be published","Կհրապարակվեն"],
