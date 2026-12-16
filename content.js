@@ -4549,6 +4549,14 @@ const SITE_CONTENT = {
     "govNB1": [
       "member",
       "անդամ"
+    ],
+    "menuLabel": [
+      "Menu",
+      "Ընտրացանկ"
+    ],
+    "menuHome": [
+      "the main page",
+      "գլխավոր էջ"
     ]
   },
   "partners": [],
