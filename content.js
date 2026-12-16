@@ -2026,6 +2026,8 @@ const SITE_CONTENT = {
     }
   },
   "ui": {
+    "evLooksNoteB": ["Examples of each kind; the real events are below.","Յուրաքանչյուր տեսակի օրինակներ․ իրական միջոցառումները ստորև են։"],
+    "piChoose": ["Choose what you want to do; the form opens ready for it.","Ընտրեք, թե ինչ եք ուզում անել, և ձևը կբացվի հենց դրա համար։"],
     "crumbs": ["Where you are","Որտեղ եք"],
     "pdFive": ["The five directions","Հինգ ուղղությունները"],
     "pdFrom": ["From the directions","Ուղղություններից"],

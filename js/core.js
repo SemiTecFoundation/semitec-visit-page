@@ -338,7 +338,10 @@
     ST.wheelFresh = now - wheelLast > 160 || a > wheelAbs * 1.6 + 4;
     wheelLast = now; wheelAbs = a;
   }, { capture: true, passive: true });
+  /* a page, a sub-page or the phone menu over the main page: the main page's steps sleep, so the wheel scrolls the page in front */
+  const covered = () => { const c = document.documentElement.classList; return c.contains('sub-open') || c.contains('menu-open') || c.contains('drawer-open') || !!document.querySelector('dialog[open]'); };
   function stepInput(dir, deltaPx, fresh = true) {
+    if (covered()) return false;
     const y = scrollY, hit = regionAt(y, dir);
     if (!hit) return false;
     if (stepAnim) { if (fresh) during(dir); return true; }   // the current step is still playing: a new swipe speeds it up (or turns it around)
@@ -379,7 +382,7 @@
   addEventListener('touchend', () => { userScroll = performance.now(); }, { capture: true, passive: true });
   addEventListener('scroll', () => {
     const y = scrollY, prev = holdY; holdY = y;
-    if (stepAnim || performance.now() - userScroll > 1800 || document.querySelector('dialog[open]')) return;
+    if (stepAnim || performance.now() - userScroll > 1800 || covered()) return;
     for (const r of regions) {
       if (!r.hold || !r.enabled()) continue;
       const pos = r.positions(); if (!pos.length) continue;
@@ -391,7 +394,7 @@
     }
   }, { passive: true });
   addEventListener('touchmove', e => {
-    if (touchY0 == null || document.querySelector('dialog[open]')) return;
+    if (touchY0 == null || covered()) return;
     const dy = touchY0 - e.touches[0].clientY, inside = regionAt(scrollY, Math.sign(dy) || 1);
     if (!inside) return;
     if (touchDone) { e.preventDefault(); return; }

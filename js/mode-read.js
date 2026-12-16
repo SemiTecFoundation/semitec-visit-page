@@ -286,12 +286,12 @@
         <path class="cm-rc" d="M ${cx - 58} ${by} A 58 58 0 0 1 ${cx + 58} ${by} Z"/><text class="cm-rct" x="${cx}" y="${by - 14}">SemiTec</text></svg>${labels}</div>`;
   }
   /* Governance in short: founders, Board, Director side by side (no hierarchy drawn); each opens the governance sub-page */
-  const ORG = [['orgF', 'orgFT', '#14262c'], ['orgBoard', 'orgBoardT', '#4a6b8a'], ['orgDir', 'orgDirT', '#b08a45']];
+  const ORG = [['orgF', 'orgFT', '#8a6a2f', 'founders'], ['orgBoard', 'orgBoardT', '#2f7b80', 'board'], ['orgDir', 'orgDirT', '#4a6b8a', 'director']];   /* the colours of their pages (GOV) */
   const ORG_COL = ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'];
   function orgHTML(s) {
     const T = ST.text, E = ST.esc, P = ST.pick, g = (s.children || []).find(k => k.id === 'governance');
     return `<div class="cm-gov rv"><p class="cm-eb">${E(g ? P(g.title) : T('orgGov'))}</p>
-      <div class="cm-gov-g">${ORG.map(([t, d, c], k) => `<button type="button" class="cm-gv" data-open-path="${s.id}/governance" style="--k:${k};--nc:${c}"><b>${E(T(t))}</b><span>${E(T(d))}</span><em aria-hidden="true">→</em></button>`).join('')}</div></div>`;
+      <div class="cm-gov-g">${ORG.map(([t, d, c, v], k) => `<a class="cm-gv" href="#governance/${v}" style="--k:${k};--nc:${c}"><b>${E(T(t))}</b><span>${E(T(d))}</span><em aria-hidden="true">→</em></a>`).join('')}</div></div>`;
   }
   /* the Open Groups in short, with the way to apply; the whole story is its sub-page */
   function openTableHTML(s) {
@@ -407,8 +407,8 @@
     </div>`;
   }
   const WAYS = [['table', 'jkTable', 'gwTable', 'gwTableA', '#2f7b80', '#join/table'], ['volunteer', 'jkVolunteer', 'gwVol', 'gwVolA', '#b08a45', '#join/volunteer'],
-    ['students', 'gwStu', 'gwStuT', 'gwStuA', '#4a6b8a', ''], ['partner', 'jkPartner', 'gwPar', 'gwParA', '#9db6cf', '#join/partner'],
-    ['support', 'jkSupport', 'gwSup', 'gwSupA', '#8b2c10', '#join/support'], ['question', 'jkQuestion', 'gwQ', 'gwQA', '#4f7a4a', '#join/question']];
+    ['students', 'gwStu', 'gwStuT', 'gwStuA', '#4a6b8a', ''], ['partner', 'jkPartner', 'gwPar', 'gwParA', '#17262c', '#join/partner'],
+    ['support', 'jkSupport', 'gwSup', 'gwSupA', '#8b2c10', '#join/support'], ['question', 'jkQuestion', 'gwQ', 'gwQA', '#4a6b8a', '#join/question']];
   function join2D(s) {
     const T = ST.text, E = ST.esc, P = ST.pick, opp = SITE_CONTENT.feeds['opportunities-feed'];
     return `<div class="jg">
@@ -657,7 +657,7 @@
     people: ['#17262c', '#2f7b80', '#4f7a4a'],   /* governance · the Open Groups · volunteers */
     transparency: ['#2f7b80', '#4a6b8a', '#8b2c10', '#b08a45'],
     donate: ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'],
-    support: ['#2f7b80', '#b08a45', '#b08a45', '#4a6b8a', '#b08a45', '#4a6b8a', '#4a6b8a']   /* learn · share · build together */
+    support: ['#4a6b8a', '#b08a45', '#8b2c10', '#17262c', '#b08a45', '#4a6b8a', '#4a6b8a']   /* learn · share · build together */
   };
   const SUB_EV = { lecture: '#b08a45', meeting: '#397b80', workshop: '#2f7d5a', hackathon: '#b4542a', conference: '#4a6b8a' };
   const subInk = c => /^#(b08a45|eac883)$/i.test(c) ? '#14262c' : '#f4f2ea';
@@ -678,7 +678,7 @@
     if (entry.kind === 'news') return '#4a6b8a';
     if (entry.kind === 'ev') { const e = entry.view === 'event' && evBySlug(entry.slug); return e ? EVC[e.type] || '#2f7b80' : '#17262c'; }
     if (entry.kind === 'gov') return GOV[entry.view].col;
-    if (entry.kind === 'sec') return '#17262c';
+    if (entry.kind === 'sec') return (PAGES[entry.sid] || {}).col || '#17262c';
     return entry.key.split('/')[0] === 'focus' ? '#2f7b80' : '#17262c';
   }
   /* facts under "At a glance": "Label: value" lines get a small label; status lines are badges in the top band */
@@ -819,7 +819,7 @@
         <button type="button" class="gv-fund" data-ci="${i}">${E(T('gvFund'))} <i aria-hidden="true">→</i></button></article>`; }).join('');
     const ways = [['gvW1', 'gvW1t', '#join/support', 'jkSupport'], ['gvW2', 'gvW2t', '#join/partner', 'gwParA'], ['gvW3', 'gvW3t', '#join/volunteer', 'gwVolA']];
     const qa = [1, 2, 3, 4].map(n => `<details class="gv-q"${n === 1 ? ' open' : ''}><summary>${E(T('gvQ' + n))}</summary><p>${E(T('gvA' + n))}</p></details>`).join('');
-    return `<header class="sub-hero gv-hero" style="--sc:#17262c;--si:#f1eee6"><div class="sub-w">
+    return `<header class="sub-hero gv-hero" style="--sc:${SUB_COL.donate[3]};--si:#f4f2ea"><div class="sub-w">
       <div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(subBackLabel(entry))}</button>
         <nav class="sub-crumb"><button type="button" data-sub-back>${E(P(sec.label))}</button><i aria-hidden="true">/</i><span aria-current="page">${E(T('sgW4'))}</span></nav></div>
       <div class="gv-hg"><div class="gv-hl"><p class="sub-eb">${E(P(sec.label))}</p><h1 class="sub-title">${E(T('gvH'))}</h1><p class="sub-lead">${E(T('gvLead'))}</p>
@@ -1018,6 +1018,20 @@
     const E = ST.esc, P = ST.pick, T = ST.text, n = [e.photos ? `${e.photos} ${T(e.photos === 1 ? 'evPastPhoto' : 'evPastPhotos')}` : '', e.videos ? `${e.videos} ${T(e.videos === 1 ? 'evPastVideo' : 'evPastVideos')}` : ''].filter(Boolean).join(' · ');
     return `<a class="evx-tile${big ? ' is-big' : ''}" href="#events/e/${E(e.slug)}">${evCover(e)}<span class="evx-tt"><span>${E(evFmt(evD(e.date), { month: 'short', year: 'numeric' }))}</span><strong>${E(P(e.title))}</strong>${n ? `<small>${E(n)}</small>` : ''}</span></a>`;
   }
+  /* what our events look like: the ring of kinds and the examples (on the main page, or at the start of the Events page) */
+  function evLooksHTML() {
+    const T = ST.text, E = ST.esc, P = ST.pick, types = SITE_CONTENT.eventTypes || {}, ex = SITE_CONTENT.eventExamples || [];
+    const ring = evOrder().filter(k => types[k] && (types[k].ring !== undefined ? types[k].ring : k !== 'other'));
+    return `<div class="evx-looks ev2 rv">
+        <div class="ev2-ring" role="img" aria-label="${E(T('evLooks'))}">
+          <span class="ev2-disc" aria-hidden="true" style="background:${evDisc(ring)}"></span>
+          <span class="ev2-core"><b>${E(T('evRingTitle'))}</b><span>${E(T('evRingText'))}</span></span>
+          ${ring.map((k, i) => `<span class="ev2-kind t-${k}" style="--i:${i};--a:${(i + .5) * 360 / ring.length - 90}deg;--ev:${EVC[k] || '#2f7b80'}">${icon(evIcon(k))}<span>${E(P(types[k].label))}</span></span>`).join('')}
+        </div>
+        <div class="evx-ex"><p class="evx-k">${E(T('evLooks'))}</p>
+          ${ex.map(x => { const t = types[x.type] || {}; return `<div class="evx-exr" style="--c:${EVC[x.type] || '#2f7b80'}"><strong>${E(P(x.title))}</strong><span>${E(P(t.label || ''))} · ${E(P(x.format || ''))}</span></div>`; }).join('')}
+          <p class="evx-exn">${E(T(MENU_ON ? 'evLooksNoteB' : 'evLooksNote'))}</p></div></div>`;
+  }
   function eventsPanel() {
     const T = ST.text, E = ST.esc, P = ST.pick;
     const { upcoming, past } = ST.events(), types = SITE_CONTENT.eventTypes || {}, ex = SITE_CONTENT.eventExamples || [], news = ST.news();
@@ -1035,15 +1049,7 @@
         <a class="evx-door is-o" href="#events/one-time"><span class="evx-k">${E(T('evOneTitle'))}</span><b>${E(T('evOneDoorT'))}</b><span>${E(T('evOneDoor'))}</span><em>${one.length} ${E(T(one.length === 1 ? 'evNEvent' : 'evNEvents'))} →</em></a></div>
       ${past.length ? `<div class="evx-past xs-rv"><div class="evx-ph-head"><p class="evx-k">${E(T('evPastTitle'))}</p><a class="evx-more" href="#events/past">${E(T('evAllPast'))} →</a></div>
         <div class="evx-album is-a">${past.slice(0, 4).map((e, i) => evAlbumTile(e, i === 0)).join('')}</div></div>` : ''}
-      <div class="evx-looks ev2 rv">
-        <div class="ev2-ring" role="img" aria-label="${E(T('evLooks'))}">
-          <span class="ev2-disc" aria-hidden="true" style="background:${evDisc(ring)}"></span>
-          <span class="ev2-core"><b>${E(T('evRingTitle'))}</b><span>${E(T('evRingText'))}</span></span>
-          ${ring.map((k, i) => `<span class="ev2-kind t-${k}" style="--i:${i};--a:${(i + .5) * 360 / ring.length - 90}deg;--ev:${EVC[k] || '#2f7b80'}">${icon(evIcon(k))}<span>${E(P(types[k].label))}</span></span>`).join('')}
-        </div>
-        <div class="evx-ex"><p class="evx-k">${E(T('evLooks'))}</p>
-          ${ex.map(x => { const t = types[x.type] || {}; return `<div class="evx-exr" style="--c:${EVC[x.type] || '#2f7b80'}"><strong>${E(P(x.title))}</strong><span>${E(P(t.label || ''))} · ${E(P(x.format || ''))}</span></div>`; }).join('')}
-          <p class="evx-exn">${E(T('evLooksNote'))}</p></div></div>
+      ${MENU_ON ? '' : evLooksHTML()}
       <a class="evx-prop" href="#events/propose"><span>${E(T('evPropRow'))}</span><b>${E(T('evProposeT'))} →</b></a>
       ${news.length ? `<section class="evx-news"><p class="evx-k">${E(T('evNews'))}</p><ol class="news-list">${news.map((n, k) => `<li><button type="button" data-news="${k}"><span class="nl-date">${E(ST.fmtNewsDate(n))}</span><strong>${E(P(n.title))}</strong></button></li>`).join('')}</ol></section>` : ''}
     </div>`;
@@ -1300,7 +1306,7 @@
     const T = ST.text, E = ST.esc, sec = sections.find(x => x.id === 'people');
     return `<header class="sub-hero gv-hero" style="--sc:${g.col};--si:#f4f2ea"><div class="sub-w">
       <div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(subBackLabel(entry))}</button>
-        <nav class="sub-crumb"><span>${E(ST.pick(sec.label))}</span><i aria-hidden="true">/</i><span>${E(T('govT'))}</span><i aria-hidden="true">/</i><span aria-current="page">${E(T(g.title))}</span></nav></div>
+        <nav class="sub-crumb"><button type="button" data-sub-back>${E(ST.pick(sec.label))}</button><i aria-hidden="true">/</i><a href="#people/governance">${E(T('govT'))}</a><i aria-hidden="true">/</i><span aria-current="page">${E(T(g.title))}</span></nav></div>
       <p class="sub-eb">${E(T('govT'))}</p><h1 class="sub-title">${E(T(g.title))}</h1>${g.lead ? `<p class="sub-lead">${E(T(g.lead))}</p>` : ''}</div></header>`;
   }
   const GOV_ALSO = { founders: 'govAlsoF', board: 'govAlsoB', director: 'govAlsoD' };
@@ -1338,13 +1344,13 @@
   document.documentElement.classList.toggle('menu-layout', MENU_ON);
   const MAIN = ['overview', 'initiatives', 'events', 'impact', 'support'];
   const PAGES = {   // slug → what the page holds: sections moved into it (secs), or a page drawn for it (body); sec = its section
-    about: { sec: 'purpose', secs: ['purpose', 'focus'] },
-    directions: { sec: 'initiatives', body: () => dirBody() },
-    events: { sec: 'events', body: () => evBody() },
-    community: { sec: 'people', secs: ['people'] },
-    transparency: { sec: 'transparency', secs: ['transparency'] },
-    'get-involved': { sec: 'support', body: () => invBody() },
-    support: { sec: 'donate', body: () => supBody() }
+    about: { sec: 'purpose', secs: ['purpose', 'focus'], col: '#17262c' },
+    directions: { sec: 'initiatives', body: () => dirBody(), col: '#2f7b80' },
+    events: { sec: 'events', body: () => evBody(), col: '#4a6b8a' },
+    community: { sec: 'people', secs: ['people'], col: '#17262c' },
+    transparency: { sec: 'transparency', secs: ['transparency'], col: '#2f7b80' },
+    'get-involved': { sec: 'support', body: () => invBody(), col: '#8b2c10' },
+    support: { sec: 'donate', body: () => supBody(), col: '#b08a45' }
   };
   const ORDER = ['about', 'directions', 'events', 'community', 'transparency', 'get-involved', 'support'];
   const SEC_PAGE = { purpose: 'about', focus: 'about', initiatives: 'directions', events: 'events', people: 'community', transparency: 'transparency', support: 'get-involved', donate: 'support' };
@@ -1399,7 +1405,9 @@
     };
     return ORDER.map(slug => {
       const pg = PAGES[slug], s = SX(pg.sec);
-      return { slug, pg, label: P(s.label), title: P(s.title), go: `page:${slug}`, href: slug, kids: parts[slug] || kids(pg.sec) };
+      const ks = parts[slug] || kids(pg.sec);
+      if (slug === 'get-involved') ks.push({ label: P(((s.children || []).find(k => k.id === 'join') || {}).title || ['Join', 'Միանալ']), line: '', go: 'join:', href: 'join' });
+      return { slug, pg, label: P(s.label), title: P(s.title), go: `page:${slug}`, href: slug, kids: ks };
     });
   };
   const A = (go, href, cls, inner, extra) => `<a href="#${ST.esc(href)}" data-mgo="${ST.esc(go)}"${cls ? ` class="${cls}"` : ''}${extra || ''}>${inner}</a>`;
@@ -1408,7 +1416,7 @@
   function footHTML() {
     const E = ST.esc, P = ST.pick, B = SITE_CONTENT.brand;
     return `<footer class="ft"><div class="ft-w"><div class="ft-b">${A('home:', 'overview', 'ft-logo', `<img src="assets/logo.png" width="30" height="30" alt=""><span>SemiTec</span>`)}<p>${E(P(B.legalName))}</p></div>
-      ${MENU().map(m => `<div class="ft-c">${A(m.go, m.href, 'ft-h', E(m.label))}${m.kids.map(k => A(k.go, k.href, '', E(k.label))).join('')}</div>`).join('')}</div></footer>`;
+      ${MENU().map(m => `<div class="ft-c">${A(m.go, m.href, 'ft-h', E(m.label))}${m.kids.filter(k => k.go !== m.go).map(k => A(k.go, k.href, '', E(k.label))).join('')}</div>`).join('')}</div></footer>`;
   }
 
   /* ---- the pages drawn for themselves ---- */
@@ -1421,7 +1429,7 @@
     const E = ST.esc, P = ST.pick, T = ST.text, s = SX('initiatives');
     const rows = (s.children || []).map((k, i) => {
       const it = (k.items || []).map(P), st = it[0] || '', rest = it.slice(1);
-      return `<article class="pd-row" style="--c:${DCOL[i % DCOL.length]}"><i class="pd-bar" aria-hidden="true"></i>
+      return `<article class="pd-row" style="--c:${(SUB_COL.initiatives || DCOL)[i] || DCOL[i % DCOL.length]}"><i class="pd-bar" aria-hidden="true"></i>
         <div class="pd-h"><h3>${E(P(k.title))}</h3>${st ? `<span class="pd-st">${E(st)}</span>` : ''}</div>
         <div class="pd-b"><p>${E(P((k.text || [])[0] || k.intro))}</p>${rest.length ? `<div class="pd-it">${rest.map(x => `<span>${E(x)}</span>`).join('')}</div>` : ''}</div>
         <div class="pd-a">${A(`path:initiatives/${k.id}`, ST.pageHash(['initiatives', k.id]), 'hm-btn', `${E(T('openPage'))} →`)}${(k.links || []).slice(0, 1).map(lnk).join('')}</div></article>`;
@@ -1440,19 +1448,19 @@
           return `<a class="pe-ser" href="#events/series/${E(s.slug)}"><span><b>${E(P(s.title))}</b>${s.text || s.intro ? `<span>${E(P(s.text || s.intro).slice(0, 160))}</span>` : ''}</span><span class="pe-dots" aria-hidden="true">${Array.from({ length: Math.min(n, 12) }, (_, k) => `<i class="${k < held ? 'is-done' : k === held ? 'is-next' : ''}"></i>`).join('')}</span></a>`; }).join('')}</div></section>` : '';
     const pst = past.length ? `<section class="pg-sec"><div class="pp-w"><div class="pg-head"><div><p class="pg-k">${E(T('evPastTab'))}</p><h2>${E(T('evPastTitle'))}</h2></div>${A('ev:past', 'events/past', 'hm-more', `${E(T('evAllPast'))} →`)}</div>
         <div class="pe-past">${past.slice(0, 3).map(e => evAlbumTile(e)).join('')}</div></div></section>` : '';
-    return `<section class="pg-sec"><div class="pp-w">${top}</div></section>${ser}${pst}
+    return `<section class="pg-sec pe-looks read-grid"><div class="pp-w">${evLooksHTML()}</div></section><section class="pg-sec"><div class="pp-w">${top}</div></section>${ser}${pst}
       <section class="pg-sec"><div class="pp-w"><a class="pg-cta is-gold" href="#events/propose"><span><small>${E(T('evProposeT'))}</small><b>${E(T('peTopic'))}</b><span>${E(T('evProposeLead'))}</span></span><em class="hm-btn">${E(T('evProposeT'))} →</em></a></div></section>`;
   }
   function invBody() {
     const E = ST.esc, P = ST.pick, T = ST.text, s = SX('support'), K = id => (s.children || []).find(k => k.id === id) || {};
     const doors = ['students', 'professionals', 'researchers', 'partner'].map((id, i) => { const k = K(id);
-      return A(`path:support/${id}`, ST.pageHash(['support', id]), 'pi-door', `<small>${E(T('piFor'))}</small><b>${E(P(k.short || k.title))}</b><strong>${E(P(k.intro).length < 90 ? P(k.intro) : P(k.title))}</strong>${(() => { const t = k.text && k.text.length ? P(k.text[0]) : P(k.intro).length >= 90 ? P(k.intro) : ''; return t ? `<span>${E(t.length > 150 ? t.slice(0, 150).replace(/\s+\S*$/, '') + '…' : t)}</span>` : ''; })()}<em class="hm-btn">${E(T('piMe'))} →</em>`, ` style="--c:${DCOL[i]}"`); }).join('');
+      return A(`path:support/${id}`, ST.pageHash(['support', id]), 'pi-door', `<small>${E(T('piFor'))}</small><b>${E(P(k.short || k.title))}</b><strong>${E(P(k.intro).length < 90 ? P(k.intro) : P(k.title))}</strong>${(() => { const t = k.text && k.text.length ? P(k.text[0]) : P(k.intro).length >= 90 ? P(k.intro) : ''; return t ? `<span>${E(t.length > 150 ? t.slice(0, 150).replace(/\s+\S*$/, '') + '…' : t)}</span>` : ''; })()}<em class="hm-btn">${E(T('piMe'))} →</em>`, ` style="--c:${SUB_COL.support[(s.children || []).findIndex(x => x.id === id)] || DCOL[i]}"`); }).join('');
     const idea = K('idea'), contact = K('contact'), join = K('join');
     return `<section class="pg-sec"><div class="pp-w"><p class="pg-k">${E(T('piWho'))}</p><div class="pi-doors">${doors}</div></div></section>
       <section class="pg-sec"><div class="pp-w pi-two">
         ${A('path:support/idea', ST.pageHash(['support', 'idea']), 'pi-act is-dark', `<small>${E(P(idea.title))}</small><b>${E(P(idea.intro))}</b><em class="hm-btn is-g">${E(P(idea.title))} →</em>`)}
         ${A('path:support/contact', ST.pageHash(['support', 'contact']), 'pi-act', `<small>${E(P(contact.title))}</small><b>${E(T('piAsk'))}</b><span>${E(T('piAskLine'))}</span><em class="hm-btn">${E(T('piWrite'))} →</em>`)}</div></section>
-      <section class="pg-sec"><div class="pp-w"><a class="pg-cta" href="#join"><span><small>${E(P(join.title))}</small><b>${E(T('piOne'))}</b><span>${E(P(join.intro))}</span></span><em class="hm-btn">${E(T('piForm'))} →</em></a></div></section>`;
+      <section class="pg-sec"><div class="pp-w"><div class="pg-cta pi-join"><span><small>${E(P(join.title))}</small><b>${E(T('piOne'))}</b><span>${E(T('piChoose'))}</span></span><span class="pi-ways">${JOIN.map(k => `<a href="#join/${k}" style="--jc:${JC[k]}">${E(T(JK[k]))} →</a>`).join('')}</span></div></div></section>`;
   }
   const SP_ICON = {
     expertise: '<circle cx="20" cy="20" r="15"/><path d="M20 11V20L26 24"/>',
@@ -1462,9 +1470,9 @@
   };
   function supBody() {
     const E = ST.esc, P = ST.pick, T = ST.text, s = SX('donate');
-    const tiles = (s.children || []).map(k => {
+    const tiles = (s.children || []).map((k, i) => {
       const gold = k.id === 'financial', go = gold ? 'give:' : `path:donate/${k.id}`, href = gold ? 'give' : ST.pageHash(['donate', k.id]);
-      return A(go, href, `ps-tile${gold ? ' is-gold' : ''}`, `<svg width="44" height="44" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${SP_ICON[k.id] || SP_ICON.expertise}</svg>
+      return A(go, href, `ps-tile${gold ? ' is-gold' : ''}`, `<i class="ps-edge" style="background:${SUB_COL.donate[i]}" aria-hidden="true"></i><svg width="44" height="44" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${SP_ICON[k.id] || SP_ICON.expertise}</svg>
         <b>${E(P(k.title))}</b><strong>${E(P(k.intro))}</strong><span>${E(T('sp_' + k.id + '_next'))}</span><em class="hm-btn">${E(T('sp_' + k.id + '_go'))} <i aria-hidden="true">→</i></em>`);
     }).join('');
     return `<section class="pg-sec"><div class="pp-w"><p class="pg-k">${E(T('spChoose'))}</p><div class="ps-tiles">${tiles}</div></div></section>
@@ -1474,9 +1482,9 @@
   /* a page */
   function pageHTML(entry) {
     const T = ST.text, E = ST.esc, P = ST.pick, pg = PAGES[entry.sid] || PAGES.about, s = SX(pg.sec), m = MENU().find(x => x.slug === entry.sid) || MENU()[0];
-    return `<header class="pp-hero"><div class="pp-w"><nav class="pp-crumb" aria-label="${E(T('crumbs'))}">${A('home:', 'overview', '', 'SemiTec')}<i aria-hidden="true">/</i><span aria-current="page">${E(m.label)}</span></nav>
+    return `<header class="pp-hero" style="--sc:${pg.col};--si:${subInk(pg.col)}"><div class="pp-w"><nav class="pp-crumb" aria-label="${E(T('crumbs'))}">${A('home:', 'overview', '', 'SemiTec')}<i aria-hidden="true">/</i><span aria-current="page">${E(m.label)}</span></nav>
         <p class="pp-k">${E(m.label)}</p><h1 class="pp-t">${title(P(s.title))}</h1>${P(s.intro) ? `<p class="pp-lead">${E(P(s.intro))}</p>` : ''}</div></header>
-      ${pg.secs ? `<div class="secpage" data-host="${E(pg.secs.join(' '))}"></div>` : `<div class="pgbody">${pg.body()}</div>`}
+      ${pg.secs ? `<div class="secpage read-grid" data-host="${E(pg.secs.join(' '))}"></div>` : `<div class="pgbody">${pg.body()}</div>`}
       ${footHTML()}`;
   }
   ST.secOpen = (sid, how) => { const slug = SEC_PAGE[sid]; if (!MENU_ON || !slug) { ST.go([sid]); return; } subOpen({ kind: 'sec', sid: slug }, how || 'push'); };
@@ -1551,6 +1559,7 @@
     if (kind === 'page') { openPage(arg); return; }
     if (kind === 'part') { const [slug, part] = arg.split('/'); openPage(slug, part); return; }
     if (kind === 'ev') { openUnder('events', evOf(`#events/${arg}`)); return; }
+    if (kind === 'join') { openUnder('support', { kind: 'path', path: ['support', 'join'], as: 'question' }); return; }
     if (kind === 'give') { openUnder('donate', { kind: 'path', path: ['donate', 'financial'], freq: 'once', mode: 'amount' }); return; }
     if (kind === 'path') { const p = arg.split('/'); openUnder(p[0], { kind: 'path', path: p }); }
   }
@@ -1655,10 +1664,10 @@
     const el = subEnsure(), top = sub.stack[sub.stack.length - 1]; if (!top) return;
     const page = el.querySelector('.sub-page');
     secDetach();
-    page.innerHTML = subHTML(top);
+    page.innerHTML = subHTML(top) + (MENU_ON && !isSecE(top) ? footHTML() : '');   // every page but the main page ends with the footer
     secAttach();
     const gb = page.querySelector('.gv-box'); if (gb) gvUpdate(gb);
-    if (MENU_ON) { subCrumb(page, top); menuMark(); }
+    if (MENU_ON) { subCrumb(page, top); menuMark(); page.querySelectorAll('.pgbody .rv, .pgbody .xs-rv').forEach(x => x.classList.add('is-in')); }
     page.style.setProperty('--sc', subColor(top));
     el.scrollTop = 0;
     el.classList.remove('is-in'); void el.offsetWidth; requestAnimationFrame(() => el.classList.add('is-in'));
@@ -1685,6 +1694,7 @@
     if (!was) {
       el.setAttribute('aria-hidden', 'false'); el.classList.add('is-open');
       document.documentElement.classList.add('sub-open');
+      if (ST.stepCancel) ST.stepCancel();   // a glide of the opening must not go on behind the page
       setTimeout(() => el.focus({ preventScroll: true }), 60);
       ST.sound && ST.sound.blip && ST.sound.blip('read');
     }
@@ -1697,6 +1707,7 @@
     document.documentElement.classList.remove('sub-open');
     sub.stack = []; sub.pushed = false; openPath = null;
     map.frame.querySelectorAll('.cm-cells button.is-sub').forEach(b => b.classList.remove('is-sub'));
+    if (ST.filmWake) requestAnimationFrame(ST.filmWake);
     if (!keepHash && first) history.replaceState(null, '', MENU_ON ? location.pathname + location.search : '#' + subSecOf(first));
     if (MENU_ON) menuMark();
     map.setScroll(mapP()); placeDock(); readScroll();
@@ -2292,34 +2303,36 @@
     }, true);
     render(); measure();
     mapClass(); narrow.addEventListener('change', () => { mapClass(); if (on) { measure(); readScroll(); placeDock(); } });
+    /* the sections' own clicks and hovers: on the main page, and in a page where a section is shown (the menu layout) */
+    const onRoot = (type, fn) => document.addEventListener(type, e => { if (e.target.closest && e.target.closest('#read-sections, .secpage, .pgbody')) fn(e); });
     /* News & Events: pointing at a kind of event shows only its examples */
-    main.addEventListener('mouseover', e => {
+    onRoot('mouseover', e => {
       const ev2 = e.target.closest('.ev2'); if (!ev2) return;
       const k = e.target.closest('.ev2-kind'); if (k) evKind(ev2, k.dataset.kind); else if (!e.target.closest('.ev2-ring')) evKind(ev2, '');
     });
-    main.addEventListener('submit', e => { const f = e.target.closest('.wl'); if (f) { e.preventDefault(); joinSend(f); } });
+    onRoot('submit', e => { const f = e.target.closest('.wl'); if (f) { e.preventDefault(); joinSend(f); } });
     /* People behind SemiTec: pointing at a ring or its name lights both */
-    main.addEventListener('mouseover', e => {
-      const box = main.querySelector('.cm-rings'); if (!box) return;
+    onRoot('mouseover', e => {
+      const box = (e.target.closest('.sec') || main).querySelector('.cm-rings'); if (!box) return;
       const t = e.target.closest('[data-ring]'), i = t && box.contains(t) ? t.dataset.ring : '';
       if (box.dataset.hot === i) return; box.dataset.hot = i;
       box.querySelectorAll('[data-ring]').forEach(el => el.classList.toggle('is-hot', el.dataset.ring === i));
     });
     /* Community: pointing at a group brightens its line to SemiTec */
-    main.addEventListener('mouseover', e => {
-      const net = main.querySelector('.cm-net'); if (!net) return;
+    onRoot('mouseover', e => {
+      const net = (e.target.closest('.sec') || main).querySelector('.cm-net'); if (!net) return;
       const cg = e.target.closest('.cm-g'), i = cg && net.contains(cg) ? cg.dataset.i : null;
       if (net.dataset.hot === (i || '')) return; net.dataset.hot = i || '';
       net.querySelectorAll('.cm-ln, .cm-g').forEach(el => el.classList.toggle('is-hot', el.dataset.i === i));
     });
     main.addEventListener('mouseleave', () => { const ev2 = main.querySelector('.ev2'); if (ev2) evKind(ev2, ''); });
-    main.addEventListener('focusin', e => { const k = e.target.closest('.ev2-kind'); if (k) evKind(k.closest('.ev2'), k.dataset.kind); });
+    onRoot('focusin', e => { const k = e.target.closest('.ev2-kind'); if (k) evKind(k.closest('.ev2'), k.dataset.kind); });
     addEventListener('scroll', readScroll, { passive: true });
     let rt; addEventListener('resize', () => { if (on) { ST.eco.layout(); placeDock(); } clearTimeout(rt); rt = setTimeout(() => { if (on) { measure(); readScroll(); placeDock(); } }, 80); });
     document.fonts && document.fonts.ready.then(() => { if (on) { measure(); readScroll(); } });
     outro.addEventListener('click', e => { if (e.target.closest('[data-top]')) { e.preventDefault(); scrollTo({ top: 0, behavior: ST.state.reduced ? 'instant' : 'smooth' }); history.replaceState(null, '', '#overview'); } });
     intro.addEventListener('click', e => { const m = e.target.closest('[data-media]'); if (m) ST.openMedia(m.dataset.media, m.dataset.mediaTitle); });
-    main.addEventListener('click', e => {
+    onRoot('click', e => {
       const head = e.target.closest('.pc-head');
       const nb = e.target.closest('[data-news]');
       if (nb) { drawerOpen({ kind: 'news', idx: +nb.dataset.news }); return; }

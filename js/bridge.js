@@ -980,10 +980,11 @@
       Object.assign(cv.style, { left: p.x.toFixed(2) + 'px', top: p.y.toFixed(2) + 'px', width: w.toFixed(2) + 'px', height: h.toFixed(2) + 'px' });
       c.setTransform(cw / FW, 0, 0, ch / FH, 0, 0); c.clearRect(0, 0, FW, FH);
       paint(c, st.P > .001 ? st.P : st.intro - 1, reduce ? 0 : now / 1000, ctx());
-      const alive = !reduce && st.seen && st.P < END - .05;
+      const alive = !reduce && st.seen && st.P < END - .05 && !document.documentElement.classList.contains('sub-open');   // a page in front: the film rests
       if (st.dir || st.idir || Math.abs(st.side - st.sideNow) > .002 || alive) st.raf = requestAnimationFrame(draw);
     }
     const kick = () => { if (!st.raf) { st.last = 0; st.raf = requestAnimationFrame(draw); } };
+    ST.filmWake = kick;   // the page in front closed: the film plays on
     if ('IntersectionObserver' in window) new IntersectionObserver(es => {
       st.seen = es.some(e => e.isIntersecting);
       if (st.seen) kick(); else if (st.P < .02 && !st.idir) st.intro = 0;
