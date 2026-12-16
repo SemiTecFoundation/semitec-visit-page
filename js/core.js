@@ -497,6 +497,8 @@
       const q = new URLSearchParams(location.search).get('erp');
       if (q) sessionStorage.setItem('st-erp', q);
       base = sessionStorage.getItem('st-erp') || base;
+      /* served by a local ERP at /visit/ (start.command): the page reads that same ERP */
+      if (!q && /^\/visit(\/|$)/.test(location.pathname) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) base = location.origin;
     } catch (e) {}
     return { base: base.replace(/\/$/, ''), ok: false };
   })();
