@@ -3514,7 +3514,7 @@ html[lang=hy] .hx-way b{font-size:19px}
 
 /* phones, playing by itself: the whole text under the steps, no "Read more"; a long text scrolls in its place */
 @media (max-width:599px){
-  html.op-auto .op-root.is-full .op-tap{height:calc(43% - 10px)}
+  html.op-auto .op-root.is-full .op-tap{height:calc(53% - 10px)}
   html.op-auto .op-root.is-full .story-card{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:6px}
   html.op-auto .op-root.is-full .story-card::-webkit-scrollbar{display:none}
   html.op-auto .op-root.is-full .story-card{justify-content:flex-start!important}

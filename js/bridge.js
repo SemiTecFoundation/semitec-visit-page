@@ -233,7 +233,7 @@
   /* phones: the drawing fills the top half of the screen, so the camera comes close to the part each step is about
      (the whole frame only at the very end, where the drawing must lie on the chip map) */
   const CAMS_PH = [{ x: 611, y: 400, s: 1.3 }, { x: 280, y: 175, s: 1.45 }, { x: 165, y: 495, s: 1.6 }, { x: 375, y: 455, s: 1.55 }, { x: 600, y: 375, s: 1.6 },
-    { x: 845, y: 270, s: 1.5 }, { x: 1060, y: 205, s: 1.6 }, { x: 600, y: 330, s: .95 }, { x: 576, y: 324, s: .95 }, { x: 1240, y: 212, s: 1.6 }, { x: 1440, y: 178, s: 1.4 }, FULL];
+    { x: 845, y: 270, s: 1.5 }, { x: 1060, y: 205, s: 1.6 }, { x: 628, y: 272, s: .61 }, { x: 628, y: 272, s: .61 }, { x: 1240, y: 212, s: 1.6 }, { x: 1440, y: 178, s: 1.4 }, FULL];
   function camAt(P, ph) {
     const C = ph ? CAMS_PH : CAMS;
     if (P <= 0) return C[0];
@@ -989,7 +989,7 @@
     const ctx = () => { const sp = spotAt(st.P > .001 ? st.P : 0); if (sp) sp.a *= st.spotOn; return { labDone: st.labDone, labSt: st.labSt, idle: st.idleOn && st.P === 3 ? idlePart() : null, ph: st.ph, spot: sp }; };
     /* phones (under 600 px): the drawing takes the top half of the screen, wider than the screen and centred on what
        each step is about; while a text is open ("Read more") it becomes a lower band so it stays in view */
-    const BAND_TOP = 34, band = H => H * (st.reading ? .26 : st.compact ? .43 : .5);
+    const BAND_TOP = 34, band = H => H * (st.reading ? .26 : st.compact ? .53 : .5);
     function place(W, H) {
       /* a little larger than before (Dec 2026): on desktops it reaches from just under the title to the foot of the screen */
       st.ph = W < 600;
