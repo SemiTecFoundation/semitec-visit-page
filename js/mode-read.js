@@ -2441,8 +2441,9 @@
   function opNeed(k) {
     if (k >= LASTK) return 1;
     const card = opPin() && opPin().querySelector(`.story-card[data-i="${k}"]`);
-    const words = card ? [...card.querySelectorAll('.sc-t, .sc-path, .sc-p:not(.sc-more)')].map(el => el.textContent).join(' ').split(/\s+/).length : 30;
-    return ST.clamp(words / 3.4, 4.5, 11);
+    const full = !!(opPin() && opPin().classList.contains('is-full'));
+    const words = card ? [...card.querySelectorAll(full ? '.sc-t, .sc-path, .sc-p' : '.sc-t, .sc-path, .sc-p:not(.sc-more)')].map(el => el.textContent).join(' ').split(/\s+/).length : 30;
+    return ST.clamp(words / 3.4, 4.5, full ? 16 : 11);
   }
   function opGo(k, animate) {
     const film = opFilm(), rs = ST.story.rests(); k = ST.clamp(k, 0, LASTK);
@@ -2470,7 +2471,7 @@
     if (vis && film) {
       const reading = !!pin.querySelector('.story-card.is-on.is-open');
       if (op.choosing && !ST.state.reduced && !op.chosen && !(film.introBusy && film.introBusy())) { op.chooserT += dt; if (op.chooserT > 9) opChoose(op.lastPath, true); }
-      else if (op.playing && !op.hold && !op.gate && !reading && !film.busy() && !(film.introBusy && film.introBusy())) {
+      else if (op.playing && !op.hold && !op.gate && !reading && !(now - (op.textT || 0) < 2500) && !film.busy() && !(film.introBusy && film.introBusy())) {
         op.wait += dt * op.speed;
         if (op.wait >= opNeed(op.k)) { if (op.k < LASTK) opGo(op.k + 1, true); else op.playing = false; }
       }
@@ -2545,6 +2546,12 @@
     addEventListener('touchstart', e => { op.userT = performance.now(); opTy = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
     addEventListener('touchmove', e => {
       op.userT = performance.now();
+      /* a long text on a phone scrolls in its place; the page stays */
+      const sc = !op.gate && e.target.closest && e.target.closest('.op-root .story-card.is-on');
+      if (sc && sc.scrollHeight > sc.clientHeight + 4 && e.touches[0] && opTy != null) {
+        const dy = opTy - e.touches[0].clientY;
+        if ((dy > 0 && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1) || (dy < 0 && sc.scrollTop > 0)) { op.textT = performance.now(); return; }
+      }
       if (op.gate) { if (!(e.target.closest && e.target.closest('.op-gate-in'))) e.preventDefault(); return; }
       if (opTy == null || !e.touches[0]) return; const dy = opTy - e.touches[0].clientY; if (dy > 6 && opBlock(dy)) e.preventDefault();
     }, { passive: false });
