@@ -137,10 +137,15 @@
          "Skip the intro" and the bottom bar: centred there, and made a little smaller when it is too tall */
       const navEl = document.querySelector('.chapter-nav'), skipEl = root.querySelector('.story-skip') || (root.parentElement && root.parentElement.querySelector('.story-skip'));
       const nr = navEl ? navEl.getBoundingClientRect() : null, sr = skipEl ? skipEl.getBoundingClientRect() : null;
-      const lowest = Math.min(H, nr && nr.height && nr.top < innerHeight ? nr.top - pr.top : H, sr && sr.height ? sr.top - pr.top : H) - (phone ? 10 : 18);
+      const sTop = sr && sr.height ? sr.top - pr.top : H;   /* "Skip the intro" counts only where it stands under the text, not in the drawing's corner */
+      const lowest = Math.min(H, nr && nr.height && nr.top < innerHeight ? nr.top - pr.top : H, sTop > H * .55 ? sTop : H) - (phone ? 10 : 18);
       /* small phones: the drawing fills the top half; a text opened with "Read more" makes it a lower band */
       const small = phone && W < 600;
-      const reading = small && cards.some(c => c.classList.contains('is-open') && c.classList.contains('is-on'));
+      /* phones, when it plays by itself: the whole text in the free space under the steps, no "Read more"; a long one scrolls in its place */
+      const full = small && root.classList.contains('op-root');
+      root.classList.toggle('is-full', full);
+      if (root._film && root._film.compact) root._film.compact(full);   /* a lower drawing band leaves the text more room */
+      const reading = !full && small && cards.some(c => c.classList.contains('is-open') && c.classList.contains('is-on'));
       if (root._film && root._film.reading) root._film.reading(reading);
       const highest = phone ? (root._film && root._film.bandBottom ? root._film.bandBottom(H, W) : 96 + H * .36) + (small ? 14 : 8) + (small && root.classList.contains('op-root') ? 30 : 0) : fixed ? mid.t : headH + 14;
       root.classList.toggle('is-small', small);
@@ -163,6 +168,17 @@
         const open = card.classList.contains('is-open'), top0 = open && phone && !small ? titleB + 18 : highest;
         const room = Math.max(60, lowest - top0), roomC = Math.max(60, lowest - highest);
         /* small phones: every step shows its title and two lines first, the rest behind "Read more" */
+        if (full) {
+          card.classList.remove('has-brief', 'is-brief', 'is-brief2', 'is-open');
+          const room = Math.max(80, lowest - highest);
+          if (card._room !== room) { card._room = room; card.style.maxHeight = room + 'px'; }
+          card.classList.toggle('is-scrolled', card.scrollTop > 4);
+          card.classList.toggle('has-over', card.scrollHeight > card.clientHeight + 4 && card.scrollTop + card.clientHeight < card.scrollHeight - 4);
+          if (card._top !== Math.round(highest)) { card._top = Math.round(highest); card.style.top = card._top + 'px'; card.style.marginTop = '0px'; }
+          card.style.transformOrigin = '0 0';
+          return 1;
+        }
+        if (card._room != null) { card._room = null; card.style.maxHeight = ''; card.classList.remove('has-over'); }
         const lvl = small && more ? (goals ? 2 : 1) : !more || card._h0 * .9 <= roomC ? 0 : !goals || card._h1 * .85 <= roomC ? 1 : 2;
         card._openOK = small || !more || card._h0 * .85 <= Math.max(60, lowest - (phone ? titleB + 18 : highest));
         card.classList.toggle('has-brief', lvl > 0);

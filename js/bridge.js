@@ -989,7 +989,7 @@
     const ctx = () => { const sp = spotAt(st.P > .001 ? st.P : 0); if (sp) sp.a *= st.spotOn; return { labDone: st.labDone, labSt: st.labSt, idle: st.idleOn && st.P === 3 ? idlePart() : null, ph: st.ph, spot: sp }; };
     /* phones (under 600 px): the drawing takes the top half of the screen, wider than the screen and centred on what
        each step is about; while a text is open ("Read more") it becomes a lower band so it stays in view */
-    const BAND_TOP = 34, band = H => H * (st.reading ? .26 : .5);
+    const BAND_TOP = 34, band = H => H * (st.reading ? .26 : st.compact ? .43 : .5);
     function place(W, H) {
       /* a little larger than before (Dec 2026): on desktops it reaches from just under the title to the foot of the screen */
       st.ph = W < 600;
@@ -1093,6 +1093,7 @@
       heading: () => st.heading,
       bandBottom: (H, W) => (W || innerWidth) < 600 ? BAND_TOP + band(H) : 96 + H * .36,
       reading(on) { if (!!on !== !!st.reading) { st.reading = !!on; kick(); } },
+      compact(on) { if (!!on !== !!st.compact) { st.compact = !!on; kick(); } },
       /* the opening plays by itself (menu layout): its speed, and the path being followed (null: everyone) */
       speed(v) { st.speed = v || 1; },
       box(b) { const k = b ? [b.l, b.t, b.w, b.h].map(Math.round).join() : ''; if (k !== st.boxK) { st.boxK = k; st.box = b; kick(); } },
