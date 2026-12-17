@@ -9,8 +9,9 @@
   <link rel="icon" type="image/png" href="assets/logo.png">
   <!-- one view only: the readable page (the 3D journey was taken out on this branch) -->
   <script>document.documentElement.dataset.mode='2d';</script>
-  <!-- first visit: the name loads with the page (Semiconductor Technology becomes SemiTec), then flies into the header -->
-  <script>(function(){var q=/[?&]loader=1/.test(location.search),f;try{f=!localStorage.getItem('st-loaded')}catch(e){f=false}if(q||f)document.documentElement.classList.add('ld-on');})();</script>
+  <!-- the main page: the name loads with the page (Semiconductor Technology becomes SemiTec), then flies into the header logo.
+       Every time the main page itself is opened or reloaded, and again when the logo is clicked; never for a sub-page's address. -->
+  <script>(function(){var h=location.hash.replace(/^#\/?/,''),q=location.search;if(window.__stNoLoader||/[?&]loader=0/.test(q))return;if(!h||h==='overview'||h==='main'||/[?&]loader=1/.test(q))document.documentElement.classList.add('ld-on');})();</script>
   <style>
     #ld{display:none}
     html.ld-on,html.ld-on body{overflow:hidden}
@@ -42,33 +43,33 @@
     @keyframes ldCol{to{max-width:0;opacity:0}}
     @keyframes ldFd{from{opacity:0;letter-spacing:calc(var(--sl,3.9px)*var(--k,1.5)*2.4)}}
   </style>
-  <link rel="stylesheet" href="css/base.css?v=mm20">
-  <link rel="stylesheet" href="css/read.css?v=mm20">
-  <script src="content.js?v=mm20" defer></script>
-  <script src="js/db.js?v=mm20" defer></script>
+  <link rel="stylesheet" href="css/base.css?v=mm21">
+  <link rel="stylesheet" href="css/read.css?v=mm21">
+  <script src="content.js?v=mm21" defer></script>
+  <script src="js/db.js?v=mm21" defer></script>
   <!-- started in this order by js/db.js, once the content database has been read -->
-  <script type="text/plain" data-src="js/core.js?v=mm20"></script>
-  <script type="text/plain" data-src="js/sound.js?v=mm20"></script>
-  <script type="text/plain" data-src="js/chiplayout.js?v=mm20"></script>
-  <script type="text/plain" data-src="js/chipmap.js?v=mm20"></script>
-  <script type="text/plain" data-src="js/ecosystem.js?v=mm20"></script>
+  <script type="text/plain" data-src="js/core.js?v=mm21"></script>
+  <script type="text/plain" data-src="js/sound.js?v=mm21"></script>
+  <script type="text/plain" data-src="js/chiplayout.js?v=mm21"></script>
+  <script type="text/plain" data-src="js/chipmap.js?v=mm21"></script>
+  <script type="text/plain" data-src="js/ecosystem.js?v=mm21"></script>
   <!-- the opening: SemiTec as the bridge between universities and industry, drawn on the page (the rendered chip film, js/film.js, is kept but not loaded) -->
-  <script type="text/plain" data-src="js/bridge.js?v=mm20"></script>
-  <script type="text/plain" data-src="js/story.js?v=mm20"></script>
+  <script type="text/plain" data-src="js/bridge.js?v=mm21"></script>
+  <script type="text/plain" data-src="js/story.js?v=mm21"></script>
   <script type="text/plain" data-src="expo/js/aragats.js?v=s2611180005"></script>
   <!-- Our Symbol (2D): the real Aragats, from open elevation data -->
-  <script type="text/plain" data-src="js/aragats-real.js?v=mm20"></script>
-  <script type="text/plain" data-src="js/mode-read.js?v=mm20"></script>
+  <script type="text/plain" data-src="js/aragats-real.js?v=mm21"></script>
+  <script type="text/plain" data-src="js/mode-read.js?v=mm21"></script>
 </head>
 <body>
-  <div id="ld" aria-hidden="true"><div class="ld-lk"><img src="assets/logo.png" alt=""><span class="ld-wm"><span class="ld-nm"><span class="k s1">Semi</span><span class="x x1"><b>conductor&nbsp;</b></span><span class="k s2">Tec</span><span class="x x2"><b>hnology</b></span></span><small class="ld-fd">FOUNDATION</small></span></div><div class="ld-bar"><i></i></div></div>
+  <div id="ld" aria-hidden="true"></div>
   <script>
-  /* the first visit: shown while the page's files, fonts and texts load (and are kept by the browser for later visits) */
+  /* the loading name: shown while the page's files, fonts and texts load on the main page, and played again when the logo is clicked */
   (function () {
     var root = document.documentElement, el = document.getElementById('ld');
-    if (!root.classList.contains('ld-on') || !el) { if (el) el.remove(); return; }
-    var lk = el.querySelector('.ld-lk'), bar = el.querySelector('.ld-bar i'), t0 = performance.now();
-    var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, introDone = false, ready = false, gone = false, target = .08, shown = 0;
+    if (!el) return;
+    var HTML = '<div class="ld-lk"><img src="assets/logo.png" alt=""><span class="ld-wm"><span class="ld-nm"><span class="k s1">Semi</span><span class="x x1"><b>conductor&nbsp;</b></span><span class="k s2">Tec</span><span class="x x2"><b>hnology</b></span></span><small class="ld-fd">FOUNDATION</small></span></div><div class="ld-bar"><i></i></div>';
+    var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, run = null;
     /* the same proportions as the logo in the header, only larger: it lands on it exactly */
     function fit() {
       var img = document.querySelector('.header .brand img'), sp = document.querySelector('.header .brand > span');
@@ -82,50 +83,58 @@
       for (var n in v) el.style.setProperty('--' + n, v[n] + 'px');
       el.style.setProperty('--k', k.toFixed(3)); el.classList.add('is-set');
     }
-    function prog() {
-      if (gone) return;
-      var t = (performance.now() - t0) / 1000, creep = Math.min(.85, t / 6);
-      shown += (Math.max(target, ready ? 1 : creep * target / .9 + creep * .4) - shown) * .12;
-      bar.style.transform = 'scaleX(' + Math.min(1, shown).toFixed(3) + ')';
-      if (ready && introDone && shown > .97) return fly();
-      if (t > 8) return fly();                 /* never longer than this */
+    function play(pageReady) {
+      if (run) return;
+      el.className = ''; el.style.removeProperty('opacity'); el.innerHTML = HTML; root.classList.add('ld-on');
+      var r = run = { t0: performance.now(), intro: false, ready: !!pageReady, gone: false, target: pageReady ? 1 : .08, shown: 0 };
+      var lk = el.querySelector('.ld-lk'), bar = el.querySelector('.ld-bar i');
+      fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      if (reduced) el.classList.add('is-skip');
+      setTimeout(function () { r.intro = true; }, reduced ? 300 : 2450);
+      function prog() {
+        if (r.gone) return;
+        var t = (performance.now() - r.t0) / 1000, creep = Math.min(.85, t / 6);
+        r.shown += (Math.max(r.target, r.ready ? 1 : creep * r.target / .9 + creep * .4) - r.shown) * .12;
+        bar.style.transform = 'scaleX(' + Math.min(1, r.shown).toFixed(3) + ')';
+        if ((r.ready && r.intro && r.shown > .97) || t > 8) return fly();   /* never longer than 8 seconds */
+        requestAnimationFrame(prog);
+      }
+      function fly() {
+        if (r.gone) return; r.gone = true;
+        var img = lk.querySelector('img'), to = document.querySelector('.header .brand img');
+        setTimeout(function () {
+          el.className = ''; el.innerHTML = ''; root.classList.remove('ld-on'); run = null;
+          root.classList.remove('intro-read'); void root.offsetWidth; root.classList.add('intro-read');   /* the title's own arrival, now that it can be seen */
+          setTimeout(function () { root.classList.remove('intro-read'); }, 1600);
+          dispatchEvent(new Event('resize'));
+        }, reduced ? 700 : 1100);
+        if (reduced || !to) { el.classList.add('is-fade'); return; }
+        var a = img.getBoundingClientRect(), b = to.getBoundingClientRect();
+        el.classList.add('is-fly');
+        lk.style.transform = 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px) scale(' + (b.width / a.width) + ')';
+        setTimeout(function () { el.classList.add('is-done'); }, 820);
+      }
+      r.markReady = function (v) { r.target = Math.max(r.target, v); if (v >= 1) r.ready = true; };
+      r.skip = function () { el.classList.add('is-skip'); r.intro = true; };
       requestAnimationFrame(prog);
     }
-    function fly() {
-      if (gone) return; gone = true;
-      var img = lk.querySelector('img'), to = document.querySelector('.header .brand img');
-      finishLater();
-      if (reduced || !to) { el.classList.add('is-fade'); return; }
-      var a = img.getBoundingClientRect(), b = to.getBoundingClientRect(), s = b.width / a.width;
-      el.classList.add('is-fly');
-      lk.style.transform = 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px) scale(' + s + ')';
-      /* the lockup starts where it is (centred by the flex box), so the transform is measured from there */
-      setTimeout(function () { el.classList.add('is-done'); }, 820);
-    }
-    function finishLater() {
-      setTimeout(function () {
-        el.remove(); root.classList.remove('ld-on');
-        try { localStorage.setItem('st-loaded', '1'); } catch (e) {}
-        root.classList.remove('intro-read'); void root.offsetWidth; root.classList.add('intro-read');   /* the title's own arrival, now that it can be seen */
-        setTimeout(function () { root.classList.remove('intro-read'); }, 1600);
-        dispatchEvent(new Event('resize'));
-      }, reduced ? 700 : 1100);
-    }
-    function skip() { el.classList.add('is-skip'); introDone = true; }
-    el.addEventListener('pointerdown', skip);
-    addEventListener('keydown', function k() { if (gone) return removeEventListener('keydown', k); skip(); });
-    if (reduced) skip();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); else fit();
-    fit();
-    setTimeout(function () { introDone = true; }, 2450);
-    document.addEventListener('DOMContentLoaded', function () { target = Math.max(target, .25); });
-    document.addEventListener('st:scripts-ready', function () { target = Math.max(target, .7); });
+    el.addEventListener('pointerdown', function () { if (run) run.skip(); });
+    addEventListener('keydown', function (e) { if (run && !e.metaKey && !e.ctrlKey && !e.altKey) run.skip(); });
+    /* the logo: back to the main page, with its name played again over it */
+    document.addEventListener('click', function (e) {
+      if (e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || !e.target.closest || !e.target.closest('.header .brand')) return;
+      if (!window.__stNoLoader) play(root.classList.contains('is-ready'));
+    }, true);
+    window.stLoader = play;
+    if (!root.classList.contains('ld-on')) return;
+    play(false);
+    document.addEventListener('DOMContentLoaded', function () { if (run) run.markReady(.25); });
+    document.addEventListener('st:scripts-ready', function () { if (run) run.markReady(.7); });
     new MutationObserver(function (m, o) {
-      if (!root.classList.contains('is-ready')) return; o.disconnect(); target = .92;
-      var go = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { ready = true; }); }); };
+      if (!root.classList.contains('is-ready')) return; o.disconnect(); if (run) run.markReady(.92);
+      var go = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { if (run) run.markReady(1); }); }); };
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
     }).observe(root, { attributes: true, attributeFilter: ['class'] });
-    requestAnimationFrame(prog);
   })();
   </script>
   <a class="skip" href="#main" data-ui="skip"></a>
