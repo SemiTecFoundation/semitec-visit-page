@@ -23,12 +23,14 @@
      right; from the map of Armenia (step 11) to the end on the left again */
   const MAP_STEP = 11;
   /* the two ways (the last card) stand on the right: the chip moves aside to the left */
-  function storySide(k, n) { return k === n - 1 || (k >= 1 && k < Math.min(MAP_STEP, n - 1)) ? 1 : -1; }
+  function storySide(k, n) { if (ST.menuLayout) return 1;   /* plays by itself: the text always on the right */
+    return k === n - 1 || (k >= 1 && k < Math.min(MAP_STEP, n - 1)) ? 1 : -1; }
   function storyCards(mode) {
     /* the foundation's story, one text per step of the film (SITE_CONTENT.story.film), then the two ways on */
     const cards = ((SITE_CONTENT.story || {}).film || []).map((it, i) => `<article class="story-card" data-card="film" data-i="${i}">
         <p class="sc-k">${ST.esc(ST.pick(it.kicker))}</p>
         <h3 class="sc-t">${ST.esc(ST.pick(it.title))}</h3>
+        <p class="sc-path" hidden></p>
         <p class="sc-p">${ST.esc(ST.pick(it.text))}</p>${it.more ? `
         <p class="sc-p sc-more">${ST.esc(ST.pick(it.more))}</p>
         <button type="button" class="sc-more-btn" aria-expanded="false"><span class="sc-more-o">${ST.esc(ST.text('storyMore'))} +</span><span class="sc-more-c">${ST.esc(ST.text('storyLess'))} −</span></button>` : ''}${(it.goals || []).length ? `
@@ -42,7 +44,6 @@
         <p class="sc-k">${ST.esc(ST.text('chooseKicker'))}</p><h3 class="sc-t">${ST.esc(ST.text('chooseTitle'))}</h3>
         <div class="choose-options">
           <div class="choose-opt"><span class="scroll-mouse" aria-hidden="true"><i></i></span><span><strong>${ST.esc(ST.text('chooseRead'))} ↓</strong><small>${ST.esc(ST.text('chooseReadNote'))}</small></span></div>
-          <a class="choose-opt is-3d" href="#overview" data-travel="overview"><span class="ms-icon ms-3d" aria-hidden="true"></span><span><strong>${ST.esc(ST.text('enter3d'))} ↗</strong><small>${ST.esc(ST.text('choose3dNote'))}</small></span></a>
         </div></article>`);
     /* in turn on the left and on the right of the film; the last one (the two ways) on the right of the chip */
     return cards.map((c, k) => c.replace('class="story-card', `class="story-card ${storySide(k, cards.length) > 0 ? 'is-right' : 'is-left'}`)).join('');
@@ -86,9 +87,17 @@
       root._apply = [P, map, phone];
       const cards = [...root.querySelectorAll('.story-card')], n = cards.length;
       const pr = root.getBoundingClientRect(), W = pr.width, H = pr.height;
-      const headH = phone ? 96 : 124, pad = phone ? 12 : W * .04;
-      const mid = phone ? { l: pad, t: headH - 8, w: W - 2 * pad, h: H * .4 } : { l: W * .22, t: headH, w: W * .56, h: H - headH - 60 };
-      const aside = phone ? { l: pad, t: headH - 8, w: W - 2 * pad, h: H * .36 } : { l: pad, t: headH, w: W * .54 - pad, h: H - headH - 40 };
+      const fixed = !phone && root.classList.contains('op-root');   /* plays by itself: the drawing left, the text right */
+      const headH = phone ? 96 : fixed ? 64 : 124, pad = phone ? 12 : W * .04;
+      let mid = phone ? { l: pad, t: headH - 8, w: W - 2 * pad, h: H * .4 } : { l: W * .22, t: headH, w: W * .56, h: H - headH - 60 };
+      let aside = phone ? { l: pad, t: headH - 8, w: W - 2 * pad, h: H * .36 } : { l: pad, t: headH, w: W * .54 - pad, h: H - headH - 40 };
+      if (fixed) {
+        /* the drawing's place: about 60% of the width, 16:9, with the steps under it; the group centred in the height */
+        const w0 = W * .6 - pad, h0 = Math.min(w0 * 9 / 16, H - headH - 120), w = h0 * 16 / 9;
+        const t = Math.max(headH, Math.round((H - (h0 + 96)) / 2 + 18));
+        mid = aside = { l: pad, t, w, h: h0 };
+        root._box = mid;
+      }
       const E = ST.film ? ST.film.end() : 13.6;   // the film's last frame
       const shift = ST.smoothstep(ST.clamp((P - (E + .4)) / .55));
       const cr = { l: ST.lerp(mid.l, aside.l, shift), t: ST.lerp(mid.t, aside.t, shift), w: ST.lerp(mid.w, aside.w, shift), h: ST.lerp(mid.h, aside.h, shift) };
@@ -113,7 +122,8 @@
          text never comes in over the drawing */
       let side = sideOf(blockAt(P));
       if (root._film && root._film.heading && root._film.heading() < 0) { const s = blockAt(P); if (s > 0 && P < textIn(s) - .12) side = sideOf(s - 1); }
-      if (root._film) root._film.set(P, phone || P > steps - 1 ? 0 : side, align, pr.top < 160 && pr.bottom > H * .6);
+      if (root._film && root._film.box) root._film.box(fixed ? mid : null);
+      if (root._film) root._film.set(P, phone || fixed || P > steps - 1 ? 0 : side, align, pr.top < 160 && pr.bottom > H * .6);
       holder.style.opacity = (1 - ST.clamp((P - (E + .02)) / .12)).toFixed(3);
       /* the chip map: flat and still under the film's last frame, then it fades in over it and tilts up */
       if (map && map.frame) {
@@ -128,7 +138,12 @@
       const navEl = document.querySelector('.chapter-nav'), skipEl = root.querySelector('.story-skip') || (root.parentElement && root.parentElement.querySelector('.story-skip'));
       const nr = navEl ? navEl.getBoundingClientRect() : null, sr = skipEl ? skipEl.getBoundingClientRect() : null;
       const lowest = Math.min(H, nr && nr.height && nr.top < innerHeight ? nr.top - pr.top : H, sr && sr.height ? sr.top - pr.top : H) - (phone ? 10 : 18);
-      const highest = phone ? (root._film && root._film.bandBottom ? root._film.bandBottom(H) : 96 + H * .36) + 8 : headH + 14;
+      /* small phones: the drawing fills the top half; a text opened with "Read more" makes it a lower band */
+      const small = phone && W < 600;
+      const reading = small && cards.some(c => c.classList.contains('is-open') && c.classList.contains('is-on'));
+      if (root._film && root._film.reading) root._film.reading(reading);
+      const highest = phone ? (root._film && root._film.bandBottom ? root._film.bandBottom(H, W) : 96 + H * .36) + (small ? 14 : 8) + (small && root.classList.contains('op-root') ? 30 : 0) : fixed ? mid.t : headH + 14;
+      root.classList.toggle('is-small', small);
       /* phones: the scroll hint (before the first step) stands in the free strip at the foot of the film, so it
          meets neither the first text nor "Skip the intro" */
       const hintNode = root.querySelector('.story-hint');
@@ -145,10 +160,11 @@
           card._h0 = card.offsetHeight; card.classList.add('is-brief'); card._h1 = card.offsetHeight;
           card.classList.add('is-brief2'); card._h2 = card.offsetHeight; card.className = was; card._mk = key;
         }
-        const open = card.classList.contains('is-open'), top0 = open && phone ? titleB + 18 : highest;
+        const open = card.classList.contains('is-open'), top0 = open && phone && !small ? titleB + 18 : highest;
         const room = Math.max(60, lowest - top0), roomC = Math.max(60, lowest - highest);
-        const lvl = !more || card._h0 * .9 <= roomC ? 0 : !goals || card._h1 * .85 <= roomC ? 1 : 2;
-        card._openOK = !more || card._h0 * .85 <= Math.max(60, lowest - (phone ? titleB + 18 : highest));
+        /* small phones: every step shows its title and two lines first, the rest behind "Read more" */
+        const lvl = small && more ? (goals ? 2 : 1) : !more || card._h0 * .9 <= roomC ? 0 : !goals || card._h1 * .85 <= roomC ? 1 : 2;
+        card._openOK = small || !more || card._h0 * .85 <= Math.max(60, lowest - (phone ? titleB + 18 : highest));
         card.classList.toggle('has-brief', lvl > 0);
         card.classList.toggle('is-brief', lvl > 0 && !open);
         card.classList.toggle('is-brief2', lvl > 1 && !open);
@@ -174,7 +190,7 @@
         card.classList.toggle('is-on', op > .5);
         card.inert = op < .5;
       });
-      map.setStory({ blocks: Array(sections.length).fill(1), route: 1, pads: 1 });
+      if (map && map.setStory) map.setStory({ blocks: Array(sections.length).fill(1), route: 1, pads: 1 });
       const s = Math.floor(P);
       if (s !== last) { if (last >= 0 && ST.sound) ST.sound.tick(); last = s; }
       root.classList.toggle('is-ready', P >= E + .4);

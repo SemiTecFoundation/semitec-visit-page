@@ -53,8 +53,13 @@
   };
   /* section/card: a card on a section's main road (About) */
   ST.isShowcase = p => { const sec = p.length === 2 && sections.find(s => s.id === p[0]); return !!sec && [...(sec.showcase || []), ...(sec.cells || [])].some(c => c.id === p[1]); };
+  /* the layout: pages with a menu (default), or ?layout=classic for the one long page; remembered in this browser */
+  ST.menuLayout = (() => {
+    const q = new URLSearchParams(location.search).get('layout');
+    try { if (q) localStorage.setItem('st-layout', q); return (q || localStorage.getItem('st-layout')) !== 'classic'; } catch (e) { return q !== 'classic'; }
+  })();
   ST.readHash = () => {
-    try { const aliases = { hero: 'overview', about: 'purpose', ecosystem: 'focus', directions: 'initiatives', participate: 'support', partnerships: 'support/partner', 'support-us': 'donate', future: 'impact', contact: 'support/contact', 'interactive-lab': 'initiatives/academy', 'initiatives/interactive-lab': 'initiatives/academy', 'initiatives/library': 'initiatives/academy', audiences: 'people', 'initiatives/mentorship': 'initiatives/projects', 'initiatives/challenges': 'initiatives/projects' }; const hash = decodeURIComponent(location.hash.slice(1)); const p = (aliases[hash] || hash).split('/').filter(Boolean); return ST.resolve(p) || ST.isShowcase(p) ? p : ['overview']; }
+    try { const aliases = { hero: 'overview', about: 'purpose', ecosystem: 'focus', directions: 'initiatives', participate: 'support', partnerships: 'support/partner', 'support-us': 'donate', future: 'impact', contact: 'support/contact', 'interactive-lab': 'initiatives/academy', 'initiatives/interactive-lab': 'initiatives/academy', 'initiatives/library': 'initiatives/academy', audiences: 'people', 'initiatives/mentorship': 'initiatives/projects', 'initiatives/challenges': 'initiatives/projects' }; const hash = decodeURIComponent(location.hash.slice(1)); const raw = hash.split('/').filter(Boolean), pa = ST.pageAlias ? ST.pageAlias(raw) : raw; const p = pa !== raw ? pa : (aliases[hash] || (hash === 'get-involved' ? 'support' : hash)).split('/').filter(Boolean); return (p[0] && p[0][0] === '@') || ST.resolve(p) || ST.isShowcase(p) ? p : ['overview']; }
     catch (e) { return ['overview']; }
   };
   /* a tiny tween helper: ST.tween(ms, t => …) → Promise */
@@ -333,7 +338,10 @@
     ST.wheelFresh = now - wheelLast > 160 || a > wheelAbs * 1.6 + 4;
     wheelLast = now; wheelAbs = a;
   }, { capture: true, passive: true });
+  /* a page, a sub-page or the phone menu over the main page: the main page's steps sleep, so the wheel scrolls the page in front */
+  const covered = () => { const c = document.documentElement.classList; return c.contains('sub-open') || c.contains('menu-open') || c.contains('drawer-open') || !!document.querySelector('dialog[open]'); };
   function stepInput(dir, deltaPx, fresh = true) {
+    if (covered()) return false;
     const y = scrollY, hit = regionAt(y, dir);
     if (!hit) return false;
     if (stepAnim) { if (fresh) during(dir); return true; }   // the current step is still playing: a new swipe speeds it up (or turns it around)
@@ -374,7 +382,7 @@
   addEventListener('touchend', () => { userScroll = performance.now(); }, { capture: true, passive: true });
   addEventListener('scroll', () => {
     const y = scrollY, prev = holdY; holdY = y;
-    if (stepAnim || performance.now() - userScroll > 1800 || document.querySelector('dialog[open]')) return;
+    if (stepAnim || performance.now() - userScroll > 1800 || covered()) return;
     for (const r of regions) {
       if (!r.hold || !r.enabled()) continue;
       const pos = r.positions(); if (!pos.length) continue;
@@ -386,7 +394,7 @@
     }
   }, { passive: true });
   addEventListener('touchmove', e => {
-    if (touchY0 == null || document.querySelector('dialog[open]')) return;
+    if (touchY0 == null || covered()) return;
     const dy = touchY0 - e.touches[0].clientY, inside = regionAt(scrollY, Math.sign(dy) || 1);
     if (!inside) return;
     if (touchDone) { e.preventDefault(); return; }
@@ -572,7 +580,6 @@
       const om = e.target.closest('[data-open-memory]'); if (om) { e.preventDefault(); ST.openMemory(om.dataset.openMemory || 'gallery'); return; }
       const bk = e.target.closest('#memory-banks [data-bank]'); if (bk) { ST.openMemory(bk.dataset.bank); return; }
       if (e.target.closest('#memory-close')) { $('#memory-dialog').close(); return; }
-      const tr = e.target.closest('[data-travel]'); if (tr) { e.preventDefault(); ST.setMode('3d', { path: tr.dataset.travel.split('/') }); }
     });
     addEventListener('keydown', e => {
       if (e.target.closest('input,textarea,select,[contenteditable],dialog') || e.metaKey || e.ctrlKey || e.altKey) return;
