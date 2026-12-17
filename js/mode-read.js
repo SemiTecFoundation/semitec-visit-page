@@ -1692,6 +1692,13 @@
     if (li0) { li0.classList.add('is-shut'); li0.addEventListener('mouseleave', () => li0.classList.remove('is-shut'), { once: true }); }   // every link of a panel closes it
   }, true);
   document.addEventListener('click', e => {
+    const w = MENU_ON && e.target.closest && e.target.closest('[data-hx-watch]'); if (!w) return;
+    e.preventDefault();
+    const c = document.getElementById('choose'); if (!c) return;
+    const header = (document.querySelector('.header') || {}).offsetHeight || 0;
+    scrollTo({ top: Math.round(c.getBoundingClientRect().top + scrollY - header), behavior: ST.state.reduced ? 'instant' : 'smooth' });
+  });
+  document.addEventListener('click', e => {
     const b = e.target.closest('[data-mgo]'); if (!b || !on || !MENU_ON) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;   // a new tab gets the address
     e.preventDefault(); e.stopPropagation();
@@ -1954,6 +1961,14 @@
       const f = SITE_CONTENT.feeds[key];
       return `<div class="ev-group"><h3 class="ev-head">${ST.esc(ST.pick(f.title))}</h3><p class="sec-text">${ST.esc(ST.pick(f.intro))}</p><p class="evc-empty">${ST.esc(ST.text('feedEmpty'))}</p></div>`;
     };
+    /* the first screen: two signposts, each saying where it leads */
+    const ICON_CHIP = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="4" height="4" fill="currentColor"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="currentColor" stroke-width="1.6"/></svg>';
+    const ICON_PEOPLE = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="8" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="9" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 20c.6-4 3-6 5.5-6s4.9 2 5.5 6M13.5 15.5c.9-1.3 2.1-2 3.5-2 2.3 0 4 1.8 4.5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    const heroWays = s => {
+      const l = s.links || [], T = k => ST.esc(ST.text(k));
+      const way = (lk, cls, icon, k, t, list, pg) => lk ? `<a class="hx-way ${cls}" href="#${pg}" data-mgo="page:${pg}"><small>${icon}${T(k)}</small><b>${T(t)}<em aria-hidden="true">→</em></b><span>${T(list)}</span></a>` : '';
+      return `<div class="hx-ways">${way(l[0], 'is-do', ICON_CHIP, 'hxWhatK', 'hxWhatT', 'hxWhatL', 'directions')}${way(l[1], 'is-in', ICON_PEOPLE, 'hxTakeK', 'hxTakeT', 'hxTakeL', 'get-involved')}</div>`;
+    };
     const html = sections.map((s, i) => {
       const H = i === 0 ? 'h1' : 'h2';
       const eyebrow = i === 0 ? (s.eyebrow ? ST.pick(s.eyebrow) : ST.text('beginning')) : ST.pick(s.label);   // one name per section: the same as the chip and the bottom bar
@@ -1970,13 +1985,13 @@
           ${OWN_TEXT[s.id] ? '' : (s.text || []).filter(t => ST.pick(t)).map(t => `<p class="sec-text">${ST.esc(ST.pick(t))}</p>`).join('')}
           ${i === 0 ? '' : '</div></div>'}
           ${OWN_TEXT[s.id] ? '' : ST.deckHTML(s)}
-          ${linksHTML(s.links, 'hero-actions')}
+          ${i === 0 && MENU_ON ? heroWays(s) : linksHTML(s.links, 'hero-actions')}
           ${s.id === 'support' ? `<p class="sec-text">${ST.esc(ST.pick(SITE_CONTENT.brand.legalName))}</p>` : ''}
           ${SECX2[s.id] ? SECX2[s.id](s) : showcaseHTML(s.showcase, s.id)}
           ${i === 0 ? `<ul class="hero-tags">${items}</ul>
-             <div class="hero-actions">
+             ${MENU_ON ? `<a class="hx-cue" href="#choose" data-hx-watch><i aria-hidden="true">▶</i><span><b>${ST.esc(ST.text('hxWatch'))}</b><em> · ${ST.esc(ST.text('hxWatchS'))}</em></span></a>` : `<div class="hero-actions">
                <span class="hero-cue"><span class="scroll-mouse" aria-hidden="true"><i></i></span>${ST.esc(ST.text('scrollBegin'))}</span>
-             </div>
+             </div>`}
         </div>${chooseBlock()}<div>` : `
           ${SECX[s.id] ? '' : `<ul class="sec-items">${items}</ul>`}
           ${s.id === 'events' ? eventsPanel() : ''}

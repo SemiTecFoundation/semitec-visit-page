@@ -2026,6 +2026,14 @@ const SITE_CONTENT = {
     }
   },
   "ui": {
+    "hxWhatK": ["What we do","Ինչ ենք անում"],
+    "hxWhatT": ["Explore our directions","Բացահայտել մեր ուղղությունները"],
+    "hxWhatL": ["Academy · Labs · Events · Projects","Ակադեմիա · Լաբորատորիաներ · Միջոցառումներ · Նախագծեր"],
+    "hxTakeK": ["Take part","Մասնակցել"],
+    "hxTakeT": ["Get involved","Միանալ նախաձեռնությանը"],
+    "hxTakeL": ["Students · Professionals · Researchers · Partners","Ուսանողներ · Մասնագետներ · Հետազոտողներ · Գործընկերներ"],
+    "hxWatch": ["Watch the 1-minute story","Դիտեք 1 րոպեանոց պատմությունը"],
+    "hxWatchS": ["or scroll down","կամ թերթեք ներքև"],
     "chipTitleK": ["The site as a chip","Կայքը՝ որպես չիպ"],
     "chipTitleT": ["Every module is a page of SemiTec","Յուրաքանչյուր մոդուլ ՍեմիԹեքի էջ է"],
     "chipTitleH": ["Choose one to open it","Ընտրեք՝ այն բացելու համար"],
