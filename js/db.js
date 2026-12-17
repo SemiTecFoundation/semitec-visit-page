@@ -11,6 +11,15 @@
   function apply(db) {
     if (!db || !Array.isArray(db.sections) || !db.sections.length || db.sections[0].id !== 'overview' || !db.media) return;
     const { publishedAt, ui, ...content } = db;
+    // Published data from before Governance moved may still put it under Community.
+    const about = content.sections.find(section => section.id === 'purpose');
+    const community = content.sections.find(section => section.id === 'people');
+    const governance = community?.children?.find(page => page.id === 'governance');
+    if (about && governance) {
+      community.children = community.children.filter(page => page.id !== 'governance');
+      about.children ||= [];
+      if (!about.children.some(page => page.id === 'governance')) about.children.push(governance);
+    }
     Object.assign(SITE_CONTENT, content);
     Object.assign(SITE_CONTENT.ui, ui);   /* text added to the code later still has its content.js value */
   }
