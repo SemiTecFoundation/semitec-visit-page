@@ -2026,6 +2026,17 @@ const SITE_CONTENT = {
     }
   },
   "ui": {
+    "hxWhatK": ["What we do","Ինչ ենք անում"],
+    "hxWhatT": ["Explore our directions","Բացահայտել մեր ուղղությունները"],
+    "hxWhatL": ["Academy · Labs · Events · Projects","Ակադեմիա · Լաբորատորիաներ · Միջոցառումներ · Նախագծեր"],
+    "hxTakeK": ["Take part","Մասնակցել"],
+    "hxTakeT": ["Get involved","Միանալ նախաձեռնությանը"],
+    "hxTakeL": ["Students · Professionals · Researchers · Partners","Ուսանողներ · Մասնագետներ · Հետազոտողներ · Գործընկերներ"],
+    "hxWatch": ["Watch the 1-minute story","Դիտեք 1 րոպեանոց պատմությունը"],
+    "hxWatchS": ["or scroll down","կամ թերթեք ներքև"],
+    "chipTitleK": ["The site as a chip","Կայքը՝ որպես չիպ"],
+    "chipTitleT": ["Every module is a page of SemiTec","Յուրաքանչյուր մոդուլ ՍեմիԹեքի էջ է"],
+    "chipTitleH": ["Choose one to open it","Ընտրեք՝ այն բացելու համար"],
     "chipNoteT": ["This chip is a map of the site. ","Այս չիպը կայքի քարտեզն է։ "],
     "chipNoteP": ["Each module is one of its pages, and Support is the power unit along the bottom. Choose a module to open its page. While you read, the chip waits in the corner and lights up the part you are in.","Յուրաքանչյուր մոդուլ նրա էջերից մեկն է, իսկ «Աջակցել»-ը ներքևի սնուցման բլոկն է։ Ընտրեք մոդուլը՝ նրա էջը բացելու համար։ Մինչ կարդում եք, չիպը սպասում է անկյունում և լուսավորում է այն մասը, որտեղ գտնվում եք։"],
     "opStep": ["Step {n} of 13","Քայլ {n}՝ 13-ից"],

@@ -1534,7 +1534,9 @@
   }
   /* the menu item of the page you are on */
   function menuMark() {
-    const top = subIsOpen() && sub.stack[0], slug = top ? (isSecE(top) ? top.sid : SEC_PAGE[subSecOf(top)]) : null;
+    const pageOf = e => isSecE(e) ? e.sid : SEC_PAGE[subSecOf(e)];
+    const open = subIsOpen() || document.documentElement.classList.contains('sub-open');
+    const slug = open && sub.stack.length ? (sub.stack.map(pageOf).find(Boolean) || null) : null;
     $$('.topnav .tn-item').forEach(li => li.classList.toggle('is-here', !!slug && li.dataset.pg === slug));
     const g = $('.topnav .tn-give'); if (g) g.classList.toggle('is-here', slug === 'support');
   }
@@ -1686,6 +1688,17 @@
     sub.el.scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + sub.el.scrollTop - 90), behavior: ST.state.reduced ? 'instant' : 'smooth' });
   }, true);
   document.addEventListener('click', e => {
+    const a = MENU_ON && e.target.closest && e.target.closest('.topnav .tn-item a'), li0 = a && a.closest('.tn-item');
+    if (li0) { li0.classList.add('is-shut'); li0.addEventListener('mouseleave', () => li0.classList.remove('is-shut'), { once: true }); }   // every link of a panel closes it
+  }, true);
+  document.addEventListener('click', e => {
+    const w = MENU_ON && e.target.closest && e.target.closest('[data-hx-watch]'); if (!w) return;
+    e.preventDefault();
+    const c = document.getElementById('choose'); if (!c) return;
+    const header = (document.querySelector('.header') || {}).offsetHeight || 0;
+    scrollTo({ top: Math.round(c.getBoundingClientRect().top + scrollY - header), behavior: ST.state.reduced ? 'instant' : 'smooth' });
+  });
+  document.addEventListener('click', e => {
     const b = e.target.closest('[data-mgo]'); if (!b || !on || !MENU_ON) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;   // a new tab gets the address
     e.preventDefault(); e.stopPropagation();
@@ -1776,7 +1789,7 @@
     page.innerHTML = subHTML(top) + (MENU_ON && !isSecE(top) ? footHTML() : '');   // every page but the main page ends with the footer
     secAttach();
     const gb = page.querySelector('.gv-box'); if (gb) gvUpdate(gb);
-    if (MENU_ON) { subCrumb(page, top); menuMark(); page.querySelectorAll('.pgbody .rv, .pgbody .xs-rv').forEach(x => x.classList.add('is-in')); }
+    if (MENU_ON) { subCrumb(page, top); menuMark(); requestAnimationFrame(menuMark); page.querySelectorAll('.pgbody .rv, .pgbody .xs-rv').forEach(x => x.classList.add('is-in')); }
     page.style.setProperty('--sc', subColor(top));
     el.scrollTop = 0;
     el.classList.remove('is-in'); void el.offsetWidth; requestAnimationFrame(() => el.classList.add('is-in'));
@@ -1948,6 +1961,14 @@
       const f = SITE_CONTENT.feeds[key];
       return `<div class="ev-group"><h3 class="ev-head">${ST.esc(ST.pick(f.title))}</h3><p class="sec-text">${ST.esc(ST.pick(f.intro))}</p><p class="evc-empty">${ST.esc(ST.text('feedEmpty'))}</p></div>`;
     };
+    /* the first screen: two signposts, each saying where it leads */
+    const ICON_CHIP = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="4" height="4" fill="currentColor"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="currentColor" stroke-width="1.6"/></svg>';
+    const ICON_PEOPLE = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="8" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="9" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 20c.6-4 3-6 5.5-6s4.9 2 5.5 6M13.5 15.5c.9-1.3 2.1-2 3.5-2 2.3 0 4 1.8 4.5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    const heroWays = s => {
+      const l = s.links || [], T = k => ST.esc(ST.text(k));
+      const way = (lk, cls, icon, k, t, list, pg) => lk ? `<a class="hx-way ${cls}" href="#${pg}" data-mgo="page:${pg}"><small>${icon}${T(k)}</small><b>${T(t)}<em aria-hidden="true">→</em></b><span>${T(list)}</span></a>` : '';
+      return `<div class="hx-ways">${way(l[0], 'is-do', ICON_CHIP, 'hxWhatK', 'hxWhatT', 'hxWhatL', 'directions')}${way(l[1], 'is-in', ICON_PEOPLE, 'hxTakeK', 'hxTakeT', 'hxTakeL', 'get-involved')}</div>`;
+    };
     const html = sections.map((s, i) => {
       const H = i === 0 ? 'h1' : 'h2';
       const eyebrow = i === 0 ? (s.eyebrow ? ST.pick(s.eyebrow) : ST.text('beginning')) : ST.pick(s.label);   // one name per section: the same as the chip and the bottom bar
@@ -1964,13 +1985,13 @@
           ${OWN_TEXT[s.id] ? '' : (s.text || []).filter(t => ST.pick(t)).map(t => `<p class="sec-text">${ST.esc(ST.pick(t))}</p>`).join('')}
           ${i === 0 ? '' : '</div></div>'}
           ${OWN_TEXT[s.id] ? '' : ST.deckHTML(s)}
-          ${linksHTML(s.links, 'hero-actions')}
+          ${i === 0 && MENU_ON ? heroWays(s) : linksHTML(s.links, 'hero-actions')}
           ${s.id === 'support' ? `<p class="sec-text">${ST.esc(ST.pick(SITE_CONTENT.brand.legalName))}</p>` : ''}
           ${SECX2[s.id] ? SECX2[s.id](s) : showcaseHTML(s.showcase, s.id)}
           ${i === 0 ? `<ul class="hero-tags">${items}</ul>
-             <div class="hero-actions">
+             ${MENU_ON ? `<a class="hx-cue" href="#choose" data-hx-watch><i aria-hidden="true">▶</i><span><b>${ST.esc(ST.text('hxWatch'))}</b><em> · ${ST.esc(ST.text('hxWatchS'))}</em></span></a>` : `<div class="hero-actions">
                <span class="hero-cue"><span class="scroll-mouse" aria-hidden="true"><i></i></span>${ST.esc(ST.text('scrollBegin'))}</span>
-             </div>
+             </div>`}
         </div>${chooseBlock()}<div>` : `
           ${SECX[s.id] ? '' : `<ul class="sec-items">${items}</ul>`}
           ${s.id === 'events' ? eventsPanel() : ''}
@@ -2333,11 +2354,14 @@
       <p class="op-who"><i></i><span></span></p>
       <div class="op-segs" aria-hidden="true">${Array.from({ length: 13 }, () => '<span><b></b></span>').join('')}</div>
       <div class="op-tap" aria-hidden="true"><button type="button" class="l" data-op="prev" tabindex="-1"></button><button type="button" class="r" data-op="next" tabindex="-1"></button></div>
-      <div class="op-gate" role="dialog" aria-modal="false" aria-labelledby="op-gate-t"><div class="op-gate-in">
+      <div class="op-gate" role="dialog" aria-modal="true" aria-labelledby="op-gate-t"><div class="op-gate-in">
         <div class="op-gate-pr" aria-hidden="true">${Array.from({ length: 13 }, () => '<span></span>').join('')}</div>
         <h4 id="op-gate-t"></h4><p>${E(T('gateP'))}</p>
         <div class="op-gate-b"><button type="button" class="y" data-op="skipend">${E(T('gateSkip'))} ↓</button><button type="button" class="n" data-op="stay">${E(T('gateStay'))}</button></div></div></div>`);
     pin.classList.add('op-root');
+    /* the question lives over the whole window (not inside the opening, which may be partly off the screen) */
+    const gate = pin.querySelector('.op-gate'); document.querySelectorAll('body > .op-gate').forEach(g => g.remove()); document.body.append(gate);
+    pin.insertAdjacentHTML('beforeend', `<div class="op-chiptitle"><p>${E(T('chipTitleK'))}</p><h4>${E(T('chipTitleT'))}</h4><span>${E(T('chipTitleH'))}</span></div>`);
     const cards = pin.querySelector('.story-cards');
     opText(pin);
     opWake();
@@ -2400,9 +2424,12 @@
     const left = Math.max(0, Math.ceil((opNeed(op.k) - op.wait) / op.speed));
     const where = op.k >= LASTK ? T('opAllSeen') : T('opStep').replace('{n}', op.k + 1) + ' · ' + nm(op.k) + (op.k < 12 && op.playing && !(film && film.busy()) ? ' · ' + T('opNextIn').replace('{x}', nm(op.k + 1)).replace('{s}', left) : '');
     const we = pin.querySelector('.op-where'); if (we.textContent !== where) we.textContent = where;
-    pin.classList.toggle('op-gated', !!op.gate);
-    if (op.gate) { const g = pin.querySelector('.op-gate h4'), t = T('gateT') + ' (' + T('opStep').replace('{n}', op.k + 1).toLowerCase() + ')'; if (g.textContent !== t) g.textContent = t;
-      pin.querySelectorAll('.op-gate-pr span').forEach((sp, k) => sp.classList.toggle('is-d', k < op.k)); }
+    document.documentElement.classList.toggle('op-gated', !!op.gate);
+    /* the title over the chip at the end, at the top of the drawing's place */
+    const ct = pin.querySelector('.op-chiptitle');
+    if (ct) { if (W >= 900 && bx) Object.assign(ct.style, { left: bx.l + 'px', width: bx.w + 'px', top: (bx.t + 4) + 'px' }); else Object.assign(ct.style, { left: '', width: '', top: '' }); }
+    if (op.gate) { const g = document.querySelector('.op-gate h4'), t = T('gateT') + ' (' + T('opStep').replace('{n}', op.k + 1).toLowerCase() + ')'; if (g.textContent !== t) g.textContent = t;
+      document.querySelectorAll('.op-gate-pr span').forEach((sp, k) => sp.classList.toggle('is-d', k < op.k)); }
     pin.querySelectorAll('.op-spd button').forEach(btn => btn.classList.toggle('is-on', +btn.dataset.opSpeed === op.speed));
     pin.querySelectorAll('.op-mspd').forEach(btn => { btn.textContent = op.speed + '×'; });
     pin.querySelectorAll('[data-op="toggle"]').forEach(btn => { btn.classList.toggle('is-paused', !op.playing); btn.setAttribute('aria-label', ST.text(op.playing ? 'opPause' : 'opPlay')); });
@@ -2457,7 +2484,7 @@
     document.documentElement.classList.add('op-auto');
     document.addEventListener('click', e => {
       const pin = opPin(); if (!pin || !e.target.closest) return;
-      const t = e.target.closest('[data-op],[data-op-path],[data-op-k],[data-op-speed]'); if (!t || !pin.contains(t)) return;
+      const t = e.target.closest('[data-op],[data-op-path],[data-op-k],[data-op-speed]'); if (!t || !(pin.contains(t) || t.closest('.op-gate'))) return;
       e.preventDefault(); op.act = performance.now(); op.hold = false;
       const film = opFilm(); if (film && film.speed) film.speed(op.speed);
       if (t.dataset.opPath) { opChoose(t.dataset.opPath); return; }
@@ -2503,10 +2530,24 @@
       if (a.top > 3 && a.top < innerHeight) { if (!op.arriving || now - op.arriving > 900) { op.arriving = now; scrollTo({ top: a.y, behavior: "smooth" }); } return true; }   /* arriving: the story stops in its place */
       return false;
     };
-    addEventListener('wheel', e => { if (AUTO && opBlock(e.deltaY)) e.preventDefault(); }, { passive: false });
+    addEventListener('wheel', e => { op.userT = performance.now(); if (AUTO && (op.gate || opBlock(e.deltaY))) e.preventDefault(); }, { passive: false });
+    addEventListener('scroll', () => {
+      if (!AUTO) return;
+      const a = opAt(); if (!a) return;
+      const prev = op.prevTop; op.prevTop = a.top;
+      if (op.k >= LASTK || op.gate || performance.now() - (op.userT || 0) > 2500) return;
+      /* a fling from the title above, or one that went on after the story came into place: back into its place */
+      if (prev != null && prev > -3 && a.top < -3 && a.bottom > innerHeight * .3) {
+        scrollTo({ top: a.y, behavior: 'instant' }); op.prevTop = 0; op.inPlace = performance.now(); op.arriving = performance.now();
+      }
+    }, { passive: true });
     let opTy = null;
-    addEventListener('touchstart', e => { opTy = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
-    addEventListener('touchmove', e => { if (opTy == null || !e.touches[0]) return; const dy = opTy - e.touches[0].clientY; if (dy > 6 && opBlock(dy)) e.preventDefault(); }, { passive: false });
+    addEventListener('touchstart', e => { op.userT = performance.now(); opTy = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
+    addEventListener('touchmove', e => {
+      op.userT = performance.now();
+      if (op.gate) { if (!(e.target.closest && e.target.closest('.op-gate-in'))) e.preventDefault(); return; }
+      if (opTy == null || !e.touches[0]) return; const dy = opTy - e.touches[0].clientY; if (dy > 6 && opBlock(dy)) e.preventDefault();
+    }, { passive: false });
     addEventListener('keydown', e => {
       if (e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable],button,a'))) return;
       const dy = { PageDown: 600, ArrowDown: 80, ' ': 600, End: 9999 }[e.key]; if (dy && opBlock(dy)) e.preventDefault();
