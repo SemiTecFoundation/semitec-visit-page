@@ -17,8 +17,7 @@
         a first solution (a small chip)
      6  05 projects and papers rise: a researcher supervises; the project becomes a published paper (the medal:
         a scholarship); the student levels up into an engineer
-     7  giving back: the same engineer comes back to the Open Groups, the Academy, the event series, the stage
-        and the hackathon; new students arrive
+     7  giving back: the engineer returns to the Academy to mentor a new student
      8  the loop: students keep climbing, engineers keep coming back to the table
      9  startups: the street goes on beyond the levels; the engineer and two students found a startup, a product
         "made in Armenia", a second one grows from a seed
@@ -63,7 +62,6 @@
       board: ['CHALLENGES', 'GAPS', 'SOLUTIONS'],
       topics: 'TOPICS',
       who: 'STUDENTS · RESEARCHERS · ENGINEERS · ORGANISATIONS', partner: 'PARTNER',
-      back: ['BACK AT THE TABLE', 'COURSES · TEACHING', 'ANSWERS', 'SPEAK', 'MENTOR · SUPERVISE'],
       street: ['STARTUPS', 'GLOBAL CHIP COMPANIES'], made: 'MADE IN ARMENIA',
       cities: ['YEREVAN', 'GYUMRI', 'VANADZOR', 'GORIS']
     },
@@ -73,7 +71,6 @@
       board: ['ԽՆԴԻՐՆԵՐ', 'ԲԱՑԵՐ', 'ԼՈՒԾՈՒՄՆԵՐ'],
       topics: 'ԹԵՄԱՆԵՐ',
       who: 'ՈՒՍԱՆՈՂՆԵՐ · ՀԵՏԱԶՈՏՈՂՆԵՐ · ԻՆԺԵՆԵՐՆԵՐ · ԿԱԶՄԱԿԵՐՊՈՒԹՅՈՒՆՆԵՐ', partner: 'ԳՈՐԾԸՆԿԵՐ',
-      back: ['ԿՐԿԻՆ ՍԵՂԱՆԻ ՇՈՒՐՋ', 'ԴԱՍԸՆԹԱՑՆԵՐ · ԴԱՍԱՎԱՆԴՈՒՄ', 'ՊԱՏԱՍԽԱՆՆԵՐ', 'ԵԼՈՒՅԹ', 'ՄԵՆԹՈՐ · ՂԵԿԱՎԱՐ'],
       street: ['ՍՏԱՐՏԱՓՆԵՐ', 'ՀԱՄԱՇԽԱՐՀԱՅԻՆ ԸՆԿԵՐՈՒԹՅՈՒՆՆԵՐ'], made: 'ՍՏԵՂԾՎԱԾ Է ՀԱՅԱՍՏԱՆՈՒՄ',
       cities: ['ԵՐԵՎԱՆ', 'ԳՅՈՒՄՐԻ', 'ՎԱՆԱՁՈՐ', 'ԳՈՐԻՍ']
     }
@@ -92,19 +89,20 @@
   }
 
   /* ---- the places ---- */
-  /* the Open Groups: a board on the wall (what they find), a calendar (again and again), the table, the people */
+  /* The Open Groups share one worktable and a board with one note per topic. */
   const BOARD = { x: 128, y: 40, w: 300, h: 84 };
-  const CAL = { x: 444, y: 46, w: 34, h: 32 };
   const RT = { cx: 270, cy: 236, rx: 132, ry: 30 };
-  const SEATS = [-110, -66, -22, 22, 66, 110].map((d, j) => ({ x: RT.cx + d, y: RT.cy - RT.ry * Math.sqrt(1 - (d / RT.rx) ** 2) + 13, kind: ['eng', 'res', 'lec', 'eng', 'res', 'lec'][j] }));
+  const SEATS = [-82, 0, 82].map(d => ({
+    x: RT.cx + d,
+    y: RT.cy - RT.ry * Math.sqrt(1 - (d / RT.rx) ** 2) + 13
+  }));
   const FREE = { x: RT.cx + 168, y: RT.cy + 46 };              // the free chair: the engineer we follow takes it in "giving back"
-  const NOTES = 12;
-  const noteAt = k => { const col = k % 3, i = Math.floor(k / 3); return [BOARD.x + col * 100 + 30 + (i % 2) * 38, BOARD.y + 36 + Math.floor(i / 2) * 24]; };
+  const noteAt = k => [BOARD.x + k * 100 + 50, BOARD.y + 49];
   /* 01 the Academy */
   const ACAD = { x: 128, y: 474, w: 92, h: 58 };
   /* 02 the labs: four places at the bench (computer, board, chip under the microscope, oscilloscope) */
   const BENCH = { x0: 280, x1: 468, y: 456 };
-  const STA = [300, 346, 392, 436];
+  const STA = [300, 346, 392, 421];
   /* 03 the event series: the topics, the moderator, one table */
   const SIGN = { x: 512, y: 326, w: 42, h: 38 };
   const MOD = 568;
@@ -118,11 +116,11 @@
   const SPEAKER = 944;
   /* 05 projects and papers */
   const SUPER = 1096, PAPER = [1052, 146], MEDAL = [1082, 134];
-  const TEACHER = 224, NEWBIES = [80, 100, 120];
+  const TEACHER = 224, NEW_STUDENT = 98;
   const SPOTS = {
     student: [[506, 352, 50], [278, 84, 100], [128, 512, 72], [372, 436, 62], [623, 368, 46], [830, 288, 74], [1024, 204, 46], null, null, null, null, null, null],
-    researcher: [[576, 346, 50], [204, 200, 40], [174, 503, 62], [488, 440, 42], [674, 368, 40], [904, 272, 42], [1096, 204, 42], null, null, null, null, null, null],
-    engineer: [[646, 352, 50], [160, 200, 40], [174, 503, 62], [366, 446, 38], [649, 368, 40], [734, 286, 42], [1060, 204, 42], null, null, null, null, null, null],
+    researcher: [[576, 346, 50], [270, 190, 42], [174, 503, 62], [488, 440, 42], [674, 368, 40], [904, 272, 42], [1096, 204, 42], null, null, null, null, null, null],
+    engineer: [[646, 352, 50], [188, 198, 42], [174, 503, 62], [366, 446, 38], [649, 368, 40], [734, 286, 42], [1060, 204, 42], null, null, null, null, null, null],
     org: [[716, 360, 52], [270, 214, 118], [174, 503, 62], [376, 470, 44], [633, 380, 76], [788, 222, 52], [1052, 150, 40], null, null, null, [1440, 178, 120], null, null]
   };
   const WHO = [506, 576, 646, 716];                           // the mission: a student, a researcher, an engineer, an organisation
@@ -228,17 +226,20 @@
   /* the camera: close on what each step is about, then wider as the scene grows (and the whole frame for the
      gathering into the die, which must lie exactly on the chip map) */
   const FULL = { x: 576, y: 324, s: 1 };
-  const CAMS = [FULL, { x: 262, y: 186, s: 1.55 }, { x: 300, y: 330, s: 1.1 }, { x: 370, y: 335, s: 1.08 }, { x: 560, y: 345, s: 1.28 }, FULL, FULL, FULL, FULL,
+  const CAMS = [FULL, { x: 262, y: 186, s: 1.55 }, { x: 210, y: 455, s: 1.65 }, { x: 380, y: 447, s: 1.85 },
+    { x: 595, y: 350, s: 1.8 }, { x: 835, y: 275, s: 1.75 }, { x: 1010, y: 222, s: 1.75 }, { x: 177, y: 478, s: 1.9 }, FULL,
     { x: 1240, y: 212, s: 1.7 }, { x: 1440, y: 178, s: 1.35 }, FULL];
   /* phones: the drawing fills the top half of the screen, so the camera comes close to the part each step is about
      (the whole frame only at the very end, where the drawing must lie on the chip map) */
   const CAMS_PH = [{ x: 611, y: 400, s: 1.3 }, { x: 280, y: 175, s: 1.45 }, { x: 165, y: 495, s: 1.6 }, { x: 375, y: 455, s: 1.55 }, { x: 600, y: 375, s: 1.6 },
-    { x: 845, y: 270, s: 1.5 }, { x: 1060, y: 205, s: 1.6 }, { x: 628, y: 272, s: .61 }, { x: 628, y: 272, s: .61 }, { x: 1240, y: 212, s: 1.6 }, { x: 1440, y: 178, s: 1.4 }, FULL];
+    { x: 845, y: 270, s: 1.5 }, { x: 1060, y: 205, s: 1.6 }, { x: 168, y: 494, s: 1.65 }, { x: 628, y: 272, s: .61 }, { x: 1240, y: 212, s: 1.6 }, { x: 1440, y: 178, s: 1.4 }, FULL];
   function camAt(P, ph) {
     const C = ph ? CAMS_PH : CAMS;
     if (P <= 0) return C[0];
     if (P >= C.length - 1) return C[C.length - 1];
-    const s = Math.ceil(P), a = C[s - 1], b = C[s], k = seg(P, s - 1, s - .45);
+    const s = Math.ceil(P), a = C[s - 1], b = C[s];
+    // Follow the engineer back down the stairs until they reach the Academy.
+    const k = seg(P, s - 1, s === 7 ? 6.72 : s - .45);
     return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), s: lerp(a.s, b.s, k) };
   }
   /* everything at story position P (below 0: the first animation, -1 … 0), with the clock for the life in between */
@@ -318,15 +319,21 @@
         c.lineWidth = 1.3; line(x - 3 * s, top + 1 * s, x, top + 7 * s); line(x + 3 * s, top + 1 * s, x, top + 7 * s);
         c.fillStyle = rgba(col.teal, A); c.fillRect(x + f * 3 * s, top + 9 * s, 2.4 * s, 4 * s);   // a pen in the pocket
       } else {
-        c.fillStyle = rgba(o.rgb, A); rr(x - 8.5 * s, top, 17 * s, base - top, [7.5 * s, 7.5 * s, 3 * s, 3 * s]); c.fill();
+        /* Tailored silhouette, with a collar and a soft highlight to distinguish the
+           people at a glance while keeping the role colours from the original story. */
+        const grad = c.createLinearGradient(x - 9 * s, top, x + 9 * s, base);
+        grad.addColorStop(0, rgba(mix(o.rgb, col.paper, .28), A)); grad.addColorStop(1, rgba(o.rgb, A));
+        c.fillStyle = grad; c.beginPath(); c.moveTo(x - 4 * s, top); c.quadraticCurveTo(x - 10 * s, top + s, x - 10 * s, top + 8 * s); c.lineTo(x - 8 * s, base); c.lineTo(x + 8 * s, base); c.lineTo(x + 10 * s, top + 8 * s); c.quadraticCurveTo(x + 10 * s, top + s, x + 4 * s, top); c.closePath(); c.fill();
+        c.strokeStyle = rgba(col.paper, A * .65); c.lineWidth = 1.1 * s; line(x - 3 * s, top + s, x, top + 5 * s); line(x, top + 5 * s, x + 3 * s, top + s);
       }
       if (o.arm) {
         c.strokeStyle = rgba(o.coat ? o.rgb : o.rgb, A); c.lineWidth = 3.6 * s; const t = o.arm === 'up' ? [x + f * 14 * s, top - 13 * s] : [x + f * 20 * s, top + 2 * s];
         line(x + f * 6 * s, top + 5 * s, t[0], t[1]);
       }
       if (o.clip) { c.fillStyle = rgba(col.paper, A); c.strokeStyle = rgba(o.rgb, A); c.lineWidth = 1.2; rr(x + f * 5 * s, top + 6 * s, 8 * s * f, 10 * s, 1.5); c.fill(); c.stroke(); }
-      c.fillStyle = rgba(o.rgb, A); c.beginPath(); c.arc(x, top - 9.5 * s, 7 * s, 0, TAU); c.fill();
+      c.fillStyle = rgba(mix(o.rgb, col.paper, .25), A); c.beginPath(); c.ellipse(x, top - 9.5 * s, 6.5 * s, 7.5 * s, 0, 0, TAU); c.fill();
       c.strokeStyle = rgba(col.paper, A * .9); c.lineWidth = 1.3; c.stroke();
+      c.fillStyle = rgba(o.rgb, A); c.beginPath(); c.ellipse(x, top - 14 * s, 6.1 * s, 3.6 * s, 0, Math.PI, TAU); c.fill();
       if (o.badge > .01) {
         c.save(); c.translate(x + f * 2.5 * s, top + 7.5 * s); c.rotate(Math.PI / 4);
         c.fillStyle = rgba(col.gold, A * o.badge); c.fillRect(-3.2 * s, -3.2 * s, 6.4 * s, 6.4 * s);
@@ -407,45 +414,24 @@
       c.fillStyle = rgba(col.gold, A); c.beginPath(); c.arc(x, y, 8, 0, TAU); c.fill();
       c.strokeStyle = rgba(col.paper, A); c.lineWidth = 1.3; c.beginPath(); c.arc(x, y, 4.5, 0, TAU); c.stroke();
     }
-    const sparkle = (x, y, r, a) => {   // AI: a small four-pointed star
-      const A = a * SA; if (A <= .01) return;
-      c.fillStyle = rgba(col.gold, A); c.beginPath();
-      for (let i = 0; i < 8; i++) { const ang = i * Math.PI / 4, d = i % 2 ? r * .32 : r; c.lineTo(x + Math.cos(ang) * d, y + Math.sin(ang) * d); }
-      c.closePath(); c.fill();
-    };
-
     /* ---- 0 · the mission: a student, a researcher and an engineer (the first animation), then they make room ---- */
     {
       const out = 1 - seg(P, .02, .3);
       const ins = [0, 1, 2, 3].map(j => seg(P, -.95 + j * .19, -.55 + j * .19) * out);
       if (ins[0] > 0) {
-        const st = seg(P, -1, -.35) * out;
-        c.save(); c.beginPath(); c.rect(0, 0, 440 + 290 * seg(P, -1, -.35), FH); c.clip();
-        c.strokeStyle = rgba(col.gold, .4 * st * SA); c.lineWidth = 2; c.beginPath(); c.moveTo(440, 430);
-        for (let j = 0; j < 5; j++) { const x = 440 + j * 56, y = 430 - j * 34; c.lineTo(x, y - 34); c.lineTo(x + 56, y - 34); }
-        c.stroke(); c.restore();
-        glow(611, 320, 190, col.gold, .12 * st * SA);
-        const icon = (j, x, y, a) => {
-          const A = a * SA; if (A <= .01) return;
-          c.strokeStyle = rgba(j === 2 ? col.teal : col.gold, A); c.lineWidth = 1.6;
-          if (j === 0) { c.beginPath(); c.moveTo(x, y - 8); c.lineTo(x - 13, y - 11); c.lineTo(x - 13, y + 7); c.lineTo(x, y + 10); c.lineTo(x + 13, y + 7); c.lineTo(x + 13, y - 11); c.closePath(); c.stroke(); line(x, y - 8, x, y + 10); }
-          else if (j === 1) { c.beginPath(); c.moveTo(x - 4, y - 12); c.lineTo(x - 4, y - 2); c.lineTo(x - 12, y + 11); c.lineTo(x + 12, y + 11); c.lineTo(x + 4, y - 2); c.lineTo(x + 4, y - 12); c.stroke(); c.fillStyle = rgba(col.gold, A * .6); c.fillRect(x - 9, y + 5, 18, 6); }
-          else if (j === 3) { c.strokeStyle = rgba(col.slate, A); line(x - 6, y + 12, x - 6, y - 12); c.fillStyle = rgba(col.gold, A); c.beginPath(); c.moveTo(x - 6, y - 12); c.lineTo(x + 9, y - 7); c.lineTo(x - 6, y - 2); c.closePath(); c.fill(); }
-          else { c.strokeRect(x - 9, y - 9, 18, 18); for (let k = -1; k <= 1; k++) { line(x + k * 5, y - 9, x + k * 5, y - 13); line(x + k * 5, y + 9, x + k * 5, y + 13); line(x - 9, y + k * 5, x - 13, y + k * 5); line(x + 9, y + k * 5, x + 13, y + k * 5); } }
-        };
         const y0 = 400;
         student(WHO[0], y0, 1, ins[0], { s: 1.3 });
         researcher(WHO[1], y0 - 6, 1, ins[1], { s: 1.36 });
         industry(WHO[2], y0, -1, ins[2], { s: 1.36 });
         building(WHO[3], y0, ins[3], 1.25);
-        [0, 1, 2, 3].forEach(j => icon(j, WHO[j], 282 - (j === 1 ? 8 : 0) + Math.sin(clock * 1.4 + j) * 2.5, ins[j]));
         label(tx.who, 611, 436, .8 * Math.min(...ins) * SA, 'center', col.gold, 11);
       }
     }
 
     /* ---- 1 · the Open Groups ---- */
     const tb = seg(P, .15, .55);
-    const tbA = tb * SA;
+    const roundTableFocus = 1 - .78 * seg(P, 1.1, 1.9) + .55 * seg(P, 7.15, 7.8);
+    const tbA = tb * SA * roundTableFocus;
     {
       if (tbA > .01) {
         const b = BOARD;
@@ -454,26 +440,25 @@
         c.strokeStyle = rgba(col.ink, tbA * .18); c.lineWidth = 1;
         line(b.x + 100, b.y + 8, b.x + 100, b.y + b.h - 8); line(b.x + 200, b.y + 8, b.x + 200, b.y + b.h - 8);
         tx.board.forEach((t, j) => label(t, b.x + j * 100 + 50, b.y + 17, tbA * .75, 'center', j === 0 ? col.teal : col.gold, 8.5));
-        const k = CAL;
-        c.fillStyle = rgba(col.paper, tbA); c.strokeStyle = rgba(col.ink, tbA * .7); rr(k.x, k.y, k.w, k.h, 3); c.fill(); c.stroke();
-        c.fillStyle = rgba(col.gold, tbA * .9); rr(k.x, k.y, k.w, 8, [3, 3, 0, 0]); c.fill();
-        c.strokeStyle = rgba(col.ink, tbA * .7); line(k.x + 9, k.y - 3, k.x + 9, k.y + 3); line(k.x + k.w - 9, k.y - 3, k.x + k.w - 9, k.y + 3);
-        const cx = k.x + k.w / 2, cy = k.y + 20, t0 = clock * 1.2;
-        c.strokeStyle = rgba(col.teal, tbA); c.lineWidth = 1.6; c.beginPath(); c.arc(cx, cy, 6.5, t0, t0 + Math.PI * 1.55); c.stroke();
-        const e = t0 + Math.PI * 1.55; c.fillStyle = rgba(col.teal, tbA); c.beginPath();
-        c.moveTo(cx + Math.cos(e) * 9.5, cy + Math.sin(e) * 9.5); c.lineTo(cx + Math.cos(e) * 3.5, cy + Math.sin(e) * 3.5); c.lineTo(cx + Math.cos(e + .7) * 6.5, cy + Math.sin(e + .7) * 6.5); c.closePath(); c.fill();
       }
-      /* engineers (teal), researchers (white coats) and lecturers (slate) behind the table */
-      SEATS.forEach((p, j) => bust(p.x, p.y, { s: 1.08, rgb: p.kind === 'eng' ? col.teal : p.kind === 'lec' ? col.slate : col.ink, coat: p.kind === 'res', a: seg(P, .2 + j * .05, .45 + j * .05), face: p.x < RT.cx ? 1 : -1 }));
+      SEATS.forEach((seat, j) => bust(seat.x, seat.y, {
+        s: 1.42, rgb: [col.teal, col.ink, col.slate][j], coat: j === 1,
+        a: roundTableFocus * seg(P, .19 + j * .06, .41 + j * .06),
+        face: j === 2 ? -1 : 1
+      }));
       if (tbA > .01) {
-        c.fillStyle = rgba(col.paper, tbA); c.strokeStyle = rgba(col.ink, tbA * .7); c.lineWidth = 1.4;
-        line(RT.cx, RT.cy + 8, RT.cx, RT.cy + 50); c.beginPath(); c.ellipse(RT.cx, RT.cy + 52, 34, 7, 0, 0, TAU); c.fill(); c.stroke();
-        c.beginPath(); c.ellipse(RT.cx, RT.cy + 6, RT.rx, RT.ry, 0, 0, Math.PI); c.fill(); c.stroke();
-        c.beginPath(); c.ellipse(RT.cx, RT.cy, RT.rx, RT.ry, 0, 0, TAU); c.fill(); c.stroke();
-        c.strokeStyle = rgba(col.ink, tbA * .5); c.lineWidth = 1.2;
-        [[RT.cx - 70, RT.cy - 6], [RT.cx + 60, RT.cy - 8]].forEach(([x, y]) => { c.fillStyle = rgba(col.ink, tbA * .12); c.beginPath(); c.moveTo(x - 12, y + 6); c.lineTo(x + 12, y + 6); c.lineTo(x + 9, y - 3); c.lineTo(x - 9, y - 3); c.closePath(); c.fill(); c.stroke(); });
-        c.fillStyle = rgba(col.paper, tbA); [[RT.cx - 8, RT.cy + 8, -.2], [RT.cx + 14, RT.cy + 12, .25]].forEach(([x, y, r]) => { c.save(); c.translate(x, y); c.rotate(r); c.fillRect(-9, -6, 18, 12); c.strokeRect(-9, -6, 18, 12); c.restore(); });
-        c.fillStyle = rgba(col.gold, tbA * .8); c.beginPath(); c.arc(RT.cx - 104, RT.cy + 2, 3.5, 0, TAU); c.arc(RT.cx + 108, RT.cy + 4, 3.5, 0, TAU); c.fill();
+        const { cx, cy, rx, ry } = RT;
+        c.fillStyle = rgba(col.ink, tbA * .10);
+        c.beginPath(); c.ellipse(cx, cy + 60, 110, 8, 0, 0, TAU); c.fill();
+        c.strokeStyle = rgba(col.ink, tbA * .65); c.lineWidth = 5;
+        line(cx - 82, cy + 20, cx - 87, cy + 56);
+        line(cx + 82, cy + 20, cx + 87, cy + 56);
+        c.fillStyle = rgba(col.teal, tbA);
+        c.beginPath(); c.ellipse(cx, cy + 8, rx, ry, 0, 0, TAU); c.fill();
+        c.fillStyle = rgba(mix(col.paper, col.teal, .19), tbA);
+        c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, TAU); c.fill();
+        const sharedNote = 1 - seg(P, .44, .61);
+        note(cx, cy + 1, 1, tbA * sharedNote, 1.25);
       }
       const chair = (x, y, a) => {
         const A = a * SA; if (A <= .01) return;
@@ -481,31 +466,19 @@
         line(x - 9, y + 4, x - 11, y + 26); line(x + 9, y + 4, x + 11, y + 26);
         rr(x - 13, y - 14, 26, 18, 4); c.fill(); c.stroke();
       };
-      bust(FREE.x, FREE.y - 4, { s: 1.12, rgb: col.ink, badge: 1, a: seg(P, 6.38, 6.62), face: -1, glowA: .2 });
-      chair(FREE.x, FREE.y, tb);
+      chair(FREE.x, FREE.y, tb * roundTableFocus);
       label(tx.table[0], RT.cx, RT.cy + 84, tbA * .9, 'center', col.gold, 10.5);
       label(tx.table[1], RT.cx, RT.cy + 100, tbA * .85, 'center', col.ink, 11);
     }
-    /* what they discuss goes up on the board: first a quick round, then one note after another, always */
-    const heads = SEATS.map(p => [p.x, p.y - 42]);
-    {
-      const fill = clamp((P - .42) / .5) * NOTES;
-      const live = P >= .92 && tb > .99;
-      const per = 1.5, t = clock / per, cur = Math.floor(t), fr = t - cur, slot = ((cur % NOTES) + NOTES) % NOTES;
-      for (let k = 0; k < NOTES; k++) {
-        const [x, y] = noteAt(k), kind = k % 3;
-        let a = clamp(fill - k), fly = a < 1 ? a : 1, from = null;
-        if (a > 0 && a < 1) from = heads[k % 6];
-        if (live && k === slot) {
-          if (fr < .18) { note(x, y, kind, tbA * (1 - fr / .18)); continue; }
-          fly = clamp((fr - .18) / .55); from = heads[cur % 6]; a = 1;
-        }
-        if (a <= 0) continue;
-        if (fly < 1 && from) {
-          const p = quad([from[0], from[1] - 26], [(from[0] + x) / 2, Math.min(from[1], y) - 30], [x, y], sm(fly));
-          note(p[0], p[1], kind, tbA * Math.min(1, fly * 3), .8 + .2 * fly);
-          bubble(from[0], from[1] - 26, '…', tbA * Math.sin(Math.min(1, fly * 1.4) * Math.PI) * .95, kind === 0 ? col.teal : col.gold);
-        } else note(x, y, kind, tbA);
+    /* Place one note per topic. Only the shared idea moves from the table to the board. */
+    for (let j = 0; j < 3; j++) {
+      const [x, y] = noteAt(j);
+      const place = seg(P, .5 + j * .11, .66 + j * .11);
+      if (j === 1 && place < 1) {
+        const point = quad([RT.cx, RT.cy + 1], [RT.cx - 38, (RT.cy + y) / 2], [x, y], place);
+        note(point[0], point[1], j, tbA * seg(P, .48, .61), 1.25);
+      } else {
+        note(x, y, j, tbA * place, 1.25);
       }
     }
 
@@ -518,14 +491,20 @@
         c.save(); c.translate(0, dy);
         c.beginPath();
         if (pv) {
-          c.moveTo(pv.x1, BASE + 20); c.lineTo(pv.x1, pv.y);
+          c.moveTo(pv.x1, pv.y);
           const dx = (l.x0 - pv.x1) / 4, sy = (pv.y - l.y) / 4;
           for (let j = 1; j <= 4; j++) { c.lineTo(pv.x1 + dx * (j - 1), pv.y - sy * j); c.lineTo(pv.x1 + dx * j, pv.y - sy * j); }
-        } else { c.moveTo(l.x0, BASE + 20); c.lineTo(l.x0, l.y); }
-        c.lineTo(l.x1, l.y); c.lineTo(l.x1, BASE + 20); c.closePath();
-        c.fillStyle = rgba(col.ink, (col.fill * r + .015) * SA); c.fill();
-        c.strokeStyle = rgba(col.ink, .38 * SA * r); c.lineWidth = 1.6; c.stroke();
-        c.strokeStyle = rgba(col.gold, .9 * SA * r); c.lineWidth = 2.4; line(l.x0 + 1, l.y, l.x1, l.y);
+        } else { c.moveTo(l.x0, l.y); }
+        c.lineTo(l.x1, l.y);
+        c.strokeStyle = rgba(col.ink, .20 * SA * r);
+        c.lineWidth = 2;
+        c.stroke();
+        const width = l.x1 - l.x0;
+        const active = 1 - seg(Math.abs(P - i - 2), .2, 1);
+        c.fillStyle = rgba(mix(col.paper, col.teal, .12 + active * .14), SA * r);
+        rr(l.x0, l.y, width, 51, 7); c.fill();
+        c.strokeStyle = rgba(col.teal, (.28 + .34 * active) * SA * r);
+        c.lineWidth = 1.3; c.stroke();
         tx.levels[i].forEach((t, j) => label(t, l.x0 + 12, l.y + 18 + j * 15, (j ? .85 : .6) * r * SA, 'left', j ? col.ink : col.gold, j ? (i === 4 ? 10 : 10.5) : 10));
         c.restore();
       });
@@ -533,14 +512,14 @@
     }
     const propA = i => rise(P, i) * SA;
     const h = hero(P, X);
-    const backA = seg(P, 6.3, 6.6);   // giving back: our engineer takes the places of the industry engineers
 
     /* ---- 9, 10 · beyond the levels: the street goes on; startups, then the world's companies ---- */
     const ext = seg(P, 8.0, 8.35);
     if (ext > 0 && SA > .01) {
       const y = L[4].y, x1 = lerp(L[4].x1, 1790, ext);
-      c.fillStyle = rgba(col.ink, (col.fill + .015) * SA); c.fillRect(L[4].x1, y, x1 - L[4].x1, BASE + 20 - y);
-      c.strokeStyle = rgba(col.gold, .9 * SA); c.lineWidth = 2.4; line(L[4].x1, y, x1, y);
+      c.fillStyle = rgba(mix(col.paper, col.teal, .12), SA);
+      rr(L[4].x1 - 7, y, x1 - L[4].x1 + 7, 51, 7); c.fill();
+      c.strokeStyle = rgba(col.teal, .35 * SA); c.lineWidth = 1.3; c.stroke();
       label(tx.street[0], 1140, y + 18, .85 * SA * ext, 'left', col.ink, 10.5);
       label(tx.street[1], 1440, y + 18, .85 * SA * seg(P, 9.05, 9.3), 'left', col.ink, 10.5);
       /* a building that grows from the street; its windows light up */
@@ -615,7 +594,6 @@
         c.fillStyle = rgba(col.ink, a * .85); rr(s.x, s.y, s.w, 12, [4, 4, 0, 0]); c.fill();
         c.fillStyle = rgba(col.gold, a); c.fillRect(s.x + 6, s.y + 3.5, 5, 5);
         c.fillStyle = rgba(col.paper, a * .8); c.fillRect(s.x + 15, s.y + 5, 28, 2);
-        sparkle(s.x + s.w - 10, s.y + 6, 4.5 + Math.sin(clock * 3) * .8, a * seg(P, 1.55, 1.8));
         const tiles = 6 * seg(P, 1.35, 1.85);
         for (let j = 0; j < 6; j++) {
           const x = s.x + 6 + (j % 3) * 28, y = s.y + 17 + Math.floor(j / 3) * 20, on = clamp(tiles - j);
@@ -628,26 +606,19 @@
           }
         }
       }
-      const flow = seg(P, 1.15, 1.4) * (1 - seg(K, 0, .3));
-      if (flow > 0) {
-        const from = [BOARD.x + 4, BOARD.y + BOARD.h - 10], to = [s.x + 26, s.y - 6], cp = [20, 330];
-        for (let j = 0; j < 2; j++) { const t = (clock * .22 + j / 2) % 1, p = quad(from, cp, to, t); course(p[0], p[1], flow * Math.sin(t * Math.PI)); }
-      }
-      const k = seg(P, 1.55, 1.85) * (1 - seg(P, 2.08, 2.16));
-      if (k > 0) for (let j = 0; j < 5; j++) {
-        const f = (clock * .5 + j / 5) % 1, x = lerp(s.x + 16, STOP[0] + 4, f), y = lerp(s.y + 28, L[0].y - 56, f) - Math.sin(f * Math.PI) * 22;
-        c.fillStyle = rgba(col.gold, k * SA * Math.sin(f * Math.PI)); c.fillRect(x - 2.5, y - 2.5, 5, 5);
+      const transfer = seg(P, 1.28, 1.56);
+      if (transfer > 0 && transfer < 1) {
+        const point = quad(noteAt(2), [BOARD.x - 32, 330], [s.x + 26, s.y + 26], transfer);
+        course(point[0], point[1], Math.sin(transfer * Math.PI));
       }
     }
 
     /* ---- 02 advanced labs: the projects come from the Open Groups (the bench is drawn in front of the student) ---- */
     const labA = propA(1);
-    {
-      const flow = seg(P, 2.12, 2.3) * (1 - seg(K, 0, .3));
-      if (flow > 0) {
-        const from = noteAt(0), to = [366, BENCH.y - 40], cp = [430, 170];
-        for (let j = 0; j < 2; j++) { const t = (clock * .18 + j / 2 + .25) % 1, p = quad(from, cp, to, t); brief(p[0], p[1], flow * Math.sin(t * Math.PI)); }
-      }
+    const transferBrief = seg(P, 2.24, 2.48);
+    if (transferBrief > 0 && transferBrief < 1) {
+      const point = quad(noteAt(0), [430, 220], [366, BENCH.y - 30], transferBrief);
+      brief(point[0], point[1], Math.sin(transferBrief * Math.PI));
     }
 
     /* ---- 03 event series: the topics (from the Open Groups), the moderator, the people at one table ---- */
@@ -663,18 +634,17 @@
           c.fillStyle = rgba(rgb, a * (.45 + .55 * on)); rr(s.x + 5, s.y + 14 + j * 7.5, s.w - 10, 5, 2); c.fill();
         });
       }
-      const flow = seg(P, 3.1, 3.3) * (1 - seg(K, 0, .3));
-      if (flow > 0) {
-        const from = noteAt(1), to = [s.x + s.w / 2, s.y - 8], cp = [480, 110];
-        for (let j = 0; j < 2; j++) { const t = (clock * .16 + j / 2 + .6) % 1, p = quad(from, cp, to, t); brief(p[0], p[1], flow * Math.sin(t * Math.PI), col.gold); }
+      const transfer = seg(P, 3.26, 3.5);
+      if (transfer > 0 && transfer < 1) {
+        const point = quad(noteAt(1), [480, 170], [s.x + s.w / 2, s.y + 20], transfer);
+        brief(point[0], point[1], Math.sin(transfer * Math.PI), col.gold);
       }
       /* the moderator (SemiTec) and the people at the table */
       const qa = seg(P, 3.78, 3.95);
       const n = Math.floor(clock / 2.6), f = clock / 2.6 - n;
       person(MOD, L[2].y, { s: 1.05, rgb: col.host, a: seg(P, 3.05, 3.3), face: 1, clip: true, arm: qa > .5 && f > .36 && f < .52 ? 'point' : null });
       student(SER.student, L[2].y, 1, seg(P, 3.1, 3.35), { s: .92 });
-      industry(SER.eng, L[2].y, -1, seg(P, 3.12, 3.38) * (1 - backA), { s: .98 });
-      engineer(SER.eng, L[2].y, -1, backA * seg(P, 6.4, 6.65), { s: 1.02, glowA: .18 });
+      industry(SER.eng, L[2].y, -1, seg(P, 3.12, 3.38), { s: .98 });
       researcher(SER.res, L[2].y, -1, seg(P, 3.16, 3.42), { s: .98 });
     }
 
@@ -689,7 +659,7 @@
         c.fillStyle = rgba(col.teal, a); c.font = '700 17px "DM Sans", Arial, sans-serif'; c.textAlign = 'center'; c.fillText('?', s.x + s.w - 14, s.y + 29);
         line(s.x + s.w / 2, s.y + s.h, s.x + s.w / 2, s.y + s.h + 6);
       }
-      industry(SPEAKER, STAGE.y, -1, seg(P, 4.2, 4.4) * (1 - backA), { arm: P > 4.38 && P < 6.4 ? 'point' : null });
+      industry(SPEAKER, STAGE.y, -1, seg(P, 4.2, 4.4), { arm: P > 4.38 && P < 6.4 ? 'point' : null });
       const talk = seg(P, 4.38, 4.5) * (1 - seg(P, 5.2, 5.4)) + seg(P, 6.6, 6.9) * .9;
       if (talk > 0) for (let j = 0; j < 3; j++) {
         const r = 8 + j * 7 + (clock * 10) % 7; c.strokeStyle = rgba(col.teal, talk * SA * (1 - r / 30)); c.lineWidth = 1.4;
@@ -700,12 +670,12 @@
       const team = seg(P, 4.3, 4.6);
       student(TEAMX[0] - lerp(40, 0, team), L[3].y, 1, team, { walk: team < 1 ? clock * 7 : null });
       student(TEAMX[1] - lerp(60, 0, team), L[3].y, -1, team, { walk: team < 1 ? clock * 7 : null });
-      industry(MENTOR, L[3].y, 1, seg(P, 4.35, 4.6) * (1 - backA), { arm: P > 4.6 && P < 6.4 ? 'point' : null });
+      industry(MENTOR, L[3].y, 1, seg(P, 4.35, 4.6), { arm: P > 4.6 && P < 6.4 ? 'point' : null });
     }
 
     /* ---- 05 projects and papers: a researcher supervises, an engineer from industry helps with the topic ---- */
     researcher(SUPER, L[4].y, -1, seg(P, 5.3, 5.5), { arm: P > 5.5 && P < 6 ? 'point' : null });
-    industry(1060, L[4].y, -1, seg(P, 5.35, 5.55) * (1 - backA), { s: .98, arm: P > 5.6 && P < 6.2 ? 'point' : null });
+    industry(1060, L[4].y, -1, seg(P, 5.35, 5.55), { s: .98, arm: P > 5.6 && P < 6.2 ? 'point' : null });
     /* the labs: a researcher helps the students at the bench */
     researcher(488, floorY(488), -1, seg(P, 2.3, 2.6) * (1 - seg(K, 0, .3)), { s: .98, arm: P > 2.6 && P < 3.4 ? 'point' : null });
     /* the conference: a researcher presents beside the engineer on the stage */
@@ -713,25 +683,15 @@
 
     /* ---- the student we follow ---- */
     const up = seg(P, 5.82, 5.97);                 // the level-up into an engineer
-    const turn = P > 6.05 && P < 8.15, inA = seg(P, 1.25, 1.5);
+    const inA = seg(P, 1.25, 1.5) * (1 - seg(P, 6.15, 6.28) + seg(P, 8.2, 8.43));
     const asking = P >= 3.78 && P < 4.22 && Math.floor(clock / 2.6) % 2 === 0;
     if (up > 0 && up < 1) { const r = 24 + up * 46; c.strokeStyle = rgba(col.gold, (1 - up) * .8 * SA); c.lineWidth = 2; c.beginPath(); c.arc(h.x, h.y - 32, r, 0, TAU); c.stroke(); }
     const hx = P < 1.5 ? lerp(74, STOP[0], inA) : h.x, hs = lerp(1.08, 1.2, up);
     person(hx, floorY(hx), {
-      hero: true, a: inA, s: hs, rgb: mix(col.gold, col.ink, up), face: turn ? -1 : 1, pack: 1 - up, badge: up,
+      hero: true, a: inA, s: hs, rgb: mix(col.gold, col.ink, up), face: 1, pack: 1 - up, badge: up,
       walk: h.walking || (inA > 0 && inA < 1) ? hx / 9 : null,
-      arm: (P > 6.15 && P < 6.75) || (P > 8.85 && P < 9.25) ? 'up' : h.act >= 0 ? 'point' : (asking && clock / 2.6 % 1 < .4 ? 'up' : null)
+      arm: P > 8.85 && P < 9.25 ? 'up' : h.act >= 0 ? 'point' : (asking && clock / 2.6 % 1 < .4 ? 'up' : null)
     });
-    if (inA > .01) {
-      const n = [seg(P, 1.75, 1.95), X.labDone ? 1 : seg(P, 2.95, 2.99), seg(P, 3.9, 3.97), seg(P, 4.95, 4.99), up];
-      const hy = h.y - 72 * 1.22 * hs;
-      n.forEach((v, j) => {
-        const x = hx - 20 + j * 10;
-        c.strokeStyle = rgba(col.gold, .7 * SA * inA); c.lineWidth = 1.2; c.strokeRect(x - 3, hy - 3, 6, 6);
-        if (v > 0) { c.fillStyle = rgba(col.gold, v * SA); c.fillRect(x - 3, hy - 3, 6, 6); }
-      });
-    }
-
     /* the lab bench, in front of the student: the computer (with the Academy), the board, the microscope, the oscilloscope;
        the place the student works at comes alive */
     if (labA > .01) {
@@ -771,10 +731,6 @@
       c.stroke();
       c.fillStyle = rgba(col.gold, a); c.beginPath(); c.arc(o.x + o.w - 5, o.y + 9, 2, 0, TAU); c.arc(o.x + o.w - 5, o.y + 19, 2, 0, TAU); c.fill();
       plate(b.x0 + 96, b.y + 16, a * seg(P, 2.4, 2.7), tx.partner);   // the boards and the instruments come from a partner
-      if (act >= 0) for (let j = 0; j < 3; j++) {   // sparks of practice
-        const t = (clock * .8 + j / 3) % 1, x = STA[act] + 12 + Math.cos(j * 1.9) * 16 * t, y = b.y - 34 - t * 26;
-        c.fillStyle = rgba(col.gold, a * (1 - t)); c.fillRect(x - 2, y - 2, 4, 4);
-      }
     }
 
     /* the event series table, in front of the people; a question and its answer, again and again */
@@ -832,25 +788,20 @@
       }
     }
 
-    /* ---- giving back: the same engineer comes back to the Open Groups, the Academy, the event series, the stage and the hackathon ---- */
+    /* One mentor and one new student make the return to the Academy visible. */
     {
-      const src = [STOP[4], L[4].y - 62];
-      const spots = [
-        { x: FREE.x, y: FREE.y - 44, seat: true, lab: [FREE.x + 24, FREE.y - 8, 'left'] },
-        { x: TEACHER, y: L[0].y, face: -1, arm: 'up', lab: [ACAD.x + ACAD.w / 2, ACAD.y - 12, 'center'] },
-        { x: SER.eng, y: L[2].y, own: true, lab: [SER.eng, headY(L[2].y, 1) - 40, 'center'] },
-        { x: SPEAKER, y: STAGE.y, face: -1, arm: 'point', lab: [SCREEN.x - 8, SCREEN.y + 14, 'right'] },
-        { x: MENTOR, y: L[3].y, face: 1, arm: 'point', lab: [MENTOR + 34, 236, 'center'] }
-      ];
-      spots.forEach((p, j) => {
-        const d = seg(P, 6.12 + j * .07, 6.5 + j * .07), on = seg(P, 6.35 + j * .07, 6.6 + j * .07);
-        if (d <= 0) return;
-        dashed(arc(src, p.seat ? [p.x, p.y] : [p.x, p.y - 62], p.seat ? 60 : 100, d), .55 * SA * (1 - seg(P, 7.2, 7.8) * .6));
-        if (!p.seat && !p.own) engineer(p.x, p.y, p.face, on, { glowA: .18, arm: p.arm });
-        label(tx.back[j], p.lab[0], p.lab[1], on * .9 * SA, p.lab[2], col.gold, 10);
-      });
-      const nb = seg(P, 6.55, 6.95);
-      NEWBIES.forEach((x, j) => { const v = seg(nb, j * .15, .7 + j * .15); student(x - (1 - v) * 24, L[0].y, 1, v, { s: .9 }); });
+      const arrive = seg(P, 6.15, 6.68), leave = 1 - seg(P, 8.2, 8.43);
+      if (arrive > 0 && leave > 0) {
+        const x = lerp(STOP[4], TEACHER, arrive);
+        engineer(x, floorY(x), -1, seg(P, 6.15, 6.28) * leave, {
+          walk: arrive < 1 ? x / 9 : null,
+          arm: arrive === 1 ? 'point' : null
+        });
+        const studentIn = seg(P, 6.58, 6.85);
+        student(lerp(76, NEW_STUDENT, studentIn), L[0].y, 1, studentIn, {
+          walk: studentIn < 1 ? studentIn * 7 : null
+        });
+      }
     }
 
     /* ---- the loop: students keep climbing, engineers keep coming back to the Open Groups ---- */
@@ -861,15 +812,7 @@
         const pts = arc(a, b, 110, loop, 50);
         dashed(pts, .5 * loop * SA, col.gold, [2, 7], 2);
         if (loop > .95) { const p = pts[pts.length - 1], q = pts[pts.length - 3], ang = Math.atan2(p[1] - q[1], p[0] - q[0]); c.fillStyle = rgba(col.gold, .8 * SA); c.beginPath(); c.moveTo(p[0] + Math.cos(ang) * 8, p[1] + Math.sin(ang) * 8); c.lineTo(p[0] + Math.cos(ang + 2.4) * 8, p[1] + Math.sin(ang + 2.4) * 8); c.lineTo(p[0] + Math.cos(ang - 2.4) * 8, p[1] + Math.sin(ang - 2.4) * 8); c.closePath(); c.fill(); }
-        const full = arc(a, b, 110, 1, 50);
-        for (let j = 0; j < 4; j++) {
-          const t = (clock * .09 + j / 4) % 1, p = full[Math.round(t * 50)];
-          c.save(); c.translate(p[0], p[1]); c.rotate(Math.PI / 4); c.fillStyle = rgba(col.gold, loop * SA * Math.sin(t * Math.PI)); c.fillRect(-3.5, -3.5, 7, 7); c.restore();
-        }
-        for (let j = 0; j < 3; j++) {
-          const u = (clock * .03 + j / 3) % 1, x = lerp(96, 1000, u), g = seg(u, .88, .97);
-          person(x, floorY(x), { s: lerp(.92, 1.08, g), rgb: mix(col.gold, col.ink, g), face: 1, pack: 1 - g, badge: g, walk: x / 9, a: loop * seg(u, 0, .04) * (1 - seg(u, .96, 1)) });
-        }
+
       }
     }
 
@@ -890,29 +833,20 @@
         if (!i) return;
         const f = seg(P, 10.4 + i * .022, 10.62 + i * .022), r = ROUTES[i];
         if (f <= 0 || tr <= 0) return;
-        c.strokeStyle = rgba(i <= 3 ? col.gold : col.teal, .7 * MA * tr); c.lineWidth = i <= 3 ? 2 : 1.4;
+        c.strokeStyle = rgba(i <= 3 ? col.gold : col.teal, (i <= 3 ? .78 : .23) * MA * tr); c.lineWidth = i <= 3 ? 2 : 1.4;
         c.beginPath(); c.moveTo(r.P[0][0], r.P[0][1]);
         const d = f * r.L; for (let k = 1; k < r.P.length; k++) { if (r.acc[k] <= d) c.lineTo(r.P[k][0], r.P[k][1]); else { const q = along(r, f); c.lineTo(q[0], q[1]); break; } }
         c.stroke();
-        /* what travels: students, courses, engineers (out and back) */
-        if (f >= 1) for (let j = 0; j < 2; j++) {
-          const t = (clock * .28 + j / 2 + i * .13) % 1, q = along(r, j ? 1 - t : t);
-          c.fillStyle = rgba(j ? col.teal : col.gold, MA * tr * Math.sin(t * Math.PI)); c.beginPath(); c.arc(q[0], q[1], 2.6, 0, TAU); c.fill();
-        }
       });
       /* the towns: a lab, a school or a company in each, and their people */
       TOWNS.forEach((p0, i) => {
         const on = i ? seg(P, 10.55 + i * .022, 10.7 + i * .022) : seg(P, 10.3, 10.45);
         if (on <= 0) return;
         const p = at(i), big = i <= 3, A = MA * on, rgb = !i ? col.gold : big ? col.gold : [col.teal, col.slate, col.gold][i % 3];
-        glow(p[0], p[1], big ? 26 : 16, rgb, .3 * A * (.7 + .3 * Math.sin(clock * 2 + i)));
+        if (big) glow(p[0], p[1], 24, rgb, .16 * A * tr);
         c.fillStyle = rgba(rgb, A); c.beginPath();
-        if (!i) c.rect(p[0] - 7, p[1] - 7, 14, 14); else c.arc(p[0], p[1], big ? 5.5 : 3.8, 0, TAU);
+        if (!i) c.rect(p[0] - 7, p[1] - 7, 14, 14); else c.arc(p[0], p[1], big ? 5.5 : 2.8, 0, TAU);
         c.fill(); c.strokeStyle = rgba(col.paper, A); c.lineWidth = 1.2; c.stroke();
-        if (tr > 0) for (let j = 0; j < (big ? 4 : 2); j++) {   // people around the town
-          const ang = clock * .6 + j * TAU / (big ? 4 : 2) + i, rr2 = big ? 14 : 10;
-          c.fillStyle = rgba(j % 2 ? col.teal : col.gold, A * tr * .85); c.beginPath(); c.arc(p[0] + Math.cos(ang) * rr2, p[1] + Math.sin(ang) * rr2 * .7, 1.8, 0, TAU); c.fill();
-        }
         if (i <= 3 && tr > 0) label(tx.cities[i], p[0] + (i === 3 ? -12 : 12), p[1] + (i === 2 ? -12 : i === 0 ? 22 : -10), A * tr * .9, i === 3 ? 'right' : 'left', i ? col.ink : col.gold, i ? 9.5 : 10.5);
       });
       if (g > .55) {
