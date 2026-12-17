@@ -88,7 +88,54 @@ const SITE_CONTENT = {
       ],
       "items": [],
       "media": "wafer",
-      "children": [],
+      "children": [
+        {
+          "id": "governance",
+          "title": [
+            "Governance",
+            "Կառավարում"
+          ],
+          "short": [
+            "Governance",
+            "Կառավարում"
+          ],
+          "intro": [
+            "Who leads SemiTec: its founders, the Board of Trustees and the Director.",
+            "Ովքեր են ղեկավարում SemiTec-ը՝ հիմնադիրները, հոգաբարձուների խորհուրդը և տնօրենը։"
+          ],
+          "text": [
+            [
+              "SemiTec was established by its founders, who set out its purpose and its charter and form the Board of Trustees.",
+              "SemiTec-ը ստեղծվել է իր հիմնադիրների կողմից, որոնք սահմանել են նրա նպատակը և կանոնադրությունը և ձևավորում են հոգաբարձուների խորհուրդը։"
+            ],
+            [
+              "The Board of Trustees is the foundation’s highest governing body. It takes the main decisions and oversees the foundation’s work under its charter and the Law on Foundations.",
+              "Հոգաբարձուների խորհուրդը հիմնադրամի կառավարման բարձրագույն մարմինն է։ Այն ընդունում է հիմնական որոշումները և վերահսկում է հիմնադրամի գործունեությունը՝ կանոնադրությանը և «Հիմնադրամների մասին» օրենքին համապատասխան։"
+            ],
+            [
+              "The Director manages the foundation day to day and reports to the Board.",
+              "Տնօրենը ղեկավարում է հիմնադրամի ամենօրյա գործունեությունը և հաշվետու է խորհրդին։"
+            ]
+          ],
+          "items": [
+            [
+              "Founders: established the foundation and its charter",
+              "Հիմնադիրներ: ստեղծել են հիմնադրամը և նրա կանոնադրությունը"
+            ],
+            [
+              "Board of Trustees: the highest governing body",
+              "Հոգաբարձուների խորհուրդ: կառավարման բարձրագույն մարմին"
+            ],
+            [
+              "Director: day-to-day management",
+              "Տնօրեն: ամենօրյա ղեկավարում"
+            ]
+          ],
+          "links": [],
+          "children": [],
+          "media": "gathering"
+        }
+      ],
       "showcase": [
         {
           "id": "mission",
@@ -925,52 +972,6 @@ const SITE_CONTENT = {
       "media": "gathering",
       "children": [
         {
-          "id": "governance",
-          "title": [
-            "Governance",
-            "Կառավարում"
-          ],
-          "short": [
-            "Governance",
-            "Կառավարում"
-          ],
-          "intro": [
-            "Who leads SemiTec: its founders, the Board of Trustees and the Director.",
-            "Ովքեր են ղեկավարում SemiTec-ը՝ հիմնադիրները, հոգաբարձուների խորհուրդը և տնօրենը։"
-          ],
-          "text": [
-            [
-              "SemiTec was established by its founders, who set out its purpose and its charter and form the Board of Trustees.",
-              "SemiTec-ը ստեղծվել է իր հիմնադիրների կողմից, որոնք սահմանել են նրա նպատակը և կանոնադրությունը և ձևավորում են հոգաբարձուների խորհուրդը։"
-            ],
-            [
-              "The Board of Trustees is the foundation’s highest governing body. It takes the main decisions and oversees the foundation’s work under its charter and the Law on Foundations.",
-              "Հոգաբարձուների խորհուրդը հիմնադրամի կառավարման բարձրագույն մարմինն է։ Այն ընդունում է հիմնական որոշումները և վերահսկում է հիմնադրամի գործունեությունը՝ կանոնադրությանը և «Հիմնադրամների մասին» օրենքին համապատասխան։"
-            ],
-            [
-              "The Director manages the foundation day to day and reports to the Board.",
-              "Տնօրենը ղեկավարում է հիմնադրամի ամենօրյա գործունեությունը և հաշվետու է խորհրդին։"
-            ]
-          ],
-          "items": [
-            [
-              "Founders: established the foundation and its charter",
-              "Հիմնադիրներ: ստեղծել են հիմնադրամը և նրա կանոնադրությունը"
-            ],
-            [
-              "Board of Trustees: the highest governing body",
-              "Հոգաբարձուների խորհուրդ: կառավարման բարձրագույն մարմին"
-            ],
-            [
-              "Director: day-to-day management",
-              "Տնօրեն: ամենօրյա ղեկավարում"
-            ]
-          ],
-          "links": [],
-          "children": [],
-          "media": "gathering"
-        },
-        {
           "id": "open-table",
           "title": [
             "The Open Groups",
@@ -986,16 +987,16 @@ const SITE_CONTENT = {
           ],
           "text": [
             [
-              "After the Board and the Director, the Open Groups are the heart of SemiTec. Engineers, researchers and lecturers meet in groups, one group for each area of the industry, to talk about real problems: what the industry needs, where education falls short and what students are missing.",
-              "Խորհրդից և տնօրենից հետո Բաց խմբերը SemiTec-ի սիրտն են։ Ինժեներները, հետազոտողները և դասախոսները հավաքվում են խմբերում՝ արդյունաբերության յուրաքանչյուր ոլորտի համար մեկ խումբ, քննարկելու իրական խնդիրներ՝ ինչ է պետք արդյունաբերությանը, որտեղ է կրթությունը թերանում և ինչ է պակասում ուսանողներին։"
+              "The Open Groups bring SemiTec’s community together. Engineers, researchers and lecturers meet in groups, one group for each area of the industry, to talk about real problems: what the industry needs, where education falls short and what students are missing.",
+              "Բաց խմբերը համախմբում են ՍեմիԹեքի համայնքը։ Ինժեներները, հետազոտողները և դասախոսները հավաքվում են խմբերում՝ արդյունաբերության յուրաքանչյուր ոլորտի համար մեկ խումբ, քննարկելու իրական խնդիրներ՝ ինչ է պետք արդյունաբերությանը, որտեղ է կրթությունը թերանում և ինչ է պակասում ուսանողներին։"
             ],
             [
               "Together they define solutions, and the foundation builds them: new courses and trainings in SemiTec Academy, practice projects for the labs, topics for the event series, and student projects. Members come back to review the results, teach, mentor and bring new questions.",
               "Միասին նրանք սահմանում են լուծումներ, և հիմնադրամն իրականացնում է դրանք՝ նոր դասընթացներ և վերապատրաստումներ SemiTec ակադեմիայում, գործնական նախագծեր լաբորատորիաների համար, թեմաներ հանդիպումների շարքի համար և ուսանողական նախագծեր։ Անդամները վերադառնում են՝ գնահատելու արդյունքները, դասավանդելու, մենթորություն անելու և նոր հարցեր բերելու։"
             ],
             [
-              "Anyone who works in the field can apply: engineers in companies, researchers in research centres and institutes, lecturers and chairs at universities. We read every application and invite you to the group that fits your work. On the site your organisation and role are shown, never your name.",
-              "Կարող է դիմել ոլորտում աշխատող յուրաքանչյուր ոք՝ ընկերությունների ինժեներներ, հետազոտական կենտրոնների և ինստիտուտների հետազոտողներ, համալսարանների դասախոսներ և ամբիոնների ներկայացուցիչներ։ Մենք կարդում ենք յուրաքանչյուր հայտ և հրավիրում ձեզ այն խումբ, որը համապատասխանում է ձեր աշխատանքին։ Կայքում երևում են ձեր կազմակերպությունը և դերը, երբեք՝ ձեր անունը։"
+              "Anyone who works in the field can apply: engineers in companies, researchers in research centres and institutes, lecturers and chairs at universities. We read every application and invite you to the group that fits your work. Member profiles are published with permission.",
+              "Կարող է դիմել ոլորտում աշխատող յուրաքանչյուր ոք՝ ընկերությունների ինժեներներ, հետազոտական կենտրոնների և ինստիտուտների հետազոտողներ, համալսարանների դասախոսներ և ամբիոնների ներկայացուցիչներ։ Մենք կարդում ենք յուրաքանչյուր հայտ և հրավիրում ձեզ այն խումբ, որը համապատասխանում է ձեր աշխատանքին։ Անդամների տվյալները հրապարակվում են իրենց համաձայնությամբ։"
             ]
           ],
           "items": [
@@ -1027,6 +1028,13 @@ const SITE_CONTENT = {
           ],
           "children": [],
           "media": "gathering"
+        },
+        {
+          "id": "research-groups",
+          "title": ["Research Groups", "Հետազոտական խմբեր"],
+          "short": ["Research Groups", "Հետազոտական խմբեր"],
+          "intro": ["Explore a research question together. Students, researchers, engineers and anyone curious about the topic can apply.", "Միասին ուսումնասիրեք հետազոտական հարց։ Կարող են դիմել ուսանողները, հետազոտողները, ինժեներները և թեմայով հետաքրքրված յուրաքանչյուր ոք։"],
+          "children": []
         },
         {
           "id": "volunteers",
@@ -2114,7 +2122,7 @@ const SITE_CONTENT = {
     "pth_researcher_12": ["Your next step","Ձեր հաջորդ քայլը"],
     "pth_researcher_n0": ["Propose a research topic","Առաջարկել հետազոտական թեմա"],
     "pth_researcher_n1": ["Supervise diploma and research projects","Ղեկավարել դիպլոմային և հետազոտական նախագծեր"],
-    "pth_researcher_n2": ["Join the Open Groups","Միանալ Բաց խմբերին"],
+    "pth_researcher_n2": ["Join a Research Group","Միանալ հետազոտական խմբին"],
     "pth_engineer_me": ["I am an engineer","Ես ինժեներ եմ"],
     "pth_engineer_who": ["engineer","ինժեներ"],
     "pth_engineer_name": ["Narine","Նարինե"],
@@ -3599,6 +3607,63 @@ const SITE_CONTENT = {
       "How the Open Groups work",
       "Ինչպես են աշխատում Բաց խմբերը"
     ],
+    "ogLead": [
+      "Engineers, researchers and lecturers bring real problems from Armenia’s semiconductor industry to the same table. Their discussions help SemiTec decide what students should learn, build and practise.",
+      "Հայաստանի կիսահաղորդչային ոլորտի ինժեներները, հետազոտողներն ու դասախոսները միասին քննարկում են իրենց աշխատանքում հանդիպող խնդիրները։ Այդ քննարկումներն օգնում են ՍեմիԹեքին որոշել, թե ուսանողներն ինչ պետք է սովորեն, ստեղծեն և գործնականում փորձեն։"
+    ],
+    "ogBrowse": ["Find your group", "Գտեք ձեր խումբը"],
+    "ogBrowseLead": ["Choose a group to see what it works on and how to join.", "Ընտրեք խումբը՝ տեսնելու, թե ինչով է այն զբաղվում և ինչպես կարող եք միանալ։"],
+    "ogActive": ["Meeting", "Գործում է"],
+    "ogForming": ["Forming", "Ձևավորվում է"],
+    "ogCadence": ["Meeting frequency", "Հանդիպումների հաճախականություն"],
+    "ogPlannedCadence": ["Planned meeting frequency", "Հանդիպումների նախատեսվող հաճախականություն"],
+    "ogMonthly": ["Monthly", "Ամսական"],
+    "ogMembers": ["Members", "Անդամներ"],
+    "ogPublicRoles": ["Roles in this group", "Դերերը խմբում"],
+    "ogPeople": ["Meet the group", "Ծանոթացեք խմբին"],
+    "ogProfilesNotPublished": ["Member profiles appear here when members have agreed to share them.", "Անդամների տվյալներն այստեղ կհայտնվեն նրանց համաձայնությամբ։"],
+    "ogNoMembers": ["This group has no members yet.", "Խումբը դեռ անդամներ չունի։"],
+    "ogJoinGroup": ["Join group", "Միանալ խմբին"],
+    "ogGroupLead": ["Group lead", "Խմբի ղեկավար"],
+    "ogCurrentWork": ["Current work", "Ընթացիկ աշխատանք"],
+    "ogMeetings": ["Meetings held", "Կայացած հանդիպումներ"],
+    "ogProjects": ["Active projects", "Գործող նախագծեր"],
+    "ogMissing": ["This group is no longer listed. Browse the other groups.", "Այս խումբն այլևս ցուցակում չէ։ Դիտեք մյուս խմբերը։"],
+    "ogDetails": ["View full group page", "Դիտել խմբի ամբողջական էջը"],
+    "ogApply": ["Apply to join this group", "Դիմել այս խմբին միանալու համար"],
+    "ogLoading": ["Loading groups…", "Խմբերը բեռնվում են…"],
+    "ogUnavailable": ["The group list is temporarily unavailable. The information below explains how the groups work.", "Խմբերի ցանկը ժամանակավորապես հասանելի չէ։ Ստորև կարող եք կարդալ, թե ինչպես են աշխատում խմբերը։"],
+    "ogEmpty": ["There are no public groups at the moment. You can still apply and select “Not sure” in the form.", "Այս պահին կայքում խմբեր չկան։ Կարող եք դիմել և դիմումում նշել «Վստահ չեմ»։"],
+    "ogWorkTitle": ["How the groups work", "Ինչպես են աշխատում խմբերը"],
+    "ogWorkLead": ["Each group focuses on one area of semiconductor technology. Members compare what companies need with what students learn, then identify where a course, a lab exercise or a project could close the gap.", "Յուրաքանչյուր խումբ կենտրոնանում է կիսահաղորդչային տեխնոլոգիաների մեկ ոլորտի վրա։ Անդամները համեմատում են ընկերությունների կարիքներն ու ուսանողների գիտելիքները և որոշում, թե որտեղ կարող է օգնել դասընթացը, լաբորատոր աշխատանքը կամ նախագիծը։"],
+    "ogBringTitle": ["Bring a real problem", "Ներկայացրեք իրական խնդիր"],
+    "ogBringText": ["Share a skill that graduates are missing, a tool students need to practise with, or a technical problem they could learn from.", "Նշեք այն հմտությունը, որը պակասում է շրջանավարտներին, այն գործիքը, որով ուսանողները պետք է աշխատեն, կամ այն տեխնիկական խնդիրը, որից նրանք կարող են սովորել։"],
+    "ogBuildTitle": ["Decide what to build", "Որոշեք՝ ինչ ստեղծել"],
+    "ogBuildText": ["The group proposes concrete work for SemiTec: a course or training in SemiTec Academy, a lab exercise, a topic for a series of events, or a student project.", "Խումբը ՍեմիԹեքին կոնկրետ աշխատանք է առաջարկում՝ դասընթաց կամ վերապատրաստում ՍեմիԹեք ակադեմիայում, լաբորատոր աշխատանք, միջոցառումների շարքի թեմա կամ ուսանողական նախագիծ։"],
+    "ogReviewTitle": ["Review the result", "Գնահատեք արդյունքը"],
+    "ogReviewText": ["Members can review the material, teach a session or mentor a team, then bring what they learned back to the group.", "Անդամները կարող են ուսումնասիրել նյութերը, վարել դաս կամ մենթորություն անել թիմին, ապա իրենց դիտարկումները ներկայացնել խմբին։"],
+    "ogWhoTitle": ["Who can join", "Ով կարող է միանալ"],
+    "ogWhoText": ["The groups are open to people working in the field, including engineers in industry, researchers, and university lecturers. Choose the topic closest to your work, or select “Not sure” and describe your field.", "Խմբերին կարող են միանալ ոլորտում աշխատող մասնագետները՝ ընկերությունների ինժեներներ, հետազոտողներ և համալսարանների դասախոսներ։ Ընտրեք ձեր աշխատանքին ամենամոտ թեման կամ նշեք «Վստահ չեմ» և նկարագրեք ձեր ոլորտը։"],
+    "ogPrivacy": ["Member profiles appear only with permission from the people listed.", "Անդամների տվյալները հրապարակվում են միայն իրենց համաձայնությամբ։"],
+    "ogJoinTitle": ["What to include in your application", "Ինչ ներառել դիմումում"],
+    "ogJoinText": ["Tell us what you work on and name a problem you would like the group to discuss. Attach your CV so the group lead can review your application. SemiTec will contact you about the outcome.", "Նկարագրեք ձեր աշխատանքը և նշեք այն խնդիրը, որը կցանկանայիք քննարկել խմբում։ Կցեք ձեր ինքնակենսագրականը, որպեսզի խմբի ղեկավարը կարողանա ուսումնասիրել դիմումը։ ՍեմիԹեքը ձեզ կտեղեկացնի արդյունքի մասին։"],
+    "rgWorkTitle": ["How research groups work", "Ինչպես են աշխատում հետազոտական խմբերը"],
+    "rgWorkLead": ["Each group works on a shared research question. Members meet to discuss papers, compare ideas, and plan experiments or prototypes. The group’s page shows its current work, meetings, and active projects.", "Յուրաքանչյուր խումբ աշխատում է ընդհանուր հետազոտական հարցի շուրջ։ Անդամները հանդիպում են հոդվածներ քննարկելու, գաղափարներ համեմատելու և փորձեր կամ նախատիպեր պլանավորելու համար։ Խմբի էջում կարող եք տեսնել ընթացիկ աշխատանքը, հանդիպումներն ու գործող նախագծերը։"],
+    "rgCommunityLead": ["Explore a research question together.", "Միասին ուսումնասիրեք հետազոտական հարց։"],
+    "rgCommunityText": ["Students, engineers, researchers and anyone curious about semiconductor technology can apply. Groups meet to compare what they know and work on a shared question.", "Կարող են դիմել ուսանողները, ինժեներները, հետազոտողները և կիսահաղորդչային տեխնոլոգիաներով հետաքրքրված յուրաքանչյուր ոք։ Խմբերը հանդիպում են՝ փոխանակելու իրենց գիտելիքները և աշխատելու ընդհանուր հարցի շուրջ։"],
+    "rgCommunityQuestion": ["Choose a question: agree on what the group wants to investigate.", "Ընտրել հարցը․ համաձայնել, թե խումբն ինչ է ուզում ուսումնասիրել։"],
+    "rgCommunityMeet": ["Meet and discuss: read papers, compare methods and share what you learn.", "Հանդիպել և քննարկել․ կարդալ հոդվածներ, համեմատել մեթոդները և կիսվել սովորածով։"],
+    "rgCommunityProject": ["Work on a project: plan an experiment, build a prototype or test an idea.", "Աշխատել նախագծի վրա․ պլանավորել փորձ, ստեղծել նախատիպ կամ ստուգել գաղափարը։"],
+    "rgCommunityFollow": ["Follow the work: see each group’s activities, members, meetings and projects.", "Հետևել աշխատանքին․ ծանոթանալ յուրաքանչյուր խմբի գործունեությանը, անդամներին, հանդիպումներին և նախագծերին։"],
+    "rgExplore": ["Explore Research Groups", "Բացահայտեք հետազոտական խմբերը"],
+    "rgApply": ["Apply to join a Research Group", "Դիմել հետազոտական խմբին միանալու համար"],
+    "rgJoinText": ["Anyone can apply. Choose a group or select “Not sure” and tell us what you’re curious about or would like to contribute. The group reviews applications and SemiTec follows up.", "Կարող է դիմել յուրաքանչյուր ոք։ Ընտրեք խումբը կամ նշեք «Վստահ չեմ» և պատմեք, թե ինչն է ձեզ հետաքրքրում կամ ինչ ներդրում կցանկանայիք ունենալ։ Խումբը կդիտարկի դիմումը, իսկ ՍեմիԹեքը կկապվի ձեզ հետ։"],
+    "volAboutTitle": ["What volunteers do", "Ինչ են անում կամավորները"],
+    "volAboutText": ["Volunteers help welcome participants and run workshops, mentor student teams, review course materials, prepare labs, and help with translation, writing, design and media. Technical and nontechnical contributions are welcome.", "Կամավորները դիմավորում են մասնակիցներին, օգնում անցկացնելու աշխատարաններ, աջակցում ուսանողական թիմերին, ուսումնասիրում դասընթացների նյութերը, պատրաստում լաբորատորիաները և օգնում թարգմանության, գրավոր նյութերի, դիզայնի ու մեդիայի հարցերում։ Ողջունելի է թե՛ տեխնիկական, թե՛ ոչ տեխնիկական աջակցությունը։"],
+    "volFindTitle": ["Find a way to help", "Գտեք օգնելու տարբերակ"],
+    "volFindText": ["Tell us what you can help with and when you’re available. You can offer your skills any time.", "Նշեք, թե ինչով կարող եք օգնել և երբ եք ազատ։ Ձեր հմտությունները կարող եք առաջարկել ցանկացած ժամանակ։"],
+    "volEventsLink": ["See events that need volunteers", "Տեսնել կամավորների կարիք ունեցող միջոցառումները"],
+    "volSkillsLink": ["Offer your skills", "Առաջարկեք ձեր հմտությունները"],
     "volLine": [
       "Not in a group? Help the groups as a volunteer: at events, in teaching, mentoring or the labs.",
       "Սեղանի շուրջ չե՞ք։ Օգնեք խմբերին որպես կամավոր՝ միջոցառումներում, դասավանդման, մենթորության կամ լաբորատորիաների աշխատանքում։"
@@ -3619,6 +3684,9 @@ const SITE_CONTENT = {
       "The Open Groups",
       "Բաց խմբեր"
     ],
+    "jkResearch": ["Research Groups", "Հետազոտական խմբեր"],
+    "jlResearch": ["For anyone interested in contributing to a shared research question, including students and independent learners.", "Բոլոր նրանց համար, ովքեր ցանկանում են մասնակցել ընդհանուր հետազոտական հարցի ուսումնասիրությանը՝ ներառյալ ուսանողներն ու ինքնուրույն սովորողները։"],
+    "fResearchAbout": ["What interests you about the group?", "Ի՞նչն է ձեզ հետաքրքրում խմբում։"],
     "jkVolunteer": [
       "Volunteer",
       "Կամավոր"
@@ -3804,8 +3872,8 @@ const SITE_CONTENT = {
       "Դուք խմբում եք"
     ],
     "n4t": [
-      "Your organisation and role appear under it, never your name.",
-      "Ձեր կազմակերպությունն ու դերը երևում են դրա տակ, երբեք՝ ձեր անունը։"
+      "You can choose which details of your membership SemiTec may publish.",
+      "Կարող եք ընտրել, թե ձեր անդամակցության որ տվյալները ՍեմիԹեքը կարող է հրապարակել։"
     ],
     "gwH": [
       "Ways in",
@@ -4195,6 +4263,20 @@ const SITE_CONTENT = {
       "Details",
       "Մանրամասներ"
     ],
+    "evSearchUpcoming": ["Search upcoming events", "Որոնել առաջիկա միջոցառումները"],
+    "evSearchHint": ["Event, venue or volunteer role", "Միջոցառում, վայր կամ կամավորի դեր"],
+    "evVolunteerOnly": ["Volunteer openings only", "Միայն կամավորների կարիք ունեցողները"],
+    "evResults": ["Events shown: {n}", "Ցուցադրված միջոցառումներ՝ {n}"],
+    "evNoMatches": ["No events match. Try another search or clear the volunteer filter.", "Համապատասխան միջոցառում չի գտնվել։ Փոխեք որոնումը կամ հանեք կամավորների զտիչը։"],
+    "evVolunteerOneLeft": ["{n} volunteer still needed", "Եվս {n} կամավոր է պետք"],
+    "evVolunteersLeft": ["{n} volunteers still needed", "Եվս {n} կամավոր է պետք"],
+    "evVolunteerFlexible": ["Open to volunteers", "Բաց է կամավորների համար"],
+    "evVolunteerMore": ["More volunteers welcome", "Լրացուցիչ կամավորները ողջունելի են"],
+    "exPreviousEvents": ["Previous volunteer events", "Նախորդ միջոցառումները կամավորների համար"],
+    "exNextEvents": ["Next volunteer events", "Հաջորդ միջոցառումները կամավորների համար"],
+    "exBrowseRoles": ["Choose a role and apply directly for the event.", "Ընտրեք դեր և դիմեք անմիջապես միջոցառման համար։"],
+    "exRoleList": ["Open roles for {event}", "Բաց դերեր՝ {event}"],
+    "exScrollRoles": ["Scroll for more roles", "Ոլորեք՝ մյուս դերերը տեսնելու համար"],
     "evAllUpcoming": [
       "All upcoming events",
       "Բոլոր առաջիկա միջոցառումները"
@@ -4762,6 +4844,14 @@ const SITE_CONTENT = {
     "hmMore": [
       "Read more",
       "Կարդալ ավելին"
+    ],
+    "aboutStory": [
+      "Our Story & Symbol",
+      "Մեր պատմությունն ու խորհրդանիշը"
+    ],
+    "menuOverview": [
+      "Open {page} page",
+      "Բացել «{page}» էջը"
     ],
     "openPage": [
       "Open the page",
@@ -5613,43 +5703,6 @@ const SITE_CONTENT = {
   },
   "programs": [],
   "resources": [],
-  "openTables": [
-    {
-      "id": "digital",
-      "name": [
-        "Digital design and verification",
-        "Թվային նախագծում և ստուգում"
-      ]
-    },
-    {
-      "id": "physical",
-      "name": [
-        "Physical design and manufacturing",
-        "Ֆիզիկական նախագծում և արտադրություն"
-      ]
-    },
-    {
-      "id": "analog",
-      "name": [
-        "Analog and mixed-signal",
-        "Անալոգային և խառը ազդանշանային սխեմաներ"
-      ]
-    },
-    {
-      "id": "embedded",
-      "name": [
-        "Embedded systems and FPGA",
-        "Ներկառուցված համակարգեր և FPGA"
-      ]
-    },
-    {
-      "id": "test",
-      "name": [
-        "Test and reliability",
-        "Թեստավորում և հուսալիություն"
-      ]
-    }
-  ],
   "erp": {
     "base": "https://erp.semitec.org"
   },
