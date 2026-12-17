@@ -2560,23 +2560,6 @@ html[lang^="hy"][data-mode="2d"] .sg-word{font-size:clamp(22px,2.1vw,32px)}
   [data-mode="2d"] .wl-act .jn-send{justify-content:center}
 }
 
-/* Community: governance in short (founders, Board, Director side by side), the Open Table under it */
-[data-mode="2d"] .cm-gov{margin-top:72px}
-[data-mode="2d"] .cm-gov-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 3vw;margin-top:6px}
-[data-mode="2d"] .cm-gv{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:8px;padding:18px 34px 20px 0;border-top:3px solid var(--nc);cursor:pointer}
-[data-mode="2d"] .cm-gv b{font-size:clamp(20px,1.7vw,25px);font-weight:600;letter-spacing:-.01em;color:var(--text)}
-[data-mode="2d"] .cm-gv span{font-size:15px;line-height:1.5;color:var(--muted)}
-[data-mode="2d"] .cm-gv em{position:absolute;right:4px;top:20px;font-style:normal;color:var(--nc);opacity:.55;transition:transform .25s,opacity .25s}
-[data-mode="2d"] .cm-gv:hover em,[data-mode="2d"] .cm-gv:focus-visible em{opacity:1;transform:translateX(4px)}
-[data-mode="2d"] .cm-gv:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-[data-mode="2d"] .cm-gov.rv .cm-gv{opacity:0;transform:translateY(14px);transition:opacity .6s calc(var(--k)*.12s),transform .6s calc(var(--k)*.12s)}
-[data-mode="2d"] .cm-gov.rv.is-in .cm-gv{opacity:1;transform:none}
-@media (max-width:900px){
-  [data-mode="2d"] .cm-gov{margin-top:48px}
-  [data-mode="2d"] .cm-gov-g{grid-template-columns:1fr;gap:0}
-  [data-mode="2d"] .cm-gv{padding:14px 30px 16px 0;border-top-width:2px}
-}
-
 /* desktop: the chip map as a small card in a corner (js/mode-read.js deskRect), and as a small oval */
 .dock-cap,.dock-x,.dock-oval{display:none}
 [data-mode="2d"] .map-dock.is-mini{box-sizing:border-box;padding:9px 9px 32px;border-radius:12px;background:color-mix(in srgb,var(--surface) 95%,transparent);
@@ -3046,14 +3029,23 @@ html.menu-layout .topnav{display:flex;align-items:center;gap:6px;flex:1;justify-
 .tn-give:hover,.tn-give.is-here{background:#e1b863}
 .tn-give:hover{transform:translateY(-1px)}
 .tn-item.is-shut .tn-panel{opacity:0!important;visibility:hidden!important}
-.menu-sheet{position:fixed;inset:var(--header) 0 0 0;z-index:49;background:var(--background,#f4f2ea);overflow:auto;padding:8px 6% 40px;animation:gvIn .3s var(--ease-out)}
+.menu-sheet{position:fixed;inset:var(--header) 0 0 0;z-index:49;background:var(--background,#f4f2ea);overflow:auto;overscroll-behavior:contain;padding:8px 6% 40px;animation:gvIn .3s var(--ease-out)}
 .menu-sheet[hidden]{display:none}
-.menu-sheet section{border-bottom:1px solid var(--line);padding:14px 0}
-.ms-top{font-size:24px;letter-spacing:-.02em;color:var(--text);padding:4px 0;display:flex;justify-content:space-between;text-decoration:none}
+.menu-sheet section,.ms-group{border-bottom:1px solid var(--line)}
+.ms-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 4px;font-size:22px;letter-spacing:-.02em;color:var(--text);text-decoration:none;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.ms-top:focus-visible{outline-offset:-2px}
+.ms-top::-webkit-details-marker{display:none}
 .ms-top span{color:#8a6a2f}
-.ms-kids{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.ms-kids a{background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);font-size:13.5px;padding:7px 12px;border-radius:999px;text-decoration:none}
-.ms-give{display:block;margin:22px 0 0;text-align:center;padding:14px}
+.ms-chevron{width:9px;height:9px;flex:none;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin-right:6px}
+.ms-group[open] .ms-chevron{transform:rotate(225deg)}
+.ms-group[data-pg="support"] .ms-top{color:#78571e}
+.ms-kids{list-style:none;margin:0 0 14px 4px;padding:0 0 0 12px;border-left:2px solid var(--line)}
+.ms-kids a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 10px;color:var(--text);font-size:15px;text-decoration:none;border-radius:4px}
+.ms-kids a:hover,.ms-kids a:focus-visible{background:color-mix(in srgb,var(--text) 7%,transparent)}
+.ms-kids .ms-parent{background:color-mix(in srgb,#b08a45 13%,var(--background));font-weight:600;margin-bottom:4px}
+.pp-about-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.pp-about-links a{display:inline-flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid currentColor;border-radius:999px;color:var(--si);text-decoration:none}
+.pp-about-links a:hover,.pp-about-links a:focus-visible{background:#ffffff1a}
 html.menu-open{overflow:hidden}
 @media (max-width:1240px){ .tn-top{padding:10px 8px;font-size:13.5px} }
 @media (max-width:1080px){

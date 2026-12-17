@@ -12,8 +12,9 @@
    • minimap + full-screen mode for exploring
    ========================================================================== */
 (function () {
-  /* a block's cells: its side paths, or (About) the cards on its main road */
-  const cellsOf = s => (s.children && s.children.length ? s.children : s.showcase && s.showcase.length ? s.showcase : s.cells || []);
+  /* About's classic view combines its paths with the mission and vision on its main road. */
+  const cellsOf = s => s.id === 'purpose' ? [...(s.showcase || []), ...(s.children || [])]
+    : s.children?.length ? s.children : s.showcase?.length ? s.showcase : s.cells || [];
   const ST = window.ST;
   /* the chip's blocks. The long page: one block per section. With pages (the menu layout): one module for the main page
      (its sections as cells) and one for each page of the menu (its parts as cells), Support as the power unit. */
@@ -21,13 +22,16 @@
   function chipModules() {
     const T = k => SITE_CONTENT.ui[k] || [k, k], kids = id => (SX(id).children || []).filter(k => k.id !== 'join');
     const lab = (id, k) => ({ id: k.id, title: k.title, short: k.short || k.title });
+    const governance = kids('purpose').filter(k => k.id === 'governance').map(k => ({
+      ...lab('purpose', k), kids: [['founders', 'pgFounders'], ['board', 'pgBoard'], ['director', 'pgDirector']].map(([id, title]) => ({ id, title: T(title) }))
+    }));
     return [
       { id: 'chip', label: SITE_CONTENT.brand.name ? [SITE_CONTENT.brand.name, SITE_CONTENT.brand.name] : ['SemiTec', 'SemiTec'] },
       { id: 'main', label: T('mainPage'), children: ['initiatives', 'events', 'impact', 'support'].map(id => ({ id, title: SX(id).label, short: SX(id).label })) },
-      { id: 'about', label: SX('purpose').label, children: [{ id: 'who', title: T('cmWho'), short: T('cmWho') }, ...(SX('purpose').showcase || []).slice(0, 2).map(c => ({ id: c.id, title: c.title, short: c.title })), { id: 'symbol', title: SX('focus').label, short: SX('focus').label }] },
+      { id: 'about', label: SX('purpose').label, children: [{ id: 'who', title: T('cmWho'), short: T('cmWho') }, ...(SX('purpose').showcase || []).slice(0, 2).map(c => ({ id: c.id, title: c.title, short: c.title })), { id: 'symbol', title: T('aboutStory'), short: SX('focus').label }, ...governance] },
       { id: 'directions', label: SX('initiatives').label, children: kids('initiatives').map(k => lab('initiatives', k)) },
       { id: 'events', label: SX('events').label, children: [['upcoming', 'cmUp'], ['past', 'cmPast'], ['series', 'evSeries'], ['one-time', 'cmOne'], ['propose', 'evPropose']].map(([id, k]) => ({ id, title: T(k), short: T(k), dots: id === 'upcoming' || id === 'past' ? id : null, kids: id === 'series' ? 'series' : null })) },
-      { id: 'community', label: SX('people').label, children: kids('people').map(k => ({ ...lab('people', k), kids: k.id === 'governance' ? [['founders', 'pgFounders'], ['board', 'pgBoard'], ['director', 'pgDirector']].map(([id, t]) => ({ id, title: T(t) })) : null })) },
+      { id: 'community', label: SX('people').label, children: kids('people').map(k => lab('people', k)) },
       { id: 'transparency', label: SX('transparency').label, children: kids('transparency').map(k => lab('transparency', k)) },
       { id: 'get-involved', label: SX('support').label, children: kids('support').map(k => lab('support', k)) },
       { id: 'support', label: SX('donate').label, children: kids('donate').map(k => ({ ...lab('donate', k), kids: k.id === 'financial' ? [['once', 'cmOnce'], ['monthly', 'cmMonthly']].map(([id, t]) => ({ id, title: T(t) })) : null })) }
@@ -56,10 +60,10 @@
   /* where each part sits in its module (x, y, w, h as parts of the module's inner box), and where its own parts go */
   const GEO = {
     main: { initiatives: [0, 0, 1, .22], events: [0, .26, 1, .22], impact: [0, .52, 1, .22], support: [0, .78, 1, .22] },
-    about: { mission: [0, 0, .48, .28], vision: [.52, 0, .48, .28], who: [.14, .36, .72, .28], symbol: [.14, .72, .72, .28] },
+    about: { mission: [0, 0, .48, .21], vision: [.52, 0, .48, .21], who: [0, .25, .48, .21], symbol: [.52, .25, .48, .21], governance: [0, .51, 1, .49] },
     directions: { labs: [0, 0, 1, .17], academy: [0, .2075, 1, .17], projects: [0, .415, 1, .17], hackathons: [0, .6225, 1, .17], meetings: [0, .83, 1, .17] },
     events: { upcoming: [0, 0, .48, .34], past: [.52, 0, .48, .34], series: [0, .38, 1, .28], 'one-time': [0, .7, .48, .3], propose: [.52, .7, .48, .3] },
-    community: { governance: [0, 0, 1, .52], 'open-table': [0, .58, .48, .42], volunteers: [.52, .58, .48, .42] },
+    community: { 'open-table': [0, 0, 1, .44], volunteers: [0, .52, 1, .44] },
     transparency: { commitment: [0, 0, .48, .33], governance: [.52, 0, .48, .33], reports: [0, .38, .48, .33], resources: [.52, .38, .48, .33] },
     'get-involved': { students: [0, 0, .48, .28], professionals: [0, .36, .48, .28], researchers: [0, .72, .48, .28], partner: [.52, 0, .48, .28], idea: [.52, .36, .48, .28], contact: [.52, .72, .48, .28] },
     support: { expertise: [0, 0, .235, 1], equipment: [.255, 0, .235, 1], sponsorship: [.51, 0, .2, 1], financial: [.73, 0, .27, 1] }

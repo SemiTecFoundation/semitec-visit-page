@@ -88,7 +88,54 @@ const SITE_CONTENT = {
       ],
       "items": [],
       "media": "wafer",
-      "children": [],
+      "children": [
+        {
+          "id": "governance",
+          "title": [
+            "Governance",
+            "Կառավարում"
+          ],
+          "short": [
+            "Governance",
+            "Կառավարում"
+          ],
+          "intro": [
+            "Who leads SemiTec: its founders, the Board of Trustees and the Director.",
+            "Ովքեր են ղեկավարում SemiTec-ը՝ հիմնադիրները, հոգաբարձուների խորհուրդը և տնօրենը։"
+          ],
+          "text": [
+            [
+              "SemiTec was established by its founders, who set out its purpose and its charter and form the Board of Trustees.",
+              "SemiTec-ը ստեղծվել է իր հիմնադիրների կողմից, որոնք սահմանել են նրա նպատակը և կանոնադրությունը և ձևավորում են հոգաբարձուների խորհուրդը։"
+            ],
+            [
+              "The Board of Trustees is the foundation’s highest governing body. It takes the main decisions and oversees the foundation’s work under its charter and the Law on Foundations.",
+              "Հոգաբարձուների խորհուրդը հիմնադրամի կառավարման բարձրագույն մարմինն է։ Այն ընդունում է հիմնական որոշումները և վերահսկում է հիմնադրամի գործունեությունը՝ կանոնադրությանը և «Հիմնադրամների մասին» օրենքին համապատասխան։"
+            ],
+            [
+              "The Director manages the foundation day to day and reports to the Board.",
+              "Տնօրենը ղեկավարում է հիմնադրամի ամենօրյա գործունեությունը և հաշվետու է խորհրդին։"
+            ]
+          ],
+          "items": [
+            [
+              "Founders: established the foundation and its charter",
+              "Հիմնադիրներ: ստեղծել են հիմնադրամը և նրա կանոնադրությունը"
+            ],
+            [
+              "Board of Trustees: the highest governing body",
+              "Հոգաբարձուների խորհուրդ: կառավարման բարձրագույն մարմին"
+            ],
+            [
+              "Director: day-to-day management",
+              "Տնօրեն: ամենօրյա ղեկավարում"
+            ]
+          ],
+          "links": [],
+          "children": [],
+          "media": "gathering"
+        }
+      ],
       "showcase": [
         {
           "id": "mission",
@@ -925,52 +972,6 @@ const SITE_CONTENT = {
       "media": "gathering",
       "children": [
         {
-          "id": "governance",
-          "title": [
-            "Governance",
-            "Կառավարում"
-          ],
-          "short": [
-            "Governance",
-            "Կառավարում"
-          ],
-          "intro": [
-            "Who leads SemiTec: its founders, the Board of Trustees and the Director.",
-            "Ովքեր են ղեկավարում SemiTec-ը՝ հիմնադիրները, հոգաբարձուների խորհուրդը և տնօրենը։"
-          ],
-          "text": [
-            [
-              "SemiTec was established by its founders, who set out its purpose and its charter and form the Board of Trustees.",
-              "SemiTec-ը ստեղծվել է իր հիմնադիրների կողմից, որոնք սահմանել են նրա նպատակը և կանոնադրությունը և ձևավորում են հոգաբարձուների խորհուրդը։"
-            ],
-            [
-              "The Board of Trustees is the foundation’s highest governing body. It takes the main decisions and oversees the foundation’s work under its charter and the Law on Foundations.",
-              "Հոգաբարձուների խորհուրդը հիմնադրամի կառավարման բարձրագույն մարմինն է։ Այն ընդունում է հիմնական որոշումները և վերահսկում է հիմնադրամի գործունեությունը՝ կանոնադրությանը և «Հիմնադրամների մասին» օրենքին համապատասխան։"
-            ],
-            [
-              "The Director manages the foundation day to day and reports to the Board.",
-              "Տնօրենը ղեկավարում է հիմնադրամի ամենօրյա գործունեությունը և հաշվետու է խորհրդին։"
-            ]
-          ],
-          "items": [
-            [
-              "Founders: established the foundation and its charter",
-              "Հիմնադիրներ: ստեղծել են հիմնադրամը և նրա կանոնադրությունը"
-            ],
-            [
-              "Board of Trustees: the highest governing body",
-              "Հոգաբարձուների խորհուրդ: կառավարման բարձրագույն մարմին"
-            ],
-            [
-              "Director: day-to-day management",
-              "Տնօրեն: ամենօրյա ղեկավարում"
-            ]
-          ],
-          "links": [],
-          "children": [],
-          "media": "gathering"
-        },
-        {
           "id": "open-table",
           "title": [
             "The Open Groups",
@@ -986,8 +987,8 @@ const SITE_CONTENT = {
           ],
           "text": [
             [
-              "After the Board and the Director, the Open Groups are the heart of SemiTec. Engineers, researchers and lecturers meet in groups, one group for each area of the industry, to talk about real problems: what the industry needs, where education falls short and what students are missing.",
-              "Խորհրդից և տնօրենից հետո Բաց խմբերը SemiTec-ի սիրտն են։ Ինժեներները, հետազոտողները և դասախոսները հավաքվում են խմբերում՝ արդյունաբերության յուրաքանչյուր ոլորտի համար մեկ խումբ, քննարկելու իրական խնդիրներ՝ ինչ է պետք արդյունաբերությանը, որտեղ է կրթությունը թերանում և ինչ է պակասում ուսանողներին։"
+              "The Open Groups bring SemiTec’s community together. Engineers, researchers and lecturers meet in groups, one group for each area of the industry, to talk about real problems: what the industry needs, where education falls short and what students are missing.",
+              "Բաց խմբերը համախմբում են ՍեմիԹեքի համայնքը։ Ինժեներները, հետազոտողները և դասախոսները հավաքվում են խմբերում՝ արդյունաբերության յուրաքանչյուր ոլորտի համար մեկ խումբ, քննարկելու իրական խնդիրներ՝ ինչ է պետք արդյունաբերությանը, որտեղ է կրթությունը թերանում և ինչ է պակասում ուսանողներին։"
             ],
             [
               "Together they define solutions, and the foundation builds them: new courses and trainings in SemiTec Academy, practice projects for the labs, topics for the event series, and student projects. Members come back to review the results, teach, mentor and bring new questions.",
@@ -4762,6 +4763,14 @@ const SITE_CONTENT = {
     "hmMore": [
       "Read more",
       "Կարդալ ավելին"
+    ],
+    "aboutStory": [
+      "Our Story & Symbol",
+      "Մեր պատմությունն ու խորհրդանիշը"
+    ],
+    "menuOverview": [
+      "Open {page} page",
+      "Բացել «{page}» էջը"
     ],
     "openPage": [
       "Open the page",
