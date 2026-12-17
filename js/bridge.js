@@ -1019,9 +1019,12 @@
         const fl = Math.floor(st.P + 1e-6), into = timeOf(st.P) - timeOf(fl);
         const calm = st.P < N - 1 && into < CALM;   // the first (or, going back, the last) 1.3 s of a step
         /* scrolling on (either way) makes the whole step faster, except the moment the text and the drawing change places */
-        const rate = (calm ? 1 : st.rate) * st.speed;
+        /* asked for a step further on (the next pressed again, a later chapter chosen): it goes through the steps in
+           between faster, the further it has to go the faster, so it soon reaches the one asked for */
+        const gap = Math.abs(st.T - st.P), catchUp = gap > 1.02 ? Math.min(12, 2.5 + (gap - 1) * 3.5) : st.rush ? 3 : 1;
+        const rate = (calm && catchUp === 1 ? 1 : st.rate) * st.speed * catchUp;
         const t = timeOf(st.P) + dt * rate * st.dir, Tt = timeOf(st.T);
-        if ((Tt - t) * st.dir <= 0) { st.P = st.T; st.dir = 0; st.rate = 1; } else st.P = pOf(t);
+        if ((Tt - t) * st.dir <= 0) { st.P = st.T; st.dir = 0; st.rate = 1; st.rush = false; } else st.P = pOf(t);
       }
       if (st.P >= 3 - 1e-6 && !st.labDone && st.P >= 3) st.labDone = true;
       if (st.P === 3 && !st.dir && !st.idleOn) { st.idleOn = true; st.idleT = 0; st.idleBase = st.labSt; }
@@ -1069,7 +1072,8 @@
           reverse: dir => { st.idir = dir > 0 ? 1 : -1; st.irate = 1; kick(); }
         };
       },
-      playTo(P) {
+      playTo(P, rush) {
+        st.rush = !!rush;
         if (Math.abs(timeOf(P) - timeOf(st.P)) < 1e-4) return false;
         const d = Math.sign(P - st.P);
         if (d !== st.dir) st.rate = 1;

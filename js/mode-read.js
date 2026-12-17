@@ -2304,7 +2304,8 @@
     engineer: ['#events/propose', '#join/volunteer', '#join/table'], org: ['#join/partner', '#support/equipment', '#support/sponsorship'] };
   const SPEEDS = [.75, 1, 1.5, 2], LASTK = 13;
   const op = { act: 0, k: 0, playing: false, wait: 0, speed: 1, persona: null, chosen: false, hold: false, raf: 0, last: 0, chooserT: 0, jumpP: null, choosing: true };
-  try { op.speed = SPEEDS.includes(+localStorage.getItem('st-op-speed')) ? +localStorage.getItem('st-op-speed') : 1; const p = localStorage.getItem('st-path'); if (p && (p === 'all' || PATHS.includes(p))) { op.persona = p === 'all' ? null : p; op.chosen = true; op.choosing = false; } } catch (e) {}
+  try { op.speed = SPEEDS.includes(+localStorage.getItem('st-op-speed')) ? +localStorage.getItem('st-op-speed') : 1; const p = localStorage.getItem('st-path'); if (p && (p === 'all' || PATHS.includes(p))) op.last = p; } catch (e) {}
+  op.lastPath = op.last || 'all'; op.last = 0;
   const opPin = () => $('.choose .choose-pin');
   const opFilm = () => { const pin = opPin(); return pin && pin._film; };
   const pT = (p, k) => ST.text(`pth_${p}_${k}`);
@@ -2316,19 +2317,16 @@
         <div class="op-opts">${PATHS.map(p => `<button type="button" data-op-path="${p}" style="--pc:${PCOL[p]}"><b>${E(pT(p, 'me'))}</b><span>${E(p === 'org' ? pT(p, 'name') : pT(p, 'name'))}</span></button>`).join('')}</div>
         <button type="button" class="op-all" data-op-path="all">${E(T('pathAll'))} →</button><p class="op-wait">${E(T('pathWait'))}</p></div>
       <div class="op-bar">
-        ${b('toggle', T('opPause'), 'op-pb')}<i class="op-i-pause" aria-hidden="true"></i></button>
         ${b('prev', T('opPrev'), 'op-nb')}‹</button>${b('next', T('opNext'), 'op-nb')}›</button>
-        <button type="button" class="op-who" data-op="choose"><i></i><span></span><em>${E(T('pathChange'))} ▾</em></button>
+        <span class="op-who"><i></i><span></span></span>
         <div class="op-chs">${Array.from({ length: 13 }, (_, k) => `<button type="button" data-op-k="${k}" title="${E(T('chp_' + k))}"><i><b></b></i><span>${E(T('chp_' + k))}</span></button>`).join('')}</div>
         <div class="op-spd" role="group" aria-label="${E(T('opSpeed'))}">${SPEEDS.map(v => `<button type="button" data-op-speed="${v}">${v}×</button>`).join('')}</div>
       </div>
       <p class="op-held-note">❚❚ ${E(T('opPaused'))}</p>
       <div class="op-segs" aria-hidden="true">${Array.from({ length: 13 }, () => '<span><b></b></span>').join('')}</div>
       <div class="op-tap" aria-hidden="true"><button type="button" class="l" data-op="prev" tabindex="-1"></button><button type="button" class="r" data-op="next" tabindex="-1"></button></div>
-      <div class="op-mini">${b('choose', T('pathChange'), 'op-mwho')}<i></i><span></span></button>${b('speed', T('opSpeed'), 'op-mspd')}1×</button>${b('toggle', T('opPause'), 'op-mpb')}<i class="op-i-pause" aria-hidden="true"></i></button></div>`);
+      <div class="op-mini"><span class="op-mwho"><i></i><span></span></span>${b('speed', T('opSpeed'), 'op-mspd')}1×</button></div>`);
     const cards = pin.querySelector('.story-cards');
-    cards.addEventListener('mousemove', () => { if (performance.now() - op.act > 1500) op.hold = true; });
-    cards.addEventListener('mouseleave', () => { op.hold = false; });
     opText(pin);
     opWake();
   }
@@ -2389,7 +2387,7 @@
     const film = opFilm(), rs = ST.story.rests(); k = ST.clamp(k, 0, LASTK);
     if (!film) return;
     const from = op.k; op.k = k; op.wait = 0;
-    if (animate && k === from + 1) film.playTo(rs[k]);
+    if (animate && k > from && !ST.state.reduced) film.playTo(rs[k], film.busy() || rs[k] - film.P() > 1.05);   /* pressed again, or further on: quickly */
     else { film.stop(); op.jumpP = rs[k]; }
     const pin = opPin(); if (pin) { pin.querySelectorAll('.story-card.is-open').forEach(c => c.classList.remove('is-open')); pin._storyKey = null; }
     placeStory(); opWake();
@@ -2410,7 +2408,7 @@
     const vis = opVisible();
     if (vis && film) {
       const reading = !!pin.querySelector('.story-card.is-on.is-open');
-      if (op.choosing && !ST.state.reduced && !op.chosen && !(film.introBusy && film.introBusy())) { op.chooserT += dt; if (op.chooserT > 9) opChoose('all', true); }
+      if (op.choosing && !ST.state.reduced && !op.chosen && !(film.introBusy && film.introBusy())) { op.chooserT += dt; if (op.chooserT > 9) opChoose(op.lastPath, true); }
       else if (op.playing && !op.hold && !reading && !film.busy() && !(film.introBusy && film.introBusy())) {
         op.wait += dt * op.speed;
         if (op.wait >= opNeed(op.k)) { if (op.k < LASTK) opGo(op.k + 1, true); else op.playing = false; }
@@ -2429,11 +2427,10 @@
       e.preventDefault(); op.act = performance.now(); op.hold = false;
       const film = opFilm(); if (film && film.speed) film.speed(op.speed);
       if (t.dataset.opPath) { opChoose(t.dataset.opPath); return; }
-      if (t.dataset.opK != null) { if (!op.chosen) opChoose('all', true); opGo(+t.dataset.opK, false); op.playing = !ST.state.reduced; return; }
+      if (t.dataset.opK != null) { if (!op.chosen) opChoose('all', true); opGo(+t.dataset.opK, true); op.playing = !ST.state.reduced; return; }
       if (t.dataset.opSpeed) { opSpeed(+t.dataset.opSpeed); return; }
       const o = t.dataset.op;
-      if (o === 'toggle') { if (!op.chosen) opChoose('all', true); if (op.k >= LASTK && !op.playing) { opGo(0, false); op.playing = true; } else op.playing = !op.playing; op.wait = op.playing ? op.wait : op.wait; }
-      else if (o === 'next') { if (!op.chosen) opChoose('all', true); if (op.k < LASTK) opGo(op.k + 1, true); }
+      if (o === 'next') { if (!op.chosen) opChoose('all', true); if (op.k < LASTK) opGo(op.k + 1, true); }
       else if (o === 'prev') { if (op.k > 0) opGo(op.k - 1, false); }
       else if (o === 'choose') { op.choosing = true; op.playing = false; op.chooserT = 0; op.chosen = true; }
       else if (o === 'again') { opGo(0, false); op.playing = !ST.state.reduced; }
@@ -2445,7 +2442,6 @@
       const k = e.key, pin = opPin();
       if (k === 'ArrowRight') { if (!op.chosen) opChoose('all', true); if (op.k < LASTK) opGo(op.k + 1, true); }
       else if (k === 'ArrowLeft') { if (op.k > 0) opGo(op.k - 1, false); }
-      else if (k === ' ' && !e.target.closest('button,a')) { if (!op.chosen) opChoose('all', true); op.playing = !op.playing; }
       else if (k === '>' || k === '.') opSpeed(SPEEDS[Math.min(SPEEDS.length - 1, SPEEDS.indexOf(op.speed) + 1)]);
       else if (k === '<' || k === ',') opSpeed(SPEEDS[Math.max(0, SPEEDS.indexOf(op.speed) - 1)]);
       else return;
@@ -2453,8 +2449,6 @@
     });
     document.addEventListener('visibilitychange', opWake);
     addEventListener('scroll', opWake, { passive: true });
-    /* a path remembered from an earlier visit: it plays at once */
-    if (op.chosen) op.playing = !ST.state.reduced;
   }
   function opSpeed(v) { op.speed = v; try { localStorage.setItem('st-op-speed', String(v)); } catch (e) {} const film = opFilm(); if (film && film.speed) film.speed(v); }
 
