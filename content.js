@@ -2026,6 +2026,13 @@ const SITE_CONTENT = {
     }
   },
   "ui": {
+    "opStep": ["Step {n} of 13","Քայլ {n}՝ 13-ից"],
+    "opNextIn": ["next: {x} in {s} s","հաջորդը՝ {x}, {s} վրկ հետո"],
+    "opAllSeen": ["All 13 steps seen","Բոլոր 13 քայլերը դիտված են"],
+    "gateT": ["The story is not over yet","Պատմությունը դեռ չի ավարտվել"],
+    "gateP": ["Skip to its end, the chip with every part of SemiTec, and then go on down the page?","Անցնե՞լ դրա ավարտին՝ ՍեմիԹեքի բոլոր մասերով չիպին, և հետո շարունակել էջը ներքև։"],
+    "gateSkip": ["Skip to the chip","Անցնել չիպին"],
+    "gateStay": ["Keep watching","Շարունակել դիտել"],
     "pathAsk": ["Who are you?","Ո՞վ եք դուք"],
     "pathAskT": ["Choose, and follow your own path through SemiTec","Ընտրեք և անցեք ձեր սեփական ճանապարհը ՍեմիԹեքում"],
     "pathAskP": ["About a minute, with a guide like you. You can change the path at any moment.","Մոտ մեկ րոպե՝ ձեզ նման ուղեկցի հետ։ Ճանապարհը կարող եք փոխել ցանկացած պահի։"],

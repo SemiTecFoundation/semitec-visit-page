@@ -3409,3 +3409,50 @@ html.op-auto .choose-pin.op-held .op-held-note{display:inline-flex;position:abso
 @media (max-width:599px){html.op-auto .choose-pin.op-held .op-held-note{display:none}}
 html.op-auto:not(.map-docked):not(.op-at-end) .map-dock{pointer-events:none}
 .op-bar .op-pb{color:#f1eee6}
+/* ---- the opening that plays by itself, round 2: the drawing on the left, the text on the right, the steps under the drawing ---- */
+html.op-auto .op-mini,html.op-auto .op-held-note{display:none!important}
+html.op-auto .op-root .story-head{left:4vw;right:auto;top:18px;text-align:left;padding:0;display:flex;align-items:baseline;gap:14px}
+html.op-auto .op-root .story-head .choose-title{margin:0;font-size:17px;letter-spacing:-.01em;font-weight:600}
+@media (min-width:900px){html.op-auto .op-root .story .story-card,html.op-auto .op-root .story-card{left:auto!important;right:4vw!important;width:min(430px,30vw)!important}}
+html.op-auto .op-bar{left:4vw;right:auto;bottom:auto;padding:0;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;gap:8px}
+html.op-auto .op-chs button{font-size:10px}
+html.op-auto .op-chs button i{height:4px;border-radius:2px}
+html.op-auto .op-info{display:flex;position:absolute;z-index:5;align-items:center;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--muted)}
+.op-info{display:none}
+.op-where{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.op-auto .op-info .op-mspd{display:none}
+html.op-auto .op-who{display:flex;position:absolute;right:4vw;width:min(430px,30vw);margin:0;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);z-index:5}
+.op-who{display:none}
+html.op-auto .op-who i{width:15px;height:15px;border-radius:50%;background:var(--pc,#b08a45);flex:none}
+html.op-auto .choose-pin:not(.op-chosen) .op-who,html.op-auto .choose-pin.op-choosing .op-who{visibility:hidden}
+html.op-auto .choose-pin.op-choosing .op-choose{left:auto;right:4vw;transform:none;width:min(430px,30vw)}
+html.op-auto .choose-pin.op-choosing .op-bar,html.op-auto .choose-pin.op-choosing .op-info{opacity:.35;pointer-events:none}
+/* the question before leaving the story */
+.op-gate{display:none}
+html.op-auto .choose-pin.op-gated .op-gate{display:block;position:absolute;inset:0;z-index:8;background:#14262c33}
+.op-gate-in{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(560px,90vw);background:#14262c;color:#f1eee6;padding:22px 26px;box-shadow:0 30px 60px -20px #000a;animation:opGate .35s var(--ease-out,ease-out)}
+@keyframes opGate{from{opacity:0;transform:translate(-50%,16px)}}
+.op-gate h4{margin:0 0 6px;font-size:20px;letter-spacing:-.01em;color:#fff}
+.op-gate p{margin:0 0 16px;font-size:14px;line-height:1.5;color:#b9cbc8}
+.op-gate-pr{display:flex;gap:3px;margin:0 0 14px}.op-gate-pr span{flex:1;height:4px;border-radius:2px;background:#ffffff26}.op-gate-pr span.is-d{background:#eac883}
+.op-gate-b{display:flex;gap:10px;flex-wrap:wrap}
+.op-gate-b button{padding:11px 18px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;border:0}
+.op-gate-b .y{background:#eac883;color:#14262c;font-weight:600}
+.op-gate-b .n{background:none;color:#f1eee6;box-shadow:inset 0 0 0 1.5px #ffffff44}
+@media (max-width:899px){
+  html.op-auto .op-bar{display:none}
+}
+@media (max-width:599px){
+  html.op-auto .op-who{display:none}
+  html.op-auto .op-segs{top:auto}
+  html.op-auto .op-info{left:12px;right:12px;font-size:11.5px}
+  html.op-auto .op-info .op-spd{display:none}
+  html.op-auto .op-info .op-mspd{display:grid;height:24px;min-width:34px;padding:0 8px;border-radius:999px;border:0;background:#14262c;color:#fff;font:600 11px 'DM Sans',sans-serif;place-items:center;cursor:pointer}
+  html.op-auto .choose-pin.op-choosing .op-choose{left:16px;right:16px;width:auto}
+  html.op-auto .choose-pin.op-choosing .op-info{display:none}
+  .op-gate-in{left:0;right:0;bottom:0;width:auto;transform:none;border-radius:20px 20px 0 0;padding:16px 20px 26px;animation-name:opGateUp}
+  .op-gate-in:before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#ffffff44;margin:0 auto 14px}
+  @keyframes opGateUp{from{transform:translateY(100%)}}
+  .op-gate-b{flex-direction:column}.op-gate-b button{width:100%}
+}
+html.op-auto .op-who{padding:0;border:0;background:none;box-shadow:none;border-radius:0}

@@ -2317,15 +2317,21 @@
         <div class="op-opts">${PATHS.map(p => `<button type="button" data-op-path="${p}" style="--pc:${PCOL[p]}"><b>${E(pT(p, 'me'))}</b><span>${E(p === 'org' ? pT(p, 'name') : pT(p, 'name'))}</span></button>`).join('')}</div>
         <button type="button" class="op-all" data-op-path="all">${E(T('pathAll'))} →</button><p class="op-wait">${E(T('pathWait'))}</p></div>
       <div class="op-bar">
-        ${b('prev', T('opPrev'), 'op-nb')}‹</button>${b('next', T('opNext'), 'op-nb')}›</button>
-        <span class="op-who"><i></i><span></span></span>
+        ${b('prev', T('opPrev'), 'op-nb')}‹</button>
         <div class="op-chs">${Array.from({ length: 13 }, (_, k) => `<button type="button" data-op-k="${k}" title="${E(T('chp_' + k))}"><i><b></b></i><span>${E(T('chp_' + k))}</span></button>`).join('')}</div>
-        <div class="op-spd" role="group" aria-label="${E(T('opSpeed'))}">${SPEEDS.map(v => `<button type="button" data-op-speed="${v}">${v}×</button>`).join('')}</div>
+        ${b('next', T('opNext'), 'op-nb')}›</button>
       </div>
-      <p class="op-held-note">❚❚ ${E(T('opPaused'))}</p>
+      <div class="op-info"><span class="op-where"></span>
+        <div class="op-spd" role="group" aria-label="${E(T('opSpeed'))}">${SPEEDS.map(v => `<button type="button" data-op-speed="${v}">${v}×</button>`).join('')}</div>
+        ${b('speed', T('opSpeed'), 'op-mspd')}1×</button></div>
+      <p class="op-who"><i></i><span></span></p>
       <div class="op-segs" aria-hidden="true">${Array.from({ length: 13 }, () => '<span><b></b></span>').join('')}</div>
       <div class="op-tap" aria-hidden="true"><button type="button" class="l" data-op="prev" tabindex="-1"></button><button type="button" class="r" data-op="next" tabindex="-1"></button></div>
-      <div class="op-mini"><span class="op-mwho"><i></i><span></span></span>${b('speed', T('opSpeed'), 'op-mspd')}1×</button></div>`);
+      <div class="op-gate" role="dialog" aria-modal="false" aria-labelledby="op-gate-t"><div class="op-gate-in">
+        <div class="op-gate-pr" aria-hidden="true">${Array.from({ length: 13 }, () => '<span></span>').join('')}</div>
+        <h4 id="op-gate-t"></h4><p>${E(T('gateP'))}</p>
+        <div class="op-gate-b"><button type="button" class="y" data-op="skipend">${E(T('gateSkip'))} ↓</button><button type="button" class="n" data-op="stay">${E(T('gateStay'))}</button></div></div></div>`);
+    pin.classList.add('op-root');
     const cards = pin.querySelector('.story-cards');
     opText(pin);
     opWake();
@@ -2340,7 +2346,7 @@
       el.innerHTML = p ? `<b>${E(pT(p, 'name'))}</b>${E(pT(p, Math.min(12, i)))}` : '';
       card._mk = null;
     });
-    pin.querySelectorAll('.op-who span, .op-mwho span').forEach(el => { el.textContent = p ? (p === 'org' ? `${T('pathFollow')} · ${pT(p, 'name')}` : `${T('pathFollow')} ${pT(p, 'name')} · ${pT(p, 'who')}`) : T('pathEveryone'); });
+    pin.querySelectorAll('.op-who span').forEach(el => { el.textContent = p ? (p === 'org' ? `${T('pathFollow')} · ${pT(p, 'name')}` : `${T('pathFollow')} ${pT(p, 'name')} · ${pT(p, 'who')}`) : T('pathEveryone'); });
     pin.style.setProperty('--pc', p ? PCOL[p] : '#b08a45');
     const fin = pin.querySelector('.story-card.is-final');
     if (fin) {
@@ -2358,6 +2364,7 @@
     const film = pin._film, P = film ? film.P() : 0, rs = ST.story.rests();
     if (film && !film._op) { film._op = 1; if (film.speed) film.speed(op.speed); if (film.persona) film.persona(op.persona); }
     pin.classList.toggle('op-choosing', op.choosing);
+    pin.classList.toggle('op-chosen', op.chosen && !!op.persona);
     pin.classList.toggle('op-playing', op.playing);
     pin.classList.toggle('op-held', op.playing && (op.hold || !!pin.querySelector('.story-card.is-on.is-open')));
     pin.classList.toggle('op-end', op.k >= LASTK);
@@ -2369,6 +2376,24 @@
       btn.firstElementChild.firstElementChild.style.width = (done ? 100 : on ? f * 100 : 0) + '%';
     });
     pin.querySelectorAll('.op-segs span').forEach((sp, k) => { sp.firstElementChild.style.width = (k < op.k || op.k >= LASTK ? 100 : k === op.k ? f * 100 : 0) + '%'; });
+    /* where the steps go: under the drawing (computers: its box; phones: under the drawing's band) */
+    const bx = pin._box, H = pin.clientHeight, W = pin.clientWidth, bar = pin.querySelector('.op-bar'), info = pin.querySelector('.op-info'), who = pin.querySelector('.op-who'), ch = pin.querySelector('.op-choose');
+    if (W >= 900 && bx) {
+      Object.assign(bar.style, { left: bx.l + 'px', top: (bx.t + bx.h + 14) + 'px', width: bx.w + 'px' });
+      Object.assign(info.style, { left: bx.l + 'px', top: (bx.t + bx.h + 62) + 'px', width: bx.w + 'px' });
+      who.style.top = Math.max(8, bx.t - 34) + 'px'; ch.style.top = bx.t + 'px';
+    } else if (film && film.bandBottom) {
+      const bb = film.bandBottom(H, W);
+      pin.querySelector('.op-segs').style.top = (bb + 8) + 'px'; info.style.top = (bb + 18) + 'px'; info.style.left = ''; info.style.width = '';
+      ch.style.top = (bb + 14) + 'px';
+    }
+    const T = ST.text, nm = k => T('chp_' + Math.min(12, k));
+    const left = Math.max(0, Math.ceil((opNeed(op.k) - op.wait) / op.speed));
+    const where = op.k >= LASTK ? T('opAllSeen') : T('opStep').replace('{n}', op.k + 1) + ' · ' + nm(op.k) + (op.k < 12 && op.playing && !(film && film.busy()) ? ' · ' + T('opNextIn').replace('{x}', nm(op.k + 1)).replace('{s}', left) : '');
+    const we = pin.querySelector('.op-where'); if (we.textContent !== where) we.textContent = where;
+    pin.classList.toggle('op-gated', !!op.gate);
+    if (op.gate) { const g = pin.querySelector('.op-gate h4'), t = T('gateT') + ' (' + T('opStep').replace('{n}', op.k + 1).toLowerCase() + ')'; if (g.textContent !== t) g.textContent = t;
+      pin.querySelectorAll('.op-gate-pr span').forEach((sp, k) => sp.classList.toggle('is-d', k < op.k)); }
     pin.querySelectorAll('.op-spd button').forEach(btn => btn.classList.toggle('is-on', +btn.dataset.opSpeed === op.speed));
     pin.querySelectorAll('.op-mspd').forEach(btn => { btn.textContent = op.speed + '×'; });
     pin.querySelectorAll('[data-op="toggle"]').forEach(btn => { btn.classList.toggle('is-paused', !op.playing); btn.setAttribute('aria-label', ST.text(op.playing ? 'opPause' : 'opPlay')); });
@@ -2409,7 +2434,7 @@
     if (vis && film) {
       const reading = !!pin.querySelector('.story-card.is-on.is-open');
       if (op.choosing && !ST.state.reduced && !op.chosen && !(film.introBusy && film.introBusy())) { op.chooserT += dt; if (op.chooserT > 9) opChoose(op.lastPath, true); }
-      else if (op.playing && !op.hold && !reading && !film.busy() && !(film.introBusy && film.introBusy())) {
+      else if (op.playing && !op.hold && !op.gate && !reading && !film.busy() && !(film.introBusy && film.introBusy())) {
         op.wait += dt * op.speed;
         if (op.wait >= opNeed(op.k)) { if (op.k < LASTK) opGo(op.k + 1, true); else op.playing = false; }
       }
@@ -2434,6 +2459,8 @@
       else if (o === 'prev') { if (op.k > 0) opGo(op.k - 1, false); }
       else if (o === 'choose') { op.choosing = true; op.playing = false; op.chooserT = 0; op.chosen = true; }
       else if (o === 'again') { opGo(0, false); op.playing = !ST.state.reduced; }
+      else if (o === 'skipend') { op.gate = false; opGo(LASTK, false); }
+      else if (o === 'stay') { op.gate = false; }
       else if (o === 'speed') { const i = SPEEDS.indexOf(op.speed); opSpeed(SPEEDS[(i + 1) % SPEEDS.length]); }
       pin._storyKey = null; placeStory(); opWake();
     });
@@ -2448,6 +2475,24 @@
       e.preventDefault(); if (pin) pin._storyKey = null; placeStory(); opWake();
     });
     document.addEventListener('visibilitychange', opWake);
+    /* the page does not scroll past the story before its end: scrolling down asks first (Skip to the chip / Keep watching);
+       coming down from the title above, the page stops with the story in its place */
+    const opAt = () => { const ch = $('.choose'); if (!ch || subIsOpen() || map.expanded) return null; const h = $('.header').offsetHeight, r = ch.getBoundingClientRect(); return { top: r.top - h, bottom: r.bottom - h, y: scrollY + r.top - h }; };
+    const opBlock = dy => {
+      if (!(dy > 0) || op.k >= LASTK) return false;
+      const a = opAt(); if (!a || a.bottom < innerHeight * .3) return false;
+      if (Math.abs(a.top) <= 3) { if (!op.gate) { op.gate = true; const pin = opPin(); if (pin) pin._storyKey = null; placeStory(); opWake(); } return true; }
+      if (a.top > 3 && a.top < innerHeight) { if (!op.arriving || performance.now() - op.arriving > 900) { op.arriving = performance.now(); scrollTo({ top: a.y, behavior: "smooth" }); } return true; }   /* arriving: the story stops in its place */
+      return false;
+    };
+    addEventListener('wheel', e => { if (AUTO && opBlock(e.deltaY)) e.preventDefault(); }, { passive: false });
+    let opTy = null;
+    addEventListener('touchstart', e => { opTy = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
+    addEventListener('touchmove', e => { if (opTy == null || !e.touches[0]) return; const dy = opTy - e.touches[0].clientY; if (dy > 6 && opBlock(dy)) e.preventDefault(); }, { passive: false });
+    addEventListener('keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable],button,a'))) return;
+      const dy = { PageDown: 600, ArrowDown: 80, ' ': 600, End: 9999 }[e.key]; if (dy && opBlock(dy)) e.preventDefault();
+    });
     addEventListener('scroll', opWake, { passive: true });
   }
   function opSpeed(v) { op.speed = v; try { localStorage.setItem('st-op-speed', String(v)); } catch (e) {} const film = opFilm(); if (film && film.speed) film.speed(v); }

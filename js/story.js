@@ -23,7 +23,8 @@
      right; from the map of Armenia (step 11) to the end on the left again */
   const MAP_STEP = 11;
   /* the two ways (the last card) stand on the right: the chip moves aside to the left */
-  function storySide(k, n) { return k === n - 1 || (k >= 1 && k < Math.min(MAP_STEP, n - 1)) ? 1 : -1; }
+  function storySide(k, n) { if (ST.menuLayout) return 1;   /* plays by itself: the text always on the right */
+    return k === n - 1 || (k >= 1 && k < Math.min(MAP_STEP, n - 1)) ? 1 : -1; }
   function storyCards(mode) {
     /* the foundation's story, one text per step of the film (SITE_CONTENT.story.film), then the two ways on */
     const cards = ((SITE_CONTENT.story || {}).film || []).map((it, i) => `<article class="story-card" data-card="film" data-i="${i}">
@@ -86,9 +87,17 @@
       root._apply = [P, map, phone];
       const cards = [...root.querySelectorAll('.story-card')], n = cards.length;
       const pr = root.getBoundingClientRect(), W = pr.width, H = pr.height;
-      const headH = phone ? 96 : 124, pad = phone ? 12 : W * .04;
-      const mid = phone ? { l: pad, t: headH - 8, w: W - 2 * pad, h: H * .4 } : { l: W * .22, t: headH, w: W * .56, h: H - headH - 60 };
-      const aside = phone ? { l: pad, t: headH - 8, w: W - 2 * pad, h: H * .36 } : { l: pad, t: headH, w: W * .54 - pad, h: H - headH - 40 };
+      const fixed = !phone && root.classList.contains('op-root');   /* plays by itself: the drawing left, the text right */
+      const headH = phone ? 96 : fixed ? 64 : 124, pad = phone ? 12 : W * .04;
+      let mid = phone ? { l: pad, t: headH - 8, w: W - 2 * pad, h: H * .4 } : { l: W * .22, t: headH, w: W * .56, h: H - headH - 60 };
+      let aside = phone ? { l: pad, t: headH - 8, w: W - 2 * pad, h: H * .36 } : { l: pad, t: headH, w: W * .54 - pad, h: H - headH - 40 };
+      if (fixed) {
+        /* the drawing's place: about 60% of the width, 16:9, with the steps under it; the group centred in the height */
+        const w0 = W * .6 - pad, h0 = Math.min(w0 * 9 / 16, H - headH - 120), w = h0 * 16 / 9;
+        const t = Math.max(headH, Math.round((H - (h0 + 96)) / 2 + 18));
+        mid = aside = { l: pad, t, w, h: h0 };
+        root._box = mid;
+      }
       const E = ST.film ? ST.film.end() : 13.6;   // the film's last frame
       const shift = ST.smoothstep(ST.clamp((P - (E + .4)) / .55));
       const cr = { l: ST.lerp(mid.l, aside.l, shift), t: ST.lerp(mid.t, aside.t, shift), w: ST.lerp(mid.w, aside.w, shift), h: ST.lerp(mid.h, aside.h, shift) };
@@ -113,7 +122,8 @@
          text never comes in over the drawing */
       let side = sideOf(blockAt(P));
       if (root._film && root._film.heading && root._film.heading() < 0) { const s = blockAt(P); if (s > 0 && P < textIn(s) - .12) side = sideOf(s - 1); }
-      if (root._film) root._film.set(P, phone || P > steps - 1 ? 0 : side, align, pr.top < 160 && pr.bottom > H * .6);
+      if (root._film && root._film.box) root._film.box(fixed ? mid : null);
+      if (root._film) root._film.set(P, phone || fixed || P > steps - 1 ? 0 : side, align, pr.top < 160 && pr.bottom > H * .6);
       holder.style.opacity = (1 - ST.clamp((P - (E + .02)) / .12)).toFixed(3);
       /* the chip map: flat and still under the film's last frame, then it fades in over it and tilts up */
       if (map && map.frame) {
@@ -132,7 +142,7 @@
       const small = phone && W < 600;
       const reading = small && cards.some(c => c.classList.contains('is-open') && c.classList.contains('is-on'));
       if (root._film && root._film.reading) root._film.reading(reading);
-      const highest = phone ? (root._film && root._film.bandBottom ? root._film.bandBottom(H, W) : 96 + H * .36) + (small ? 14 : 8) : headH + 14;
+      const highest = phone ? (root._film && root._film.bandBottom ? root._film.bandBottom(H, W) : 96 + H * .36) + (small ? 14 : 8) + (small && root.classList.contains('op-root') ? 30 : 0) : fixed ? mid.t : headH + 14;
       root.classList.toggle('is-small', small);
       /* phones: the scroll hint (before the first step) stands in the free strip at the foot of the film, so it
          meets neither the first text nor "Skip the intro" */

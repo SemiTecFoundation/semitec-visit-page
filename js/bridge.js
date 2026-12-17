@@ -996,6 +996,13 @@
       if (st.ph && !st.align) { const s = band(H) / FH; st.sNow = st.sNow ? lerp(st.sNow, s, .18) : s; return { x: (W - FW * st.sNow) / 2, y: BAND_TOP, s: st.sNow }; }
       if (st.ph) { const s = band(H) / FH, normal = { x: (W - FW * s) / 2, y: BAND_TOP, s }, sa = st.align.w / (DIE.w * FW), al = { x: st.align.l - DIE.l * FW * sa, y: st.align.t - DIE.t * FH * sa, s: sa }, k = st.align.k;
         return { x: lerp(normal.x, al.x, k), y: lerp(normal.y, al.y, k), s: lerp(normal.s, al.s, k) }; }
+      /* the opening that plays by itself (computers): the drawing keeps one place on the left, given by the page */
+      if (st.box && W >= 900) {
+        const b = st.box, s = Math.min(b.w / FW, b.h / FH), normal = { x: b.l + (b.w - FW * s) / 2, y: b.t + (b.h - FH * s) / 2, s };
+        if (!st.align) return normal;
+        const sa = st.align.w / (DIE.w * FW), al = { x: st.align.l - DIE.l * FW * sa, y: st.align.t - DIE.t * FH * sa, s: sa }, k = st.align.k;
+        return { x: lerp(normal.x, al.x, k), y: lerp(normal.y, al.y, k), s: lerp(normal.s, al.s, k) };
+      }
       const phone = W < 900, top = phone ? 96 : 112, bottom = phone ? H - top - H * .36 : 18;
       const s = Math.min(W * (phone ? 1 : .7) / FW, (H - top - bottom) / FH), w = FW * s, h = FH * s;
       const normal = { x: ST.clamp((W - w) / 2 - (phone ? 0 : st.sideNow * W * .17), 0, Math.max(0, W - w)), y: top + (phone ? (H - top - bottom - h) / 2 : 0), s };
@@ -1088,6 +1095,7 @@
       reading(on) { if (!!on !== !!st.reading) { st.reading = !!on; kick(); } },
       /* the opening plays by itself (menu layout): its speed, and the path being followed (null: everyone) */
       speed(v) { st.speed = v || 1; },
+      box(b) { const k = b ? [b.l, b.t, b.w, b.h].map(Math.round).join() : ''; if (k !== st.boxK) { st.boxK = k; st.box = b; kick(); } },
       persona(p) { st.persona = p || null; kick(); },
       intro: () => st.intro, introBusy: () => !!st.idir,
       P: () => st.P,
