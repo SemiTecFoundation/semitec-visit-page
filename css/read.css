@@ -3429,7 +3429,8 @@ html.op-auto .choose-pin.op-choosing .op-choose{left:auto;right:4vw;transform:no
 html.op-auto .choose-pin.op-choosing .op-bar,html.op-auto .choose-pin.op-choosing .op-info{opacity:.35;pointer-events:none}
 /* the question before leaving the story */
 .op-gate{display:none}
-html.op-auto .choose-pin.op-gated .op-gate{display:block;position:absolute;inset:0;z-index:8;background:#14262c33}
+html.op-auto.op-gated .op-gate{display:block;position:fixed;inset:0;z-index:200;background:#14262c55;touch-action:none}
+html.op-gated,html.op-gated body{overflow:hidden;overscroll-behavior:none}
 .op-gate-in{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(560px,90vw);background:#14262c;color:#f1eee6;padding:22px 26px;box-shadow:0 30px 60px -20px #000a;animation:opGate .35s var(--ease-out,ease-out)}
 @keyframes opGate{from{opacity:0;transform:translate(-50%,16px)}}
 .op-gate h4{margin:0 0 6px;font-size:20px;letter-spacing:-.01em;color:#fff}
@@ -3463,3 +3464,20 @@ html.op-auto .op-who{padding:0;border:0;background:none;box-shadow:none;border-r
 .op-chipnote-i{flex:none;position:relative;width:38px;height:30px;margin-top:2px;background:#24484c;border:1.5px solid #e3bd6a;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px}
 .op-chipnote-i i{background:#3a6266}
 .op-chipnote-i b{position:absolute;left:4px;right:4px;bottom:-7px;height:4px;background:#b08a45}
+
+/* phones: the opening is exactly the visible screen (svh: without the browser's bars), "Skip the intro" in the drawing's corner */
+html.op-auto .choose-pin{height:calc(100svh - var(--header) - var(--nav))}
+@media (max-width:599px){
+  html.op-auto .story-skip{top:40px;bottom:auto;right:10px;z-index:6;padding:6px 11px;font-size:11px}
+  .op-gate-in{padding-bottom:max(26px,env(safe-area-inset-bottom))}
+}
+/* the end: what the chip is, at the top of the drawing's place */
+.op-chiptitle{display:none}
+html.op-auto .choose-pin.op-end .op-chiptitle{display:block;position:absolute;z-index:4;text-align:center;pointer-events:none;animation:opChipT .6s .3s both var(--ease-out,ease-out)}
+@keyframes opChipT{from{opacity:0;transform:translateY(8px)}}
+.op-chiptitle p{margin:0 0 4px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#8a6a2f}
+.op-chiptitle h4{margin:0;font-size:clamp(20px,1.7vw,26px);letter-spacing:-.02em;color:var(--text)}
+.op-chiptitle span{display:inline-block;margin-top:6px;font-size:13px;color:var(--muted)}
+.op-chiptitle span:before{content:"↓ "}
+@media (max-width:899px){html.op-auto .choose-pin.op-end .op-chiptitle{left:16px;right:16px;top:40px}}
+@media (max-width:599px){.op-chiptitle h4{font-size:18px}.op-chiptitle span{font-size:12px}}
