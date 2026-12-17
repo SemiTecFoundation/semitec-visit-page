@@ -1636,7 +1636,10 @@
   /* scrolling a page lights the part being read: [data-chip] marks each part in the page */
   /* every part whose block is on the screen is lit; the part under the pointer is gold, as is the sub-page you are on */
   let chipHere = null, chipHover = null;
+  /* the small card has no "Follow page": moved around by hand, it comes back to where you are as soon as the page scrolls */
+  function chipRefollow() { if (MENU_ON && map && map.mini && !map.expanded && !map.following && !map.frame.querySelector('.cm-viewport.is-dragging')) map.follow(); }
   function chipSpy() {
+    chipRefollow();
     if (!MENU_ON || !subIsOpen() || !sub.el) return;
     const top = sub.stack[sub.stack.length - 1]; if (!isSecE(top)) return;
     const seen = [], head = (document.querySelector('.header') || {}).offsetHeight || 0;
@@ -1804,6 +1807,8 @@
       el.setAttribute('aria-hidden', 'false'); el.classList.add('is-open');
       document.documentElement.classList.add('sub-open');
       if (ST.stepCancel) ST.stepCancel();   // a glide of the opening must not go on behind the page
+      if (MENU_ON) menuMark();   /* opened straight on a sub-page (the join form from the opening): its menu item is lit */
+      if (MENU_ON) placeDock();   /* over a page the chip map is the small card, wherever the main page stands */
       setTimeout(() => el.focus({ preventScroll: true }), 60);
       ST.sound && ST.sound.blip && ST.sound.blip('read');
     }
@@ -2018,6 +2023,7 @@
   }
   let lastY = scrollY;
   function readScroll() {
+    chipRefollow();
     if (!on) return;
     if (ST.sound) { ST.sound.motion(Math.abs(scrollY - lastY) / 140); } lastY = scrollY;
     const a = ANCHOR * innerHeight;
@@ -2118,7 +2124,7 @@
     const line = header + 16;                                   /* the switching point of the opening */
     /* the opening that plays by itself is one screen: the map goes to its corner once that screen is mostly scrolled away */
     const chB = AUTO && $('.choose') ? $('.choose').getBoundingClientRect().bottom : 0;
-    const want = AUTO ? (chB < header + vh * (state !== 'center' ? .42 : .38) ? 'left' : 'center') : st.top < line + (state !== 'center' ? 8 : 0) ? 'left' : 'center';
+    const want = AUTO ? (subIsOpen() || chB < header + vh * (state !== 'center' ? .42 : .38) ? 'left' : 'center') : st.top < line + (state !== 'center' ? 8 : 0) ? 'left' : 'center';
     if (want !== state) {
       state = want;
       dock.classList.toggle('is-docked', state === 'left');
@@ -2349,13 +2355,16 @@
     pin.querySelectorAll('.op-who span').forEach(el => { el.textContent = p ? (p === 'org' ? `${T('pathFollow')} · ${pT(p, 'name')}` : `${T('pathFollow')} ${pT(p, 'name')} · ${pT(p, 'who')}`) : T('pathEveryone'); });
     pin.style.setProperty('--pc', p ? PCOL[p] : '#b08a45');
     const fin = pin.querySelector('.story-card.is-final');
+    /* what the chip beside the ending is: the map of the site */
+    const chipNote = `<div class="op-chipnote"><span class="op-chipnote-i" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span><p><strong>${E(T('chipNoteT'))}</strong>${E(T('chipNoteP'))}</p></div>`;
     if (fin) {
       if (!fin._orig) fin._orig = fin.innerHTML;
       fin.innerHTML = p ? `<p class="sc-k">${E(T('pathEnd'))}</p><h3 class="sc-t">${E(T('pathNext'))}${p !== 'org' ? ', ' + E(pT(p, 'name')) : ''}</h3>
           <div class="op-next" style="--pc:${PCOL[p]}">${PLINK[p].map((h, k) => `<a href="${h}" class="${k ? '' : 'is-main'}">${E(pT(p, 'n' + k))} <i aria-hidden="true">→</i></a>`).join('')}</div>
+          ${chipNote}
           <p class="op-other">${E(T('pathOther'))}: ${PATHS.filter(q => q !== p).map(q => `<button type="button" data-op-path="${q}">${E(pT(q, 'who'))}</button>`).join(' · ')}</p>
           <p class="op-again"><button type="button" data-op="again">↺ ${E(T('opAgain'))}</button> · <span>${E(T('chooseRead'))} ↓</span></p>`
-        : fin._orig + `<p class="op-again"><button type="button" data-op="again">↺ ${E(T('opAgain'))}</button> · <button type="button" data-op="choose">${E(T('pathAsk'))}</button></p>`;
+: fin._orig + chipNote + `<p class="op-again"><button type="button" data-op="again">↺ ${E(T('opAgain'))}</button> · <button type="button" data-op="choose">${E(T('pathAsk'))}</button></p>`;
     }
     const film = pin._film; if (film && film.persona) film.persona(p);
   }
@@ -2478,11 +2487,20 @@
     /* the page does not scroll past the story before its end: scrolling down asks first (Skip to the chip / Keep watching);
        coming down from the title above, the page stops with the story in its place */
     const opAt = () => { const ch = $('.choose'); if (!ch || subIsOpen() || map.expanded) return null; const h = $('.header').offsetHeight, r = ch.getBoundingClientRect(); return { top: r.top - h, bottom: r.bottom - h, y: scrollY + r.top - h }; };
+    /* the scroll that brings the story into place (and the momentum of that same gesture) only stops it there; the
+       question comes when the reader scrolls on again, with a new gesture, once the story has been in place a moment */
     const opBlock = dy => {
+      const now = performance.now(), fresh = now - (op.lastIn || 0) > 320; op.lastIn = now;
       if (!(dy > 0) || op.k >= LASTK) return false;
       const a = opAt(); if (!a || a.bottom < innerHeight * .3) return false;
-      if (Math.abs(a.top) <= 3) { if (!op.gate) { op.gate = true; const pin = opPin(); if (pin) pin._storyKey = null; placeStory(); opWake(); } return true; }
-      if (a.top > 3 && a.top < innerHeight) { if (!op.arriving || performance.now() - op.arriving > 900) { op.arriving = performance.now(); scrollTo({ top: a.y, behavior: "smooth" }); } return true; }   /* arriving: the story stops in its place */
+      if (Math.abs(a.top) <= 3) {
+        if (!op.inPlace) op.inPlace = now;
+        const settled = now - op.inPlace > 700 && now - (op.arriving || 0) > 1200;
+        if (!op.gate && settled && (fresh || now - op.inPlace > 2600)) { op.gate = true; const pin = opPin(); if (pin) pin._storyKey = null; placeStory(); opWake(); }
+        return true;
+      }
+      op.inPlace = 0;
+      if (a.top > 3 && a.top < innerHeight) { if (!op.arriving || now - op.arriving > 900) { op.arriving = now; scrollTo({ top: a.y, behavior: "smooth" }); } return true; }   /* arriving: the story stops in its place */
       return false;
     };
     addEventListener('wheel', e => { if (AUTO && opBlock(e.deltaY)) e.preventDefault(); }, { passive: false });
@@ -2586,12 +2604,14 @@
     deskLabels();
     /* desktop: drag the card (it settles in the nearest corner), click it to open the map, × makes it an oval */
     dockEl.addEventListener('pointerdown', e => {
-      if (!dockEl.classList.contains('is-mini') || e.button !== 0 || e.target.closest('.dock-x')) return;
+      /* the oval (the smallest): dragged from anywhere on it, a click opens the card again */
+      const ov = dockEl.classList.contains('is-oval');
+      if ((!dockEl.classList.contains('is-mini') && !ov) || e.button !== 0 || e.target.closest('.dock-x')) return;
       /* with pages, the small card is a map too: a module or a part opens its page here, without the big map;
          the card is moved, or opened big, from its frame around the chip */
-      if (MENU_ON && e.target.closest('.cm-viewport, .cm-top-ui, .cm-controls')) return;   /* inside the chip: drag moves the map, a click opens */
+      if (MENU_ON && !ov && e.target.closest('.cm-viewport, .cm-top-ui, .cm-controls')) return;   /* inside the chip: drag moves the map, a click opens */
       const r = dockEl.getBoundingClientRect();
-      drag = { x: e.clientX, y: e.clientY, l0: r.left, t0: r.top, l: r.left, t: r.top, moved: false, id: e.pointerId };
+      drag = { x: e.clientX, y: e.clientY, l0: r.left, t0: r.top, l: r.left, t: r.top, moved: false, id: e.pointerId, ov };
       dockEl.setPointerCapture(e.pointerId);
     });
     dockEl.addEventListener('pointermove', e => {
@@ -2604,8 +2624,9 @@
     const dragEnd = e => {
       if (!drag || e.pointerId !== drag.id) return;
       const d = drag; drag = null; dockEl.classList.remove('is-drag');
-      if (!d.moved) { if (e.type === 'pointerup') map.setExpanded(true); return; }
-      const cx = d.l + MINI_W / 2, cy = d.t + MINI_H / 2;
+      if (!d.moved) { if (e.type === 'pointerup') { if (d.ov) setOval(false); else map.setExpanded(true); } return; }
+      dockEl._dragged = performance.now();
+      const cx = d.l + (d.ov ? OVAL_W : MINI_W) / 2, cy = d.t + (d.ov ? OVAL_H : MINI_H) / 2;
       corner = (cy < innerHeight / 2 ? 't' : 'b') + (cx < innerWidth / 2 ? 'l' : 'r');
       try { localStorage.setItem('st-map-corner', corner); } catch (e2) {}
       if (cur && !ST.state.reduced) anim = { from: { ...cur }, start: performance.now() };
@@ -2614,7 +2635,7 @@
     dockEl.addEventListener('pointerup', dragEnd); dockEl.addEventListener('pointercancel', dragEnd);
     dockEl.addEventListener('keydown', e => { if (dockEl.classList.contains('is-mini') && e.target === dockEl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); map.setExpanded(true); } });
     dockEl.querySelector('.dock-x').addEventListener('click', e => { e.stopPropagation(); setOval(true); });
-    dockEl.querySelector('.dock-oval').addEventListener('click', e => { e.stopPropagation(); setOval(false); });
+    dockEl.querySelector('.dock-oval').addEventListener('click', e => { e.stopPropagation(); if (dockEl._dragged && performance.now() - dockEl._dragged < 400) return; setOval(false); });
     let lastTap = 0, tapT = 0;
     dockEl.addEventListener('click', e => {
       const badge = dockEl.classList.contains('is-badge'), strip = dockEl.classList.contains('is-strip');

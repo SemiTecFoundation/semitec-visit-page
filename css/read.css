@@ -3322,7 +3322,7 @@ html.menu-layout .map-dock.is-mini .chipmap .cm-controls{display:flex!important;
 html.menu-layout .map-dock.is-mini .chipmap .cm-controls :is(.cm-view,.cm-expand,.cm-zval){display:none}
 html.menu-layout .map-dock.is-mini .chipmap .cm-zoom{flex-direction:row;width:auto;gap:3px}
 html.menu-layout .map-dock.is-mini .chipmap .cm-zoom button{width:22px;height:22px;font-size:13px;line-height:1;padding:0}
-html.menu-layout .map-dock.is-mini .chipmap .cm-top-ui{display:flex!important;top:6px;right:6px;left:auto}
+html.menu-layout .map-dock.is-mini .chipmap .cm-top-ui{display:none!important}
 html.menu-layout .map-dock.is-mini .chipmap .cm-top-ui .cm-caption{display:none}
 html.menu-layout .map-dock.is-mini .chipmap .cm-status{padding:0;min-height:0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
 html.menu-layout .map-dock.is-mini .chipmap .cm-status :is(.cm-status-dot,.cm-status-text){display:none}
@@ -3456,3 +3456,10 @@ html.op-auto .choose-pin.op-gated .op-gate{display:block;position:absolute;inset
   .op-gate-b{flex-direction:column}.op-gate-b button{width:100%}
 }
 html.op-auto .op-who{padding:0;border:0;background:none;box-shadow:none;border-radius:0}
+/* the ending: what the chip is */
+.op-chipnote{display:flex;gap:14px;align-items:flex-start;margin:14px 0 4px;padding:14px 16px;background:#17262c;color:#cfdcda;border-left:4px solid #b08a45}
+.op-chipnote p{margin:0;font-size:13.5px;line-height:1.55}
+.op-chipnote strong{color:#f1eee6;font-weight:600}
+.op-chipnote-i{flex:none;position:relative;width:38px;height:30px;margin-top:2px;background:#24484c;border:1.5px solid #e3bd6a;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px}
+.op-chipnote-i i{background:#3a6266}
+.op-chipnote-i b{position:absolute;left:4px;right:4px;bottom:-7px;height:4px;background:#b08a45}
