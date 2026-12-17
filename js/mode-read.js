@@ -287,17 +287,23 @@
   }
   /* Governance in short: founders, Board, Director side by side (no hierarchy drawn); each opens the governance sub-page */
   const ORG_COL = ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'];
-  /* the Open Groups in short, with the way to apply; the whole story is its sub-page */
-  function openTableHTML(s) {
-    const T = ST.text, E = ST.esc, P = ST.pick, ot = (s.children || []).find(k => k.id === 'open-table');
-    if (!ot) return '';
-    const steps = (ot.items || []).map(P);
-    return `<div class="cm-otb rv">
-      <div class="cm-otl"><p class="cm-eb">${E(P(ot.title))}</p><h3 class="cm-oth">${E(P(ot.intro))}</h3><p class="cm-otp">${E(T('otText'))}</p>
-        <div class="cm-otbtn"><a class="cm-btn" href="#join/table">${E(T('otApply'))} <i aria-hidden="true">→</i></a><button type="button" class="cm-more" data-open-path="${s.id}/open-table">${E(T('otMore'))} →</button></div></div>
-      <div class="cm-ots">${steps.map((t, i) => { const k = t.search(/[:։]/); return `<p style="--c:${ORG_COL[i]};--k:${i}"><b>${E(k > 0 ? t.slice(0, k) : t)}</b>${k > 0 ? `<span>${E(t.slice(k + 1).trim())}</span>` : ''}</p>`; }).join('')}</div>
-      <p class="cm-vol"><span>${E(T('volLine'))}</span><a href="#join/volunteer">${E(T('volBtn'))} →</a></p>
-    </div>`;
+  /* Community introduces both programmes with the same layout and actions. */
+  function communityGroupOverview(s, id) {
+    const T = ST.text, E = ST.esc, P = ST.pick, group = (s.children || []).find(row => row.id === id);
+    if (!group) return '';
+    const research = id === 'research-groups';
+    const steps = research ? ['rgCommunityQuestion', 'rgCommunityMeet', 'rgCommunityProject', 'rgCommunityFollow'].map(T) : (group.items || []).map(P);
+    const path = [s.id, id];
+    return `<section class="cm-otb rv" aria-labelledby="community-${E(id)}">
+      <div class="cm-otl"><p class="cm-eb">${E(P(group.title))}</p><h3 class="cm-oth" id="community-${E(id)}">${E(research ? T('rgCommunityLead') : P(group.intro))}</h3>
+        <p class="cm-otp">${E(T(research ? 'rgCommunityText' : 'otText'))}</p>
+        <div class="cm-otbtn"><a class="cm-btn" href="${joinHash(research ? 'research' : 'table')}">${E(T(research ? 'rgApply' : 'otApply'))} <i aria-hidden="true">→</i></a>
+          ${A(`path:${path.join('/')}`, ST.pageHash(path), 'cm-more', `${E(T(research ? 'rgExplore' : 'otMore'))} <span aria-hidden="true">→</span>`)}</div></div>
+      <div class="cm-ots">${steps.map((t, i) => {
+        const split = t.search(/[:։․]/);
+        return `<p style="--c:${ORG_COL[i % ORG_COL.length]};--k:${i}"><b>${E(split > 0 ? t.slice(0, split) : t)}</b>${split > 0 ? `<span>${E(t.slice(split + 1).trim())}</span>` : ''}</p>`;
+      }).join('')}</div>
+    </section>`;
   }
   function communityHTML(s, aud, part) {
     const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [];
@@ -317,7 +323,9 @@
               <span class="cm-txt"><strong>${E(a)}</strong><span>${E(b)}</span></span></li>`; }).join('')}</ul>
         </div>
       </div>` : ''}
-      ${openTableHTML(s)}
+      ${communityGroupOverview(s, 'open-table')}
+      ${communityGroupOverview(s, 'research-groups')}
+      <p class="cm-vol"><span>${E(T('volLine'))}</span><a href="#join/volunteer">${E(T('volBtn'))} →</a></p>
     </div>`;
   }
 
@@ -399,7 +407,7 @@
         <div class="sg-ur"><a class="sg-give" href="#give">${E(T('sgOnce'))} <i aria-hidden="true">→</i></a><a class="sg-give is-line" href="#give/monthly">${E(T('sgMonthly'))} <i aria-hidden="true">→</i></a></div></div>
     </div>`;
   }
-  const WAYS = [['table', 'jkTable', 'gwTable', 'gwTableA', '#2f7b80', '#join/table'], ['volunteer', 'jkVolunteer', 'gwVol', 'gwVolA', '#b08a45', '#join/volunteer'],
+  const WAYS = [['table', 'jkTable', 'gwTable', 'gwTableA', '#2f7b80', '#join/table'], ['research', 'jkResearch', 'jlResearch', 'rgApply', '#4a6b8a', '#join/research'], ['volunteer', 'jkVolunteer', 'gwVol', 'gwVolA', '#b08a45', '#join/volunteer'],
     ['students', 'gwStu', 'gwStuT', 'gwStuA', '#4a6b8a', ''], ['partner', 'jkPartner', 'gwPar', 'gwParA', '#17262c', '#join/partner'],
     ['support', 'jkSupport', 'gwSup', 'gwSupA', '#8b2c10', '#join/support'], ['question', 'jkQuestion', 'gwQ', 'gwQA', '#4a6b8a', '#join/question']];
   function join2D(s) {
@@ -648,7 +656,7 @@
     purpose: ['#17262c'],
     initiatives: ['#b08a45', '#2f7b80', '#17262c', '#8b2c10', '#4a6b8a'],
     impact: ['#2f7b80', '#4a6b8a', '#b08a45'],
-    people: ['#2f7b80', '#4f7a4a'],
+    people: ['#2f7b80', '#4a6b8a', '#4f7a4a'],
     transparency: ['#2f7b80', '#4a6b8a', '#8b2c10', '#b08a45'],
     donate: ['#2f7b80', '#4a6b8a', '#b08a45', '#8b2c10'],
     support: ['#4a6b8a', '#b08a45', '#8b2c10', '#17262c', '#b08a45', '#4a6b8a', '#4a6b8a']   /* learn · share · build together */
@@ -681,6 +689,107 @@
     return (items || []).filter(it => !statusOf(it)).map(it => { const t = P(it), i = t.search(/[:։]/);
       return i > 0 && i < 40 ? `<div class="sub-fact"><span>${E(t.slice(0, i))}</span><b>${E(t.slice(i + 1).trim())}</b></div>` : `<div class="sub-fact"><b>${E(t)}</b></div>`; }).join('');
   }
+  /* The group directories and the application form use the same public ERP records. */
+  const GROUP_PAGES = { 'open-table': 'table', 'research-groups': 'research' };
+  const isGroupsPage = entry => entry?.kind === 'path' && entry.path[0] === 'people' && Object.hasOwn(GROUP_PAGES, entry.path[1]);
+  const isGroupChoice = choice => choice === 'table' || choice === 'research';
+  const groupFeed = choice => choice === 'research' ? ST.erp.researchGroups : ST.erp.groups;
+  const groupChoice = entry => GROUP_PAGES[entry.path[1]];
+  const groupFor = entry => (groupFeed(groupChoice(entry)) || []).find(row => row.id === entry.groupId);
+  const groupHref = (path, id) => '#' + ST.pageHash(path) + (id ? '/' + encodeURIComponent(id) : '');
+  const groupStatus = group => ST.text(group.status === 'active' ? 'ogActive' : 'ogForming');
+  const groupNumber = number => new Intl.NumberFormat(ST.state.lang).format(number);
+  const narrowGroupDirectory = matchMedia('(max-width: 720px)');
+
+  function groupFacts(group, detail) {
+    const T = ST.text, E = ST.esc, P = ST.pick;
+    const cadence = P(group.meets).trim();
+    const facts = [];
+    if (detail && cadence) facts.push([group.status === 'active' ? 'ogCadence' : 'ogPlannedCadence', cadence.toLowerCase() === 'monthly' ? T('ogMonthly') : cadence]);
+    for (const [field, key] of [['members', 'ogMembers'], ['meetings', 'ogMeetings'], ['projects', 'ogProjects']]) {
+      if (Number.isFinite(group[field])) facts.push([key, groupNumber(group[field])]);
+    }
+    return facts.length ? `<dl class="og-facts">${facts.map(([label, value]) => `<div><dt>${E(T(label))}</dt><dd>${E(value)}</dd></div>`).join('')}</dl>` : '';
+  }
+
+  function groupDetailHTML(entry) {
+    const T = ST.text, E = ST.esc, P = ST.pick, group = groupFor(entry);
+    const feed = groupFeed(groupChoice(entry));
+    if (!group) {
+      const key = feed ? 'ogMissing' : ST.erp.groupsLoaded ? 'ogUnavailable' : 'ogLoading';
+      return `<div class="og-directory"><p role="status">${E(T(key))}</p><a class="og-volunteer" href="${E(groupHref(entry.path))}">${E(T('ogBrowse'))} →</a></div>`;
+    }
+    const work = P(group.work);
+    const shown = group.shown || [];
+    const named = shown.filter(member => member.name);
+    const roles = [...new Set(shown.filter(member => !member.name).map(member => [
+      P(member.role), P(member.organisation) || P(member.orgType)
+    ].map(value => value.trim()).filter(Boolean).join(' · ')).filter(Boolean))];
+    return `<section class="og-detail og-group-summary"><p class="og-status"><i aria-hidden="true" class="og-pad${group.status === 'active' ? ' is-active' : ''}"></i>${E(groupStatus(group))}</p>
+      ${work ? `<h2>${E(T('ogCurrentWork'))}</h2><p class="og-description">${E(work)}</p>` : ''}
+      ${groupFacts(group, true)}
+      ${groupJoinLink(entry, group, 'ogApply')}
+    </section>
+    <section class="og-members" aria-labelledby="og-members-title"><h2 id="og-members-title">${E(T('ogPeople'))}</h2>
+      ${named.length ? `<ul>${named.map(member => {
+        const meta = [member.lead ? T('ogGroupLead') : '', P(member.role), P(member.organisation) || P(member.orgType)].filter(Boolean).join(' · ');
+        return `<li><strong>${E(member.name)}</strong>${meta ? `<span>${E(meta)}</span>` : ''}${P(member.contribution) ? `<p>${E(P(member.contribution))}</p>` : ''}</li>`;
+      }).join('')}</ul>` : ''}
+      ${roles.length ? `<div class="og-roles"><h3>${E(T('ogPublicRoles'))}</h3><ul>${roles.map(role => `<li>${E(role)}</li>`).join('')}</ul></div>` : ''}
+      ${!named.length && !roles.length ? `<p class="og-member-note">${E(T(group.members === 0 ? 'ogNoMembers' : 'ogProfilesNotPublished'))}</p>` : ''}
+    </section>
+    <a class="og-volunteer" href="${E(groupHref(entry.path))}">${E(T('ogBrowse'))} →</a>`;
+  }
+  function groupJoinLink(entry, group, label) {
+    const T = ST.text, E = ST.esc;
+    return `<a class="og-action" href="${E(joinHash(groupChoice(entry), group.id))}">${E(T(label))}</a>`;
+  }
+
+  function groupsDirectoryHTML(entry) {
+    const T = ST.text, E = ST.esc, P = ST.pick, choice = groupChoice(entry), research = choice === 'research';
+    const groups = groupFeed(choice);
+    const selected = groups?.find(group => group.id === entry.previewGroupId) || groups?.[0];
+    const empty = groups ? 'ogEmpty' : ST.erp.groupsLoaded ? 'ogUnavailable' : 'ogLoading';
+    const article = ([title, text]) => `<section><h3>${E(T(title))}</h3><p>${E(T(text))}</p></section>`;
+    return `<section class="og-directory" aria-labelledby="og-directory-title">
+      <h2 id="og-directory-title">${E(T('ogBrowse'))}</h2>
+      ${selected ? `<p>${E(T('ogBrowseLead'))}</p><div class="og-layout"><ul class="og-list">${groups.map(row =>
+        `<li><button class="og-pick" type="button" data-group-preview="${E(row.id)}" aria-controls="og-preview" aria-expanded="${row === selected}">
+          <i aria-hidden="true" class="og-pad${row.status === 'active' ? ' is-active' : ''}"></i>
+          <span><strong>${E(P(row.name))}</strong><small>${E(groupStatus(row))}</small></span>
+          <span class="og-arrow" aria-hidden="true">→</span></button></li>`).join('')}</ul>
+          <section class="og-detail og-preview" id="og-preview" aria-labelledby="og-preview-title" aria-live="polite">${groupPreviewHTML(entry, selected)}</section>
+        </div>` : `<p role="status">${E(T(empty))}</p>`}
+    </section>
+    <section class="og-work" aria-labelledby="og-work-title">
+      <div class="og-reading"><h2 id="og-work-title">${E(T(research ? 'rgWorkTitle' : 'ogWorkTitle'))}</h2><p>${E(T(research ? 'rgWorkLead' : 'ogWorkLead'))}</p></div>
+      ${research ? '' : `<div class="og-steps">${[['ogBringTitle', 'ogBringText'], ['ogBuildTitle', 'ogBuildText'], ['ogReviewTitle', 'ogReviewText']].map(article).join('')}</div>`}
+    </section>
+    <div class="og-join">
+      <section><h2>${E(T('ogWhoTitle'))}</h2><p>${E(T(research ? 'rgJoinText' : 'ogWhoText'))}</p><p class="og-privacy">${E(T('ogPrivacy'))}</p></section>
+      <section>${research ? '' : `<h2>${E(T('ogJoinTitle'))}</h2><p>${E(T('ogJoinText'))}</p>`}
+        <a class="og-action" href="${E(joinHash(choice))}">${E(T(research ? 'rgApply' : 'otApply'))}<span aria-hidden="true">→</span></a>
+      </section>
+    </div>`;
+  }
+  function groupPreviewHTML(entry, group) {
+    const T = ST.text, E = ST.esc, P = ST.pick, description = P(group.description) || P(group.work);
+    return `<p class="og-status"><i aria-hidden="true" class="og-pad${group.status === 'active' ? ' is-active' : ''}"></i>${E(groupStatus(group))}</p>
+      <h3 id="og-preview-title">${E(P(group.name))}</h3>
+      ${description ? `<p class="og-description">${E(description)}</p>` : ''}
+      ${groupFacts(group, true)}
+      <div class="og-preview-actions">
+        ${groupJoinLink(entry, group, 'ogJoinGroup')}
+        <a class="og-action og-action-outline" data-group-open="${E(group.id)}" href="${E(groupHref(entry.path, group.id))}">${E(T('ogDetails'))}</a>
+      </div>`;
+  }
+  function placeGroupPreview(layout) {
+    if (!layout) return;
+    const preview = layout.querySelector('.og-preview');
+    const host = narrowGroupDirectory.matches ? layout.querySelector('[data-group-preview][aria-expanded="true"]').closest('li') : layout;
+    if (preview.parentElement !== host) host.append(preview);
+  }
+
   /* Public documents: a register of what will be published, then the reports archive */
   function subRegister(child) {
     const T = ST.text, E = ST.esc, P = ST.pick, bank = ST.bank && ST.bank('reports'), n = bank ? ST.memoryItems('reports').length : 0;
@@ -690,15 +799,21 @@
   }
   /* the one form for every way to join (a sub-page of Get involved): the choice decides the fields; what is typed stays
      when the choice changes. It sends to the ERP once the ERP has answered (ST.erp in js/core.js). */
-  const JOIN = ['table', 'volunteer', 'partner', 'support', 'question'];
-  const JK = { table: 'jkTable', volunteer: 'jkVolunteer', partner: 'jkPartner', support: 'jkSupport', question: 'jkQuestion' };
-  const JL = { table: 'jlTable', volunteer: 'jlVolunteer', partner: 'jlPartner', support: 'jlSupport', question: 'jlQuestion' };
-  const JC = { table: '#2f7b80', volunteer: '#b08a45', partner: '#17262c', support: '#8b2c10', question: '#4a6b8a' };
+  const JOIN = ['table', 'research', 'volunteer', 'partner', 'support', 'question'];
+  const JK = { table: 'jkTable', research: 'jkResearch', volunteer: 'jkVolunteer', partner: 'jkPartner', support: 'jkSupport', question: 'jkQuestion' };
+  const JL = { table: 'jlTable', research: 'jlResearch', volunteer: 'jlVolunteer', partner: 'jlPartner', support: 'jlSupport', question: 'jlQuestion' };
+  const JC = { table: '#2f7b80', research: '#4a6b8a', volunteer: '#b08a45', partner: '#17262c', support: '#8b2c10', question: '#4a6b8a' };
+  const canSendJoin = choice => ST.erp.ok && (choice !== 'research' || ST.erp.researchGroups !== null);
   function joinPageHTML(entry) {
     const T = ST.text, E = ST.esc, P = ST.pick, as = JOIN.includes(entry.as) ? entry.as : 'question', sec = sections.find(x => x.id === 'support');
     const f = (forr, key, name, type, extra) => `<label class="jn-f" data-for="${forr}"><span>${E(T(key))}</span>${type === 'area' ? `<textarea name="${name}" rows="4"${extra ? ` placeholder="${E(extra)}"` : ''}></textarea>` : `<input type="${type}" name="${name}"${extra ? ` autocomplete="${extra}"` : ''}>`}</label>`;
-    const chips = (forr, key, name, opts, multi) => `<fieldset class="jn-c" data-for="${forr}"><legend>${E(T(key))}</legend>${opts.map(([v, l], i) => `<label><input type="${multi ? 'checkbox' : 'radio'}" name="${name}" value="${E(v)}"${!multi && !i ? ' checked' : ''}><span>${E(l)}</span></label>`).join('')}</fieldset>`;
-    const tables = (SITE_CONTENT.openTables || []).map(t => [t.id, P(t.name)]).concat([['unsure', T('notSure')]]);
+    const chips = (forr, key, name, opts, multi, selected = opts[0]?.[0]) => `<fieldset class="jn-c" data-for="${forr}"><legend>${E(T(key))}</legend>${opts.map(([v, l]) => `<label><input type="${multi ? 'checkbox' : 'radio'}" name="${name}" value="${E(v)}"${!multi && v === selected ? ' checked' : ''}><span>${E(l)}</span></label>`).join('')}</fieldset>`;
+    const groupField = choice => {
+      const groups = (groupFeed(choice) || []).map(t => [t.id, P(t.name)]).concat([['unsure', T('notSure')]]);
+      const selected = choice === as && groups.some(([id]) => id === entry.groupId) ? entry.groupId : 'unsure';
+      return chips(choice, 'fTable', choice === 'research' ? 'researchGroup' : 'table', groups, false, selected);
+    };
+    const canSend = canSendJoin(as);
     const steps = [['n1', 'n1t'], ['n2', 'n2t'], ['n3', 'n3t'], ['n4', 'n4t']];
     /* a volunteer answering an event's call: the event and the role go with the form */
     const cev = entry.event && evBySlug(entry.event), crole = cev && (cev.volunteers || []).find(r => r.id === entry.role);
@@ -715,13 +830,15 @@
         <div class="jn-main">
           <fieldset class="jn-as"><legend>${E(T('jnAs'))}</legend>${JOIN.map(k => `<label style="--jc:${JC[k]}"><input type="radio" name="as" value="${k}"${k === as ? ' checked' : ''}><span>${E(T(JK[k]))}</span></label>`).join('')}</fieldset>
           <div class="jn-g">
-            ${f('table volunteer partner support question', 'fName', 'name', 'text', 'name')}
-            ${f('table volunteer partner support question', 'fEmail', 'email', 'email', 'email')}
+            ${f('table research volunteer partner support question', 'fName', 'name', 'text', 'name')}
+            ${f('table research volunteer partner support question', 'fEmail', 'email', 'email', 'email')}
             ${f('table volunteer', 'fPhone', 'phone', 'tel', 'tel')}
             ${chips('table partner', 'fOrgType', 'orgType', [1, 2, 3, 4, 5].map(n => [SITE_CONTENT.ui['ot' + n][0], T('ot' + n)]))}
             ${f('table partner support', 'fOrgName', 'organisation', 'text', 'organization')}
             ${f('table partner', 'fRole', 'role', 'text', 'organization-title')}
-            ${chips('table', 'fTable', 'table', tables)}
+            ${groupField('table')}
+            ${groupField('research')}
+            ${f('research', 'fResearchAbout', 'about', 'area', '')}
             ${f('table', 'fSphere', 'sphere', 'text', '')}
             ${f('table', 'fProblems', 'problems', 'area', T('fProblemsHint'))}
             ${evCall}
@@ -736,8 +853,8 @@
           </div>
           <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
           <div class="jn-end"><label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
-            <button type="submit" class="jn-send"${ST.erp.ok ? '' : ' disabled'}>${E(T('jnSend'))} <span aria-hidden="true">→</span></button></div>
-          ${ST.erp.ok ? '' : `<p class="jn-note">${E(T('formUnavailable'))}</p>`}
+            <button type="submit" class="jn-send"${canSend ? '' : ' disabled'}>${E(T('jnSend'))} <span aria-hidden="true">→</span></button></div>
+          <p class="jn-note jn-unavailable"${canSend ? ' hidden' : ''}>${E(T('formUnavailable'))}</p>
           <p class="jn-done" hidden>${E(T('jnSent'))}</p>
         </div>
         <aside class="jn-next"><p class="sub-k">${E(T('jnNext'))}</p>${steps.map(([a, b], i) => `<div class="sub-fact"${i === 3 ? ' data-for="table"' : ''}><b>${E(T(a))}</b><span class="jn-nt">${E(T(b))}</span></div>`).join('')}</aside>
@@ -745,7 +862,7 @@
     </div></div>`;
   }
   function joinSend(form) {
-    if (!ST.erp.ok) return;
+    if (!canSendJoin(form.dataset.as)) return;
     const url = ST.erpUrl('applications');
     const fd = new FormData(form), data = { kind: form.dataset.as, lang: document.documentElement.lang, page: location.href };
     const parts = form.classList.contains('wl') ? [form] : [...form.querySelectorAll('[data-for]')].filter(el => el.offsetParent !== null);
@@ -754,6 +871,7 @@
       if (i.type === 'checkbox' && i.name !== 'consent') { if (i.checked) (data[i.name] = data[i.name] || []).push(i.value); }
       else if (i.type === 'radio') { if (i.checked) data[i.name] = i.value; }
       else if (i.name && i.value) data[i.name] = i.value.trim(); }));
+    if (data.kind === 'research') { data.table = data.researchGroup; delete data.researchGroup; }
     data.consent = !!fd.get('consent');
     data.website = fd.get('website') || '';
     const cvIn = data.kind === 'table' ? form.querySelector('input[name="cv"]') : null, cv = cvIn && cvIn.files && cvIn.files[0];
@@ -766,7 +884,12 @@
     else { body = JSON.stringify(data); headers = { 'Content-Type': 'application/json' }; }
     fetch(url, { method: 'POST', headers, body })
       .then(r => { if (!r.ok) throw new Error(r.status); form.querySelector('.jn-done').hidden = false; form.classList.add('is-sent'); })
-      .catch(() => { btn.disabled = false; form.querySelector('.jn-note') || btn.insertAdjacentHTML('afterend', `<p class="jn-note">${ST.esc(ST.text('formUnavailable'))}</p>`); });
+      .catch(() => {
+        btn.disabled = false;
+        const notice = form.querySelector('.jn-unavailable');
+        if (notice) notice.hidden = false;
+        else if (!form.querySelector('.jn-note')) btn.insertAdjacentHTML('afterend', `<p class="jn-note">${ST.esc(ST.text('formUnavailable'))}</p>`);
+      });
   }
   /* ---------- Donate (Support › Donate): two ways to give on one page. "Give an amount": once or monthly, an amount, where it
      goes. "Choose what you fund": the needs (from the ERP: Visit page › Needs to fund, with their targets), each with "Give
@@ -913,8 +1036,45 @@
   }
   const evTime = e => (e.time ? (e.timeEnd ? `${e.time}–${e.timeEnd}` : e.time) : '');
   const evPast = e => evD(e.dateEnd || e.date) < ST.today;
-  const evVolOpen = e => (e.volunteers || []).filter(r => !r.count || r.found < r.count);
+  const evVolOpen = e => (e.volunteers || []).filter(r => !r.count || (r.found || 0) < r.count);
   const evRegOpen = e => !!(e.registration && e.registration.open);
+  const evNum = n => new Intl.NumberFormat(evLoc()).format(n);
+  function volunteerNeed(roles) {
+    const T = ST.text;
+    const remaining = roles.reduce((sum, role) => sum + Math.max(0, (role.count || 0) - (role.found || 0)), 0);
+    if (!remaining) return T('evVolunteerFlexible');
+    const count = T(remaining === 1 ? 'evVolunteerOneLeft' : 'evVolunteersLeft').replace('{n}', evNum(remaining));
+    return roles.some(role => !role.count) ? `${count} · ${T('evVolunteerMore')}` : count;
+  }
+  function volunteerRole(e, role, compact = false) {
+    const T = ST.text, E = ST.esc, P = ST.pick, full = role.count && (role.found || 0) >= role.count;
+    const title = P(role.title);
+    const count = role.count ? `${evNum(role.found || 0)} ${T('evOf')} ${evNum(role.count)} ${T('evFound')}` : T('evVolunteerFlexible');
+    const progress = `<span class="evx-left">${E(count)}</span>`;
+    const action = full ? `<span class="evx-chip is-h">${E(T('evRoleFull'))}</span>`
+      : `<button type="button" class="event-action event-action-outline" data-vol="${E(e.slug)}|${E(role.id)}" aria-label="${E(T('evICanHelp') + ': ' + title)}">${E(T('evICanHelp'))}</button>`;
+    return `<div class="${compact ? 'exn-r' : 'evx-role'}"><div><b>${E(title)}</b>${P(role.when) ? `<small>${E(P(role.when))}</small>` : ''}</div>
+      ${compact ? `<div class="exn-role-actions">${progress}${action}</div>` : progress + action}</div>`;
+  }
+  const registrations = new Map();
+  function eventRegistrationHTML(e) {
+    const T = ST.text, E = ST.esc, reg = e.registration, sent = registrations.get(e.slug);
+    if (sent) return `<p class="evx-confirmation" role="status">${E(T(sent))}</p>`;
+    if (!reg.open) return `<p class="evx-none">${E(T(reg.places && reg.taken >= reg.places ? 'evFull' : 'evRegClosed'))}</p>`;
+    const left = reg.places ? Math.max(0, reg.places - reg.taken) : null;
+    return `<form class="evx-rf" data-ev="${E(e.slug)}" novalidate>
+      <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="evx-rg">
+        <label>${E(T('fName'))}<input name="name" autocomplete="name" required></label>
+        <label>${E(T('fEmail'))}<input name="email" type="email" autocomplete="email" required></label>
+        <label>${E(T('fOrgName'))}<input name="organisation" autocomplete="organization"></label>
+      </div>
+      <label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
+      <div class="evx-acts"><button type="submit" class="event-action event-action-primary"${ST.erp.ok ? '' : ' disabled'}>${E(T('evRegSend'))}<span aria-hidden="true">→</span></button>
+        ${left !== null ? `<span class="evx-left">${evNum(left)} ${E(T('evPlacesLeft'))}</span>` : ''}
+        ${reg.closes ? `<span class="evx-left">${E(T('evRegCloses'))} ${E(evFmt(evD(reg.closes), { day: 'numeric', month: 'short' }))}</span>` : ''}</div>
+      <p class="jn-done evx-confirmation" role="status" hidden></p><p class="evx-err" role="alert" hidden></p></form>`;
+  }
   /* a photo cut as the Director set it in the ERP (the same rule as the ERP's preview); none: a pattern in the kind's colour */
   function evPh(ph, shape, type, cls) {
     const f = ph && ph.crop && ph.crop[shape];
@@ -930,7 +1090,7 @@
       const s = seriesBySlug(e.series.slug), n = e.sessionNo, of = s && s.planned;
       out.push(`<span class="evx-chip is-s">${E(T('evSeries'))}${n ? ` · ${n}${of ? ` ${E(T('evOf'))} ${of}` : ''}` : ''}</span>`);
     } else out.push(`<span class="evx-chip is-o">${E(T('evOneTime'))}</span>`);
-    if (!(opts && opts.past) && evVolOpen(e).length) out.push(`<span class="evx-chip is-v">● ${E(T('evNeedsVol'))}</span>`);
+    if (!opts?.past && !opts?.hideVol && evVolOpen(e).length) out.push(`<span class="evx-chip is-v">● ${E(T('evNeedsVol'))}</span>`);
     if (opts && opts.past) out.push(`<span class="evx-chip is-h">${E(T('evHeld'))}</span>`);
     return out.join('');
   }
@@ -985,6 +1145,49 @@
       <span class="evx-rb"><span class="evx-chips">${evChips(e, { past })}</span><strong>${E(P(e.title))}</strong>
         <small>${E([evDay(e), evTime(e), e.place ? P(e.place) : ''].filter(Boolean).join(' · '))}</small></span>
       <span class="evx-go">${E(ST.text('evDetails'))} →</span></a>`;
+  }
+  const searchEventText = value => value.normalize('NFKC').toLocaleLowerCase().trim();
+  function evUpcomingRow(e, selected) {
+    const T = ST.text, E = ST.esc, P = ST.pick, date = evD(e.date), roles = evVolOpen(e), reg = evRegOpen(e) || registrations.has(e.slug);
+    const href = `#events/e/${E(e.slug)}`, registerOpen = selected?.slug === e.slug && selected.action === 'register',
+      volunteerOpen = selected?.slug === e.slug && selected.action === 'volunteer';
+    const meta = [evDay(e), evTime(e), P(e.place)].filter(Boolean).join(' · ');
+    const search = [P(e.title), P(e.place), P(e.series?.title), ...roles.map(role => P(role.title))].join(' ');
+    return `<article class="evu-row" data-upcoming-row="${E(e.slug)}" data-search="${E(searchEventText(search))}" data-needs-volunteers="${!!roles.length}" style="--c:${EVC[e.type] || '#2f7b80'}">
+      <span class="evx-date" aria-hidden="true"><b>${date.getDate()}</b><span>${E(evFmt(date, { month: 'short' }))}</span></span>
+      <div class="evu-main"><span class="evx-chips">${evChips(e, { hideVol: true })}</span>
+        <h2><a href="${href}">${E(P(e.title))}<span aria-hidden="true">↗</span></a></h2><p>${E(meta)}</p>
+        ${roles.length ? `<p class="evu-need">${E(volunteerNeed(roles))}</p>` : ''}
+      </div>
+      <div class="evu-actions">
+        ${reg ? `<button type="button" class="event-action event-action-primary" data-event-action="register" aria-expanded="${registerOpen}" aria-controls="up-register-${E(e.slug)}">${E(T('evRegister'))}<span aria-hidden="true">⌄</span></button>`
+          : e.link?.href ? `<a class="event-action event-action-primary" href="${E(e.link.href)}" target="_blank" rel="noopener">${E(T('evRegister'))}<span aria-hidden="true">↗</span></a>` : ''}
+        ${roles.length ? `<button type="button" class="event-action event-action-outline" data-event-action="volunteer" aria-expanded="${volunteerOpen}" aria-controls="up-volunteer-${E(e.slug)}">${E(T('evVolunteer'))}<span aria-hidden="true">⌄</span></button>` : ''}
+      </div>
+      ${reg ? `<div class="evu-panel evx-reg" id="up-register-${E(e.slug)}" data-event-panel="register"${registerOpen ? '' : ' hidden'}><h3>${E(T('evRegTitle'))}</h3>${eventRegistrationHTML(e)}</div>` : ''}
+      ${roles.length ? `<div class="evu-panel evx-vol" id="up-volunteer-${E(e.slug)}" data-event-panel="volunteer"${volunteerOpen ? '' : ' hidden'}><h3>${E(T('evVolNeeded'))}</h3><p class="evx-vn">${E(T('evVolNote'))}</p>${roles.map(role => volunteerRole(e, role)).join('')}</div>` : ''}
+    </article>`;
+  }
+  function evUpcomingHTML(entry, events) {
+    const T = ST.text, E = ST.esc;
+    if (!events.length) return `<p class="evx-none">${E(T('evNoneUp'))}</p>`;
+    return `<section class="evu"><div class="evu-tools">
+      <label class="evu-search"><span>${E(T('evSearchUpcoming'))}</span><input type="search" data-upcoming-search value="${E(entry.query || '')}" placeholder="${E(T('evSearchHint'))}"></label>
+      <label class="evu-filter"><input type="checkbox" data-upcoming-filter${entry.volunteersOnly ? ' checked' : ''}><span>${E(T('evVolunteerOnly'))}</span></label>
+      <p class="evu-results" role="status"></p></div>
+      <div class="evu-list">${events.map(event => evUpcomingRow(event, entry.eventPanel)).join('')}</div>
+      <p class="evx-none evu-no-matches" hidden>${E(T('evNoMatches'))}</p></section>`;
+  }
+  function filterUpcoming(section, entry) {
+    if (!section) return;
+    const terms = searchEventText(entry.query || '').split(/\s+/).filter(Boolean);
+    let visible = 0;
+    section.querySelectorAll('[data-upcoming-row]').forEach(row => {
+      row.hidden = (entry.volunteersOnly && row.dataset.needsVolunteers !== 'true') || !terms.every(term => row.dataset.search.includes(term));
+      if (!row.hidden) visible++;
+    });
+    section.querySelector('.evu-results').textContent = ST.text('evResults').replace('{n}', evNum(visible));
+    section.querySelector('.evu-no-matches').hidden = visible > 0;
   }
   function evNextCard(e) {
     const T = ST.text, E = ST.esc, P = ST.pick, vol = evVolOpen(e), need = vol.reduce((n, r) => n + Math.max(0, (r.count || 0) - r.found), 0);
@@ -1075,7 +1278,7 @@
     const T = ST.text, E = ST.esc, P = ST.pick, { upcoming, past } = ST.events();
     const list = (l, isPast) => (l.length ? `<div class="evx-rows">${l.map(e => evRow(e, isPast)).join('')}</div>` : `<p class="evx-none">${E(T(isPast ? 'evNonePast' : 'evNoneUp'))}</p>`);
     const wrap = (head, body) => `${head}<div class="sub-body evx-sub"><div class="sub-w">${body}</div></div>`;
-    if (entry.view === 'upcoming') return wrap(evHero(entry, T('evUpTitle'), T('evUpLead')), list(upcoming));
+    if (entry.view === 'upcoming') return wrap(evHero(entry, T('evUpTitle'), T('evUpLead')), evUpcomingHTML(entry, upcoming));
     if (entry.view === 'past') return wrap(evHero(entry, T('evPastTitle'), T('evPastLead')), past.length ? `<div class="evx-album is-all">${past.map(e => evAlbumTile(e)).join('')}</div>` : list(past, true));
     if (entry.view === 'one') {
       const up = upcoming.filter(e => e.format !== 'series'), pa = past.filter(e => e.format !== 'series');
@@ -1111,8 +1314,10 @@
     const facts = `<div class="evx-facts"><div><span>${E(T('evWhen'))}</span><b>${E(evDay(e, true))}</b>${evTime(e) ? `<small>${E(evTime(e))}</small>` : ''}</div>
       ${e.place ? `<div><span>${E(T('evWhere'))}</span><b>${E(P(e.place))}</b></div>` : ''}
       ${e.whoFor ? `<div><span>${E(T('evFor'))}</span><b>${E(P(e.whoFor))}</b>${reg && reg.places && !past ? `<small>${reg.places} ${E(T('evPlaces'))} · ${reg.taken} ${E(T('evTaken'))}</small>` : ''}</div>` : reg && reg.places && !past ? `<div><span>${E(T('evPlaces'))}</span><b>${left} ${E(T('evPlacesLeft'))}</b></div>` : ''}</div>`;
-    const acts = past ? '' : `<div class="evx-acts">${evRegOpen(e) ? `<a class="evx-b is-g" href="#evx-reg" data-jump="evx-reg">${E(T('evRegister'))} →</a>` : e.link && e.link.href ? `<a class="evx-b is-g" href="${E(e.link.href)}" target="_blank" rel="noopener">${E(T('evRegister'))} ↗</a>` : ''}
-      ${evVolOpen(e).length ? `<a class="evx-b is-l" href="#evx-vol" data-jump="evx-vol">${E(T('evVolunteer'))}</a>` : ''}${evCalBtn(e)}<button type="button" class="evx-b is-l" data-share="${E(e.slug)}">${E(T('evShare'))}</button></div>`;
+    const register = evRegOpen(e) || registrations.has(e.slug) ? `<a class="event-action event-action-primary" href="#evx-reg" data-jump="evx-reg">${E(T('evRegister'))}<span aria-hidden="true">↓</span></a>`
+      : e.link?.href ? `<a class="event-action event-action-primary" href="${E(e.link.href)}" target="_blank" rel="noopener">${E(T('evRegister'))}<span aria-hidden="true">↗</span></a>` : '';
+    const volunteer = evVolOpen(e).length ? `<a class="event-action event-action-outline" href="#evx-vol" data-jump="evx-vol">${E(T('evVolunteer'))}<span aria-hidden="true">↓</span></a>` : '';
+    const acts = past ? '' : `<div class="evx-acts">${register}${volunteer}${evCalBtn(e)}<button type="button" class="evx-b is-l" data-share="${E(e.slug)}">${E(T('evShare'))}</button></div>`;
     const chips = `<div class="evx-chips">${evChips(e, { past })}${series ? `<a class="evx-chip is-sl" href="#events/series/${E(series.slug)}">${E(P(series.title))} →</a>` : ''}</div>`;
     const ph = `<div class="evx-hph">${evPh(e.photo, 'header', e.type, 'is-d')}${evPh(e.photo, 'phone', e.type, 'is-m')}</div>`;
     const head = evHero(entry, P(e.title), '', past ? `${T('evHeld')} · ${evDay(e, true)}` : P((SITE_CONTENT.eventTypes || {})[e.type]?.label || ''), col, chips + facts + acts, ph);
@@ -1121,15 +1326,9 @@
     if (!past) {
       if (e.text || prog) body += `<div class="evx-main">${e.text ? `<div class="evx-text">${P(e.text).split(/\n{2,}/).map(t => `<p>${E(t)}</p>`).join('')}</div>` : ''}
         ${prog ? `<div><p class="evx-k">${E(T('evProgramme'))}</p>${prog}</div>` : ''}</div>`;
-      if (reg) body += `<section class="evx-reg" id="evx-reg"><h2>${E(T('evRegTitle'))}</h2>${reg.open ? `<form class="evx-rf" data-ev="${E(e.slug)}" novalidate>
-          <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
-          <div class="evx-rg"><input name="name" autocomplete="name" placeholder="${E(T('fName'))}"><input name="email" type="email" autocomplete="email" placeholder="${E(T('fEmail'))}"><input name="organisation" autocomplete="organization" placeholder="${E(T('fOrgName'))}"></div>
-          <label class="jn-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
-          <div class="evx-acts"><button type="submit" class="evx-b is-g"${ST.erp.ok ? '' : ' disabled'}>${E(T('evRegSend'))} →</button>${left !== null ? `<span class="evx-left">${left} ${E(T('evPlacesLeft'))}</span>` : ''}${reg.closes ? `<span class="evx-left">${E(T('evRegCloses'))} ${E(evFmt(evD(reg.closes), { day: 'numeric', month: 'short' }))}</span>` : ''}</div>
-          <p class="jn-done" hidden>${E(T('evRegDone'))}</p><p class="evx-err" hidden></p></form>` : `<p class="evx-none">${E(T(reg.places && reg.taken >= reg.places ? 'evFull' : 'evRegClosed'))}</p>`}</section>`;
+      if (reg || registrations.has(e.slug)) body += `<section class="evx-reg" id="evx-reg"><h2>${E(T('evRegTitle'))}</h2>${eventRegistrationHTML(e)}</section>`;
       if (vol.length) body += `<section class="evx-vol" id="evx-vol"><h2>${E(T('evVolNeeded'))}</h2><p class="evx-vn">${E(T('evVolNote'))}</p>
-        ${vol.map(r => { const full = r.count && r.found >= r.count; return `<div class="evx-role"><div><b>${E(P(r.title))}</b>${r.when && P(r.when) ? `<small>${E(P(r.when))}</small>` : ''}</div>
-          <span class="evx-left">${r.found} ${E(T('evOf'))} ${r.count} ${E(T('evFound'))}</span>${full ? `<span class="evx-chip is-h">${E(T('evRoleFull'))}</span>` : `<button type="button" class="evx-b is-l" data-vol="${E(e.slug)}|${E(r.id)}">${E(T('evICanHelp'))}</button>`}</div>`; }).join('')}</section>`;
+        ${vol.map(role => volunteerRole(e, role)).join('')}</section>`;
     } else {
       body += `<div class="evx-nums">${e.photos ? `<div><b>${e.photos}</b><span>${E(T(e.photos === 1 ? 'evPastPhoto' : 'evPastPhotos'))}</span></div>` : ''}${e.videos ? `<div><b>${e.videos}</b><span>${E(T(e.videos === 1 ? 'evPastVideo' : 'evPastVideos'))}</span></div>` : ''}</div>
         ${e.recap ? `<div class="evx-text"><p class="evx-k">${E(T('evRecap'))}</p>${P(e.recap).split(/\n{2,}/).map(t => `<p>${E(t)}</p>`).join('')}</div>` : e.text ? `<div class="evx-text">${P(e.text).split(/\n{2,}/).map(t => `<p>${E(t)}</p>`).join('')}</div>` : ''}
@@ -1137,9 +1336,9 @@
           <p class="evx-vn">${E(T('evGalleryNote'))}</p></section>` : ''}`;
     }
     const nx = series && ST.events().upcoming.find(x => x.series && x.series.slug === series.slug && x.slug !== e.slug);
-    if (nx) body += `<a class="evx-nextin" href="#events/e/${E(nx.slug)}"><span class="evx-k">${E(T('evNextInSeries'))}</span><b>${nx.sessionNo ? `${nx.sessionNo} · ` : ''}${E(P(nx.title))} · ${E(evDay(nx))}</b><em>${E(T('evDetails'))} →</em></a>`;
+    if (nx) body += `<a class="evx-nextin" href="#events/e/${E(nx.slug)}"><span><span class="evx-k">${E(T('evNextInSeries'))}</span><b>${E(P(nx.title))}</b><small>${E(evDay(nx, true))}</small></span><span class="evx-next-arrow" aria-hidden="true">→</span></a>`;
     /* phones: the actions stay in a bar at the bottom while the page is read */
-    const pbar = past || !(evRegOpen(e) || evVolOpen(e).length) ? '' : `<div class="evx-pbar">${evRegOpen(e) ? `<a class="evx-b is-g" href="#evx-reg" data-jump="evx-reg">${E(T('evRegister'))}</a>` : ''}${evVolOpen(e).length ? `<a class="evx-b is-l" href="#evx-vol" data-jump="evx-vol">${E(T('evVolunteer'))}</a>` : ''}${evCalBtn(e, 'is-up')}</div>`;
+    const pbar = past || !(register || volunteer) ? '' : `<div class="evx-pbar">${register}${volunteer}${evCalBtn(e, 'is-up')}</div>`;
     return `${head}<div class="sub-body evx-sub"><div class="sub-w">${body}</div>${pbar}</div>`;
   }
   /* ---------- propose an event, and vote for the ones the Director listed ---------- */
@@ -1190,7 +1389,14 @@
   document.addEventListener('submit', e => {
     const rf = e.target.closest('.evx-rf'), pf = e.target.closest('.evx-pf'), vf = e.target.closest('.evx-vf'); if (!rf && !pf && !vf) return;
     e.preventDefault();
-    if (rf) evPost(rf, 'register', { event: rf.dataset.ev }, j => { rf.classList.add('is-sent'); const d = rf.querySelector('.jn-done'); d.hidden = false; if (j.already) d.textContent = ST.text('evRegAlready'); });
+    if (rf) evPost(rf, 'register', { event: rf.dataset.ev }, j => {
+      const message = j.already ? 'evRegAlready' : 'evRegDone';
+      registrations.set(rf.dataset.ev, message);
+      rf.classList.add('is-sent');
+      const result = rf.querySelector('.jn-done');
+      result.hidden = false;
+      result.textContent = ST.text(message);
+    });
     if (pf) evPost(pf, 'proposals', {}, () => { pf.classList.add('is-sent'); pf.querySelector('.jn-done').hidden = false; });
     if (vf) { const card = vf.closest('[data-prop]'); evPost(vf, `proposals/${card.dataset.prop}/vote`, {}, j => {
       card.querySelector('.evx-pv b').textContent = j.votes; vf.hidden = true; const b = card.querySelector('[data-vote-open]'); b.outerHTML = `<span class="evx-chip is-h">${ST.esc(ST.text('pvVoted'))}</span>`;
@@ -1220,38 +1426,82 @@
     let x0 = null; box.ontouchstart = t => { x0 = t.touches[0].clientX; }; box.ontouchend = t => { if (x0 === null) return; const dx = t.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) { k = (k + (dx < 0 ? 1 : -1) + list.length) % list.length; show(); } };
     addEventListener('keydown', key); show(); box.classList.add('is-open');
   }
-  /* ---------- volunteers: the events that need them (Support › Expertise and time, Community › Volunteers) ---------- */
+  /* One ERP-backed volunteer event list, used by Support and Community. */
   function volEvents() { return ST.events().upcoming.filter(e => evVolOpen(e).length); }
-  function expertiseHTML() {
-    const T = ST.text, E = ST.esc, P = ST.pick, list = volEvents(), cols = ['#2f7b80', '#4a6b8a', '#8b2c10', '#b08a45'];
-    return `<div class="exw"><p class="sub-k">${E(T('exWays'))}</p><div class="exw-g">${[1, 2, 3, 4].map((n, i) => `<div style="--c:${cols[i]}"><b>${E(T('ex' + n))}.</b><span>${E(T('ex' + n + 't'))}</span></div>`).join('')}</div></div>
-      <div class="exn"><p class="sub-k">${E(T('exNow'))}</p>${list.length ? `<div class="exn-g">${list.map(e => `<article class="exn-c" style="--c:${EVC[e.type] || '#8b2c10'}">
-        <span class="evx-k">${E(evDay(e))}</span><a href="#events/e/${E(e.slug)}"><strong>${E(P(e.title))}</strong></a><small>${E(e.format === 'series' && e.series ? P(e.series.title) : T('evOneTime'))}</small>
-        ${evVolOpen(e).map(r => `<div class="exn-r"><span>${E(P(r.title))}</span><small>${r.found} ${E(T('evOf'))} ${r.count} ${E(T('evFound'))}</small><button type="button" class="evx-b is-l" data-vol="${E(e.slug)}|${E(r.id)}">${E(T('exForThis'))} →</button></div>`).join('')}</article>`).join('')}</div>`
-        : `<p class="evx-none">${E(T('exNone'))}</p>`}
-        <div class="evx-acts"><a class="evx-b is-g" href="#join/volunteer">${E(T('exAny'))} →</a><span class="evx-left">${E(T('exAnyNote'))}</span></div></div>`;
+  function volunteerEventsHTML() {
+    const T = ST.text, E = ST.esc, P = ST.pick, events = volEvents();
+    return `<section class="exn" id="volunteer-events" aria-labelledby="exn-title"><header class="exn-head"><div><h2 id="exn-title">${E(T('exNow'))}</h2>
+        ${events.length ? `<p>${E(T('exBrowseRoles'))}</p>` : ''}</div>
+      ${events.length > 1 ? `<div class="exn-nav" hidden>
+        <button type="button" data-events-rail="-1" aria-label="${E(T('exPreviousEvents'))}">←</button>
+        <button type="button" data-events-rail="1" aria-label="${E(T('exNextEvents'))}">→</button></div>` : ''}</header>
+      ${events.length ? `<div class="exn-g" role="region" aria-labelledby="exn-title" tabindex="0">${events.map(e => {
+        const roles = evVolOpen(e), title = P(e.title);
+        return `<article class="exn-c" style="--c:${EVC[e.type] || '#8b2c10'}">
+          <div class="exn-info"><span class="evx-k">${E(evDay(e, true))}</span>
+            <h3><a href="#events/e/${E(e.slug)}"><span>${E(title)}</span><span aria-hidden="true">↗</span></a></h3>
+            <p>${E(volunteerNeed(roles))}</p></div>
+          <div class="exn-roles" role="region" aria-label="${E(T('exRoleList').replace('{event}', title))}" tabindex="0">${roles.map(role => volunteerRole(e, role, true)).join('')}</div>
+          <small class="exn-more-roles" hidden>${E(T('exScrollRoles'))} ↓</small>
+        </article>`;
+      }).join('')}</div>` : `<p class="evx-none">${E(T('exNone'))}</p>`}
+    </section>`;
   }
-  function volNowHTML() {
-    const T = ST.text, E = ST.esc, P = ST.pick, list = volEvents();
-    if (!list.length) return '';
-    return `<div class="voln"><span class="evx-k">${E(T('volNow'))}</span><b>${list.length} ${E(T('volNEvents'))}</b>
-      <span>${list.map(e => `<a href="#events/e/${E(e.slug)}">${E(P(e.title))} (${E(evDay(e))})</a>`).join(' · ')}</span><button type="button" class="evx-more" data-subpath="donate/expertise">${E(T('volSee'))} →</button></div>`;
+  function volunteerSkillsHTML() {
+    const T = ST.text, E = ST.esc;
+    return `<section class="vol-offer"><div><h2>${E(T('volFindTitle'))}</h2><p>${E(T('volFindText'))}</p></div>
+      <a class="event-action event-action-primary" href="#join/volunteer">${E(T('volSkillsLink'))}</a></section>`;
+  }
+  function syncVolunteerRail(rail) {
+    if (!rail) return;
+    const room = rail.scrollWidth - rail.clientWidth;
+    const nav = rail.closest('.exn').querySelector('.exn-nav');
+    if (nav) {
+      nav.hidden = room < 3;
+      nav.querySelector('[data-events-rail="-1"]').disabled = rail.scrollLeft < 3;
+      nav.querySelector('[data-events-rail="1"]').disabled = rail.scrollLeft >= room - 3;
+    }
+    rail.querySelectorAll('.exn-roles').forEach(roles => {
+      roles.nextElementSibling.hidden = roles.scrollHeight <= roles.clientHeight + 2;
+    });
+  }
+  function expertiseHTML() {
+    const T = ST.text, E = ST.esc, cols = ['#2f7b80', '#4a6b8a', '#8b2c10', '#b08a45'];
+    return `<div class="exw"><p class="sub-k">${E(T('exWays'))}</p><div class="exw-g">${[1, 2, 3, 4].map((n, i) => `<div style="--c:${cols[i]}"><b>${E(T('ex' + n))}.</b><span>${E(T('ex' + n + 't'))}</span></div>`).join('')}</div></div>
+      ${volunteerEventsHTML()}${volunteerSkillsHTML()}`;
+  }
+  function volunteerOverview(child) {
+    const T = ST.text, E = ST.esc;
+    return `<section class="sub-main"><div class="sub-text"><h2>${E(T('volAboutTitle'))}</h2><p>${E(T('volAboutText'))}</p></div>
+      <aside class="sub-facts">${subFacts(child.items)}</aside></section>
+      ${volunteerEventsHTML()}${volunteerSkillsHTML()}`;
   }
 
-  /* "#join/<choice>" links (in content.js, the page and the ending) open the form with the choice made */
-  const joinOf = href => { const m = /^#join(?:\/([a-z]+))?$/.exec(href || ''); return m ? (m[1] || 'question') : null; };
-  ST.joinOpen = (as, how) => {
+  /* A group application can also carry the ERP group key in the address. */
+  const joinHash = (as, groupId) => '#join/' + (JOIN.includes(as) ? as : 'question') +
+    (isGroupChoice(as) && groupId && groupId !== 'unsure' ? '/' + encodeURIComponent(groupId) : '');
+  function joinOf(href) {
+    const match = /^#join(?:\/([a-z]+)(?:\/([^/]+))?)?$/.exec(href || '');
+    if (!match || (match[2] && !isGroupChoice(match[1]))) return null;
+    let groupId;
+    if (match[2]) {
+      try { groupId = decodeURIComponent(match[2]); } catch { return null; }
+    }
+    return { as: match[1] || 'question', groupId };
+  }
+  ST.joinOpen = (as, how, groupId) => {
     if (document.documentElement.dataset.mode === '3d') { ST.go(['support', 'join']); return; }
-    subOpen({ kind: 'path', path: ['support', 'join'], as }, how || 'push');
+    subOpen({ kind: 'path', path: ['support', 'join'], as, groupId }, how || 'push');
   };
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#join"]'); if (!a || !on) return;
-    const as = joinOf(a.getAttribute('href')); if (!as) return;
-    e.preventDefault(); e.stopPropagation(); ST.joinOpen(as);
+    const join = joinOf(a.getAttribute('href')); if (!join) return;
+    e.preventDefault(); e.stopPropagation(); ST.joinOpen(join.as, 'push', join.groupId);
   }, true);
   const isJoin = e => e && e.kind === 'path' && e.path[0] === 'support' && e.path[1] === 'join';
   function subTitleOf(e) {
     const P = ST.pick;
+    if (isGroupsPage(e) && e.groupId) { const group = groupFor(e); if (group) return P(group.name); }
     if (isJoin(e)) return ST.text('jnTitle');
     if (isGive(e)) return ST.text('sgW4');
     if (isEvE(e)) return evSubTitle(e);
@@ -1491,9 +1741,8 @@
     const label = symbol ? T('aboutStory') : m.label;
     const host = symbol ? 'focus' : pg.secs && pg.secs.join(' ');
     const aboutLink = symbol ? `${A(m.go, m.href, '', E(m.label))}<i aria-hidden="true">/</i>` : '';
-    const aboutChildren = entry.sid === 'about' && !symbol ? `<nav class="pp-about-links" aria-label="${E(m.label)}">${m.kids.map(k => A(k.go, k.href, 'hm-btn', `${E(k.label)} <span aria-hidden="true">→</span>`, ` data-chip="about/${E(k.href.split('/').pop())}"`)).join('')}</nav>` : '';
     return `<header class="pp-hero" style="--sc:${pg.col};--si:${subInk(pg.col)}"><div class="pp-w"><nav class="pp-crumb" aria-label="${E(T('crumbs'))}">${A('home:', 'overview', '', 'SemiTec')}<i aria-hidden="true">/</i>${aboutLink}<span aria-current="page">${E(label)}</span></nav>
-        <p class="pp-k">${E(label)}</p><h1 class="pp-t">${title(P(s.title))}</h1>${P(s.intro) ? `<p class="pp-lead">${E(P(s.intro))}</p>` : ''}${aboutChildren}</div></header>
+        <p class="pp-k">${E(label)}</p><h1 class="pp-t">${title(P(s.title))}</h1>${P(s.intro) ? `<p class="pp-lead">${E(P(s.intro))}</p>` : ''}</div></header>
       ${host ? `<div class="secpage read-grid" data-host="${E(host)}"></div>` : `<div class="pgbody">${pg.body()}</div>`}
       ${footHTML()}`;
   }
@@ -1551,11 +1800,17 @@
   }
   /* the menu item of the page you are on */
   function menuMark() {
-    const pageOf = e => isSecE(e) ? e.sid : SEC_PAGE[subSecOf(e)];
     const open = subIsOpen() || document.documentElement.classList.contains('sub-open');
-    const slug = open && sub.stack.length ? (sub.stack.map(pageOf).find(Boolean) || null) : null;
-    $$('.topnav .tn-item').forEach(li => li.classList.toggle('is-here', !!slug && li.dataset.pg === slug));
-    const g = $('.topnav .tn-give'); if (g) g.classList.toggle('is-here', slug === 'support');
+    const top = open ? sub.stack.at(-1) : null;
+    const slug = top ? (isSecE(top) ? top.sid : SEC_PAGE[subSecOf(top)]) : null;
+    function mark(item, control, active) {
+      item.classList.toggle('is-here', active);
+      if (active) control.setAttribute('aria-current', isSecE(top) ? 'page' : 'location');
+      else control.removeAttribute('aria-current');
+    }
+    $$('.topnav .tn-item').forEach(item => mark(item, item.querySelector('.tn-top'), item.dataset.pg === slug));
+    $$('#menu-sheet .ms-group').forEach(item => mark(item, item.querySelector('summary'), item.dataset.pg === slug));
+    const give = $('.topnav .tn-give'); if (give) mark(give, give, slug === 'support');
   }
   function menuSheet(open) {
     const sheet = document.getElementById('menu-sheet'), btn = $('.header .menu-btn'); if (!sheet || !btn) return;
@@ -1608,19 +1863,45 @@
     if (kind === 'ev') { openUnder('events', evOf(`#events/${arg}`)); return; }
     if (kind === 'join') { openUnder('support', { kind: 'path', path: ['support', 'join'], as: 'question' }); return; }
     if (kind === 'give') { openUnder('donate', { kind: 'path', path: ['donate', 'financial'], freq: 'once', mode: 'amount' }); return; }
-    if (kind === 'path') { const p = arg.split('/'); openUnder(p[0], { kind: 'path', path: p }); }
+    if (kind === 'path') {
+      const path = arg.split('/'), entry = { kind: 'path', path };
+      if (path[2] === 'volunteer-events') subOpen(entry, 'push');
+      else openUnder(path[0], entry);
+    }
   }
   /* an address in the menu layout: a page (@slug), a page's part or sub-page, or a section of the main page */
   function openPagePath(p) {
     const slug = p[0].slice(1), pg = PAGES[slug]; if (!pg) return;
     if (!p[1]) { openPage(slug); return; }
+    if (slug === 'events') {
+      const event = evOf('#' + p.join('/').slice(1));
+      if (event) {
+        subOpen({ kind: 'sec', sid: 'events' }, 'load');
+        subOpen(event, 'push');
+        return;
+      }
+    }
     if (slug === 'about') {
       const role = govOf('#' + p.join('/').slice(1));
       if (role) { ST.govOpen(role); return; }
       if (p[1] === 'symbol' || p[1] === 'mission' || p[1] === 'vision') { openPage(slug, p[1]); return; }
     }
     const sid = pg.sec;
-    if (kidOf(sid, p[1])) { subOpen({ kind: 'sec', sid: slug }, 'load'); subOpen({ kind: 'path', path: [sid, p[1]] }, 'push'); return; }
+    if (kidOf(sid, p[1])) {
+      const parent = { kind: 'path', path: [sid, p[1]] };
+      const encodedGroup = location.hash.split('/')[2];
+      subOpen({ kind: 'sec', sid: slug }, 'load');
+      if (isGroupsPage(parent) && p[2]) {
+        let groupId = p.slice(2).join('/');
+        try { if (encodedGroup) groupId = decodeURIComponent(encodedGroup); } catch { /* use the parsed path */ }
+        subOpen(parent, 'push');
+        subOpen({ ...parent, groupId }, 'push');
+      } else {
+        if (sid === 'donate' && p[1] === 'expertise' && p[2] === 'volunteer-events') parent.path.push(p[2]);
+        subOpen(parent, 'push');
+      }
+      return;
+    }
     openPage(slug);
   }
   /* ---- the chip map with pages: one module for the main page and one for each page of the menu ---- */
@@ -1709,6 +1990,11 @@
     const cr = page.querySelector('.sub-crumb'), first = cr && cr.querySelector('[data-sub-back]'); if (!first) return;
     const sid = subSecOf(top), slug = SEC_PAGE[sid], E = ST.esc, P = ST.pick;
     first.outerHTML = `${A('home:', 'overview', '', 'SemiTec')}<i aria-hidden="true">/</i>${slug ? A(`page:${slug}`, slug, '', E(P(SX(PAGES[slug].sec).label))) : A(`main:${sid}`, 'overview', '', E(P(SX(sid).label)))}`;
+    if (isGroupsPage(top) && top.groupId) {
+      const parent = { kind: 'path', path: top.path };
+      cr.querySelector('[aria-current="page"]')?.insertAdjacentHTML('beforebegin',
+        `${A(`path:${top.path.join('/')}`, ST.pageHash(top.path), '', E(subTitleOf(parent)))}<i aria-hidden="true">/</i>`);
+    }
   }
   /* a link to a place inside the page in front (an event's registration): scroll there, the page stays */
   document.addEventListener('click', e => {
@@ -1756,25 +2042,29 @@
     const back = subBackLabel(entry);
     const top = `<div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(back)}</button>
       <nav class="sub-crumb"><button type="button" data-sub-back>${E(label)}</button><i aria-hidden="true">/</i><span aria-current="page">__T__</span></nav></div>`;
-    const hero = (title, lead, side, kicker) => `<header class="sub-hero" style="--sc:${col};--si:${subInk(col)}"><div class="sub-w">${top.replace('__T__', E(title))}
+    const groupsPage = isGroupsPage(entry);
+    const hero = (title, lead, side, kicker) => `<header class="sub-hero${groupsPage ? ' og-hero' : ''}" style="--sc:${col};--si:${subInk(col)}"><div class="sub-w">${top.replace('__T__', () => E(title))}
       <div class="sub-hgrid"><div class="sub-hl"><p class="sub-eb">${E(kicker || label)}</p><h1 class="sub-title">${E(title)}</h1>${lead ? `<p class="sub-lead">${E(lead)}</p>` : ''}</div>${side ? `<div class="sub-hs">${side}</div>` : ''}</div></div></header>`;
     let head, body = '', foot = '';
     if (entry.kind === 'path') {
       const kids = s.children || [], i = kids.findIndex(x => x.id === entry.path[1]), c = kids[i];
+      const group = groupsPage && entry.groupId ? groupFor(entry) : null;
+      const volunteersPage = sid === 'people' && c.id === 'volunteers';
       const side = `${statusBadges(c.items)}${subSoon(c) ? `<span class="xs-badge is-plan">${E(T('soonBadge'))}</span>` : ''}${c.deck ? `<button type="button" class="sub-deck" data-deck="${E(c.deck)}"><span class="sub-play" aria-hidden="true"></span>${E(T('deckWatch'))}</button>` : ''}`;
-      head = hero(P(c.title), subSoon(c) ? '' : P(c.intro), side);
+      const lead = group ? P(group.description) : c.id === 'open-table' ? T('ogLead') : subSoon(c) ? '' : P(c.intro);
+      head = hero(group ? P(group.name) : P(c.title), lead, side);
       const facts = c.id === 'reports' && sid === 'transparency' ? '' : subFacts(c.items);
       const text = (c.text || []).map(t => `<p>${E(P(t))}</p>`).join('') || (subSoon(c) ? `<p>${E(P(c.intro))}</p>` : '');
       const links = linksHTML(c.links, 'sub-links');
-      body = `${text || links || facts ? `<div class="sub-main${facts ? '' : ' is-one'}"><div class="sub-text">${text}${links}</div>
+      body = groupsPage ? (entry.groupId ? groupDetailHTML(entry) : groupsDirectoryHTML(entry))
+        : volunteersPage ? volunteerOverview(c) : `${text || links || facts ? `<div class="sub-main${facts ? '' : ' is-one'}"><div class="sub-text">${text}${links}</div>
         ${facts ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${facts}</aside>` : ''}</div>` : ''}
         ${c.id === 'reports' && sid === 'transparency' ? subRegister(c) : ''}
         ${ST.pathEventsHTML(c)}
         ${sid === 'purpose' && c.id === 'governance' ? govDoorsHTML() : ''}
         ${sid === 'donate' && c.id === 'expertise' ? expertiseHTML() : ''}
-        ${sid === 'people' && c.id === 'volunteers' ? volNowHTML() : ''}
         ${(c.showcase || []).length ? `<div class="dr-list-wrap">${showcaseHTML(c.showcase, entry.path.join('/')).replace('class="pc-show', 'class="pc-show dr-list')}</div>` : ''}`;
-      const others = kids.map((k, j) => [k, j]).filter(([k]) => k.id !== c.id && k.id !== 'join');
+      const others = entry.groupId ? [] : kids.map((k, j) => [k, j]).filter(([k]) => k.id !== c.id && k.id !== 'join');
       foot = `${others.length ? `<div class="sub-more"><p class="sub-k">${E(T('subMoreIn'))} ${E(label)}</p><div class="sub-more-g">${others.map(([k, j]) => `<button type="button" class="sub-mc" data-sub-path="${sid}/${k.id}" style="--mc:${(SUB_COL[sid] || [])[j] || '#17262c'}"><b>${E(P(k.title))}</b><span>${E(subSoon(k) ? T('soonBadge') : P(k.intro))}</span><em>${E(T('subOpen'))} →</em></button>`).join('')}</div></div>` : ''}`;
     } else {
       const list = cardList(entry), item = list[entry.idx];
@@ -1789,7 +2079,7 @@
       const n = list.length, prev = n > 1 ? list[(entry.idx - 1 + n) % n] : null, next = n > 1 ? list[(entry.idx + 1) % n] : null;
       foot = '';
     }
-    return `${head}<div class="sub-body"><div class="sub-w">${body}${foot}</div></div>`;
+    return `${head}<div class="sub-body${groupsPage ? ' og-page' : ''}"><div class="sub-w">${body}${foot}</div></div>`;
   }
   function subEnsure() {
     if (sub.el) return sub.el;
@@ -1799,6 +2089,52 @@
     $('.read').append(el);
     el.addEventListener('click', e => {
       if (e.target.closest('[data-sub-back]')) { subBack(); return; }
+      const slide = e.target.closest('[data-events-rail]');
+      if (slide) {
+        const rail = slide.closest('.exn').querySelector('.exn-g');
+        const step = rail.firstElementChild.getBoundingClientRect().width + parseFloat(getComputedStyle(rail).columnGap);
+        rail.scrollBy({ left: step * Number(slide.dataset.eventsRail), behavior: ST.state.reduced ? 'auto' : 'smooth' });
+        return;
+      }
+      const toggle = e.target.closest('[data-event-action]');
+      if (toggle) {
+        const row = toggle.closest('[data-upcoming-row]'), list = row.closest('.evu-list'), entry = sub.stack.at(-1);
+        const expanding = toggle.getAttribute('aria-expanded') === 'false';
+        const panel = row.querySelector(`[data-event-panel="${toggle.dataset.eventAction}"]`);
+        list.querySelectorAll('[data-event-panel]:not([hidden])').forEach(node => { node.hidden = true; });
+        list.querySelectorAll('[data-event-action][aria-expanded="true"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
+        if (expanding) {
+          toggle.setAttribute('aria-expanded', 'true');
+          panel.hidden = false;
+          entry.eventPanel = { slug: row.dataset.upcomingRow, action: toggle.dataset.eventAction };
+          panel.scrollIntoView({ block: 'nearest', behavior: ST.state.reduced ? 'auto' : 'smooth' });
+        } else entry.eventPanel = null;
+        return;
+      }
+      const previewButton = e.target.closest('[data-group-preview]');
+      if (previewButton) {
+        if (previewButton.getAttribute('aria-expanded') === 'true') return;
+        const entry = sub.stack.at(-1);
+        if (!isGroupsPage(entry)) return;
+        const group = (groupFeed(groupChoice(entry)) || []).find(row => row.id === previewButton.dataset.groupPreview);
+        if (!group) return;
+        entry.previewGroupId = group.id;
+        const layout = previewButton.closest('.og-layout');
+        layout.querySelectorAll('[data-group-preview]').forEach(button => button.setAttribute('aria-expanded', String(button === previewButton)));
+        placeGroupPreview(layout);
+        layout.querySelector('.og-preview').innerHTML = groupPreviewHTML(entry, group);
+        if (narrowGroupDirectory.matches) previewButton.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      const pick = e.target.closest('[data-group-open]');
+      if (pick) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+        const entry = sub.stack.at(-1);
+        if (!isGroupsPage(entry)) return;
+        e.preventDefault();
+        subOpen({ ...entry, groupId: pick.dataset.groupOpen }, 'push');
+        return;
+      }
       const p = e.target.closest('[data-sub-path]'); if (p) { subOpen({ kind: 'path', path: p.dataset.subPath.split('/') }, 'replace'); return; }
       const st = e.target.closest('[data-sub-step]');
       if (st) { const top = sub.stack[sub.stack.length - 1], n = cardList(top).length; subOpen({ ...top, idx: (top.idx + +st.dataset.subStep + n) % n }, 'replace'); return; }
@@ -1807,30 +2143,62 @@
       const m = e.target.closest('[data-media]'); if (m) { ST.openMedia(m.dataset.media, m.dataset.mediaTitle); return; }
       if (gvClick(e)) return;
     });
-    el.addEventListener('input', e => { const i = e.target.closest('.gv-other input'); if (!i) return; const form = i.closest('.gv-box'), v = Math.round(+i.value.replace(/[^\d.]/g, '') || 0);
+    el.addEventListener('input', e => {
+      if (e.target.matches('[data-upcoming-search]')) {
+        const entry = sub.stack.at(-1);
+        entry.query = e.target.value;
+        filterUpcoming(e.target.closest('.evu'), entry);
+        return;
+      }
+      const i = e.target.closest('.gv-other input'); if (!i) return; const form = i.closest('.gv-box'), v = Math.round(+i.value.replace(/[^\d.]/g, '') || 0);
       if (v) { form.dataset.amount = v; form.querySelectorAll('.gv-amt').forEach(b => b.classList.remove('on')); } gvUpdate(form); });
     el.addEventListener('change', e => {
-      const r = e.target.closest('.jn-as input'); if (!r) return;
+      if (e.target.matches('[data-upcoming-filter]')) {
+        const entry = sub.stack.at(-1);
+        entry.volunteersOnly = e.target.checked;
+        filterUpcoming(e.target.closest('.evu'), entry);
+        return;
+      }
+      const r = e.target.closest('.jn-as input, .jn input[name="table"], .jn input[name="researchGroup"]'); if (!r) return;
       const form = r.closest('.jn'), hero = el.querySelector('.jn-hero');
-      form.dataset.as = r.value; if (hero) { hero.dataset.as = r.value; hero.style.setProperty('--sc', JC[r.value]); }
-      const top = sub.stack[sub.stack.length - 1]; if (top) { top.as = r.value; history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', '#join/' + r.value); }
+      const top = sub.stack.at(-1); if (!isJoin(top)) return;
+      if (r.name === 'table' || r.name === 'researchGroup') top.groupId = r.value;
+      else {
+        top.as = form.dataset.as = r.value;
+        top.groupId = form.querySelector(`fieldset[data-for="${r.value}"] input:checked`)?.value;
+        if (hero) { hero.dataset.as = r.value; hero.style.setProperty('--sc', JC[r.value]); }
+        const available = canSendJoin(r.value);
+        form.querySelector('.jn-send').disabled = !available;
+        form.querySelector('.jn-unavailable').hidden = available;
+      }
+      history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', joinHash(top.as, top.groupId));
     });
     el.addEventListener('submit', e => { const form = e.target.closest('.jn'); if (form) { e.preventDefault(); joinSend(form); return; } const g = e.target.closest('.gv-box'); if (g) { e.preventDefault(); gvSend(g); } });
     el.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); subBack(); } });
     el.addEventListener('scroll', () => { if (MENU_ON) chipSpy(); }, { passive: true });
+    el.addEventListener('scroll', e => { if (e.target.matches('.exn-g')) syncVolunteerRail(e.target); }, { capture: true, passive: true });
     el.addEventListener('mouseover', e => chipPoint(e)); el.addEventListener('mouseleave', e => chipPoint(e));
     sub.el = el; return el;
   }
-  function subRender() {
+  function subRender(scrollToSection = true) {
     const el = subEnsure(), top = sub.stack[sub.stack.length - 1]; if (!top) return;
     const page = el.querySelector('.sub-page');
     secDetach();
     page.innerHTML = subHTML(top) + (MENU_ON && !isSecE(top) ? footHTML() : '');   // every page but the main page ends with the footer
+    placeGroupPreview(page.querySelector('.og-layout'));
+    filterUpcoming(page.querySelector('.evu'), top);
+    requestAnimationFrame(() => syncVolunteerRail(page.querySelector('.exn-g')));
     secAttach();
     const gb = page.querySelector('.gv-box'); if (gb) gvUpdate(gb);
     if (MENU_ON) { subCrumb(page, top); menuMark(); requestAnimationFrame(menuMark); page.querySelectorAll('.pgbody .rv, .pgbody .xs-rv').forEach(x => x.classList.add('is-in')); }
     page.style.setProperty('--sc', subColor(top));
     el.scrollTop = 0;
+    if (scrollToSection && top.kind === 'path' && top.path[2] === 'volunteer-events') {
+      requestAnimationFrame(() => {
+        const section = page.querySelector('#volunteer-events');
+        if (section) el.scrollTop = section.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 18;
+      });
+    }
     el.classList.remove('is-in'); void el.offsetWidth; requestAnimationFrame(() => el.classList.add('is-in'));
     /* the chip map (when it is on) zooms into the section and lights this page's cell */
     if (MENU_ON) chipPage(top);
@@ -1845,8 +2213,11 @@
   /* how: 'push' (a new page in the browser's history), 'replace' (next / previous / another page of the section), 'load' (from the address) */
   function subOpen(entry, how) {
     const el = subEnsure(), was = subIsOpen();
-    if (how === 'push' && was) sub.stack.push(entry); else sub.stack = [entry];
-    const hash = isSecE(entry) ? '#' + [entry.sid, entry.part].filter(Boolean).join('/') : isGovE(entry) ? govHref(entry.view) : isEvE(entry) ? evHash(entry) : isJoin(entry) ? '#join/' + (JOIN.includes(entry.as) ? entry.as : 'question') : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : '#' + ST.pageHash(entry.kind === 'path' ? entry.path : [subSecOf(entry)]);
+    if (how === 'push' && was) {
+      history.replaceState({ stSub: sub.stack.map(row => ({ ...row })) }, '', location.href);
+      sub.stack.push(entry);
+    } else sub.stack = [entry];
+    const hash = isSecE(entry) ? '#' + [entry.sid, entry.part].filter(Boolean).join('/') : isGovE(entry) ? govHref(entry.view) : isEvE(entry) ? evHash(entry) : isJoin(entry) ? joinHash(entry.as, entry.groupId) : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : isGroupsPage(entry) ? groupHref(entry.path, entry.groupId) : '#' + ST.pageHash(entry.kind === 'path' ? entry.path : [subSecOf(entry)]);
     /* the entry we leave is the main page where it is read now: Back returns to this section, not to an older link */
     if (how === 'push' && !was && index > 0 && !MENU_ON) history.replaceState(history.state, '', '#' + sections[index].id);
     /* where Back leads: the page before this one, or the section that was being read */
@@ -1892,10 +2263,11 @@
     if (!on || document.documentElement.dataset.mode === '3d') return;
     const st = e.state && e.state.stSub;
     if (st && st.length) {
-      sub.stack = st.map(x => ({ ...x })); sub.skipHash = performance.now();
+      sub.stack = st.map(x => ({ ...x })); sub.skipHash = location.hash;
       if (!subIsOpen()) { subEnsure().classList.add('is-open'); sub.el.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('sub-open'); }
       subRender(); return;
     }
+    sub.skipHash = null;
     if (MENU_ON) {   // a link to an address (#community, #directions/labs …) or Back to the main page
       const h = location.hash, p = ST.readHash();
       if (subIsOpen()) subClose(true);
@@ -1906,7 +2278,7 @@
     }
     if (subIsOpen()) { const sec = subSecOf(sub.stack[0]); subClose(true); sub.closedSec = sec; sub.closedAt = performance.now(); }
   });
-  const subQuietHash = p => performance.now() - (sub.skipHash || 0) < 200 || performance.now() - (sub.handledAt || 0) < 200 || (p.length === 1 && performance.now() - (sub.closedAt || 0) < 200);
+  const subQuietHash = p => performance.now() - (sub.handledAt || 0) < 200 || (p.length === 1 && performance.now() - (sub.closedAt || 0) < 200);
   ST.subOpen = (e, how) => subOpen(e, how || 'push');
   /* Support = the chip's power unit. Payment links are placeholders until the foundation chooses a provider. */
   let giveMode = 'pulse';
@@ -2366,7 +2738,7 @@
   const AUTO = MENU_ON;
   const PATHS = ['student', 'researcher', 'engineer', 'org'];
   const PCOL = { student: '#b08a45', researcher: '#17262c', engineer: '#2f7b80', org: '#4a6b8a' };
-  const PLINK = { student: ['#directions/academy', '#join/table', '#events/upcoming'], researcher: ['#get-involved/idea', '#directions/projects', '#join/table'],
+  const PLINK = { student: ['#directions/academy', '#join/table', '#events/upcoming'], researcher: ['#get-involved/idea', '#directions/projects', '#join/research'],
     engineer: ['#events/propose', '#join/volunteer', '#join/table'], org: ['#join/partner', '#support/equipment', '#support/sponsorship'] };
   const SPEEDS = [.75, 1, 1.5, 2], LASTK = 13;
   const op = { act: 0, k: 0, playing: false, wait: 0, speed: 1, persona: null, chosen: false, hold: false, raf: 0, last: 0, chooserT: 0, jumpP: null, choosing: true };
@@ -2762,7 +3134,16 @@
     main.addEventListener('mouseleave', () => { const ev2 = main.querySelector('.ev2'); if (ev2) evKind(ev2, ''); });
     onRoot('focusin', e => { const k = e.target.closest('.ev2-kind'); if (k) evKind(k.closest('.ev2'), k.dataset.kind); });
     addEventListener('scroll', readScroll, { passive: true });
-    let rt; addEventListener('resize', () => { if (on) { ST.eco.layout(); placeDock(); } clearTimeout(rt); rt = setTimeout(() => { if (on) { measure(); readScroll(); placeDock(); } }, 80); });
+    let rt; addEventListener('resize', () => {
+      if (on) { ST.eco.layout(); placeDock(); }
+      clearTimeout(rt);
+      rt = setTimeout(() => {
+        if (!on) return;
+        measure(); readScroll(); placeDock();
+        placeGroupPreview(sub.el?.querySelector('.og-layout'));
+        syncVolunteerRail(sub.el?.querySelector('.exn-g'));
+      }, 80);
+    });
     document.fonts && document.fonts.ready.then(() => { if (on) { measure(); readScroll(); } });
     outro.addEventListener('click', e => { if (e.target.closest('[data-top]')) { e.preventDefault(); scrollTo({ top: 0, behavior: ST.state.reduced ? 'instant' : 'smooth' }); history.replaceState(null, '', '#overview'); } });
     intro.addEventListener('click', e => { const m = e.target.closest('[data-media]'); if (m) ST.openMedia(m.dataset.media, m.dataset.mediaTitle); });
@@ -2791,7 +3172,15 @@
       const gb = e.target.closest('[data-give]');
       if (gb) { giveMode = gb.dataset.give; const panel = gb.closest('.give-panel'); panel.dataset.modeGive = giveMode; panel.querySelectorAll('[data-give]').forEach(b => b.setAttribute('aria-pressed', String(b === gb))); }
     });
-    addEventListener('hashchange', () => { if (on && !ST.state.switching) { const j = joinOf(location.hash); if (j) { ST.joinOpen(j, 'replace'); return; } const g = giveOf(location.hash); if (g) { ST.giveOpen(g, 'replace'); return; } const ev = evOf(location.hash); if (ev) { ST.evOpen(ev, 'replace'); return; } const gv = govOf(location.hash); if (gv) { ST.govOpen(gv, 'replace'); return; } const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p); } });
+    addEventListener('hashchange', () => {
+      if (!on || ST.state.switching) return;
+      if (sub.skipHash === location.hash) { sub.skipHash = null; return; } // popstate already restored the page and its controls
+      const j = joinOf(location.hash); if (j) { ST.joinOpen(j.as, 'replace', j.groupId); return; }
+      const g = giveOf(location.hash); if (g) { ST.giveOpen(g, 'replace'); return; }
+      const ev = evOf(location.hash); if (ev) { ST.evOpen(ev, 'replace'); return; }
+      const gv = govOf(location.hash); if (gv) { ST.govOpen(gv, 'replace'); return; }
+      const p = ST.readHash(); if (!subQuietHash(p)) scrollToPath(p);
+    });
   };
   /* where each step of the ending sits in its pinned scroll (used when switching views inside the ending) */
   const END_AT = [0, .05, .05, .05, .75];
@@ -2811,11 +3200,11 @@
     snap = true; smooth = target; reveal(); map.resize(); map.setScroll(chipP()); reveal(); snap = false;
     /* an address of the join form (#join/<choice>): the page goes to Get involved and the form opens over it */
     const j = joinOf(location.hash);
-    if (j) { scrollToPath(['support'], true); measure(); readScroll(); ST.joinOpen(j, 'load'); }
+    if (j) { scrollToPath(['support'], true); measure(); readScroll(); ST.joinOpen(j.as, 'load', j.groupId); }
     const g = !j && giveOf(location.hash);
     if (g) { scrollToPath(['donate'], true); measure(); readScroll(); ST.giveOpen(g, 'load'); }
     const ev = !j && !g && evOf(location.hash);                       // an event's address: the page opens over News & Events
-    if (ev) { scrollToPath(['events'], true); measure(); readScroll(); ST.evOpen(ev, 'load'); }
+    if (ev && (!MENU_ON || path[0] !== '@events')) { scrollToPath(['events'], true); measure(); readScroll(); ST.evOpen(ev, 'load'); }
     const gv = !j && !g && !ev && path[0] !== '@about' && govOf(location.hash);
     if (gv) { scrollToPath(['purpose'], true); measure(); readScroll(); ST.govOpen(gv, 'load'); }
   };
@@ -2823,7 +3212,21 @@
   R.afterRedraw = function () {
     if (!on || !sub.stack.length) return;
     const top = sub.stack[sub.stack.length - 1];
-    if (isEvE(top) || isJoin(top) || isGovE(top)) { const y = sub.el.scrollTop; subRender(); sub.el.scrollTop = y; }   // the ERP's events, series and ways to help
+    if (isEvE(top) || isJoin(top) || isGovE(top) || isGroupsPage(top) || (top.kind === 'path' &&
+      ((top.path[0] === 'donate' && top.path[1] === 'expertise') || (top.path[0] === 'people' && top.path[1] === 'volunteers')))) {
+      const y = sub.el.scrollTop, focus = document.activeElement, groupId = focus?.dataset.groupPreview;
+      const railScroll = sub.el.querySelector('.exn-g')?.scrollLeft;
+      subRender(false);
+      sub.el.scrollTop = y;
+      const rail = sub.el.querySelector('.exn-g');
+      if (rail && railScroll !== undefined) rail.scrollLeft = railScroll;
+      if (groupId) [...sub.el.querySelectorAll('[data-group-preview]')].find(button => button.dataset.groupPreview === groupId)?.focus({ preventScroll: true });
+      if (focus?.matches('[data-upcoming-search], [data-upcoming-filter]')) {
+        const field = sub.el.querySelector(focus.hasAttribute('data-upcoming-search') ? '[data-upcoming-search]' : '[data-upcoming-filter]');
+        field?.focus({ preventScroll: true });
+        if (field && field.type === 'search') field.setSelectionRange(focus.selectionStart, focus.selectionEnd);
+      }
+    }
     const r = ST.resolve([subSecOf(sub.stack[sub.stack.length - 1])]); if (!r) return;
     measure(); scrollTo({ top: r.index === 0 ? 0 : Math.max(0, tops[r.index] - $('.header').offsetHeight - 8), behavior: 'instant' }); readScroll();
   };

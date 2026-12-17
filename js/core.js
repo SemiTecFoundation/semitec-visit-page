@@ -510,7 +510,7 @@
     } catch (e) {}
     base = base.replace(/\/$/, '');
     /* an ERP on this computer (start.command): read it fresh, and follow its changes while the page is open */
-    return { base, ok: false, local: /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base) };
+    return { base, ok: false, groups: null, researchGroups: null, groupsLoaded: false, local: /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base) };
   })();
   ST.erpUrl = p => ST.erp.base + '/api/site/' + p;
   function erpLoad() {
@@ -519,11 +519,14 @@
     /* photos and videos come from the ERP: their addresses get its base */
     const abs = u => (u && u.startsWith('/') ? ST.erp.base + u : u);
     const photo = ph => (ph && ph.url ? { ...ph, url: abs(ph.url) } : null);
-    Promise.all([get('tables'), get('events').catch(() => null), get('people').catch(() => null), get('causes').catch(() => null),
-      get('series').catch(() => null), get('proposals').catch(() => null), get('volunteering').catch(() => null), get('event-types').catch(() => null)]).then(([tables, events, people, causes, series, proposals, vol, types]) => {
+    const groupFeed = path => get(path).then(rows => Array.isArray(rows) ? rows : null).catch(() => null);
+    Promise.all([groupFeed('tables'), groupFeed('research-groups'), get('events').catch(() => null), get('people').catch(() => null), get('causes').catch(() => null),
+      get('series').catch(() => null), get('proposals').catch(() => null), get('volunteering').catch(() => null), get('event-types').catch(() => null)]).then(([tables, researchGroups, events, people, causes, series, proposals, vol, types]) => {
       if (Array.isArray(causes) && causes.length) SITE_CONTENT.causes = causes;
       if (Array.isArray(people)) SITE_CONTENT.sitePeople = people.map(p => ({ ...p, photo: photo(p.photo) }));
-      if (Array.isArray(tables) && tables.length) SITE_CONTENT.openTables = tables.map(t => ({ id: t.id, name: t.name, description: t.description, members: t.members, shown: t.shown }));
+      ST.erp.groups = tables;
+      ST.erp.researchGroups = researchGroups;
+      ST.erp.groupsLoaded = true;
       if (Array.isArray(events)) SITE_CONTENT.events = events.map(e => ({ ...e, photo: photo(e.photo), cover: abs(e.cover), gallery: (e.gallery || []).map(g => ({ ...g, url: abs(g.url) })),
         link: e.link ? { href: e.link, label: ['Registration', 'Գրանցում'] } : null }));
       if (Array.isArray(series)) SITE_CONTENT.series = series.map(x => ({ ...x, photo: photo(x.photo) }));
@@ -535,10 +538,10 @@
         types.forEach(x => { next[x.code] = { ...(old[x.code] || {}), label: x.title, color: x.color, icon: x.icon, ring: x.ring, propose: x.propose }; });
         SITE_CONTENT.eventTypes = next; SITE_CONTENT.eventOrder = types.map(x => x.code);
       }
-      ST.erp.ok = true;
+      ST.erp.ok = tables !== null || researchGroups !== null;
       setLanguage(state.lang);   /* draws everything again with what the ERP gave */
       erpFollow();
-    }).catch(() => {});
+    });
   }
   /* Local testing: a change saved in the ERP shows here by itself (no reload). The ERP's data version is asked every
      two seconds while the page is in view; not while someone types in a form on the page. */

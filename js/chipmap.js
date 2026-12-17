@@ -63,7 +63,7 @@
     about: { mission: [0, 0, .48, .21], vision: [.52, 0, .48, .21], who: [0, .25, .48, .21], symbol: [.52, .25, .48, .21], governance: [0, .51, 1, .49] },
     directions: { labs: [0, 0, 1, .17], academy: [0, .2075, 1, .17], projects: [0, .415, 1, .17], hackathons: [0, .6225, 1, .17], meetings: [0, .83, 1, .17] },
     events: { upcoming: [0, 0, .48, .34], past: [.52, 0, .48, .34], series: [0, .38, 1, .28], 'one-time': [0, .7, .48, .3], propose: [.52, .7, .48, .3] },
-    community: { 'open-table': [0, 0, 1, .44], volunteers: [0, .52, 1, .44] },
+    community: { 'open-table': [0, 0, 1, .29], 'research-groups': [0, .35, 1, .29], volunteers: [0, .7, 1, .29] },
     transparency: { commitment: [0, 0, .48, .33], governance: [.52, 0, .48, .33], reports: [0, .38, .48, .33], resources: [.52, .38, .48, .33] },
     'get-involved': { students: [0, 0, .48, .28], professionals: [0, .36, .48, .28], researchers: [0, .72, .48, .28], partner: [.52, 0, .48, .28], idea: [.52, .36, .48, .28], contact: [.52, .72, .48, .28] },
     support: { expertise: [0, 0, .235, 1], equipment: [.255, 0, .235, 1], sponsorship: [.51, 0, .2, 1], financial: [.73, 0, .27, 1] }
