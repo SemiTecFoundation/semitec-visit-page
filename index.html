@@ -9,25 +9,125 @@
   <link rel="icon" type="image/png" href="assets/logo.png">
   <!-- one view only: the readable page (the 3D journey was taken out on this branch) -->
   <script>document.documentElement.dataset.mode='2d';</script>
-  <link rel="stylesheet" href="css/base.css?v=mm19">
-  <link rel="stylesheet" href="css/read.css?v=mm19">
-  <script src="content.js?v=mm19" defer></script>
-  <script src="js/db.js?v=mm19" defer></script>
+  <!-- first visit: the name loads with the page (Semiconductor Technology becomes SemiTec), then flies into the header -->
+  <script>(function(){var q=/[?&]loader=1/.test(location.search),f;try{f=!localStorage.getItem('st-loaded')}catch(e){f=false}if(q||f)document.documentElement.classList.add('ld-on');})();</script>
+  <style>
+    #ld{display:none}
+    html.ld-on,html.ld-on body{overflow:hidden}
+    html.ld-on #ld{display:flex;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;flex-direction:column;background:var(--background,#f4f2ea);cursor:pointer;-webkit-tap-highlight-color:transparent}
+    #ld .ld-lk{display:flex;align-items:center;gap:calc(10px*var(--k,1.5));transform-origin:0 0;white-space:nowrap;visibility:hidden}
+    #ld.is-set .ld-lk{visibility:visible}
+    #ld img{width:calc(var(--iw,72px)*var(--k,1.5));height:calc(var(--ih,56px)*var(--k,1.5));object-fit:cover;object-position:50% 30%;flex-shrink:0;animation:ldMk .45s cubic-bezier(.2,.8,.2,1) both}
+    #ld .ld-wm{font-family:'DM Sans',system-ui,sans-serif;color:#14262c;line-height:1;font-weight:500;font-size:calc(var(--fs,24px)*var(--k,1.5));letter-spacing:calc(var(--ls,-1px)*var(--k,1.5))}
+    #ld .ld-nm span{display:inline-block;vertical-align:bottom;position:relative}
+    #ld .k{animation:ldIn .4s ease-out both}
+    #ld .k:after{content:"";position:absolute;left:0;right:0;bottom:-.14em;height:max(2px,.07em);background:#b08a45;transform:scaleX(0);transform-origin:0 0;animation:ldUl 1s ease-out 1.15s both}
+    #ld .x{overflow:hidden;max-width:var(--w);animation:ldCol .5s cubic-bezier(.65,0,.35,1) 1.6s both}
+    #ld .x b{display:inline-block;font-weight:500;animation:ldIn .4s ease-out both,ldPale .3s ease-out 1.15s both}
+    #ld .s1{animation-delay:.25s}#ld .x1 b{animation-delay:.4s,1.15s}#ld .s2{animation-delay:.55s}#ld .x2 b{animation-delay:.7s,1.15s}
+    #ld .x1{--w:6.4em}#ld .x2{--w:5.2em}
+    #ld .ld-fd{display:block;font-size:calc(var(--sf,8px)*var(--k,1.5));letter-spacing:calc(var(--sl,3.9px)*var(--k,1.5));margin-top:calc(var(--sm,8px)*var(--k,1.5));color:#5f6e6b;font-weight:400;animation:ldFd .5s ease-out 2s both}
+    #ld .ld-bar{width:min(220px,50vw);height:2px;margin-top:calc(36px*var(--k,1.5));background:#e3ded0;overflow:hidden;transition:opacity .3s}
+    #ld .ld-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b08a45,#e1b863);transform:scaleX(0);transform-origin:0 0;transition:transform .35s ease-out}
+    #ld.is-skip *,#ld.is-skip *:after{animation-duration:0s!important;animation-delay:0s!important}
+    #ld.is-fly{background:transparent;transition:background .5s ease .2s;pointer-events:none}
+    #ld.is-fly .ld-bar{opacity:0}
+    #ld.is-fly .ld-lk{transition:transform .75s cubic-bezier(.6,.05,.25,1)}
+    #ld.is-done{opacity:0;transition:opacity .25s}
+    #ld.is-fade{opacity:0;transition:opacity .6s ease .1s;pointer-events:none}
+    @keyframes ldMk{from{opacity:0;transform:scale(.75) rotate(-8deg)}}
+    @keyframes ldIn{from{opacity:0;transform:translateY(.3em)}}
+    @keyframes ldPale{to{color:#bdb6a4}}
+    @keyframes ldUl{0%{transform:scaleX(0)}35%,60%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+    @keyframes ldCol{to{max-width:0;opacity:0}}
+    @keyframes ldFd{from{opacity:0;letter-spacing:calc(var(--sl,3.9px)*var(--k,1.5)*2.4)}}
+  </style>
+  <link rel="stylesheet" href="css/base.css?v=mm20">
+  <link rel="stylesheet" href="css/read.css?v=mm20">
+  <script src="content.js?v=mm20" defer></script>
+  <script src="js/db.js?v=mm20" defer></script>
   <!-- started in this order by js/db.js, once the content database has been read -->
-  <script type="text/plain" data-src="js/core.js?v=mm19"></script>
-  <script type="text/plain" data-src="js/sound.js?v=mm19"></script>
-  <script type="text/plain" data-src="js/chiplayout.js?v=mm19"></script>
-  <script type="text/plain" data-src="js/chipmap.js?v=mm19"></script>
-  <script type="text/plain" data-src="js/ecosystem.js?v=mm19"></script>
+  <script type="text/plain" data-src="js/core.js?v=mm20"></script>
+  <script type="text/plain" data-src="js/sound.js?v=mm20"></script>
+  <script type="text/plain" data-src="js/chiplayout.js?v=mm20"></script>
+  <script type="text/plain" data-src="js/chipmap.js?v=mm20"></script>
+  <script type="text/plain" data-src="js/ecosystem.js?v=mm20"></script>
   <!-- the opening: SemiTec as the bridge between universities and industry, drawn on the page (the rendered chip film, js/film.js, is kept but not loaded) -->
-  <script type="text/plain" data-src="js/bridge.js?v=mm19"></script>
-  <script type="text/plain" data-src="js/story.js?v=mm19"></script>
+  <script type="text/plain" data-src="js/bridge.js?v=mm20"></script>
+  <script type="text/plain" data-src="js/story.js?v=mm20"></script>
   <script type="text/plain" data-src="expo/js/aragats.js?v=s2611180005"></script>
   <!-- Our Symbol (2D): the real Aragats, from open elevation data -->
-  <script type="text/plain" data-src="js/aragats-real.js?v=mm19"></script>
-  <script type="text/plain" data-src="js/mode-read.js?v=mm19"></script>
+  <script type="text/plain" data-src="js/aragats-real.js?v=mm20"></script>
+  <script type="text/plain" data-src="js/mode-read.js?v=mm20"></script>
 </head>
 <body>
+  <div id="ld" aria-hidden="true"><div class="ld-lk"><img src="assets/logo.png" alt=""><span class="ld-wm"><span class="ld-nm"><span class="k s1">Semi</span><span class="x x1"><b>conductor&nbsp;</b></span><span class="k s2">Tec</span><span class="x x2"><b>hnology</b></span></span><small class="ld-fd">FOUNDATION</small></span></div><div class="ld-bar"><i></i></div></div>
+  <script>
+  /* the first visit: shown while the page's files, fonts and texts load (and are kept by the browser for later visits) */
+  (function () {
+    var root = document.documentElement, el = document.getElementById('ld');
+    if (!root.classList.contains('ld-on') || !el) { if (el) el.remove(); return; }
+    var lk = el.querySelector('.ld-lk'), bar = el.querySelector('.ld-bar i'), t0 = performance.now();
+    var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, introDone = false, ready = false, gone = false, target = .08, shown = 0;
+    /* the same proportions as the logo in the header, only larger: it lands on it exactly */
+    function fit() {
+      var img = document.querySelector('.header .brand img'), sp = document.querySelector('.header .brand > span');
+      if (!img || !sp) return;
+      var cs = getComputedStyle(img), ss = getComputedStyle(sp), sm = document.createElement('small'); sp.append(sm);
+      var ms = getComputedStyle(sm), v = {
+        iw: parseFloat(cs.width), ih: parseFloat(cs.height), fs: parseFloat(ss.fontSize), ls: parseFloat(ss.letterSpacing) || 0,
+        sf: parseFloat(ms.fontSize), sl: parseFloat(ms.letterSpacing) || 0, sm: parseFloat(ms.marginTop) || 0 };
+      sm.remove();
+      var full = v.iw + 10 + v.fs * 12.8, k = Math.max(1, Math.min(1.6, (innerWidth - 36) / full));
+      for (var n in v) el.style.setProperty('--' + n, v[n] + 'px');
+      el.style.setProperty('--k', k.toFixed(3)); el.classList.add('is-set');
+    }
+    function prog() {
+      if (gone) return;
+      var t = (performance.now() - t0) / 1000, creep = Math.min(.85, t / 6);
+      shown += (Math.max(target, ready ? 1 : creep * target / .9 + creep * .4) - shown) * .12;
+      bar.style.transform = 'scaleX(' + Math.min(1, shown).toFixed(3) + ')';
+      if (ready && introDone && shown > .97) return fly();
+      if (t > 8) return fly();                 /* never longer than this */
+      requestAnimationFrame(prog);
+    }
+    function fly() {
+      if (gone) return; gone = true;
+      var img = lk.querySelector('img'), to = document.querySelector('.header .brand img');
+      finishLater();
+      if (reduced || !to) { el.classList.add('is-fade'); return; }
+      var a = img.getBoundingClientRect(), b = to.getBoundingClientRect(), s = b.width / a.width;
+      el.classList.add('is-fly');
+      lk.style.transform = 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px) scale(' + s + ')';
+      /* the lockup starts where it is (centred by the flex box), so the transform is measured from there */
+      setTimeout(function () { el.classList.add('is-done'); }, 820);
+    }
+    function finishLater() {
+      setTimeout(function () {
+        el.remove(); root.classList.remove('ld-on');
+        try { localStorage.setItem('st-loaded', '1'); } catch (e) {}
+        root.classList.remove('intro-read'); void root.offsetWidth; root.classList.add('intro-read');   /* the title's own arrival, now that it can be seen */
+        setTimeout(function () { root.classList.remove('intro-read'); }, 1600);
+        dispatchEvent(new Event('resize'));
+      }, reduced ? 700 : 1100);
+    }
+    function skip() { el.classList.add('is-skip'); introDone = true; }
+    el.addEventListener('pointerdown', skip);
+    addEventListener('keydown', function k() { if (gone) return removeEventListener('keydown', k); skip(); });
+    if (reduced) skip();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); else fit();
+    fit();
+    setTimeout(function () { introDone = true; }, 2450);
+    document.addEventListener('DOMContentLoaded', function () { target = Math.max(target, .25); });
+    document.addEventListener('st:scripts-ready', function () { target = Math.max(target, .7); });
+    new MutationObserver(function (m, o) {
+      if (!root.classList.contains('is-ready')) return; o.disconnect(); target = .92;
+      var go = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { ready = true; }); }); };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+    }).observe(root, { attributes: true, attributeFilter: ['class'] });
+    requestAnimationFrame(prog);
+  })();
+  </script>
   <a class="skip" href="#main" data-ui="skip"></a>
 
   <!-- ===== Shared header ===== -->
