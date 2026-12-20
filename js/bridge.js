@@ -972,7 +972,7 @@
        The labs: labDone (the first visit has shown all four parts), labSt (the place the student works at),
        idle (at rest in the labs the student keeps working, one part after another; idleT counts its seconds) */
     const st = { side: 0, sideNow: 0, align: null, raf: 0, P: 0, T: 0, dir: 0, rate: 1, last: 0, seen: true, intro: 0, idir: 0, irate: 1, heading: 0,
-      labDone: false, labSt: 3, idleOn: false, idleT: 0, idleBase: 3, speed: 1, persona: null, spotOn: 0 };
+      labDone: false, labSt: 3, idleOn: false, idleT: 0, idleBase: 3, speed: 1, steady: false, paused: false, persona: null, spotOn: 0 };
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     /* the part the student is on while working in the labs at rest: k-th part, from one place to the next */
     function idlePart() {
@@ -1014,13 +1014,13 @@
       st.raf = 0;
       if (!cv.isConnected) return;
       const now = performance.now(), dt = Math.min(.1, (now - (st.last || now)) / 1000); st.last = now;
-      if (st.dir && st.P === 3 && st.idleOn) {
+      if (!st.paused && st.dir && st.P === 3 && st.idleOn && !st.steady) {
         /* leaving the labs: the student first finishes the part they are on */
         /* (a little faster, without a cut: the student stays where this part ends and walks on from there) */
         const cur = idlePart(), end = (cur.k + 1) * PART_S - 1e-3;
         st.idleT = Math.min(end, st.idleT + dt * Math.max(2.5, st.rate));
         if (st.idleT >= end - 1e-6) { st.labSt = cur.to; st.idleOn = false; st.idleT = 0; }
-      } else if (st.dir) {
+      } else if (!st.paused && st.dir) {
         /* the start of a step, where the text and the drawing change places, keeps its calm speed (going forward: just
            after a rest; going back: just before one, and while the text goes); walking is never fast either */
         const fl = Math.floor(st.P + 1e-6), into = timeOf(st.P) - timeOf(fl);
@@ -1029,15 +1029,15 @@
         /* asked for a step further on (the next pressed again, a later chapter chosen): it goes through the steps in
            between faster, the further it has to go the faster, so it soon reaches the one asked for */
         const gap = Math.abs(st.T - st.P), catchUp = gap > 1.02 ? Math.min(12, 2.5 + (gap - 1) * 3.5) : st.rush ? 3 : 1;
-        const rate = (calm && catchUp === 1 ? 1 : st.rate) * st.speed * catchUp;
+        const rate = st.steady ? st.speed * (st.rush ? 2 : 1) : (calm && catchUp === 1 ? 1 : st.rate) * st.speed * catchUp;
         const t = timeOf(st.P) + dt * rate * st.dir, Tt = timeOf(st.T);
         if ((Tt - t) * st.dir <= 0) { st.P = st.T; st.dir = 0; st.rate = 1; st.rush = false; } else st.P = pOf(t);
       }
       if (st.P >= 3 - 1e-6 && !st.labDone && st.P >= 3) st.labDone = true;
       if (st.P === 3 && !st.dir && !st.idleOn) { st.idleOn = true; st.idleT = 0; st.idleBase = st.labSt; }
-      if (st.idleOn && st.P === 3 && !st.dir && st.seen && !reduce) st.idleT += dt;
+      if (st.idleOn && st.P === 3 && !st.dir && st.seen && !reduce && !st.paused) st.idleT += dt;
       if (st.P !== 3 && !st.dir) st.idleOn = false;
-      if (st.idir) {
+      if (st.idir && !st.paused) {
         st.intro = clamp(st.intro + dt / INTRO_S * st.irate * st.idir * st.speed);
         if ((st.idir > 0 && st.intro >= 1) || (st.idir < 0 && st.intro <= 0)) { st.idir = 0; st.irate = 1; }
       }
@@ -1051,9 +1051,9 @@
       Object.assign(cv.style, { left: p.x.toFixed(2) + 'px', top: p.y.toFixed(2) + 'px', width: w.toFixed(2) + 'px', height: h.toFixed(2) + 'px' });
       c.setTransform(cw / FW, 0, 0, ch / FH, 0, 0); c.clearRect(0, 0, FW, FH);
       paint(c, st.P > .001 ? st.P : st.intro - 1, reduce ? 0 : now / 1000, ctx());
-      const alive = !reduce && st.seen && st.P < END - .05 && !document.documentElement.classList.contains('sub-open');   // a page in front: the film rests
+      const alive = !reduce && !st.paused && st.seen && st.P < END - .05 && !document.documentElement.classList.contains('sub-open');   // a page in front: the film rests
       const sizing = st.ph && !st.align && Math.abs(st.sNow - band(H) / FH) > 1e-3;
-      if (st.dir || st.idir || Math.abs(st.side - st.sideNow) > .002 || alive || sizing || st.spotOn !== (st.persona ? 1 : 0)) st.raf = requestAnimationFrame(draw);
+      if ((!st.paused && (st.dir || st.idir)) || Math.abs(st.side - st.sideNow) > .002 || alive || sizing || st.spotOn !== (st.persona ? 1 : 0)) st.raf = requestAnimationFrame(draw);
     }
     const kick = () => { if (!st.raf) { st.last = 0; st.raf = requestAnimationFrame(draw); } };
     ST.filmWake = kick;   // the page in front closed: the film plays on
@@ -1080,22 +1080,25 @@
         };
       },
       playTo(P, rush) {
-        st.rush = !!rush;
         if (Math.abs(timeOf(P) - timeOf(st.P)) < 1e-4) return false;
+        st.rush = !!rush;
         const d = Math.sign(P - st.P);
         if (d !== st.dir) st.rate = 1;
         st.T = P; st.dir = d; st.heading = d; st.intro = 1; st.idir = 0; kick(); return true;
       },
+      replayIntro() { st.intro = 0; startIntro(); },
       hurry() { if (st.dir) st.rate = Math.min(4, st.rate * 1.7); },
       stop() { st.dir = 0; st.rate = 1; st.intro = 1; st.idir = 0; },
       busy: () => !!st.dir,
+      pause(paused) { if (st.paused !== paused) { st.paused = paused; kick(); } },
+      paused: () => st.paused,
       /* the way the story last moved (1 on, -1 back): going back, the drawing moves aside before the earlier text comes */
       heading: () => st.heading,
       bandBottom: (H, W) => (W || innerWidth) < 600 ? BAND_TOP + band(H) : 96 + H * .36,
       reading(on) { if (!!on !== !!st.reading) { st.reading = !!on; kick(); } },
       compact(on) { if (!!on !== !!st.compact) { st.compact = !!on; kick(); } },
       /* the opening plays by itself (menu layout): its speed, and the path being followed (null: everyone) */
-      speed(v) { st.speed = v || 1; },
+      speed(v, steady = false) { st.speed = v || 1; st.steady = steady; },
       box(b) { const k = b ? [b.l, b.t, b.w, b.h].map(Math.round).join() : ''; if (k !== st.boxK) { st.boxK = k; st.box = b; kick(); } },
       persona(p) { st.persona = p || null; kick(); },
       intro: () => st.intro, introBusy: () => !!st.idir,

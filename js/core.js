@@ -104,10 +104,12 @@
     d.setHours(0, 0, 0, 0); return d;
   })();
   ST.events = () => {
-    const all = (SITE_CONTENT.events || []).map(e => ({ ...e, when: new Date(e.date + 'T12:00:00'), until: new Date((e.dateEnd || e.date) + 'T12:00:00') }))
+    const rows = SITE_CONTENT.events || [];
+    const all = rows.filter(e => e.date).map(e => ({ ...e, when: new Date(e.date + 'T12:00:00'), until: new Date((e.dateEnd || e.date) + 'T12:00:00') }))
       .filter(e => !isNaN(e.when)).sort((a, b) => a.when - b.when);
     /* an event of several days stays upcoming until its last day */
-    return { upcoming: all.filter(e => e.until >= ST.today), past: all.filter(e => e.until < ST.today).reverse() };
+    const planned = rows.filter(e => !e.date && e.year >= ST.today.getFullYear()).sort((a, b) => a.year - b.year);
+    return { upcoming: all.filter(e => e.until >= ST.today), past: all.filter(e => e.until < ST.today).reverse(), planned };
   };
   /* Focus Areas: upcoming events of the types a path lists in `eventTypes` (directions 4 and 5) */
   ST.pathEvents = node => {
@@ -510,7 +512,7 @@
     } catch (e) {}
     base = base.replace(/\/$/, '');
     /* an ERP on this computer (start.command): read it fresh, and follow its changes while the page is open */
-    return { base, ok: false, groups: null, researchGroups: null, groupsLoaded: false, local: /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base) };
+    return { base, ok: false, groups: null, researchGroups: null, impact: null, groupsLoaded: false, local: /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base) };
   })();
   ST.erpUrl = p => ST.erp.base + '/api/site/' + p;
   function erpLoad() {
@@ -521,7 +523,9 @@
     const photo = ph => (ph && ph.url ? { ...ph, url: abs(ph.url) } : null);
     const groupFeed = path => get(path).then(rows => Array.isArray(rows) ? rows : null).catch(() => null);
     Promise.all([groupFeed('tables'), groupFeed('research-groups'), get('events').catch(() => null), get('people').catch(() => null), get('causes').catch(() => null),
-      get('series').catch(() => null), get('proposals').catch(() => null), get('volunteering').catch(() => null), get('event-types').catch(() => null)]).then(([tables, researchGroups, events, people, causes, series, proposals, vol, types]) => {
+      get('series').catch(() => null), get('proposals').catch(() => null), get('volunteering').catch(() => null), get('event-types').catch(() => null),
+      groupFeed('impact')]).then(([tables, researchGroups, events, people, causes, series, proposals, vol, types, impact]) => {
+      if (impact !== null) ST.erp.impact = impact;
       if (Array.isArray(causes) && causes.length) SITE_CONTENT.causes = causes;
       if (Array.isArray(people)) SITE_CONTENT.sitePeople = people.map(p => ({ ...p, photo: photo(p.photo) }));
       ST.erp.groups = tables;

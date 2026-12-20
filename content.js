@@ -639,8 +639,8 @@ const SITE_CONTENT = {
           ],
           "text": [
             [
-              "Hackathons and conferences are planned. Each one is announced here and in News & Events; after it takes place, its results and photos move into the gallery.",
-              "Հաքաթոններն ու գիտաժողովները պլանավորված են։ Յուրաքանչյուրը կհայտարարվի այստեղ և «Նորություններ և միջոցառումներ» բաժնում, իսկ անցկացվելուց հետո դրա արդյունքներն ու լուսանկարները կտեղափոխվեն պատկերասրահ։"
+              "Hackathons and conferences are planned. Each one is announced here and in Events; after it takes place, its results and photos move into the gallery.",
+              "Հաքաթոններն ու գիտաժողովները պլանավորված են։ Յուրաքանչյուրը կհայտարարվի այստեղ և «Միջոցառումներ» բաժնում, իսկ անցկացվելուց հետո դրա արդյունքներն ու լուսանկարները կտեղափոխվեն պատկերասրահ։"
             ]
           ],
           "items": [
@@ -652,8 +652,8 @@ const SITE_CONTENT = {
           "links": [
             {
               "label": [
-                "News & Events",
-                "Նորություններ և միջոցառումներ"
+                "Events",
+                "Միջոցառումներ"
               ],
               "href": "#events"
             }
@@ -704,8 +704,8 @@ const SITE_CONTENT = {
           "links": [
             {
               "label": [
-                "News & Events",
-                "Նորություններ և միջոցառումներ"
+                "Events",
+                "Միջոցառումներ"
               ],
               "href": "#events"
             }
@@ -733,8 +733,8 @@ const SITE_CONTENT = {
     {
       "id": "events",
       "label": [
-        "News & Events",
-        "Նորություններ"
+        "Events",
+        "Միջոցառումներ"
       ],
       "title": [
         "Events",
@@ -750,8 +750,8 @@ const SITE_CONTENT = {
           "Մեր միջոցառումները ուսանողներին համախմբում են արդյունաբերության ճարտարագետների, հետազոտողների և դասախոսների հետ։ Այսօր մենք կազմակերպում ենք հյուրախոսություններ համալսարաններում։ Պատրաստվում է հանդիպումների շարք, որտեղ ուսանողները մեկ սեղանի շուրջ նստում են ճարտարագետների և հետազոտողների հետ և տալիս իրենց հարցերը, իսկ հաքաթոններն ու գիտաժողովները նախատեսված են։"
         ],
         [
-          "The topics come from our Open Groups, where engineers, researchers and lecturers discuss what students need to learn. Here you will find what is coming, what took place, and the news of the foundation.",
-          "Թեմաները ծնվում են մեր Բաց խմբերում, որտեղ ճարտարագետները, հետազոտողները և դասախոսները քննարկում են, թե ինչ պետք է սովորեն ուսանողները։ Այստեղ կգտնեք առաջիկա և անցած միջոցառումները, ինչպես նաև հիմնադրամի նորությունները։"
+          "The topics come from our Open Groups, where engineers, researchers and lecturers discuss what students need to learn. See what’s coming up and explore past events.",
+          "Թեմաները ծնվում են մեր Բաց խմբերում, որտեղ ճարտարագետները, հետազոտողները և դասախոսները քննարկում են, թե ինչ պետք է սովորեն ուսանողները։ Այստեղ կգտնեք առաջիկա և անցած միջոցառումները։"
         ]
       ],
       "items": [],
@@ -778,17 +778,6 @@ const SITE_CONTENT = {
           "short": [
             "Past",
             "Անցած"
-          ]
-        },
-        {
-          "id": "news",
-          "title": [
-            "News",
-            "Նորություններ"
-          ],
-          "short": [
-            "News",
-            "Նորություններ"
           ]
         },
         {
@@ -856,41 +845,12 @@ const SITE_CONTENT = {
             "Our objective is not simply to organize activities, but to understand the value they create.",
             "Մեր նպատակը ոչ միայն միջոցառումներ կազմակերպելն է, այլև հասկանալը, թե ինչ արժեք են դրանք ստեղծում։"
           ],
-          "items": [
-            [
-              "Participants",
-              "Մասնակիցներ"
-            ],
-            [
-              "Educational resources created",
-              "Ստեղծված կրթական ռեսուրսներ"
-            ],
-            [
-              "Research outcomes",
-              "Հետազոտական արդյունքներ"
-            ],
-            [
-              "Completed projects",
-              "Ավարտված նախագծեր"
-            ],
-            [
-              "Collaborative initiatives",
-              "Համատեղ նախաձեռնություններ"
-            ],
-            [
-              "Community contributions",
-              "Համայնքային ներդրումներ"
-            ],
-            [
-              "Opportunities generated",
-              "Ստեղծված հնարավորություններ"
-            ]
-          ],
+          "items": [],
           "children": [],
           "text": [
             [
-              "We intend to evaluate activities using relevant qualitative and quantitative indicators. Depending on the initiative, these may include:",
-              "Մենք մտադիր ենք գնահատել գործունեությունը համապատասխան որակական և քանակական ցուցանիշներով։ Կախված նախաձեռնությունից՝ դրանք կարող են ներառել․"
+              "We evaluate activities using qualitative and quantitative indicators suited to each initiative.",
+              "Գործունեությունը գնահատում ենք յուրաքանչյուր նախաձեռնությանը համապատասխան որակական և քանակական ցուցանիշներով։"
             ]
           ],
           "media": "wafer",
@@ -2167,14 +2127,12 @@ const SITE_CONTENT = {
     "cmOnce": ["Once","Մեկանգամյա"],
     "cmMonthly": ["Monthly","Ամսական"],
     "cmWho": ["Who we are","Ովքեր ենք մենք"],
-    "tnStand": ["Where they stand","Որտեղ են այսօր"],
     "tnDocs": ["To be published","Կհրապարակվեն"],
-    "evLooksNoteB": ["Examples of each kind; the real events are below.","Յուրաքանչյուր տեսակի օրինակներ․ իրական միջոցառումները ստորև են։"],
     "piChoose": ["Choose what you want to do; the form opens ready for it.","Ընտրեք, թե ինչ եք ուզում անել, և ձևը կբացվի հենց դրա համար։"],
     "crumbs": ["Where you are","Որտեղ եք"],
     "pdFive": ["The five directions","Հինգ ուղղությունները"],
     "pdFrom": ["From the directions","Ուղղություններից"],
-    "pdEvents": ["Guest lectures, meetings and hackathons are events, with their dates in News & Events.","Հյուրախոսությունները, հանդիպումները և հաքաթոնները միջոցառումներ են՝ իրենց ամսաթվերով «Նորություններ և միջոցառումներ» էջում։"],
+    "pdEvents": ["Guest lectures, meetings and hackathons are events, with their dates in Events.","Հյուրախոսությունները, հանդիպումները և հաքաթոնները միջոցառումներ են՝ իրենց ամսաթվերով «Միջոցառումներ» էջում։"],
     "peTopic": ["Have a topic students should hear about?","Ունե՞ք թեմա, որը ուսանողները պետք է լսեն։"],
     "piWho": ["Who are you?","Ո՞վ եք դուք"],
     "piFor": ["For","Նրանց համար"],
@@ -2567,9 +2525,9 @@ const SITE_CONTENT = {
       "Our results in numbers",
       "Մեր արդյունքները թվերով"
     ],
-    "imBnote": [
-      "We will publish these numbers as the work grows, and show the activities behind them.",
-      "Այս թվերը կհրապարակենք աշխատանքի աճին զուգընթաց՝ ցույց տալով դրանց հետևում կանգնած գործունեությունը։"
+    "imNoResults": [
+      "No figures have been published yet.",
+      "Ցուցանիշների թվային արժեքները դեռ չեն հրապարակվել։"
     ],
     "imC": [
       "Progress so far",
@@ -3659,14 +3617,32 @@ const SITE_CONTENT = {
     "rgApply": ["Apply to join a Research Group", "Դիմել հետազոտական խմբին միանալու համար"],
     "rgJoinText": ["Anyone can apply. Choose a group or select “Not sure” and tell us what you’re curious about or would like to contribute. The group reviews applications and SemiTec follows up.", "Կարող է դիմել յուրաքանչյուր ոք։ Ընտրեք խումբը կամ նշեք «Վստահ չեմ» և պատմեք, թե ինչն է ձեզ հետաքրքրում կամ ինչ ներդրում կցանկանայիք ունենալ։ Խումբը կդիտարկի դիմումը, իսկ ՍեմիԹեքը կկապվի ձեզ հետ։"],
     "volAboutTitle": ["What volunteers do", "Ինչ են անում կամավորները"],
+    "volCardImageAlt": ["Volunteers welcome a student at a SemiTec event.", "Կամավորները դիմավորում են ուսանողին SemiTec-ի միջոցառմանը։"],
+    "volWorkshopImageAlt": ["Volunteers guide a student through a circuit-board workshop and prepare equipment.", "Կամավորներն օգնում են ուսանողին աշխատել էլեկտրոնային սալիկով և պատրաստում են սարքավորումները։"],
+    "volExplore": ["Explore volunteering", "Ծանոթանալ կամավորությանը"],
+    "volJoinTitle": ["Volunteer at an event", "Կամավորություն միջոցառմանը"],
+    "volJoinHint": ["Choose an open role at an upcoming event or send a general volunteer application.", "Ընտրեք առաջիկա միջոցառման ազատ դեր կամ ուղարկեք կամավորության ընդհանուր հայտ։"],
+    "volReadEventHint": ["Event details open in a new tab so you can keep your application here.", "Միջոցառման մանրամասները կբացվեն նոր ներդիրում, իսկ ձեր հայտը կմնա այստեղ։"],
+    "volClearRole": ["Clear selected role", "Հեռացնել ընտրված դերը"],
+    "volRoleUnavailable": ["This role has closed. Choose another role or clear the selection to apply as a general volunteer.", "Այս դերն այլևս հասանելի չէ։ Ընտրեք այլ դեր կամ մաքրեք ընտրությունը՝ ընդհանուր հայտ ուղարկելու համար։"],
     "volAboutText": ["Volunteers help welcome participants and run workshops, mentor student teams, review course materials, prepare labs, and help with translation, writing, design and media. Technical and nontechnical contributions are welcome.", "Կամավորները դիմավորում են մասնակիցներին, օգնում անցկացնելու աշխատարաններ, աջակցում ուսանողական թիմերին, ուսումնասիրում դասընթացների նյութերը, պատրաստում լաբորատորիաները և օգնում թարգմանության, գրավոր նյութերի, դիզայնի ու մեդիայի հարցերում։ Ողջունելի է թե՛ տեխնիկական, թե՛ ոչ տեխնիկական աջակցությունը։"],
     "volFindTitle": ["Find a way to help", "Գտեք օգնելու տարբերակ"],
     "volFindText": ["Tell us what you can help with and when you’re available. You can offer your skills any time.", "Նշեք, թե ինչով կարող եք օգնել և երբ եք ազատ։ Ձեր հմտությունները կարող եք առաջարկել ցանկացած ժամանակ։"],
     "volEventsLink": ["See events that need volunteers", "Տեսնել կամավորների կարիք ունեցող միջոցառումները"],
     "volSkillsLink": ["Offer your skills", "Առաջարկեք ձեր հմտությունները"],
+    "cmOpenImageAlt": [
+      "Engineers and educators discuss a circuit schematic together.",
+      "Ինժեներներն ու դասախոսները միասին քննարկում են էլեկտրոնային սխեման։"
+    ],
+    "cmResearchImageAlt": [
+      "A research team tests an electronics prototype in a laboratory.",
+      "Հետազոտական թիմը լաբորատորիայում փորձարկում է էլեկտրոնային սարքի նախատիպը։"
+    ],
+    "cmIllustration": ["AI-generated illustration", "ԱԲ-ով ստեղծված պատկեր"],
+    "cmVolunteerTitle": ["Volunteer with SemiTec", "Կամավորություն SemiTec-ում"],
     "volLine": [
-      "Not in a group? Help the groups as a volunteer: at events, in teaching, mentoring or the labs.",
-      "Սեղանի շուրջ չե՞ք։ Օգնեք խմբերին որպես կամավոր՝ միջոցառումներում, դասավանդման, մենթորության կամ լաբորատորիաների աշխատանքում։"
+      "Help run an event, teach a session, mentor students or prepare the labs. You can volunteer without joining a group.",
+      "Օգնեք անցկացնել միջոցառում, վարեք դաս, մենթորություն արեք ուսանողներին կամ օգնեք պատրաստել լաբորատորիաները։ Կամավորություն անելու համար խմբին միանալը պարտադիր չէ։"
     ],
     "volBtn": [
       "Become a volunteer",
@@ -4231,10 +4207,21 @@ const SITE_CONTENT = {
       "What our events look like",
       "Ինչպիսին են մեր միջոցառումները"
     ],
-    "evLooksNote": [
-      "Examples of each kind; the real events are above.",
-      "Յուրաքանչյուր տեսակի օրինակներ․ իրական միջոցառումները վերևում են։"
-    ],
+    "evDatePending": ["Date to be announced", "Ամսաթիվը կհայտարարվի"],
+    "evUpdateMe": ["Email me the date", "Ամսաթիվն ուղարկել էլ․ փոստով"],
+    "evWatchConsent": ["Email me when this event’s date is announced.", "Ուղարկեք նամակ, երբ հայտարարվի միջոցառման ամսաթիվը։"],
+    "evWatchDone": ["You’ll receive an email when the event date is announced.", "Ամսաթիվը հայտարարվելուց հետո կստանաք նամակ։"],
+    "evApplicationOptions": ["Application options", "Դիմելու տարբերակներ"],
+    "evApplySend": ["Send application", "Ուղարկել հայտը"],
+    "evApplyDone": ["Application received. SemiTec will reply by email.", "Հայտն ստացվել է։ SemiTec-ը կպատասխանի էլ․ փոստով։"],
+    "evApplyAlready": ["An application with this email already exists for this option.", "Այս տարբերակի համար այս էլ․ հասցեով հայտ արդեն կա։"],
+    "evLinkedIn": ["LinkedIn profile", "LinkedIn-ի պրոֆիլ"],
+    "evTalkTitle": ["Talk title", "Ելույթի վերնագիր"],
+    "evAbstract": ["Topic abstract", "Թեմայի համառոտ նկարագրություն"],
+    "evAllSeries": ["View all series", "Դիտել բոլոր շարքերը"],
+    "evSeriesPrev": ["Previous series", "Նախորդ շարքերը"],
+    "evSeriesNext": ["Next series", "Հաջորդ շարքերը"],
+    "evExampleTitle": ["Event examples", "Միջոցառումների օրինակներ"],
     "evPastTab": [
       "Past",
       "Անցած"
@@ -4643,14 +4630,6 @@ const SITE_CONTENT = {
     ],
     "exRoles": [
       "roles",
-      "դեր"
-    ],
-    "jnForEvent": [
-      "For the event",
-      "Միջոցառման համար"
-    ],
-    "jnRole": [
-      "role",
       "դեր"
     ],
     "jnChange": [
@@ -5105,8 +5084,8 @@ const SITE_CONTENT = {
           "Ամբողջը՝ մեկ չիպում"
         ],
         "text": [
-          "Everything we have shown is part of one foundation. Open the chip to explore it: who we are, our directions, news and events, impact, community, transparency, and how to support us or get involved.",
-          "Այն ամենը, ինչ ցույց տվեցինք, մեկ հիմնադրամի մաս է։ Բացեք չիպը և ծանոթացեք՝ ովքեր ենք մենք, մեր ուղղությունները, նորություններն ու միջոցառումները, ազդեցությունը, համայնքը, թափանցիկությունը, և ինչպես աջակցել կամ միանալ մեզ։"
+          "Everything we have shown is part of one foundation. Open the chip to explore it: who we are, our directions, events, impact, community, transparency, and how to support us or get involved.",
+          "Այն ամենը, ինչ ցույց տվեցինք, մեկ հիմնադրամի մաս է։ Բացեք չիպը և ծանոթացեք՝ ովքեր ենք մենք, մեր ուղղությունները, միջոցառումները, ազդեցությունը, համայնքը, թափանցիկությունը, և ինչպես աջակցել կամ միանալ մեզ։"
         ]
       }
     ],

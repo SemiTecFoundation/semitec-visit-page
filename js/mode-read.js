@@ -47,25 +47,27 @@
   }
   /* each row fades in when it reaches the screen; rows that arrive together follow one another */
   let rowIO = null;
-  /* a published number counts up from zero when its block comes in */
-  function countUp(root) {
-    root.querySelectorAll('.xs-num[data-n]').forEach(b => {
-      const n = +b.dataset.n; if (!isFinite(n)) return;
-      if (ST.state.reduced) { b.textContent = n.toLocaleString(); return; }
-      const t0 = performance.now(), D = 1600, step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
-        b.textContent = Math.round(n * e).toLocaleString(); if (k < 1) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
-    });
-  }
   function revealRows() {
     if (rowIO) rowIO.disconnect();
-    const rows = $$('.pr-row, .rv, .xs-rv');
-    if (!('IntersectionObserver' in window) || ST.state.reduced) { rows.forEach(r => r.classList.add('is-in')); return; }
+    const rows = $$('.pr-row, .rv, .xs-rv, .direction-stage');
+    if (!('IntersectionObserver' in window) || ST.state.reduced) {
+      rows.forEach(row => row.classList.add('is-in'));
+      return;
+    }
     rowIO = new IntersectionObserver(entries => {
       let k = 0;
-      entries.filter(e => e.isIntersecting).forEach(e => { e.target.style.setProperty('--d', (k++ * .14) + 's'); e.target.classList.add('is-in'); countUp(e.target); rowIO.unobserve(e.target); });
+      entries.filter(e => e.isIntersecting).forEach(({ target, intersectionRatio }) => {
+        if (target.matches('.ev2-ring, .cm-net') && intersectionRatio < .15) return;
+        const row = target.closest('.evx-looks') || target;
+        row.style.setProperty('--d', (k++ * .14) + 's');
+        row.classList.add('is-in');
+        rowIO.unobserve(target);
+      });
     }, { rootMargin: '0px 0px -12% 0px', threshold: .15 });
-    rows.forEach(r => rowIO.observe(r));
+    rows.forEach(row => {
+      if (row.classList.contains('direction-stage')) row.classList.add('direction-stage-animate');
+      rowIO.observe(row);
+    });
   }
 
   /* ---------- 01 About: the path, the mission word by word, the vision as four connected fields ---------- */
@@ -200,27 +202,32 @@
       <span class="ab-wt"><span class="ab-wplay" aria-hidden="true"></span><span><strong>${ST.esc(title)}</strong><small>${ST.esc(meta)}</small></span></span></button>`;
 
   /* 03 Directions: the gap and its bridge, the five directions, the full presentation */
-  const DIR_ICONS = ['lab', 'book', 'doc', 'trophy', 'mic'];
+  const DIR_ICONS = { academy: 'book', labs: 'lab', projects: 'doc', hackathons: 'trophy', meetings: 'mic' };
   function dirHTML(s) {
-    const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [];
-    const planks = kids.map((k, i) => `<g class="xg-plank" style="--k:${i}"><rect x="${232 + i * 60}" y="96" width="52" height="26" rx="5"/><text x="${258 + i * 60}" y="114">${i + 1}</text></g>`).join('');
+    const T = ST.text, E = ST.esc, P = ST.pick;
+    const children = s.children || [];
+    const order = { academy: 0, labs: 1 };
+    const kids = MENU_ON ? children.slice().sort((a, b) => (order[a.id] ?? 2) - (order[b.id] ?? 2)) : children;
     return `<div class="about-x">
       <div class="ab-block rv xs-gap xw">
-        ${kick('A', T('dirGapHead'))}
-        <div class="xw-head"><p class="xw-lead">${E(T('whyLead'))}</p><p class="xw-text">${E(T('whyText'))}</p></div>
-        <div class="xw-path" aria-hidden="true">
-          <span class="xw-line"></span><span class="xw-fill"></span><span class="xw-pulse"></span>
-          <span class="xw-pin xw-a"></span><span class="xw-pin xw-b"></span>
-          <span class="xw-end xw-from"><b>${E(T('whyFrom'))}</b>${E(T('whyFromS'))}</span><span class="xw-end xw-to"><b>${E(T('whyTo'))}</b>${E(T('whyToS'))}</span>
-          ${[1, 2, 3, 4, 5].map(n => `<span class="xw-node" style="--n:${n - 1}"><i></i><span class="xw-l"><b>${E(T('why' + n))}</b>${E(T('why' + n + 't'))}</span></span>`).join('')}
+        <h3 class="ab-kick">${E(T('dirGapHead'))}</h3>
+        <div class="xw-head"><p class="xw-lead">${E(T('whyLead'))}</p>${MENU_ON ? '' : `<p class="xw-text">${E(T('whyText'))}</p>`}</div>
+        <div class="direction-journey">
+          <p class="direction-end"><b>${E(T('whyFrom'))}</b><span>${E(T('whyFromS'))}</span></p>
+          <ol class="direction-stages" role="list">
+            ${['book', 'lab', 'doc', 'trophy', 'mic'].map((ic, i) => `<li class="direction-stage" style="--stage:${i}">
+              <span class="direction-node">${icon(ic)}</span>
+              <div class="direction-stage-copy"><strong>${E(T('why' + (i + 1)))}</strong>
+                <p>${E(T('why' + (i + 1) + 't'))}</p></div></li>`).join('')}
+          </ol>
+          <p class="direction-end direction-to"><b>${E(T('whyTo'))}</b><span>${E(T('whyToS'))}</span></p>
         </div>
-        <ol class="xw-list">${[1, 2, 3, 4, 5].map(n => `<li><b>${E(T('why' + n))}</b> ${E(T('why' + n + 't'))}</li>`).join('')}</ol>
       </div>
       <div class="ab-block rv">
-        ${kick('B', T('dirFive'))}
+        <h3 class="ab-kick">${E(T('dirFive'))}</h3>
         <div class="xs-dirs">${kids.map((k, c) => `<article class="xs-dir xs-rv" id="row-${s.id}-${k.id}" style="--c:${c}">
           <button type="button" class="xs-dir-main" data-open-path="${s.id}/${k.id}">
-            <span class="xs-ic">${icon(DIR_ICONS[c])}<em>${c + 1}</em></span>
+            <span class="xs-ic">${icon(DIR_ICONS[k.id] || 'chip')}<em>${c + 1}</em></span>
             <span class="xs-cb"><span class="xs-badges">${statusBadges(k.items)}</span><strong>${E(P(k.title))}</strong><span>${E(P(k.intro))}</span>
               ${facts(k.items) ? `<ul class="xs-facts">${facts(k.items)}</ul>` : ''}</span></button>
           <span class="xs-dir-act">${k.deck ? `<span class="pr-watch" role="button" tabindex="0" data-deck="${E(k.deck)}"><span class="deck-play" aria-hidden="true"></span>${E(T('deckShort'))}</span>` : ''}
@@ -231,21 +238,27 @@
     </div>`;
   }
 
-  /* 05 Impact: what we want to change, how we will measure it */
-  function impactHTML(s) {
+  function impactResultsHTML() {
     const T = ST.text, E = ST.esc, P = ST.pick;
-    const meas = ((s.children || []).find(k => k.id === 'measuring') || {}).items || [];
-    const MI = ['users', 'book', 'flask', 'check', 'meet', 'heart', 'star'];
+    const metrics = ST.erp.impact;
+    const number = new Intl.NumberFormat(ST.state.lang, { maximumFractionDigits: 20 });
+    return metrics ? `<section class="impact-results rv" aria-label="${E(T('imB'))}">
+        <h3 class="ab-kick">${E(T('imB'))}</h3>
+        ${metrics.length ? `<dl class="impact-metrics">${metrics.map(({ title, value }) => `<div class="impact-metric">
+          <dt>${E(P(title))}</dt><dd>${number.format(value)}</dd></div>`).join('')}</dl>`
+          : `<p class="impact-empty">${E(T('imNoResults'))}</p>`}
+      </section>` : '';
+  }
+
+  /* 05 Impact: what we want to change and the published figures */
+  function impactHTML() {
+    const T = ST.text, E = ST.esc;
     return `<div class="about-x">
       <div class="ab-block rv">
         ${kick('A', T('imA'))}
         <div class="xs-grid2">${[['book', 1], ['lab', 2], ['flask', 3], ['cap', 4]].map(([ic, n], i) => `<div class="xs-tile" style="--k:${i}">${icon(ic)}<strong>${E(T('out' + n))}</strong><span>${E(T('out' + n + 't'))}</span></div>`).join('')}</div>
       </div>
-      ${meas.length ? `<div class="ab-block rv">
-        ${kick('B', T('imB'))}
-        <ul class="xs-meter">${meas.map((m, i) => { const t = P(m), n = (t.match(/[:։]\s*([\d\s.,]+)\s*$/) || [])[1], label = n ? t.slice(0, t.search(/[:։]\s*[\d\s.,]+\s*$/)) : t;
-          return `<li style="--k:${i}">${icon(MI[i % MI.length])}<span>${E(label)}</span><b class="xs-num"${n ? ` data-n="${E(n.replace(/[\s,]/g, ''))}"` : ''}>${n ? '0' : '—'}</b></li>`; }).join('')}</ul>
-      </div>` : ''}
+      ${impactResultsHTML()}
     </div>`;
   }
 
@@ -265,7 +278,7 @@
         <a class="xs-btn" href="#support/partner">${E(T('cmPartnerBtn'))} →</a>
       </section>` : ''}
       <p class="ab-kick xs-kick-only"><span>C</span>${E(T('cmC'))}</p>
-    </div>${communityHTML(s, aud, part)}`;
+    </div>${communityHTML(s, aud)}`;
   }
   /* Community on desktop: the six groups as one network around SemiTec (a list when the chip map is on),
      partnerships on a gold band, and the people behind SemiTec as one line of names until they are published */
@@ -294,26 +307,38 @@
     const research = id === 'research-groups';
     const steps = research ? ['rgCommunityQuestion', 'rgCommunityMeet', 'rgCommunityProject', 'rgCommunityFollow'].map(T) : (group.items || []).map(P);
     const path = [s.id, id];
+    const image = research ? 'research-groups' : 'open-groups';
     return `<section class="cm-otb rv" aria-labelledby="community-${E(id)}">
-      <div class="cm-otl"><p class="cm-eb">${E(P(group.title))}</p><h3 class="cm-oth" id="community-${E(id)}">${E(research ? T('rgCommunityLead') : P(group.intro))}</h3>
+      <div class="cm-otl">
+        <h3 class="cm-oth" id="community-${E(id)}">${E(P(group.title))}</h3>
+        <p class="cm-group-lead">${E(research ? T('rgCommunityLead') : P(group.intro))}</p>
         <p class="cm-otp">${E(T(research ? 'rgCommunityText' : 'otText'))}</p>
-        <div class="cm-otbtn"><a class="cm-btn" href="${joinHash(research ? 'research' : 'table')}">${E(T(research ? 'rgApply' : 'otApply'))} <i aria-hidden="true">→</i></a>
-          ${A(`path:${path.join('/')}`, ST.pageHash(path), 'cm-more', `${E(T(research ? 'rgExplore' : 'otMore'))} <span aria-hidden="true">→</span>`)}</div></div>
+        <div class="cm-otbtn">
+          <a class="cm-btn" href="${joinHash(research ? 'research' : 'table')}">${E(T(research ? 'rgApply' : 'otApply'))}</a>
+          ${A(`path:${path.join('/')}`, ST.pageHash(path), 'cm-more', E(T(research ? 'rgExplore' : 'otMore')))}
+        </div>
+      </div>
+      <figure class="cm-group-art">
+        <img src="assets/community/${image}-illustration.jpg" width="1080" height="720" loading="lazy" decoding="async"
+          alt="${E(T(research ? 'cmResearchImageAlt' : 'cmOpenImageAlt'))}">
+        <figcaption>${E(T('cmIllustration'))}</figcaption>
+      </figure>
       <div class="cm-ots">${steps.map((t, i) => {
         const split = t.search(/[:։․]/);
         return `<p style="--c:${ORG_COL[i % ORG_COL.length]};--k:${i}"><b>${E(split > 0 ? t.slice(0, split) : t)}</b>${split > 0 ? `<span>${E(t.slice(split + 1).trim())}</span>` : ''}</p>`;
       }).join('')}</div>
     </section>`;
   }
-  function communityHTML(s, aud, part) {
-    const T = ST.text, E = ST.esc, P = ST.pick, kids = s.children || [];
-    const soon = k => /^Nothing has been published/.test((k.intro || [''])[0]);
-    const allSoon = kids.length && kids.every(soon);
-    const lines = aud.map((a, i) => { const [x, y] = AUD_POS[i % 6]; return `<line class="cm-ln" data-i="${i}" x1="50" y1="50" x2="${x}" y2="${y}" style="--c:${AUD_COL[i % 6]};--k:${i}" vector-effect="non-scaling-stroke"></line>`; }).join('');
-    const words = P(part ? part.title : '').split(/\s+/).filter(Boolean);
+  function communityHTML(s, aud) {
+    const T = ST.text, E = ST.esc;
+    const lines = aud.map((a, i) => {
+      const [x, y] = AUD_POS[i % 6];
+      return `<line class="cm-ln" data-i="${i}" x1="50" y1="50" x2="${x}" y2="${y}"
+        style="--c:${AUD_COL[i % 6]};--k:${i}" vector-effect="non-scaling-stroke"></line>`;
+    }).join('');
     return `<div class="cm">
       ${aud.length ? `<div class="cm-who">
-        <p class="cm-eb">${E(T('cmA'))}</p>
+        <h2 class="cm-who-title">${E(T('cmA'))}</h2>
         <div class="cm-net rv">
           <svg class="cm-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
           <div class="cm-core" aria-hidden="true"><b>SemiTec</b><span>${E(T('cmNet'))}</span></div>
@@ -325,7 +350,13 @@
       </div>` : ''}
       ${communityGroupOverview(s, 'open-table')}
       ${communityGroupOverview(s, 'research-groups')}
-      <p class="cm-vol"><span>${E(T('volLine'))}</span><a href="#join/volunteer">${E(T('volBtn'))} →</a></p>
+      <section class="cm-vol rv">
+        <img class="cm-vol-art" src="assets/community/volunteer-card-illustration.jpg" width="432" height="432"
+          loading="lazy" decoding="async" alt="${E(T('volCardImageAlt'))}">
+        <div class="cm-vol-copy"><h3>${E(T('cmVolunteerTitle'))}</h3><p>${E(T('volLine'))}</p>
+          <a class="cm-more" href="#community/volunteers">${E(T('volExplore'))}</a></div>
+        <a class="cm-btn" href="#join/volunteer">${E(T('volBtn'))}</a>
+      </section>
     </div>`;
   }
 
@@ -407,37 +438,46 @@
         <div class="sg-ur"><a class="sg-give" href="#give">${E(T('sgOnce'))} <i aria-hidden="true">→</i></a><a class="sg-give is-line" href="#give/monthly">${E(T('sgMonthly'))} <i aria-hidden="true">→</i></a></div></div>
     </div>`;
   }
-  const WAYS = [['table', 'jkTable', 'gwTable', 'gwTableA', '#2f7b80', '#join/table'], ['research', 'jkResearch', 'jlResearch', 'rgApply', '#4a6b8a', '#join/research'], ['volunteer', 'jkVolunteer', 'gwVol', 'gwVolA', '#b08a45', '#join/volunteer'],
-    ['students', 'gwStu', 'gwStuT', 'gwStuA', '#4a6b8a', ''], ['partner', 'jkPartner', 'gwPar', 'gwParA', '#17262c', '#join/partner'],
-    ['support', 'jkSupport', 'gwSup', 'gwSupA', '#8b2c10', '#join/support'], ['question', 'jkQuestion', 'gwQ', 'gwQA', '#4a6b8a', '#join/question']];
+  const WAYS = [
+    ['table', 'jkTable', 'gwTable', ['Join an open group', 'Միանալ բաց խմբին'], '#join/table'],
+    ['research', 'jkResearch', 'jlResearch', ['Join a research group', 'Միանալ հետազոտական խմբին'], '#join/research'],
+    ['volunteer', 'jkVolunteer', 'gwVol', 'gwVolA', '#join/volunteer'],
+    ['students', 'gwStu', 'gwStuT', 'gwStuA', ''],
+    ['partner', 'jkPartner', 'gwPar', 'gwParA', '#join/partner'],
+    ['support', 'jkSupport', 'gwSup', 'gwSupA', '#join/support'],
+    ['question', 'jkQuestion', 'gwQ', 'gwQA', '#join/question']
+  ];
   function join2D(s) {
     const T = ST.text, E = ST.esc, P = ST.pick, opp = SITE_CONTENT.feeds['opportunities-feed'];
     return `<div class="jg">
       <div class="jg-find rv"><p class="jg-eb">${E(T('gwH'))}</p>
-        <div class="jg-ways">${WAYS.map(([id, t, d, a, c, href], i) => `${href ? `<a class="jg-w" href="${href}"` : `<button type="button" class="jg-w" data-open-path="${s.id}/${id}"`} style="--c:${c};--k:${i}">
-          <b>${E(T(t))}</b><span>${E(T(d))}</span><em>${E(T(a))} →</em>${href ? '</a>' : '</button>'}`).join('')}</div></div>
+        <div class="jg-ways">${WAYS.map(([id, t, d, a, href], i) => {
+          const action = Array.isArray(a) ? P(a) : T(a);
+          const labelId = `jg-action-${id}`;
+          const trigger = href ? `<a href="${href}"` : `<button type="button" data-open-path="${s.id}/${id}"`;
+          return `${trigger} class="jg-w" aria-labelledby="${labelId}" style="--k:${i}">
+            <b>${E(T(t))}</b><span>${E(T(d))}</span>
+            <span class="jg-action" id="${labelId}">${E(action)}</span>${href ? '</a>' : '</button>'}`;
+        }).join('')}</div></div>
       <div class="jg-opp rv"><p class="jg-eb">${E(P(opp.title))}</p><p class="jg-ol"><i aria-hidden="true"></i>${E(P(opp.intro))}</p></div>
       ${formHTML2D()}
     </div>`;
   }
-  /* Write to us: a letter on a light page ("Dear SemiTec," on ruled lines, the name and email as the signature).
-     It sends as a question once the ERP has answered (ST.erp in js/core.js). */
+  /* The homepage letter sends as a question once the ERP has answered. */
   function formHTML2D() {
-    const T = ST.text, E = ST.esc, P = ST.pick, rows = (SITE_CONTENT.contact && SITE_CONTENT.contact.rows) || [], live = ST.erp.ok;
-    return `<div class="jf rv"><p class="jg-eb">${E(T('jnB'))}</p>
-      <div class="jf-g"><div class="jf-info">${rows.map(r => `<div class="jf-row"><span>${E(P(r.label))}</span><strong>${r.href ? `<a href="${E(r.href)}">${E(P(r.value))}</a>` : E(P(r.value))}</strong></div>`).join('')}</div>
-        <form class="wl" data-as="question" novalidate>
+    const T = ST.text, E = ST.esc, live = ST.erp.ok;
+    return `<div class="jf rv"><h3 class="jg-eb" id="vp-letter-title">${E(T('jnB'))}</h3>
+        <form class="wl" data-as="question" aria-labelledby="vp-letter-title" novalidate>
           <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
-          <p class="wl-dear">${E(T('wlDear'))}</p>
           <label class="wl-body"><span class="sr-only">${E(T('fMessage'))}</span><textarea name="message" rows="5" placeholder="${E(T('wlBody'))}"></textarea></label>
-          <div class="wl-foot"><div class="wl-sign"><span class="wl-reg">${E(T('wlRegards'))}</span>
+          <div class="wl-foot"><div class="wl-sign">
               <label><span class="sr-only">${E(T('wlName'))}</span><input name="name" autocomplete="name" placeholder="${E(T('wlName'))}"></label>
               <label><span class="sr-only">${E(T('wlEmail'))}</span><input name="email" type="email" autocomplete="email" placeholder="${E(T('wlEmail'))}"></label>
               <label><span class="sr-only">${E(T('wlOrg'))}</span><input name="organisation" autocomplete="organization" placeholder="${E(T('wlOrg'))}"></label></div>
             <div class="wl-act"><label class="wl-ok"><input type="checkbox" name="consent"><span>${E(T('fConsent'))}</span></label>
               <button type="submit" class="jn-send"${live ? '' : ' disabled'}>${E(T('wlSend'))} <span aria-hidden="true">→</span></button></div></div>
           ${live ? '' : `<p class="jn-note">${E(T('formUnavailable'))}</p>`}<p class="jn-done" hidden>${E(T('jnSent'))}</p>
-        </form></div></div>`;
+        </form></div>`;
   }
   const SECX2 = Object.assign({}, SECX, { transparency: trust2D, donate: give2D, support: join2D });
   const NEW2D = { transparency: 1, donate: 1, support: 1 };
@@ -542,7 +582,7 @@
         <p class="dr-lead">${ST.esc(ST.pick(child.intro))}</p>
         ${ST.deckHTML(child)}
         ${(child.text || []).map(t => `<p class="dr-text">${ST.esc(ST.pick(t))}</p>`).join('')}
-        ${items ? `<ul class="pc-items">${items}</ul>` : ''}
+        ${p === 'impact/measuring' ? impactResultsHTML() : items ? `<ul class="pc-items">${items}</ul>` : ''}
         ${ST.pathEventsHTML(child)}
         ${linksHTML(child.links, 'pc-links')}
         ${(child.showcase || []).length ? `<div class="dr-list-wrap">${child.showcaseLabel ? `<p class="dr-list-label">${ST.esc(ST.pick(child.showcaseLabel))}</p>` : ''}${showcaseHTML(child.showcase, p).replace('class="pc-show', 'class="pc-show dr-list')}</div>` : ''}
@@ -815,10 +855,6 @@
     };
     const canSend = canSendJoin(as);
     const steps = [['n1', 'n1t'], ['n2', 'n2t'], ['n3', 'n3t'], ['n4', 'n4t']];
-    /* a volunteer answering an event's call: the event and the role go with the form */
-    const cev = entry.event && evBySlug(entry.event), crole = cev && (cev.volunteers || []).find(r => r.id === entry.role);
-    const evCall = cev ? `<div class="jn-ev" data-for="volunteer"><input type="hidden" name="event" value="${E(cev.slug)}"><input type="hidden" name="role" value="${E(crole ? crole.id : '')}">
-      <p>${E(T('jnForEvent'))}: <b>${E(P(cev.title))}</b>${crole ? ` · ${E(T('jnRole'))}: <b>${E(P(crole.title))}</b>` : ''} <a href="#events/e/${E(cev.slug)}">${E(T('evDetails'))} →</a></p></div>` : '';
     return `<header class="sub-hero jn-hero" data-as="${as}" style="--sc:${JC[as]};--si:#f4f2ea"><div class="sub-w">
       <div class="sub-top"><button type="button" class="sub-back" data-sub-back><span aria-hidden="true">←</span>${E(T('subBackTo'))} ${E(subBackLabel(entry))}</button>
         <nav class="sub-crumb"><button type="button" data-sub-back>${E(P(sec.label))}</button><i aria-hidden="true">/</i><span aria-current="page">${E(T('jnTitle'))}</span></nav></div>
@@ -841,7 +877,7 @@
             ${f('research', 'fResearchAbout', 'about', 'area', '')}
             ${f('table', 'fSphere', 'sphere', 'text', '')}
             ${f('table', 'fProblems', 'problems', 'area', T('fProblemsHint'))}
-            ${evCall}
+            ${joinVolunteerPicker(entry)}
             ${chips('volunteer', 'fHelp', 'help', (SITE_CONTENT.volunteerWays || []).length ? SITE_CONTENT.volunteerWays.map(w => [w.title[0], P(w.title)]) : [1, 2, 3, 4, 5, 6].map(n => [SITE_CONTENT.ui['h' + n][0], T('h' + n)]), true)}
             ${f('volunteer', 'fWhen', 'availability', 'text', '')}
             ${chips('support', 'fKind', 'offer', [1, 2, 3].map(n => [SITE_CONTENT.ui['k' + n][0], T('k' + n)]), true)}
@@ -871,6 +907,10 @@
       if (i.type === 'checkbox' && i.name !== 'consent') { if (i.checked) (data[i.name] = data[i.name] || []).push(i.value); }
       else if (i.type === 'radio') { if (i.checked) data[i.name] = i.value; }
       else if (i.name && i.value) data[i.name] = i.value.trim(); }));
+    if (data.kind === 'volunteer' && isJoin(sub.stack.at(-1)) && sub.stack.at(-1).role && !data.role) {
+      form.querySelector('[data-join-volunteer-state]')?.focus();
+      return;
+    }
     if (data.kind === 'research') { data.table = data.researchGroup; delete data.researchGroup; }
     data.consent = !!fd.get('consent');
     data.website = fd.get('website') || '';
@@ -1022,7 +1062,8 @@
     subOpen(entry, how || 'push');
   };
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[href^="#events/"]'); if (!a || !on) return;
+    const a = e.target.closest('a[href^="#events/"]');
+    if (!a || !on || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) return;
     const entry = evOf(a.getAttribute('href')); if (!entry) return;
     e.preventDefault(); e.stopPropagation(); ST.evOpen(entry);
   }, true);
@@ -1030,12 +1071,13 @@
   const evFmt = (d, o) => new Intl.DateTimeFormat(evLoc(), o).format(d);
   const evD = s => new Date(s + 'T12:00:00');
   function evDay(e, long) {
+    if (!e.date) return `${e.year} · ${ST.text('evDatePending')}`;
     const a = evD(e.date), b = e.dateEnd && e.dateEnd !== e.date ? evD(e.dateEnd) : null;
     if (b) return `${evFmt(a, a.getMonth() === b.getMonth() ? { day: 'numeric' } : { day: 'numeric', month: 'short' })}–${evFmt(b, { day: 'numeric', month: 'short', year: 'numeric' })}`;
     return evFmt(a, long ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' });
   }
   const evTime = e => (e.time ? (e.timeEnd ? `${e.time}–${e.timeEnd}` : e.time) : '');
-  const evPast = e => evD(e.dateEnd || e.date) < ST.today;
+  const evPast = e => e.date ? evD(e.dateEnd || e.date) < ST.today : !!e.year && e.year < ST.today.getFullYear();
   const evVolOpen = e => (e.volunteers || []).filter(r => !r.count || (r.found || 0) < r.count);
   const evRegOpen = e => !!(e.registration && e.registration.open);
   const evNum = n => new Intl.NumberFormat(evLoc()).format(n);
@@ -1074,6 +1116,83 @@
         ${left !== null ? `<span class="evx-left">${evNum(left)} ${E(T('evPlacesLeft'))}</span>` : ''}
         ${reg.closes ? `<span class="evx-left">${E(T('evRegCloses'))} ${E(evFmt(evD(reg.closes), { day: 'numeric', month: 'short' }))}</span>` : ''}</div>
       <p class="jn-done evx-confirmation" role="status" hidden></p><p class="evx-err" role="alert" hidden></p></form>`;
+  }
+  const evSignupFields = {
+    organisation: ['fOrgName', 'text', 'organization'],
+    phone: ['fPhone', 'tel', 'tel'],
+    linkedin: ['evLinkedIn', 'url'],
+    cv: ['fCv', 'file'],
+    topic: ['evTalkTitle', 'text'],
+    abstract: ['evAbstract', 'textarea'],
+  };
+  const evSignupResults = new Map();
+  const evSignupKey = (event, option) => JSON.stringify([event, option]);
+  function evSignupForm(e, option) {
+    const T = ST.text, E = ST.esc, key = evSignupKey(e.slug, option?.id || '');
+    const result = evSignupResults.get(key);
+    if (result) return `<p class="evx-confirmation" role="status">${E(T(result))}</p>`;
+    const field = (name, label, type, autocomplete = '') => `<label>${E(T(label))}
+      ${type === 'textarea' ? '<textarea name="abstract" rows="4" maxlength="4000" required></textarea>' :
+        `<input name="${name}" type="${type}"${autocomplete ? ` autocomplete="${autocomplete}"` : ''}${type === 'file' ? ' accept=".pdf,.doc,.docx,.odt"' : ''} required>`}</label>`;
+    return `<form class="evx-signup" data-event="${E(e.slug)}" data-option="${E(option?.id || '')}">
+      <label class="jn-hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="evx-rg">
+        ${option ? field('name', 'fName', 'text', 'name') : ''}
+        ${field('email', 'fEmail', 'email', 'email')}
+        ${(option?.fields || []).map(name => evSignupFields[name] ? field(name, ...evSignupFields[name]) : '').join('')}
+      </div>
+      <label class="jn-ok"><input type="checkbox" name="consent" required><span>${E(T(option ? 'fConsent' : 'evWatchConsent'))}</span></label>
+      <button type="submit" class="event-action event-action-primary"${ST.erp.ok ? '' : ' disabled'}>${E(T(option ? 'evApplySend' : 'evUpdateMe'))}</button>
+      <p class="evx-err" role="alert" hidden></p>
+    </form>`;
+  }
+  function evDateWatch(e, detail = false) {
+    const id = detail ? ` id="evx-watch-${ST.esc(e.slug)}"` : '';
+    return e.dateWatch ? `<details class="evx-signup-box"${id}>
+      <summary>${ST.esc(ST.text('evUpdateMe'))}</summary>${evSignupForm(e)}</details>` : '';
+  }
+  function evPlannedList(list) {
+    const E = ST.esc, P = ST.pick, T = ST.text;
+    if (!list.length) return '';
+    return `<section class="evx-planned"><h3>${E(T('evDatePending'))}</h3>
+      <div class="evx-planned-grid">${list.map(e => `<article class="evx-planned-card">
+        <p class="evx-planned-year">${E(e.year)}</p><h4><a href="#events/e/${E(e.slug)}">${E(P(e.title))}</a></h4>
+        ${e.series ? `<p>${E(P(e.series.title))}</p>` : ''}
+        ${e.text ? `<p>${E(P(e.text).length > 150 ? P(e.text).slice(0, 150).trimEnd() + '…' : P(e.text))}</p>` : ''}
+        ${e.signupOptions?.length ? `<a class="event-action event-action-outline" href="#events/e/${E(e.slug)}">${E(T('evApplicationOptions'))}</a>` : ''}
+        ${evDateWatch(e)}
+      </article>`).join('')}</div>
+    </section>`;
+  }
+  async function evSendSignup(form) {
+    if (!ST.erp.ok) return;
+    const fd = new FormData(form), option = form.dataset.option, button = form.querySelector('button[type="submit"]');
+    const error = form.querySelector('.evx-err');
+    error.hidden = true;
+    button.disabled = true;
+    fd.set('event', form.dataset.event);
+    fd.set('lang', ST.state.lang);
+    fd.set('consent', 'true');
+    if (option) fd.set('option', option);
+    try {
+      const body = option ? fd : JSON.stringify({ ...Object.fromEntries(fd), consent: true });
+      const response = await fetch(ST.erpUrl(option ? 'event-applications' : 'event-date-watch'), {
+        method: 'POST', ...(option ? {} : { headers: { 'Content-Type': 'application/json' } }), body,
+      });
+      const reply = await response.json();
+      if (!response.ok) throw new Error(reply.error);
+      const message = option ? (reply.already ? 'evApplyAlready' : 'evApplyDone') : 'evWatchDone';
+      evSignupResults.set(evSignupKey(form.dataset.event, option), message);
+      const result = document.createElement('p');
+      result.className = 'evx-confirmation';
+      result.setAttribute('role', 'status');
+      result.textContent = ST.text(message);
+      form.replaceWith(result);
+    } catch (problem) {
+      error.hidden = false;
+      error.textContent = problem.message || ST.text('formUnavailable');
+      button.disabled = false;
+    }
   }
   /* a photo cut as the Director set it in the ERP (the same rule as the ERP's preview); none: a pattern in the kind's colour */
   function evPh(ph, shape, type, cls) {
@@ -1119,6 +1238,7 @@
     document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   function evCalBtn(e, cls) {
+    if (!e.date) return '';
     const T = ST.text, E = ST.esc;
     return `<span class="evx-cal ${cls || ''}"><button type="button" class="evx-b is-l" data-cal-toggle aria-expanded="false">＋ ${E(T('evAddCal'))}</button>
       <span class="evx-calm" hidden><a href="${E(evGoogle(e))}" target="_blank" rel="noopener">${E(T('evGoogle'))}</a><button type="button" data-ics="${E(e.slug)}">${E(T('evIcs'))}</button></span></span>`;
@@ -1136,7 +1256,7 @@
   });
 
   /* ---------- the section ---------- */
-  const evS = { tab: 'up', f: 'all' };
+  let homeEventFilter = 'all';
   const evFilter = (list, f) => list.filter(e => f === 'all' || (f === 'series' ? e.format === 'series' : f === 'one' ? e.format !== 'series' : evVolOpen(e).length > 0));
   function evRow(e, past) {
     const E = ST.esc, P = ST.pick, d = evD(e.date);
@@ -1162,6 +1282,7 @@
       <div class="evu-actions">
         ${reg ? `<button type="button" class="event-action event-action-primary" data-event-action="register" aria-expanded="${registerOpen}" aria-controls="up-register-${E(e.slug)}">${E(T('evRegister'))}<span aria-hidden="true">⌄</span></button>`
           : e.link?.href ? `<a class="event-action event-action-primary" href="${E(e.link.href)}" target="_blank" rel="noopener">${E(T('evRegister'))}<span aria-hidden="true">↗</span></a>` : ''}
+        ${e.signupOptions?.length ? `<a class="event-action event-action-outline" href="${href}">${E(T('evApplicationOptions'))}</a>` : ''}
         ${roles.length ? `<button type="button" class="event-action event-action-outline" data-event-action="volunteer" aria-expanded="${volunteerOpen}" aria-controls="up-volunteer-${E(e.slug)}">${E(T('evVolunteer'))}<span aria-hidden="true">⌄</span></button>` : ''}
       </div>
       ${reg ? `<div class="evu-panel evx-reg" id="up-register-${E(e.slug)}" data-event-panel="register"${registerOpen ? '' : ' hidden'}><h3>${E(T('evRegTitle'))}</h3>${eventRegistrationHTML(e)}</div>` : ''}
@@ -1200,63 +1321,65 @@
           ${vol.length ? `<a class="evx-b is-l" href="#events/e/${E(e.slug)}">${E(T('evVolunteer'))}${need ? ` · ${need}` : ''}</a>` : ''}${evCalBtn(e)}</div></div></article>`;
   }
   function evAList() {
-    const T = ST.text, E = ST.esc, { upcoming, past } = ST.events();
-    if (evS.tab === 'past') {
-      const list = evFilter(past, evS.f);
-      return list.length ? `<div class="evx-album">${list.slice(0, 8).map(e => evAlbumTile(e)).join('')}</div>${past.length > 8 ? `<a class="evx-more" href="#events/past">${E(T('evAllPast'))} →</a>` : ''}`
-        : `<p class="evx-none">${E(T(past.length ? 'evNoneFilter' : 'evNonePast'))}</p>`;
-    }
-    const list = evFilter(upcoming, evS.f);
+    const T = ST.text, E = ST.esc, { upcoming, planned } = ST.events();
+    const list = evFilter(upcoming, homeEventFilter), announced = evPlannedList(evFilter(planned, homeEventFilter));
+    if (!list.length && announced) return announced;
     if (!list.length) return `<div class="evx-empty"><p><b>${E(T(upcoming.length ? 'evNoneFilter' : 'evNoneUp'))}</b>${upcoming.length ? '' : ` ${E(T('evNoneUpMore'))}`}</p><a class="evx-b is-l" href="#events/propose">${E(T('evProposeT'))} →</a></div>`;
     return `<div class="evx-up">${evNextCard(list[0])}<div class="evx-then">${list.length > 1 ? `<p class="evx-k">${E(T('evThen'))}</p>${list.slice(1, 5).map(e => evRow(e)).join('')}` : ''}
-      <a class="evx-more" href="#events/upcoming">${E(T('evAllUpcoming'))} →</a></div></div>`;
+      <a class="evx-more" href="#events/upcoming">${E(T('evAllUpcoming'))} →</a></div></div>${announced}`;
   }
-  function evAlbumTile(e, big) {
+  function evAlbumTile(e) {
     const E = ST.esc, P = ST.pick, T = ST.text, n = [e.photos ? `${e.photos} ${T(e.photos === 1 ? 'evPastPhoto' : 'evPastPhotos')}` : '', e.videos ? `${e.videos} ${T(e.videos === 1 ? 'evPastVideo' : 'evPastVideos')}` : ''].filter(Boolean).join(' · ');
-    return `<a class="evx-tile${big ? ' is-big' : ''}" href="#events/e/${E(e.slug)}">${evCover(e)}<span class="evx-tt"><span>${E(evFmt(evD(e.date), { month: 'short', year: 'numeric' }))}</span><strong>${E(P(e.title))}</strong>${n ? `<small>${E(n)}</small>` : ''}</span></a>`;
+    return `<a class="evx-tile" href="#events/e/${E(e.slug)}">${evCover(e)}<span class="evx-tt"><span>${E(evFmt(evD(e.date), { month: 'short', year: 'numeric' }))}</span><strong>${E(P(e.title))}</strong>${n ? `<small>${E(n)}</small>` : ''}</span></a>`;
   }
   /* what our events look like: the ring of kinds and the examples (on the main page, or at the start of the Events page) */
   function evLooksHTML() {
     const T = ST.text, E = ST.esc, P = ST.pick, types = SITE_CONTENT.eventTypes || {}, ex = SITE_CONTENT.eventExamples || [];
     const ring = evOrder().filter(k => types[k] && (types[k].ring !== undefined ? types[k].ring : k !== 'other'));
-    return `<div class="evx-looks ev2 rv">
-        <div class="ev2-ring" role="img" aria-label="${E(T('evLooks'))}">
-          <span class="ev2-disc" aria-hidden="true" style="background:${evDisc(ring)}"></span>
-          <span class="ev2-core"><b>${E(T('evRingTitle'))}</b><span>${E(T('evRingText'))}</span></span>
-          ${ring.map((k, i) => `<span class="ev2-kind t-${k}" style="--i:${i};--a:${(i + .5) * 360 / ring.length - 90}deg;--ev:${EVC[k] || '#2f7b80'}">${icon(evIcon(k))}<span>${E(P(types[k].label))}</span></span>`).join('')}
-        </div>
-        <div class="evx-ex"><p class="evx-k">${E(T('evLooks'))}</p>
-          ${ex.map(x => { const t = types[x.type] || {}; return `<div class="evx-exr" style="--c:${EVC[x.type] || '#2f7b80'}"><strong>${E(P(x.title))}</strong><span>${E(P(t.label || ''))} · ${E(P(x.format || ''))}</span></div>`; }).join('')}
-          <p class="evx-exn">${E(T(MENU_ON ? 'evLooksNoteB' : 'evLooksNote'))}</p></div></div>`;
+    return `<section class="evx-looks ev2 rv">
+      <h2 class="evx-look-title">${E(T('evLooks'))}</h2>
+      <div class="ev2-ring" role="img" aria-label="${E(T('evLooks'))}">
+        <span class="ev2-disc" aria-hidden="true" style="background:${evDisc(ring)}"></span>
+        <span class="ev2-core"><b>${E(T('evRingTitle'))}</b><span>${E(T('evRingText'))}</span></span>
+        ${ring.map((k, i) => `<span class="ev2-kind t-${k}" style="--i:${i};--a:${(i + .5) * 360 / ring.length - 90}deg;--ev:${EVC[k] || '#2f7b80'}">${icon(evIcon(k))}<span>${E(P(types[k].label))}</span></span>`).join('')}
+      </div>
+      ${ex.length ? `<div class="evx-ex">
+        <h3>${E(T('evExampleTitle'))}</h3>
+        <ul>${ex.map(example => {
+          const type = types[example.type] || {};
+          const context = [P(type.label || ''), P(example.format || '')].filter(Boolean);
+          return `<li class="evx-exr" style="--c:${EVC[example.type] || '#2f7b80'}"><strong>${E(P(example.title))}</strong>
+            ${context.length ? `<span>${context.map(E).join(' · ')}</span>` : ''}</li>`;
+        }).join('')}</ul>
+      </div>` : ''}
+    </section>`;
   }
   function eventsPanel() {
     const T = ST.text, E = ST.esc, P = ST.pick;
-    const { upcoming, past } = ST.events(), types = SITE_CONTENT.eventTypes || {}, ex = SITE_CONTENT.eventExamples || [], news = ST.news();
-    const series = SITE_CONTENT.series || [], one = (SITE_CONTENT.events || []).filter(e => e.format !== 'series');
-    const ring = evOrder().filter(k => types[k] && (types[k].ring !== undefined ? types[k].ring : k !== 'other'));
-    const chip = (k, l) => `<button type="button" class="evx-f${evS.f === k ? ' on' : ''}" data-evf="${k}">${E(T(l))}</button>`;
+    const series = SITE_CONTENT.series || [];
+    const one = (SITE_CONTENT.events || []).filter(e => e.format !== 'series');
+    const chip = (k, l) => `<button type="button" class="evx-f${homeEventFilter === k ? ' on' : ''}" data-evf="${k}" aria-pressed="${homeEventFilter === k}">${E(T(l))}</button>`;
     return `<div class="evx rv">
-      <div class="evx-bar"><span class="evx-tabs" role="tablist">
-          <button type="button" role="tab" data-evt="up" aria-selected="${evS.tab === 'up'}">${E(T('evUpcoming'))}<i>${upcoming.length}</i></button>
-          <button type="button" role="tab" data-evt="past" aria-selected="${evS.tab === 'past'}">${E(T('evPastTab'))}<i>${past.length}</i></button></span>
+      <div class="evx-bar"><h3 class="evx-home-title">${E(T('evUpcoming'))}</h3>
         <span class="evx-fs">${chip('all', 'evAll')}${chip('series', 'evSeries')}${chip('one', 'evOneTime')}${chip('vol', 'evNeedsVol')}</span></div>
       <div class="evx-list xs-rv" id="evx-list">${evAList()}</div>
       <div class="evx-doors xs-rv">
         <a class="evx-door is-s" href="#events/series"><span class="evx-k">${E(T('evSeriesTitle'))}</span><b>${E(T('evSeriesDoorT'))}</b><span>${E(T('evSeriesDoor'))}</span><em>${series.length} ${E(T('evNSeries'))} →</em></a>
         <a class="evx-door is-o" href="#events/one-time"><span class="evx-k">${E(T('evOneTitle'))}</span><b>${E(T('evOneDoorT'))}</b><span>${E(T('evOneDoor'))}</span><em>${one.length} ${E(T(one.length === 1 ? 'evNEvent' : 'evNEvents'))} →</em></a></div>
-      ${past.length ? `<div class="evx-past xs-rv"><div class="evx-ph-head"><p class="evx-k">${E(T('evPastTitle'))}</p><a class="evx-more" href="#events/past">${E(T('evAllPast'))} →</a></div>
-        <div class="evx-album is-a">${past.slice(0, 4).map((e, i) => evAlbumTile(e, i === 0)).join('')}</div></div>` : ''}
       ${MENU_ON ? '' : evLooksHTML()}
       <a class="evx-prop" href="#events/propose"><span>${E(T('evPropRow'))}</span><b>${E(T('evProposeT'))} →</b></a>
-      ${news.length ? `<section class="evx-news"><p class="evx-k">${E(T('evNews'))}</p><ol class="news-list">${news.map((n, k) => `<li><button type="button" data-news="${k}"><span class="nl-date">${E(ST.fmtNewsDate(n))}</span><strong>${E(P(n.title))}</strong></button></li>`).join('')}</ol></section>` : ''}
     </div>`;
   }
   document.addEventListener('click', e => {
-    const t = e.target.closest('.evx [data-evt]'), f = e.target.closest('.evx [data-evf]'); if (!t && !f) return;
-    if (t) evS.tab = t.dataset.evt; if (f) evS.f = f.dataset.evf;
-    const root = (t || f).closest('.evx');
-    root.querySelectorAll('[data-evt]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.evt === evS.tab)));
-    root.querySelectorAll('[data-evf]').forEach(b => b.classList.toggle('on', b.dataset.evf === evS.f));
+    const filter = e.target.closest('.evx [data-evf]');
+    if (!filter) return;
+    homeEventFilter = filter.dataset.evf;
+    const root = filter.closest('.evx');
+    root.querySelectorAll('[data-evf]').forEach(button => {
+      const selected = button === filter;
+      button.classList.toggle('on', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
     const l = root.querySelector('#evx-list'); l.innerHTML = evAList(); l.classList.remove('is-in'); void l.offsetWidth; l.classList.add('is-in');
   });
 
@@ -1275,31 +1398,31 @@
     return T({ upcoming: 'evUpTitle', past: 'evPastTitle', series: 'evSeriesTitle', one: 'evOneTitle', propose: 'evProposeT' }[entry.view] || 'evUpTitle');
   }
   function evPageHTML(entry) {
-    const T = ST.text, E = ST.esc, P = ST.pick, { upcoming, past } = ST.events();
+    const T = ST.text, E = ST.esc, P = ST.pick, { upcoming, past, planned } = ST.events();
     const list = (l, isPast) => (l.length ? `<div class="evx-rows">${l.map(e => evRow(e, isPast)).join('')}</div>` : `<p class="evx-none">${E(T(isPast ? 'evNonePast' : 'evNoneUp'))}</p>`);
     const wrap = (head, body) => `${head}<div class="sub-body evx-sub"><div class="sub-w">${body}</div></div>`;
-    if (entry.view === 'upcoming') return wrap(evHero(entry, T('evUpTitle'), T('evUpLead')), evUpcomingHTML(entry, upcoming));
+    if (entry.view === 'upcoming') return wrap(evHero(entry, T('evUpTitle'), T('evUpLead')), (upcoming.length || !planned.length ? evUpcomingHTML(entry, upcoming) : '') + evPlannedList(planned));
     if (entry.view === 'past') return wrap(evHero(entry, T('evPastTitle'), T('evPastLead')), past.length ? `<div class="evx-album is-all">${past.map(e => evAlbumTile(e)).join('')}</div>` : list(past, true));
     if (entry.view === 'one') {
-      const up = upcoming.filter(e => e.format !== 'series'), pa = past.filter(e => e.format !== 'series');
-      return wrap(evHero(entry, T('evOneTitle'), T('evOneLead'), '', '#8a6a2f'), `<p class="evx-k">${E(T('evUpcoming'))}</p>${list(up)}${pa.length ? `<p class="evx-k evx-gap">${E(T('evPastTab'))}</p><div class="evx-album is-all">${pa.map(e => evAlbumTile(e)).join('')}</div>` : ''}`);
+      const up = upcoming.filter(e => e.format !== 'series'), announced = planned.filter(e => e.format !== 'series'), pa = past.filter(e => e.format !== 'series');
+      return wrap(evHero(entry, T('evOneTitle'), T('evOneLead'), '', '#8a6a2f'), `<p class="evx-k">${E(T('evUpcoming'))}</p>${up.length || !announced.length ? list(up) : ''}${evPlannedList(announced)}${pa.length ? `<p class="evx-k evx-gap">${E(T('evPastTab'))}</p><div class="evx-album is-all">${pa.map(e => evAlbumTile(e)).join('')}</div>` : ''}`);
     }
     if (entry.view === 'series') {
       const ss = SITE_CONTENT.series || [];
       return wrap(evHero(entry, T('evSeriesTitle'), T('evSeriesLead'), '', '#2f7b80'), ss.length ? `<div class="evx-sgrid">${ss.map(s => {
-        const n = upcoming.filter(e => e.series && e.series.slug === s.slug), nx = n[0];
+        const nx = [...upcoming, ...planned].find(e => e.series?.slug === s.slug);
         return `<a class="evx-scard" href="#events/series/${E(s.slug)}">${evPh(s.photo, 'card', 'meeting')}<span class="evx-sb"><span class="evx-k">${E(T('evSeries'))}${s.howOften ? ` · ${E(P(s.howOften))}` : ''}</span><strong>${E(P(s.title))}</strong>
           ${s.text ? `<span>${E(P(s.text).slice(0, 160))}${P(s.text).length > 160 ? '…' : ''}</span>` : ''}<em>${nx ? `${E(T('evNext'))}: ${E(evDay(nx))} · ${E(P(nx.title))}` : E(T('evNoSessions'))}</em></span></a>`; }).join('')}</div>` : `<p class="evx-none">${E(T('evNoSeries'))}</p>`);
     }
     if (entry.view === 'serie') {
       const s = seriesBySlug(entry.slug);
       if (!s) return wrap(evHero(entry, T('evSeriesTitle'), T('evNotFound')), '');
-      const up = upcoming.filter(e => e.series && e.series.slug === s.slug), pa = past.filter(e => e.series && e.series.slug === s.slug);
+      const up = upcoming.filter(e => e.series && e.series.slug === s.slug), announced = planned.filter(e => e.series && e.series.slug === s.slug), pa = past.filter(e => e.series && e.series.slug === s.slug);
       const extra = `<div class="evx-facts">${s.howOften ? `<div><span>${E(T('evHowOften'))}</span><b>${E(P(s.howOften))}</b></div>` : ''}${s.planned ? `<div><span>${E(T('evSessions'))}</span><b>${s.planned} ${E(T('evPlanned'))}</b></div>` : ''}</div>
         ${up.length ? `<div class="evx-acts"><button type="button" class="evx-b is-g" data-ics-series="${E(s.slug)}">＋ ${E(T('evFollow'))}</button></div>` : ''}`;
       const ph = s.photo ? `<div class="evx-hph">${evPh(s.photo, 'header', 'meeting', 'is-d')}${evPh(s.photo, 'phone', 'meeting', 'is-m')}</div>` : '';
       return wrap(evHero(entry, P(s.title), s.text ? P(s.text) : '', T('evSeries'), '#2f7b80', extra, ph),
-        `<p class="evx-k">${E(T('evUpcoming'))}</p>${list(up)}${pa.length ? `<p class="evx-k evx-gap">${E(T('evPastTab'))}</p><div class="evx-album is-all">${pa.map(e => evAlbumTile(e)).join('')}</div>` : ''}`);
+        `<p class="evx-k">${E(T('evUpcoming'))}</p>${up.length || !announced.length ? list(up) : ''}${evPlannedList(announced)}${pa.length ? `<p class="evx-k evx-gap">${E(T('evPastTab'))}</p><div class="evx-album is-all">${pa.map(e => evAlbumTile(e)).join('')}</div>` : ''}`);
     }
     if (entry.view === 'propose') return wrap(evHero(entry, T('evProposeT'), T('evProposeLead'), '', '#4a6b8a'), proposeHTML());
     const e = evBySlug(entry.slug);
@@ -1316,8 +1439,10 @@
       ${e.whoFor ? `<div><span>${E(T('evFor'))}</span><b>${E(P(e.whoFor))}</b>${reg && reg.places && !past ? `<small>${reg.places} ${E(T('evPlaces'))} · ${reg.taken} ${E(T('evTaken'))}</small>` : ''}</div>` : reg && reg.places && !past ? `<div><span>${E(T('evPlaces'))}</span><b>${left} ${E(T('evPlacesLeft'))}</b></div>` : ''}</div>`;
     const register = evRegOpen(e) || registrations.has(e.slug) ? `<a class="event-action event-action-primary" href="#evx-reg" data-jump="evx-reg">${E(T('evRegister'))}<span aria-hidden="true">↓</span></a>`
       : e.link?.href ? `<a class="event-action event-action-primary" href="${E(e.link.href)}" target="_blank" rel="noopener">${E(T('evRegister'))}<span aria-hidden="true">↗</span></a>` : '';
+    const signupChoices = e.signupOptions?.length ? `<a class="event-action event-action-outline" href="#evx-apply" data-jump="evx-apply">${E(T('evApplicationOptions'))}</a>` : '';
+    const dateUpdate = e.dateWatch ? `<a class="event-action event-action-outline" href="#evx-watch-${E(e.slug)}" data-jump="evx-watch-${E(e.slug)}">${E(T('evUpdateMe'))}</a>` : '';
     const volunteer = evVolOpen(e).length ? `<a class="event-action event-action-outline" href="#evx-vol" data-jump="evx-vol">${E(T('evVolunteer'))}<span aria-hidden="true">↓</span></a>` : '';
-    const acts = past ? '' : `<div class="evx-acts">${register}${volunteer}${evCalBtn(e)}<button type="button" class="evx-b is-l" data-share="${E(e.slug)}">${E(T('evShare'))}</button></div>`;
+    const acts = past ? '' : `<div class="evx-acts">${register}${signupChoices}${dateUpdate}${volunteer}${evCalBtn(e)}<button type="button" class="evx-b is-l" data-share="${E(e.slug)}">${E(T('evShare'))}</button></div>`;
     const chips = `<div class="evx-chips">${evChips(e, { past })}${series ? `<a class="evx-chip is-sl" href="#events/series/${E(series.slug)}">${E(P(series.title))} →</a>` : ''}</div>`;
     const ph = `<div class="evx-hph">${evPh(e.photo, 'header', e.type, 'is-d')}${evPh(e.photo, 'phone', e.type, 'is-m')}</div>`;
     const head = evHero(entry, P(e.title), '', past ? `${T('evHeld')} · ${evDay(e, true)}` : P((SITE_CONTENT.eventTypes || {})[e.type]?.label || ''), col, chips + facts + acts, ph);
@@ -1327,6 +1452,9 @@
       if (e.text || prog) body += `<div class="evx-main">${e.text ? `<div class="evx-text">${P(e.text).split(/\n{2,}/).map(t => `<p>${E(t)}</p>`).join('')}</div>` : ''}
         ${prog ? `<div><p class="evx-k">${E(T('evProgramme'))}</p>${prog}</div>` : ''}</div>`;
       if (reg || registrations.has(e.slug)) body += `<section class="evx-reg" id="evx-reg"><h2>${E(T('evRegTitle'))}</h2>${eventRegistrationHTML(e)}</section>`;
+      if (e.signupOptions?.length) body += `<section class="evx-reg" id="evx-apply"><h2>${E(T('evApplicationOptions'))}</h2>
+        ${e.signupOptions.map(option => `<details class="evx-signup-box"><summary>${E(P(option.title))}</summary>${evSignupForm(e, option)}</details>`).join('')}</section>`;
+      if (e.dateWatch) body += evDateWatch(e, true);
       if (vol.length) body += `<section class="evx-vol" id="evx-vol"><h2>${E(T('evVolNeeded'))}</h2><p class="evx-vn">${E(T('evVolNote'))}</p>
         ${vol.map(role => volunteerRole(e, role)).join('')}</section>`;
     } else {
@@ -1338,7 +1466,7 @@
     const nx = series && ST.events().upcoming.find(x => x.series && x.series.slug === series.slug && x.slug !== e.slug);
     if (nx) body += `<a class="evx-nextin" href="#events/e/${E(nx.slug)}"><span><span class="evx-k">${E(T('evNextInSeries'))}</span><b>${E(P(nx.title))}</b><small>${E(evDay(nx, true))}</small></span><span class="evx-next-arrow" aria-hidden="true">→</span></a>`;
     /* phones: the actions stay in a bar at the bottom while the page is read */
-    const pbar = past || !(register || volunteer) ? '' : `<div class="evx-pbar">${register}${volunteer}${evCalBtn(e, 'is-up')}</div>`;
+    const pbar = past || !(register || volunteer || signupChoices || dateUpdate) ? '' : `<div class="evx-pbar">${register}${signupChoices}${dateUpdate}${volunteer}${evCalBtn(e, 'is-up')}</div>`;
     return `${head}<div class="sub-body evx-sub"><div class="sub-w">${body}</div>${pbar}</div>`;
   }
   /* ---------- propose an event, and vote for the ones the Director listed ---------- */
@@ -1387,6 +1515,8 @@
     const box = r.form.querySelector('.evx-other'); box.hidden = r.value !== 'other'; if (!box.hidden) box.querySelector('input').focus();
   });
   document.addEventListener('submit', e => {
+    const signup = e.target.closest('.evx-signup');
+    if (signup) { e.preventDefault(); evSendSignup(signup); return; }
     const rf = e.target.closest('.evx-rf'), pf = e.target.closest('.evx-pf'), vf = e.target.closest('.evx-vf'); if (!rf && !pf && !vf) return;
     e.preventDefault();
     if (rf) evPost(rf, 'register', { event: rf.dataset.ev }, j => {
@@ -1404,8 +1534,20 @@
   });
   document.addEventListener('click', e => {
     const vo = e.target.closest('[data-vote-open]'); if (vo) { const f = vo.parentNode.querySelector('.evx-vf'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input[name=name]').focus(); return; }
-    const j = e.target.closest('[data-jump]'); if (j) { e.preventDefault(); const t = document.getElementById(j.dataset.jump); if (t) t.scrollIntoView({ behavior: ST.state.reduced ? 'auto' : 'smooth', block: 'start' }); return; }
-    const v = e.target.closest('[data-vol]'); if (v) { const [slug, role] = v.dataset.vol.split('|'); subOpen({ kind: 'path', path: ['support', 'join'], as: 'volunteer', event: slug, role }, 'push'); return; }
+    const j = e.target.closest('[data-jump]'); if (j) { e.preventDefault(); const t = document.getElementById(j.dataset.jump); if (t) {
+        if (t.matches('details')) t.open = true;
+        t.scrollIntoView({ behavior: ST.state.reduced ? 'auto' : 'smooth', block: 'start' });
+      } return; }
+    const v = e.target.closest('[data-vol]');
+    if (v) {
+      const [event, role] = v.dataset.vol.split('|');
+      const form = v.closest('.jn');
+      if (form) setVolunteerChoice(form, { event, role });
+      else ST.joinOpen('volunteer', 'push', undefined, { event, role });
+      return;
+    }
+    const clear = e.target.closest('[data-clear-volunteer]');
+    if (clear) { setVolunteerChoice(clear.closest('.jn'), { event: undefined, role: undefined }); return; }
     const sp = e.target.closest('[data-subpath]'); if (sp) { subOpen({ kind: 'path', path: sp.dataset.subpath.split('/') }, 'push'); return; }
     const g = e.target.closest('[data-gal]'); if (g) { const [slug, i] = g.dataset.gal.split('|'); evLightbox(evBySlug(slug), +i); }
   });
@@ -1447,6 +1589,48 @@
       }).join('')}</div>` : `<p class="evx-none">${E(T('exNone'))}</p>`}
     </section>`;
   }
+  function volunteerChoiceHTML(entry) {
+    const T = ST.text, E = ST.esc, P = ST.pick, event = entry.event && volEvents().find(item => item.slug === entry.event);
+    const role = event && evVolOpen(event).find(item => item.id === entry.role);
+    if (!role) {
+      if (!entry.role) return '';
+      if (!ST.erp.ok) return `<p>${E(T('formUnavailable'))}</p>`;
+      return `<p role="status">${E(T('volRoleUnavailable'))}</p>
+        <button class="event-action event-action-outline" type="button" data-clear-volunteer>${E(T('volClearRole'))}</button>`;
+    }
+    return `<input type="hidden" name="event" value="${E(event.slug)}">
+      <input type="hidden" name="role" value="${E(role.id)}">
+      <p><b>${E(P(role.title))}</b><br>${E(P(event.title))} · ${E(evDay(event, true))}</p>
+      <button class="event-action event-action-outline" type="button" data-clear-volunteer>${E(T('volClearRole'))}</button>`;
+  }
+  function joinVolunteerPicker(entry) {
+    const T = ST.text, E = ST.esc, P = ST.pick, events = volEvents();
+    const list = events.map(event => `<article>
+      <h3><a href="#events/e/${E(event.slug)}" target="_blank" rel="noopener">${E(P(event.title))}</a></h3>
+      <p>${E(evDay(event, true))}${P(event.place) ? ' · ' + E(P(event.place)) : ''}</p>
+      ${evVolOpen(event).map(role => volunteerRole(event, role, true)).join('')}
+    </article>`).join('');
+    return `<section class="jn-volunteer-picker" data-for="volunteer" aria-labelledby="jn-volunteer-title">
+      <h2 id="jn-volunteer-title">${E(T('volJoinTitle'))}</h2>
+      <p>${E(T('volJoinHint'))}</p>
+      <div class="jn-volunteer-state" data-join-volunteer-state tabindex="-1">${volunteerChoiceHTML(entry)}</div>
+      <details class="jn-volunteer-details">
+        <summary>${E(T('volEventsLink'))}</summary>
+        ${list ? `<p>${E(T('volReadEventHint'))}</p><div class="jn-volunteer-list">${list}</div>` : `<p>${E(T('exNone'))}</p>`}
+      </details>
+    </section>`;
+  }
+  function setVolunteerChoice(form, choice) {
+    const entry = sub.stack.at(-1);
+    if (!form || !isJoin(entry) || entry.as !== 'volunteer') return;
+    Object.assign(entry, choice);
+    const state = form.querySelector('[data-join-volunteer-state]'), picker = form.querySelector('.jn-volunteer-details');
+    state.innerHTML = volunteerChoiceHTML(entry);
+    picker.open = !choice.role;
+    if (choice.role) state.focus();
+    else picker.querySelector('summary').focus();
+    history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', joinEntryHash(entry));
+  }
   function volunteerSkillsHTML() {
     const T = ST.text, E = ST.esc;
     return `<section class="vol-offer"><div><h2>${E(T('volFindTitle'))}</h2><p>${E(T('volFindText'))}</p></div>
@@ -1472,7 +1656,9 @@
   }
   function volunteerOverview(child) {
     const T = ST.text, E = ST.esc;
-    return `<section class="sub-main"><div class="sub-text"><h2>${E(T('volAboutTitle'))}</h2><p>${E(T('volAboutText'))}</p></div>
+    return `<section class="vol-page-intro"><div class="sub-text"><h2>${E(T('volAboutTitle'))}</h2><p>${E(T('volAboutText'))}</p></div>
+      <img class="vol-page-art" src="assets/community/volunteer-workshop-illustration.jpg" width="1080" height="720"
+        loading="lazy" decoding="async" alt="${E(T('volWorkshopImageAlt'))}">
       <aside class="sub-facts">${subFacts(child.items)}</aside></section>
       ${volunteerEventsHTML()}${volunteerSkillsHTML()}`;
   }
@@ -1480,7 +1666,15 @@
   /* A group application can also carry the ERP group key in the address. */
   const joinHash = (as, groupId) => '#join/' + (JOIN.includes(as) ? as : 'question') +
     (isGroupChoice(as) && groupId && groupId !== 'unsure' ? '/' + encodeURIComponent(groupId) : '');
+  const joinEntryHash = entry => entry.as === 'volunteer' && entry.event && entry.role
+    ? `#join/volunteer/${encodeURIComponent(entry.event)}/${encodeURIComponent(entry.role)}`
+    : joinHash(entry.as, entry.groupId);
   function joinOf(href) {
+    const volunteer = /^#join\/volunteer\/([^/?#]+)\/([^/?#]+)$/.exec(href || '');
+    if (volunteer) {
+      try { return { as: 'volunteer', event: decodeURIComponent(volunteer[1]), role: decodeURIComponent(volunteer[2]) }; }
+      catch { return null; }
+    }
     const match = /^#join(?:\/([a-z]+)(?:\/([^/]+))?)?$/.exec(href || '');
     if (!match || (match[2] && !isGroupChoice(match[1]))) return null;
     let groupId;
@@ -1489,14 +1683,14 @@
     }
     return { as: match[1] || 'question', groupId };
   }
-  ST.joinOpen = (as, how, groupId) => {
+  ST.joinOpen = (as, how, groupId, { event, role } = {}) => {
     if (document.documentElement.dataset.mode === '3d') { ST.go(['support', 'join']); return; }
-    subOpen({ kind: 'path', path: ['support', 'join'], as, groupId }, how || 'push');
+    subOpen({ kind: 'path', path: ['support', 'join'], as, groupId, event, role }, how || 'push');
   };
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#join"]'); if (!a || !on) return;
     const join = joinOf(a.getAttribute('href')); if (!join) return;
-    e.preventDefault(); e.stopPropagation(); ST.joinOpen(join.as, 'push', join.groupId);
+    e.preventDefault(); e.stopPropagation(); ST.joinOpen(join.as, 'push', join.groupId, join);
   }, true);
   const isJoin = e => e && e.kind === 'path' && e.path[0] === 'support' && e.path[1] === 'join';
   function subTitleOf(e) {
@@ -1587,9 +1781,9 @@
       <figcaption><strong>${E(nm(p))}</strong><span>${E(p.title ? P(p.title) : '')}</span>${p.text && P(p.text) ? `<p class="pg-t">${E(P(p.text))}</p>` : ''}</figcaption></figure>`).join('')}</div></div>`).join('')}</div>`;
   }
   /* ---------- Pages ("menu" layout, the default; ?layout=classic gives the long page back).
-     The main page is the opening and four sections (Directions, News & Events, Impact, Get Involved) with the chip map
+     The main page is the opening and four sections (Directions, Events, Impact, Get Involved) with the chip map
      of just those sections. The menu in the header opens a page for each item, with more than the main page shows:
-     About (Who we are, Mission & Vision), Directions, News & Events, Community, Transparency, Get Involved,
+     About (Who we are, Mission & Vision), Directions, Events, Community, Transparency, Get Involved,
      and the gold Support. A page = its title band, its content, the footer of all pages. Sub-pages open over their page
      and show where they are with a path (SemiTec / Directions / University Laboratories), never a Back button. ---------- */
   const MENU_ON = !!ST.menuLayout;
@@ -1604,7 +1798,7 @@
     'get-involved': { sec: 'support', body: () => invBody(), col: '#8b2c10' },
     support: { sec: 'donate', body: () => supBody(), col: '#b08a45' }
   };
-  const ORDER = ['about', 'directions', 'events', 'community', 'transparency', 'get-involved', 'support'];
+  const ORDER = ['about', 'events', 'community', 'transparency', 'get-involved', 'support'];
   const SEC_PAGE = { purpose: 'about', focus: 'about', initiatives: 'directions', events: 'events', people: 'community', transparency: 'transparency', support: 'get-involved', donate: 'support' };
   const OFF = ['purpose', 'focus', 'people', 'transparency', 'donate'];
   const isOff = id => MENU_ON && OFF.includes(id);
@@ -1634,6 +1828,18 @@
     holder.innerHTML = '';
     OFF.forEach(id => { const el = main.querySelector(`#${id}`); if (el) holder.append(el); });
   }
+  function revealPageRows(root) {
+    root.querySelectorAll('.rv, .xs-rv, .pr-row').forEach(row => {
+      if (row.matches('.cm-net, .evx-looks') && rowIO && !ST.state.reduced) {
+        const graphic = row.querySelector('.ev2-ring') || row;
+        row.classList.remove('is-in');
+        rowIO.unobserve(graphic);
+        rowIO.observe(graphic);
+      } else {
+        row.classList.add('is-in');
+      }
+    });
+  }
   /* a section shown in a page goes back to its place when the page changes or closes */
   function secDetach() { if (!holder || !sub.el) return; sub.el.querySelectorAll('.secpage > .sec').forEach(el => holder.append(el)); }
   function secAttach() {
@@ -1642,7 +1848,7 @@
       const el = document.getElementById(id); if (!el) return;
       host.append(el);
       el.classList.add('is-active'); el.style.setProperty('--exit', 0); el.style.setProperty('--enter', 1);
-      el.querySelectorAll('.rv, .xs-rv, .pr-row').forEach(x => x.classList.add('is-in'));
+      revealPageRows(el);
       if (id === 'focus') { symbolInit(); setTimeout(symbolFrame, 60); }
     });
   }
@@ -1653,6 +1859,7 @@
     const kids = id => (SX(id).children || []).map((k, i) => ({ k, i })).filter(({ k }) => k.id !== 'join').map(({ k, i }) => ({ col: (SUB_COL[id] || [])[i], label: P(k.title), line: P(k.intro), go: id === 'donate' && k.id === 'financial' ? 'give:' : `path:${id}/${k.id}`, href: ST.pageHash([id, k.id]) }));
     const parts = {
       about: [...kids('purpose'),
+        { col: PAGES.directions.col, label: P(SX('initiatives').label), line: P(SX('initiatives').intro), go: 'page:directions', href: 'directions' },
         { col: '#b08a45', label: T('aboutStory'), line: P(SX('focus').title), go: 'part:about/symbol', href: 'about/symbol' }],
       events: [['upcoming', 'evUpTitle', 'evUpLead'], ['past', 'evPastTitle', 'evPastLead'], ['series', 'evSeriesTitle', 'evSeriesLead'], ['propose', 'evProposeT', 'evPropRow']].map(([v, l, d], i) => ({ col: ['#2f7b80', '#4a6b8a', '#397b80', '#b08a45'][i], label: T(l), line: T(d), go: `ev:${v}`, href: `events/${v}` }))
     };
@@ -1690,18 +1897,53 @@
     return `<section class="pg-sec"><div class="pp-w"><p class="pg-k">${E(T('pdFive'))}</p>${rows}</div></section>
       <section class="pg-sec"><div class="pp-w"><div class="pg-band">${A('page:events', 'events', '', `<span><small>${E(T('pdFrom'))}</small><b>${E(T('pdEvents'))}</b></span><em class="hm-btn is-g">${E(P(SX('events').label))} →</em>`)}</div></div></section>`;
   }
+  function seriesBanner(series, sessions) {
+    if (!series.length) return '';
+    const E = ST.esc, P = ST.pick, T = ST.text;
+    return `<section class="pg-sec" data-chip="events/series"><div class="pp-w">
+      <div class="pe-series-banner">
+        <header class="pe-series-header"><div><p class="pg-k">${E(T('evSeriesTitle'))}</p><h2>${E(T('evSeriesDoorT'))}</h2></div>
+          ${A('ev:series', 'events/series', 'pe-series-all', E(T('evAllSeries')))}
+        </header>
+        <div class="pe-series-rail" aria-label="${E(T('evSeriesTitle'))}">
+          ${series.map((s, i) => {
+            const next = sessions.find(event => event.series?.slug === s.slug);
+            const intro = P(s.text || s.intro);
+            return `<a class="pe-series-card" href="#events/series/${E(s.slug)}" style="--series-tone:${DCOL[i % DCOL.length]}">
+              ${s.photo ? evPh(s.photo, 'card', 'meeting') : `<div class="pe-series-art">${icon('mic')}</div>`}
+              <div class="pe-series-copy">${s.howOften ? `<p class="pe-series-frequency">${E(P(s.howOften))}</p>` : ''}
+                <h3>${E(P(s.title))}</h3>
+                ${intro ? `<p>${E(intro.length > 140 ? intro.slice(0, 140).trimEnd() + '…' : intro)}</p>` : ''}
+                <p class="pe-series-next">${next ? `${E(evDay(next))} · ${E(P(next.title))}` : E(T('evNoSessions'))}</p>
+              </div>
+            </a>`;
+          }).join('')}
+        </div>
+        <div class="pe-series-controls" hidden>
+          <button type="button" data-series-slide="-1" aria-label="${E(T('evSeriesPrev'))}">‹</button>
+          <button type="button" data-series-slide="1" aria-label="${E(T('evSeriesNext'))}">›</button>
+        </div>
+      </div></div></section>`;
+  }
+  function syncSeriesRail(rail) {
+    if (!rail) return;
+    const nav = rail.nextElementSibling, overflow = rail.scrollWidth - rail.clientWidth;
+    nav.hidden = overflow < 3;
+    nav.querySelector('[data-series-slide="-1"]').disabled = rail.scrollLeft < 3;
+    nav.querySelector('[data-series-slide="1"]').disabled = rail.scrollLeft >= overflow - 3;
+  }
   function evBody() {
-    const E = ST.esc, P = ST.pick, T = ST.text, { upcoming, past } = ST.events(), series = SITE_CONTENT.series || [];
+    const E = ST.esc, P = ST.pick, T = ST.text, { upcoming, past, planned } = ST.events(), series = SITE_CONTENT.series || [];
     const first = upcoming[0], then = upcoming.slice(1, 4);
-    const top = first ? `<div class="pe-top">${evNextCard(first)}<div class="pe-then"><p class="pg-k">${E(T('evThen'))}</p>${then.map(e => evRow(e)).join('') || `<p class="pe-none">${E(T('evNoneUpMore'))}</p>`}
+    const top = first ? `<div class="pe-top">${evNextCard(first)}<div class="pe-then" role="group" aria-label="${E(T('evThen'))}">${then.map(e => evRow(e)).join('') || `<p class="pe-none">${E(T('evNoneUpMore'))}</p>`}
         ${A('ev:upcoming', 'events/upcoming', 'hm-more', `${E(T('evAllUpcoming'))} →`)}</div></div>`
-      : `<p class="pe-none">${E(T('evNoneUp'))} ${E(T('evNoneUpMore'))}</p>`;
-    const ser = series.length ? `<section class="pg-sec" data-chip="events/series"><div class="pp-w"><div class="pg-head"><div><p class="pg-k">${E(T('evSeriesTitle'))}</p><h2>${E(T('evSeriesDoorT'))}</h2></div>${A('ev:series', 'events/series', 'hm-more', `${E(T('hmAll'))} →`)}</div>
-        ${series.map(s => { const done = upcoming.concat(past).filter(e => e.series && e.series.slug === s.slug), n = s.planned || done.length, held = past.filter(e => e.series && e.series.slug === s.slug).length;
-          return `<a class="pe-ser" href="#events/series/${E(s.slug)}"><span><b>${E(P(s.title))}</b>${s.text || s.intro ? `<span>${E(P(s.text || s.intro).slice(0, 160))}</span>` : ''}</span><span class="pe-dots" aria-hidden="true">${Array.from({ length: Math.min(n, 12) }, (_, k) => `<i class="${k < held ? 'is-done' : k === held ? 'is-next' : ''}"></i>`).join('')}</span></a>`; }).join('')}</div></section>` : '';
+      : planned.length ? '' : `<p class="pe-none">${E(T('evNoneUp'))} ${E(T('evNoneUpMore'))}</p>`;
+    const ser = seriesBanner(series, [...upcoming, ...planned]);
     const pst = past.length ? `<section class="pg-sec" data-chip="events/past"><div class="pp-w"><div class="pg-head"><div><p class="pg-k">${E(T('evPastTab'))}</p><h2>${E(T('evPastTitle'))}</h2></div>${A('ev:past', 'events/past', 'hm-more', `${E(T('evAllPast'))} →`)}</div>
         <div class="pe-past">${past.slice(0, 3).map(e => evAlbumTile(e)).join('')}</div></div></section>` : '';
-    return `<section class="pg-sec pe-looks read-grid"><div class="pp-w">${evLooksHTML()}</div></section><section class="pg-sec" data-chip="events/upcoming"><div class="pp-w">${top}</div></section>${ser}${pst}
+    return `<section class="pg-sec pe-upcoming" data-chip="events/upcoming"><div class="pp-w">
+      <div class="pg-head"><h2>${E(T('evUpTitle'))}</h2></div>${top}${evPlannedList(planned)}</div></section>
+      <section class="pg-sec pe-looks read-grid"><div class="pp-w">${evLooksHTML()}</div></section>${ser}${pst}
       <section class="pg-sec" data-chip="events/propose"><div class="pp-w"><a class="pg-cta is-gold" href="#events/propose"><span><small>${E(T('evProposeT'))}</small><b>${E(T('peTopic'))}</b><span>${E(T('evProposeLead'))}</span></span><em class="hm-btn">${E(T('evProposeT'))} →</em></a></div></section>`;
   }
   function invBody() {
@@ -1736,12 +1978,12 @@
   /* a page */
   function pageHTML(entry) {
     const T = ST.text, E = ST.esc, P = ST.pick, pg = PAGES[entry.sid] || PAGES.about;
-    const m = MENU().find(x => x.slug === entry.sid) || MENU()[0];
     const symbol = entry.part === 'symbol', s = SX(symbol ? 'focus' : pg.sec);
-    const label = symbol ? T('aboutStory') : m.label;
+    const label = symbol ? T('aboutStory') : P(s.label);
     const host = symbol ? 'focus' : pg.secs && pg.secs.join(' ');
-    const aboutLink = symbol ? `${A(m.go, m.href, '', E(m.label))}<i aria-hidden="true">/</i>` : '';
-    return `<header class="pp-hero" style="--sc:${pg.col};--si:${subInk(pg.col)}"><div class="pp-w"><nav class="pp-crumb" aria-label="${E(T('crumbs'))}">${A('home:', 'overview', '', 'SemiTec')}<i aria-hidden="true">/</i>${aboutLink}<span aria-current="page">${E(label)}</span></nav>
+    const aboutLink = symbol || entry.sid === 'directions'
+      ? `${A('page:about', 'about', '', E(P(SX('purpose').label)))}<i aria-hidden="true">/</i>` : '';
+    return `<header class="pp-hero" data-page="${E(entry.sid)}" style="--sc:${pg.col};--si:${subInk(pg.col)}"><div class="pp-w"><nav class="pp-crumb" aria-label="${E(T('crumbs'))}">${A('home:', 'overview', '', 'SemiTec')}<i aria-hidden="true">/</i>${aboutLink}<span aria-current="page">${E(label)}</span></nav>
         <p class="pp-k">${E(label)}</p><h1 class="pp-t">${title(P(s.title))}</h1>${P(s.intro) ? `<p class="pp-lead">${E(P(s.intro))}</p>` : ''}</div></header>
       ${host ? `<div class="secpage read-grid" data-host="${E(host)}"></div>` : `<div class="pgbody">${pg.body()}</div>`}
       ${footHTML()}`;
@@ -1752,7 +1994,6 @@
      colour of its own page), and a column of facts where the page has them */
   function tnFacts(slug) {
     const E = ST.esc, P = ST.pick, T = ST.text;
-    if (slug === 'directions') return { t: T('tnStand'), rows: (SX('initiatives').children || []).map(k => [P(k.short || k.title), P((k.items || [])[0] || '').replace(/^[^:։]*[:։]\s*/, '')]) };
     if (slug === 'events') { const up = ST.events().upcoming.slice(0, 3); return up.length ? { t: T('hmNext'), rows: up.map(e => [evDay(e), P(e.title)]) } : null; }
     if (slug === 'get-involved') return { t: T('piOne'), links: JOIN.map(k => [`#join/${k}`, T(JK[k]), JC[k]]) };
     if (slug === 'transparency') { const d = ((SX('transparency').children || []).find(k => k.id === 'reports') || {}).items || []; return d.length ? { t: T('tnDocs'), rows: d.slice(0, 6).map(x => ['', P(x)]) } : null; }
@@ -1779,11 +2020,13 @@
       const brand = header.querySelector('.brand'); if (brand) brand.setAttribute('data-mgo', 'home:');
     }
     nav.setAttribute('aria-label', T('menuLabel'));
-    const M = MENU(), items = M.slice(0, 6), give = M[6];
+    const M = MENU(), items = M.filter(item => item.slug !== 'support'), give = M.find(item => item.slug === 'support');
     nav.innerHTML = `<ul>${items.map(it => `<li class="tn-item" data-pg="${it.slug}">${A(it.go, it.href, 'tn-top', E(it.label))}
       ${it.kids.length ? tnPanel(it) : ''}</li>`).join('')}</ul>
       ${A(give.go, give.href, 'tn-give', E(give.label))}`;
     const mb = header.querySelector('.menu-btn'); mb.setAttribute('aria-label', T('menuLabel'));
+    header.querySelector(".vp-mobile-support")?.remove();
+    mb.insertAdjacentHTML("beforebegin", A(give.go, give.href, "vp-mobile-support vp-gold", E(give.label)));
     mb.setAttribute('aria-controls', 'menu-sheet');
     let sheet = document.getElementById('menu-sheet');
     if (!sheet) { sheet = document.createElement('div'); sheet.id = 'menu-sheet'; sheet.className = 'menu-sheet'; sheet.hidden = true; document.body.append(sheet); }
@@ -1803,13 +2046,14 @@
     const open = subIsOpen() || document.documentElement.classList.contains('sub-open');
     const top = open ? sub.stack.at(-1) : null;
     const slug = top ? (isSecE(top) ? top.sid : SEC_PAGE[subSecOf(top)]) : null;
+    const activeSlug = slug === 'directions' ? 'about' : slug;
     function mark(item, control, active) {
       item.classList.toggle('is-here', active);
-      if (active) control.setAttribute('aria-current', isSecE(top) ? 'page' : 'location');
+      if (active) control.setAttribute('aria-current', isSecE(top) && activeSlug === slug ? 'page' : 'location');
       else control.removeAttribute('aria-current');
     }
-    $$('.topnav .tn-item').forEach(item => mark(item, item.querySelector('.tn-top'), item.dataset.pg === slug));
-    $$('#menu-sheet .ms-group').forEach(item => mark(item, item.querySelector('summary'), item.dataset.pg === slug));
+    $$('.topnav .tn-item').forEach(item => mark(item, item.querySelector('.tn-top'), item.dataset.pg === activeSlug));
+    $$('#menu-sheet .ms-group').forEach(item => mark(item, item.querySelector('summary'), item.dataset.pg === activeSlug));
     const give = $('.topnav .tn-give'); if (give) mark(give, give, slug === 'support');
   }
   function menuSheet(open) {
@@ -1830,8 +2074,7 @@
       return;
     }
     subOpen({ kind: 'sec', sid: slug }, was ? 'replace' : 'push');
-    const top0 = () => { if (sub.el && sub.stack.length === 1) sub.el.scrollTop = 0; };
-    if (!part) { requestAnimationFrame(top0); setTimeout(top0, 60); setTimeout(top0, 300); return; }
+    if (!part) return;
     const to = () => {
       const el = document.getElementById(`show-purpose-${part}`);
       if (!el || !sub.el) return;
@@ -1990,6 +2233,10 @@
     const cr = page.querySelector('.sub-crumb'), first = cr && cr.querySelector('[data-sub-back]'); if (!first) return;
     const sid = subSecOf(top), slug = SEC_PAGE[sid], E = ST.esc, P = ST.pick;
     first.outerHTML = `${A('home:', 'overview', '', 'SemiTec')}<i aria-hidden="true">/</i>${slug ? A(`page:${slug}`, slug, '', E(P(SX(PAGES[slug].sec).label))) : A(`main:${sid}`, 'overview', '', E(P(SX(sid).label)))}`;
+    if (slug === 'directions') {
+      cr.querySelector('[data-mgo="page:directions"]')?.insertAdjacentHTML('beforebegin',
+        `${A('page:about', 'about', '', E(P(SX('purpose').label)))}<i aria-hidden="true">/</i>`);
+    }
     if (isGroupsPage(top) && top.groupId) {
       const parent = { kind: 'path', path: top.path };
       cr.querySelector('[aria-current="page"]')?.insertAdjacentHTML('beforebegin',
@@ -2011,9 +2258,7 @@
   document.addEventListener('click', e => {
     const w = MENU_ON && e.target.closest && e.target.closest('[data-hx-watch]'); if (!w) return;
     e.preventDefault();
-    const c = document.getElementById('choose'); if (!c) return;
-    const header = (document.querySelector('.header') || {}).offsetHeight || 0;
-    scrollTo({ top: Math.round(c.getBoundingClientRect().top + scrollY - header), behavior: ST.state.reduced ? 'instant' : 'smooth' });
+    const story = opAt(); if (story) opArrive(story.y);
   });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-mgo]'); if (!b || !on || !MENU_ON) return;
@@ -2060,6 +2305,7 @@
         : volunteersPage ? volunteerOverview(c) : `${text || links || facts ? `<div class="sub-main${facts ? '' : ' is-one'}"><div class="sub-text">${text}${links}</div>
         ${facts ? `<aside class="sub-facts"><p class="sub-k">${E(T('subGlance'))}</p>${facts}</aside>` : ''}</div>` : ''}
         ${c.id === 'reports' && sid === 'transparency' ? subRegister(c) : ''}
+        ${sid === 'impact' && c.id === 'measuring' ? impactResultsHTML() : ''}
         ${ST.pathEventsHTML(c)}
         ${sid === 'purpose' && c.id === 'governance' ? govDoorsHTML() : ''}
         ${sid === 'donate' && c.id === 'expertise' ? expertiseHTML() : ''}
@@ -2089,6 +2335,13 @@
     $('.read').append(el);
     el.addEventListener('click', e => {
       if (e.target.closest('[data-sub-back]')) { subBack(); return; }
+      const seriesSlide = e.target.closest('[data-series-slide]');
+      if (seriesSlide) {
+        const rail = seriesSlide.closest('.pe-series-banner').querySelector('.pe-series-rail');
+        const item = rail.firstElementChild.getBoundingClientRect().width;
+        rail.scrollBy({ left: (item + parseFloat(getComputedStyle(rail).columnGap)) * Number(seriesSlide.dataset.seriesSlide), behavior: ST.state.reduced ? 'instant' : 'smooth' });
+        return;
+      }
       const slide = e.target.closest('[data-events-rail]');
       if (slide) {
         const rail = slide.closest('.exn').querySelector('.exn-g');
@@ -2171,12 +2424,12 @@
         form.querySelector('.jn-send').disabled = !available;
         form.querySelector('.jn-unavailable').hidden = available;
       }
-      history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', joinHash(top.as, top.groupId));
+      history.replaceState({ stSub: sub.stack.map(x => ({ ...x })) }, '', joinEntryHash(top));
     });
     el.addEventListener('submit', e => { const form = e.target.closest('.jn'); if (form) { e.preventDefault(); joinSend(form); return; } const g = e.target.closest('.gv-box'); if (g) { e.preventDefault(); gvSend(g); } });
     el.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); subBack(); } });
     el.addEventListener('scroll', () => { if (MENU_ON) chipSpy(); }, { passive: true });
-    el.addEventListener('scroll', e => { if (e.target.matches('.exn-g')) syncVolunteerRail(e.target); }, { capture: true, passive: true });
+    el.addEventListener('scroll', e => { if (e.target.matches('.exn-g')) syncVolunteerRail(e.target); else if (e.target.matches('.pe-series-rail')) syncSeriesRail(e.target); }, { capture: true, passive: true });
     el.addEventListener('mouseover', e => chipPoint(e)); el.addEventListener('mouseleave', e => chipPoint(e));
     sub.el = el; return el;
   }
@@ -2187,12 +2440,19 @@
     page.innerHTML = subHTML(top) + (MENU_ON && !isSecE(top) ? footHTML() : '');   // every page but the main page ends with the footer
     placeGroupPreview(page.querySelector('.og-layout'));
     filterUpcoming(page.querySelector('.evu'), top);
-    requestAnimationFrame(() => syncVolunteerRail(page.querySelector('.exn-g')));
+    requestAnimationFrame(() => {
+      syncVolunteerRail(page.querySelector('.exn-g'));
+      syncSeriesRail(page.querySelector('.pe-series-rail'));
+    });
     secAttach();
     const gb = page.querySelector('.gv-box'); if (gb) gvUpdate(gb);
-    if (MENU_ON) { subCrumb(page, top); menuMark(); requestAnimationFrame(menuMark); page.querySelectorAll('.pgbody .rv, .pgbody .xs-rv').forEach(x => x.classList.add('is-in')); }
+    if (MENU_ON) {
+      subCrumb(page, top); menuMark(); requestAnimationFrame(menuMark);
+      const body = page.querySelector('.pgbody');
+      if (body) revealPageRows(body);
+    }
     page.style.setProperty('--sc', subColor(top));
-    el.scrollTop = 0;
+    el.scrollTo({ top: 0, behavior: 'instant' });
     if (scrollToSection && top.kind === 'path' && top.path[2] === 'volunteer-events') {
       requestAnimationFrame(() => {
         const section = page.querySelector('#volunteer-events');
@@ -2217,7 +2477,7 @@
       history.replaceState({ stSub: sub.stack.map(row => ({ ...row })) }, '', location.href);
       sub.stack.push(entry);
     } else sub.stack = [entry];
-    const hash = isSecE(entry) ? '#' + [entry.sid, entry.part].filter(Boolean).join('/') : isGovE(entry) ? govHref(entry.view) : isEvE(entry) ? evHash(entry) : isJoin(entry) ? joinHash(entry.as, entry.groupId) : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : isGroupsPage(entry) ? groupHref(entry.path, entry.groupId) : '#' + ST.pageHash(entry.kind === 'path' ? entry.path : [subSecOf(entry)]);
+    const hash = isSecE(entry) ? '#' + [entry.sid, entry.part].filter(Boolean).join('/') : isGovE(entry) ? govHref(entry.view) : isEvE(entry) ? evHash(entry) : isJoin(entry) ? joinEntryHash(entry) : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : isGroupsPage(entry) ? groupHref(entry.path, entry.groupId) : '#' + ST.pageHash(entry.kind === 'path' ? entry.path : [subSecOf(entry)]);
     /* the entry we leave is the main page where it is read now: Back returns to this section, not to an older link */
     if (how === 'push' && !was && index > 0 && !MENU_ON) history.replaceState(history.state, '', '#' + sections[index].id);
     /* where Back leads: the page before this one, or the section that was being read */
@@ -2295,7 +2555,7 @@
       <a class="gp-where" href="#transparency/reports">${ST.esc(ST.text('whereGoes'))} →</a>
     </div>`;
   }
-  /* 04 News & Events: types of events, what is coming, examples of each type, what took place, news */
+  /* 04 Events: types of events, what is coming, examples of each type and what took place */
   const EV_ICONS = { hackathon: 'trophy', conference: 'stage', lecture: 'mic', meeting: 'meet', workshop: 'tool' };
   const EV_ORDER = ['lecture', 'meeting', 'workshop', 'hackathon', 'conference'];
   /* the kinds in the ERP's order (Visit page › Events › Types), or the site's own five */
@@ -2378,7 +2638,11 @@
     const heroWays = s => {
       const l = s.links || [], T = k => ST.esc(ST.text(k));
       const way = (lk, cls, icon, k, t, list, pg) => lk ? `<a class="hx-way ${cls}" href="#${pg}" data-mgo="page:${pg}"><small>${icon}${T(k)}</small><b>${T(t)}<em aria-hidden="true">→</em></b><span>${T(list)}</span></a>` : '';
-      return `<div class="hx-ways">${way(l[0], 'is-do', ICON_CHIP, 'hxWhatK', 'hxWhatT', 'hxWhatL', 'directions')}${way(l[1], 'is-in', ICON_PEOPLE, 'hxTakeK', 'hxTakeT', 'hxTakeL', 'get-involved')}</div>`;
+      const support = ST.esc(ST.pick(["Support SemiTec", "Աջակցել ՍեմիԹեքին"]));
+      return `<div class="hx-ways">
+        <div class="vp-primary">${l[1] ? A("page:get-involved", "get-involved", "vp-cta vp-gold", T("hxTakeT")) : ""}
+        ${A("page:support", "support", "vp-cta vp-support", support)}</div>
+        ${way(l[0], "is-do", ICON_CHIP, "hxWhatK", "hxWhatT", "hxWhatL", "directions")}</div>`;
     };
     const html = sections.map((s, i) => {
       const H = i === 0 ? 'h1' : 'h2';
@@ -2400,7 +2664,7 @@
           ${s.id === 'support' ? `<p class="sec-text">${ST.esc(ST.pick(SITE_CONTENT.brand.legalName))}</p>` : ''}
           ${SECX2[s.id] ? SECX2[s.id](s) : showcaseHTML(s.showcase, s.id)}
           ${i === 0 ? `<ul class="hero-tags">${items}</ul>
-             ${MENU_ON ? `<a class="hx-cue" href="#choose" data-hx-watch><i aria-hidden="true">▶</i><span><b>${ST.esc(ST.text('hxWatch'))}</b><em> · ${ST.esc(ST.text('hxWatchS'))}</em></span></a>` : `<div class="hero-actions">
+             ${MENU_ON ? `<a class="hx-cue" href="#choose" data-hx-watch><b>${ST.esc(ST.text('hxWatch'))}</b></a>` : `<div class="hero-actions">
                <span class="hero-cue"><span class="scroll-mouse" aria-hidden="true"><i></i></span>${ST.esc(ST.text('scrollBegin'))}</span>
              </div>`}
         </div>${chooseBlock()}<div>` : `
@@ -2419,7 +2683,7 @@
     /* About: the presentation card goes beside the intro (in the head's right column) */
     const aw = main.querySelector('#purpose .about-x > .ab-watch'), ahr = main.querySelector('#purpose .sec-head-r');
     if (aw && ahr) ahr.append(aw);
-    /* News & Events: the intro goes under the title, the longer text beside them */
+    /* Events: the intro goes under the title, the longer text beside them */
     const ei = main.querySelector('#events .sec-head-r > .sec-intro'), el = main.querySelector('#events .sec-head-l');
     if (ei && el) el.append(ei);
     /* Our Symbol: its longer texts come in as they are reached (the last one is the quote) */
@@ -2430,6 +2694,11 @@
     revealRows();
     symbolInit(); aboutThumb();
     ST.eco.render(outro);
+    if (MENU_ON) {
+      const footer = $('.site-foot');
+      footer?.querySelector('.vp-contact-link')?.remove();
+      footer?.insertAdjacentHTML('beforeend', `<a class="vp-contact-link" href="#join/question">${ST.esc(ST.text('contactUs'))}</a>`);
+    }
     cache = new WeakMap();
     if (drawer.el && drawer.el.classList.contains('is-open')) drawerRender();
     secDetach(); menuSplit(); menuBuild();
@@ -2659,8 +2928,8 @@
     const raw = AUTO ? P / ST.story.length(pin) : P / ST.story.length(pin);
     /* past the opening (or before it) nothing in it changes: it is not drawn again on every frame of scrolling the
        sections (redrawing the film's canvases and measuring its texts each frame made the chip map lag on laptops) */
-    const key = (AUTO ? 'a' + P.toFixed(4) + r.top.toFixed(0) + (op.persona || '') : raw >= 1 ? 'end' : raw <= 0 ? 'start' + Math.round(r.top) : '') + '|' + innerWidth + 'x' + innerHeight + '|' + ST.state.lang + '|' + state + '|' + narrow.matches;
-    if (key[0] !== '|' && key === pin._storyKey && !(pin._film && pin._film.busy && pin._film.busy())) return;
+    const key = (AUTO ? 'a' + P.toFixed(4) + r.top.toFixed(0) + (op.persona || '') + '|' + op.k + '|' + !!film0?.busy() : raw >= 1 ? 'end' : raw <= 0 ? 'start' + Math.round(r.top) : '') + '|' + innerWidth + 'x' + innerHeight + '|' + ST.state.lang + '|' + state + '|' + narrow.matches;
+    if (key[0] !== '|' && key === pin._storyKey && (AUTO || !film0?.busy())) return;
     pin._storyKey = key;
     const cr = ST.story.apply(pin, P, AUTO && state === 'left' ? null : map, narrow.matches);
     op.jumpP = null;
@@ -2731,64 +3000,155 @@
     if (instant) readScroll();
   }
 
-  /* ---------- the opening plays by itself (menu layout): chapters, speed, and a path to follow ----------
-     No scrolling through it: it is one screen at the top of the main page. A visitor chooses who they are (student,
-     researcher, engineer, organisation) or watches the story for everyone; each step plays, waits long enough to be read,
-     then the next one comes. Pause, back, next, any chapter, four speeds; the pointer on the text pauses it. */
+  /* After the path chooser, each chapter runs directly into the next. The chip handoff completes the final chapter. */
   const AUTO = MENU_ON;
   const PATHS = ['student', 'researcher', 'engineer', 'org'];
   const PCOL = { student: '#b08a45', researcher: '#17262c', engineer: '#2f7b80', org: '#4a6b8a' };
   const PLINK = { student: ['#directions/academy', '#join/table', '#events/upcoming'], researcher: ['#get-involved/idea', '#directions/projects', '#join/research'],
     engineer: ['#events/propose', '#join/volunteer', '#join/table'], org: ['#join/partner', '#support/equipment', '#support/sponsorship'] };
-  const SPEEDS = [.75, 1, 1.5, 2], LASTK = 13;
-  const op = { act: 0, k: 0, playing: false, wait: 0, speed: 1, persona: null, chosen: false, hold: false, raf: 0, last: 0, chooserT: 0, jumpP: null, choosing: true };
-  try { op.speed = SPEEDS.includes(+localStorage.getItem('st-op-speed')) ? +localStorage.getItem('st-op-speed') : 1; const p = localStorage.getItem('st-path'); if (p && (p === 'all' || PATHS.includes(p))) op.last = p; } catch (e) {}
+  const SPEEDS = [.75, 1, 1.5, 2], BASE_SPEED = 1.45, LASTK = 13;
+  const op = { k: 0, playing: false, speed: 1.5, persona: null, chosen: false, raf: 0, last: 0, chooserT: 0, jumpP: null, choosing: true, arrivalFrame: 0, modal: null };
+  try {
+    const savedSpeed = Number(localStorage.getItem('st-op-speed'));
+    if (SPEEDS.includes(savedSpeed)) op.speed = savedSpeed;
+    const p = localStorage.getItem('st-path');
+    if (p && (p === 'all' || PATHS.includes(p))) op.last = p;
+  } catch (e) {}
   op.lastPath = op.last || 'all'; op.last = 0;
   const opPin = () => $('.choose .choose-pin');
   const opFilm = () => { const pin = opPin(); return pin && pin._film; };
   const pT = (p, k) => ST.text(`pth_${p}_${k}`);
+  const opFinished = film => op.k === LASTK && film && !film.busy() && film.P() >= ST.story.length() - 1e-4;
+  function opAt() {
+    const ch = $('.choose');
+    if (!ch || !on || subIsOpen() || map.expanded || document.documentElement.classList.contains('menu-open')) return null;
+    const header = $('.header').offsetHeight, bounds = ch.getBoundingClientRect();
+    return { top: bounds.top - header, bottom: bounds.bottom - header, y: scrollY + bounds.top - header, shown: innerHeight - bounds.top };
+  }
+  function opCancelArrival() {
+    cancelAnimationFrame(op.arrivalFrame);
+    op.arrivalFrame = 0;
+  }
+  function opArrive(target) {
+    if (op.arrivalFrame) return;
+    ST.stepCancel();
+    ST.releaseHold();
+    const from = scrollY, distance = target - from, start = performance.now();
+    const duration = ST.clamp(340 + Math.abs(distance) * .46, 390, 720);
+    const finish = () => {
+      op.arrivalFrame = 0; op.inPlace = op.arriving = performance.now(); op.prevTop = 0; opWake();
+    };
+    if (ST.state.reduced || Math.abs(distance) <= 2) {
+      scrollTo({ top: target, behavior: 'instant' });
+      finish();
+      return;
+    }
+    const frame = now => {
+      if (!opAt()) { opCancelArrival(); return; }
+      const t = ST.clamp((now - start) / duration);
+      // A soft start lets the hero leave the screen before the story settles below the header.
+      scrollTo({ top: from + distance * ST.easeInOut(t), behavior: 'instant' });
+      if (t < 1) op.arrivalFrame = requestAnimationFrame(frame);
+      else finish();
+    };
+    op.arrivalFrame = requestAnimationFrame(frame);
+  }
+  function opHoldDialog(dialog) {
+    const film = opFilm(), wasPaused = film?.paused();
+    op.modal = dialog;
+    film?.pause(true);
+    document.documentElement.classList.add('op-gated');
+    dialog.addEventListener('close', () => {
+      if (op.modal !== dialog) return;
+      op.modal = null;
+      document.documentElement.classList.remove('op-gated');
+      op.inPlace = op.lastIn = performance.now();
+      if (dialog.returnValue !== 'skip' && !wasPaused && film === opFilm()) film?.pause(false);
+      opWake();
+    }, { once: true });
+  }
+  function opOpenDialog(dialog) {
+    if (!dialog || op.modal || document.querySelector('dialog[open]')) return;
+    dialog.returnValue = '';
+    dialog.showModal();
+    opHoldDialog(dialog);
+  }
+  function opShowSkip() {
+    const dialog = document.getElementById('vp-story-skip');
+    if (!dialog) return;
+    dialog.querySelector('.vp-dialog-step').textContent = ST.text('opStep').replace('{n}', Math.min(op.k + 1, LASTK));
+    opOpenDialog(dialog);
+  }
   function opUI(pin) {
     if (!AUTO || pin.querySelector('.op-bar')) return;
     const T = ST.text, E = ST.esc, b = (o, l, c = '') => `<button type="button" class="${c}" data-op="${o}" aria-label="${E(l)}">`;
+    const pathTitle = ST.pick(['Choose your path', 'Ընտրեք ձեր ուղին']);
+    const pathHint = ST.pick(['Pick a role to start the story.', 'Ընտրեք դեր՝ պատմությունը սկսելու համար։']);
+    const previous = ST.pick(['Previous', 'Նախորդը']);
+    const navigation = ST.pick(['Story controls', 'Պատմության կառավարում']);
+    const progress = ST.pick(['Chapter progress', 'Փուլի ընթացքը']);
+    const roleLabel = ST.pick(['Change role', 'Փոխել դերը']);
+    const skipTitle = ST.pick(['Skip the rest of the story?', 'Բաց թողնե՞լ պատմության մնացած մասը։']);
+    const skipLine = ST.pick(['Jump to the interactive chip map.', 'Անցեք ինտերակտիվ չիպ-քարտեզին։']);
+    const skipAction = ST.pick(['Open chip map', 'Բացել չիպ-քարտեզը']);
+    const roles = PATHS.map(p => `<button type="button" data-op-path="${p}" style="--pc:${PCOL[p]}"><i aria-hidden="true"></i><b>${E(pT(p, 'who'))}</b>${p !== 'org' ? `<span>${E(pT(p, 'name'))}</span>` : ''}</button>`).join('');
     pin.insertAdjacentHTML('beforeend', `
-      <div class="op-choose" aria-live="polite"><p class="op-k">${E(T('pathAsk'))}</p><h3>${E(T('pathAskT'))}</h3><p class="op-p">${E(T('pathAskP'))}</p>
-        <div class="op-opts">${PATHS.map(p => `<button type="button" data-op-path="${p}" style="--pc:${PCOL[p]}"><b>${E(pT(p, 'me'))}</b><span>${E(p === 'org' ? pT(p, 'name') : pT(p, 'name'))}</span></button>`).join('')}</div>
+      <div class="op-choose"><h3>${E(pathTitle)}</h3><p class="op-p">${E(pathHint)}</p>
+        <div class="op-opts">${roles}</div>
         <button type="button" class="op-all" data-op-path="all">${E(T('pathAll'))} →</button><p class="op-wait">${E(T('pathWait'))}</p></div>
       <div class="op-bar">
         ${b('prev', T('opPrev'), 'op-nb')}‹</button>
         <div class="op-chs">${Array.from({ length: 13 }, (_, k) => `<button type="button" data-op-k="${k}" title="${E(T('chp_' + k))}"><i><b></b></i><span>${E(T('chp_' + k))}</span></button>`).join('')}</div>
         ${b('next', T('opNext'), 'op-nb')}›</button>
       </div>
-      <div class="op-info"><span class="op-where"></span>
+      <div class="op-info"><div class="vp-story-status"><span class="op-where"></span>
+        <div class="vp-chapter-progress" role="progressbar" aria-label="${E(progress)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i aria-hidden="true"></i></div></div>
+        <button type="button" class="vp-story-role" data-op="role" aria-label="${E(roleLabel)}" aria-haspopup="dialog" aria-controls="vp-story-roles"><span></span><i aria-hidden="true"></i></button>
+        ${b('toggle', T('opPause'), 'vp-desktop-pause')}<i class="vp-playback-symbol" aria-hidden="true"></i><span class="vp-story-state"></span></button>
         <div class="op-spd" role="group" aria-label="${E(T('opSpeed'))}">${SPEEDS.map(v => `<button type="button" data-op-speed="${v}">${v}×</button>`).join('')}</div>
         ${b('speed', T('opSpeed'), 'op-mspd')}1×</button></div>
-      <p class="op-who"><i></i><span></span></p>
       <div class="op-segs" aria-hidden="true">${Array.from({ length: 13 }, () => '<span><b></b></span>').join('')}</div>
-      <div class="op-tap" aria-hidden="true"><button type="button" class="l" data-op="prev" tabindex="-1"></button><button type="button" class="r" data-op="next" tabindex="-1"></button></div>
-      <div class="op-gate" role="dialog" aria-modal="true" aria-labelledby="op-gate-t"><div class="op-gate-in">
-        <div class="op-gate-pr" aria-hidden="true">${Array.from({ length: 13 }, () => '<span></span>').join('')}</div>
-        <h4 id="op-gate-t"></h4><p>${E(T('gateP'))}</p>
-        <div class="op-gate-b"><button type="button" class="y" data-op="skipend">${E(T('gateSkip'))} ↓</button><button type="button" class="n" data-op="stay">${E(T('gateStay'))}</button></div></div></div>`);
+      <div class="vp-story-nav" role="group" aria-label="${E(navigation)}">
+        ${b('prev', previous)}<span aria-hidden="true">‹</span>${E(previous)}</button>
+        ${b('toggle', T('opPause'))}<span class="vp-story-state"></span></button>
+        ${b('next', T('opNext'))}${E(T('opNext'))}<span aria-hidden="true">›</span></button>
+      </div>
+      <dialog id="vp-story-skip" class="vp-story-dialog vp-skip-dialog" aria-labelledby="vp-skip-title" aria-describedby="vp-skip-note">
+        <div class="vp-dialog-content">
+          <p class="vp-dialog-step"></p><h2 id="vp-skip-title">${E(skipTitle)}</h2>
+          <p class="vp-dialog-copy" id="vp-skip-note">${E(skipLine)}</p>
+          <div class="vp-dialog-actions"><button type="button" class="vp-dialog-primary" data-op="stay" autofocus>${E(T('gateStay'))}</button><button type="button" data-op="skipend">${E(skipAction)}</button></div>
+        </div>
+      </dialog>
+      <dialog id="vp-story-roles" class="vp-story-dialog vp-role-dialog" aria-labelledby="vp-role-title">
+        <div class="vp-dialog-content">
+          <div class="vp-role-head"><h2 id="vp-role-title">${E(roleLabel)}</h2><button type="button" data-op="stay" aria-label="${E(T('close'))}">×</button></div>
+          <div class="op-opts">${roles}</div>
+          <button type="button" class="op-all" data-op-path="all">${E(T('pathEveryone'))}</button>
+        </div>
+      </dialog>`);
     pin.classList.add('op-root');
-    /* the question lives over the whole window (not inside the opening, which may be partly off the screen) */
-    const gate = pin.querySelector('.op-gate'); document.querySelectorAll('body > .op-gate').forEach(g => g.remove()); document.body.append(gate);
+    document.querySelectorAll('body > .vp-story-dialog').forEach(dialog => { if (dialog.open) dialog.close(); dialog.remove(); });
+    pin.querySelectorAll('.vp-story-dialog').forEach(dialog => {
+      let pointerOnBackdrop = false;
+      dialog.addEventListener('pointerdown', event => { pointerOnBackdrop = event.target === dialog; });
+      dialog.addEventListener('click', event => { if (pointerOnBackdrop && event.target === dialog) dialog.close(); });
+      document.body.append(dialog);
+    });
     pin.insertAdjacentHTML('beforeend', `<div class="op-chiptitle"><p>${E(T('chipTitleK'))}</p><h4>${E(T('chipTitleT'))}</h4><span>${E(T('chipTitleH'))}</span></div>`);
-    const cards = pin.querySelector('.story-cards');
     opText(pin);
     opWake();
   }
-  /* the path's words: a line under each step, the name in the bar, the ending */
   function opText(pin) {
     pin = pin || opPin(); if (!pin) return;
     const p = op.persona, E = ST.esc, T = ST.text;
-    pin.querySelectorAll('.story-card[data-card="film"]').forEach(card => {
-      const el = card.querySelector('.sc-path'), i = +card.dataset.i; if (!el) return;
-      el.hidden = !p; el.style.setProperty('--pc', p ? PCOL[p] : '');
-      el.innerHTML = p ? `<b>${E(pT(p, 'name'))}</b>${E(pT(p, Math.min(12, i)))}` : '';
-      card._mk = null;
+    const role = p ? pT(p, 'who') : ST.pick(['All roles', 'Ընդհանուր']);
+    const switchRole = pin.querySelector('.vp-story-role');
+    switchRole.querySelector('span').textContent = role;
+    switchRole.setAttribute('aria-label', ST.pick(['Change role', 'Փոխել դերը']) + ' (' + role + ')');
+    document.querySelectorAll('#vp-story-roles [data-op-path]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.opPath === (p || 'all')));
     });
-    pin.querySelectorAll('.op-who span').forEach(el => { el.textContent = p ? (p === 'org' ? `${T('pathFollow')} · ${pT(p, 'name')}` : `${T('pathFollow')} ${pT(p, 'name')} · ${pT(p, 'who')}`) : T('pathEveryone'); });
-    pin.style.setProperty('--pc', p ? PCOL[p] : '#b08a45');
     const fin = pin.querySelector('.story-card.is-final');
     /* what the chip beside the ending is: the map of the site */
     const chipNote = `<div class="op-chipnote"><span class="op-chipnote-i" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span><p><strong>${E(T('chipNoteT'))}</strong>${E(T('chipNoteP'))}</p></div>`;
@@ -2801,76 +3161,115 @@
           <p class="op-again"><button type="button" data-op="again">↺ ${E(T('opAgain'))}</button> · <span>${E(T('chooseRead'))} ↓</span></p>`
 : fin._orig + chipNote + `<p class="op-again"><button type="button" data-op="again">↺ ${E(T('opAgain'))}</button> · <button type="button" data-op="choose">${E(T('pathAsk'))}</button></p>`;
     }
-    const film = pin._film; if (film && film.persona) film.persona(p);
+  }
+  function opProgress(pin, film) {
+    if (!film) return;
+    const step = Math.min(op.k, LASTK - 1), stops = ST.story.rests();
+    const from = step ? ST.film.timeOf(stops[step - 1]) : 0;
+    const to = ST.film.timeOf(stops[step === LASTK - 1 ? LASTK : step]);
+    const fraction = step ? ST.clamp((ST.film.timeOf(film.P()) - from) / (to - from)) : film.intro();
+    const value = fraction.toFixed(4);
+    const track = pin.querySelector('.vp-chapter-progress');
+    const percent = String(Math.round(fraction * 100));
+    if (pin.style.getPropertyValue('--vp-step-fill') !== value) pin.style.setProperty('--vp-step-fill', value);
+    if (track.getAttribute('aria-valuenow') !== percent) track.setAttribute('aria-valuenow', percent);
   }
   /* the bar: where the story is, playing or not, the speed */
   function opPaint(pin) {
-    const film = pin._film, P = film ? film.P() : 0, rs = ST.story.rests();
-    if (film && !film._op) { film._op = 1; if (film.speed) film.speed(op.speed); if (film.persona) film.persona(op.persona); }
+    const film = pin._film, finished = opFinished(film), step = Math.min(op.k, LASTK - 1);
+    if (film && !film._op) { film._op = 1; film.speed(op.speed * BASE_SPEED, true); }
     pin.classList.toggle('op-choosing', op.choosing);
     pin.classList.toggle('op-chosen', op.chosen && !!op.persona);
     pin.classList.toggle('op-playing', op.playing);
-    pin.classList.toggle('op-held', op.playing && (op.hold || !!pin.querySelector('.story-card.is-on.is-open')));
-    pin.classList.toggle('op-end', op.k >= LASTK);
-    document.documentElement.classList.toggle('op-at-end', op.k >= LASTK);
-    const need = opNeed(op.k), f = op.k >= LASTK ? 1 : film && film.busy() ? 0 : ST.clamp(op.wait / need);
-    pin.querySelectorAll('.op-chs button').forEach((btn, k) => {
-      const done = k < op.k || (op.k >= LASTK), on = k === op.k && op.k < LASTK;
-      btn.classList.toggle('is-done', done); btn.classList.toggle('is-on', on);
-      btn.firstElementChild.firstElementChild.style.width = (done ? 100 : on ? f * 100 : 0) + '%';
+    pin.classList.toggle('op-end', !!finished);
+    document.documentElement.classList.toggle('op-at-end', !!finished);
+    pin.querySelectorAll('.op-chs button, .op-segs > span').forEach((segment, i) => {
+      const k = i % LASTK;
+      segment.classList.toggle('is-done', k < step || !!finished);
+      segment.classList.toggle('is-on', k === step && !finished);
     });
-    pin.querySelectorAll('.op-segs span').forEach((sp, k) => { sp.firstElementChild.style.width = (k < op.k || op.k >= LASTK ? 100 : k === op.k ? f * 100 : 0) + '%'; });
+    opProgress(pin, film);
     /* where the steps go: under the drawing (computers: its box; phones: under the drawing's band) */
-    const bx = pin._box, H = pin.clientHeight, W = pin.clientWidth, bar = pin.querySelector('.op-bar'), info = pin.querySelector('.op-info'), who = pin.querySelector('.op-who'), ch = pin.querySelector('.op-choose');
+    const bx = pin._box, H = pin.clientHeight, W = pin.clientWidth, bar = pin.querySelector('.op-bar'), info = pin.querySelector('.op-info'), ch = pin.querySelector('.op-choose');
     if (W >= 900 && bx) {
       Object.assign(bar.style, { left: bx.l + 'px', top: (bx.t + bx.h + 14) + 'px', width: bx.w + 'px' });
       Object.assign(info.style, { left: bx.l + 'px', top: (bx.t + bx.h + 62) + 'px', width: bx.w + 'px' });
-      who.style.top = Math.max(8, bx.t - 34) + 'px'; ch.style.top = bx.t + 'px';
+      ch.style.top = bx.t + 'px'; ch.style.maxHeight = '';
     } else if (film && film.bandBottom) {
       const bb = film.bandBottom(H, W);
       pin.querySelector('.op-segs').style.top = (bb + 8) + 'px'; info.style.top = (bb + 18) + 'px'; info.style.left = ''; info.style.width = '';
-      ch.style.top = (bb + 14) + 'px';
+      ch.style.top = (bb + 14) + 'px'; ch.style.maxHeight = Math.max(76, H - bb - 26) + 'px';
     }
-    const T = ST.text, nm = k => T('chp_' + Math.min(12, k));
-    const left = Math.max(0, Math.ceil((opNeed(op.k) - op.wait) / op.speed));
-    const where = op.k >= LASTK ? T('opAllSeen') : T('opStep').replace('{n}', op.k + 1) + ' · ' + nm(op.k) + (op.k < 12 && op.playing && !(film && film.busy()) ? ' · ' + T('opNextIn').replace('{x}', nm(op.k + 1)).replace('{s}', left) : '');
+    const T = ST.text;
+    const where = finished ? T('opAllSeen') : T('opStep').replace('{n}', step + 1) + ' · ' + T('chp_' + step);
     const we = pin.querySelector('.op-where'); if (we.textContent !== where) we.textContent = where;
-    document.documentElement.classList.toggle('op-gated', !!op.gate);
     /* the title over the chip at the end, at the top of the drawing's place */
     const ct = pin.querySelector('.op-chiptitle');
     if (ct) { if (W >= 900 && bx) Object.assign(ct.style, { left: bx.l + 'px', width: bx.w + 'px', top: (bx.t + 4) + 'px' }); else Object.assign(ct.style, { left: '', width: '', top: '' }); }
-    if (op.gate) { const g = document.querySelector('.op-gate h4'), t = T('gateT') + ' (' + T('opStep').replace('{n}', op.k + 1).toLowerCase() + ')'; if (g.textContent !== t) g.textContent = t;
-      document.querySelectorAll('.op-gate-pr span').forEach((sp, k) => sp.classList.toggle('is-d', k < op.k)); }
-    pin.querySelectorAll('.op-spd button').forEach(btn => btn.classList.toggle('is-on', +btn.dataset.opSpeed === op.speed));
-    pin.querySelectorAll('.op-mspd').forEach(btn => { btn.textContent = op.speed + '×'; });
-    pin.querySelectorAll('[data-op="toggle"]').forEach(btn => { btn.classList.toggle('is-paused', !op.playing); btn.setAttribute('aria-label', ST.text(op.playing ? 'opPause' : 'opPlay')); });
+    opUpdateSpeedControls(pin);
+    const playbackLabel = T(op.playing ? 'opPause' : 'opPlay');
+    pin.querySelectorAll('[data-op="toggle"]').forEach(btn => {
+      btn.disabled = !!finished;
+      btn.classList.toggle('is-paused', !op.playing);
+      btn.setAttribute('aria-label', playbackLabel);
+      const state = btn.querySelector('.vp-story-state');
+      if (state && state.textContent !== playbackLabel) state.textContent = playbackLabel;
+    });
+    pin.querySelectorAll('[data-op="prev"]').forEach(btn => { btn.disabled = op.k === 0; });
+    pin.querySelectorAll('[data-op="next"]').forEach(btn => { btn.disabled = op.k >= LASTK; });
     /* an organisation's ending: a free contact on the chip's edge is its place */
-    const pad = map && map.frame.querySelector('.cm-pad.is-free.is-partner'); if (pad) pad.classList.toggle('is-yours', op.persona === 'org' && op.k >= LASTK);
-    void P; void rs;
-  }
-  /* how long a step stays: long enough to read its title, first paragraph and the path's line */
-  function opNeed(k) {
-    if (k >= LASTK) return 1;
-    const card = opPin() && opPin().querySelector(`.story-card[data-i="${k}"]`);
-    const full = !!(opPin() && opPin().classList.contains('is-full'));
-    const words = card ? [...card.querySelectorAll(full ? '.sc-t, .sc-path, .sc-p' : '.sc-t, .sc-path, .sc-p:not(.sc-more)')].map(el => el.textContent).join(' ').split(/\s+/).length : 30;
-    return ST.clamp(words / 3.4, 4.5, full ? 16 : 11);
+    const pad = map && map.frame.querySelector('.cm-pad.is-free.is-partner');
+    if (pad) pad.classList.toggle('is-yours', op.persona === 'org' && !!finished);
   }
   function opGo(k, animate) {
     const film = opFilm(), rs = ST.story.rests(); k = ST.clamp(k, 0, LASTK);
     if (!film) return;
-    const from = op.k; op.k = k; op.wait = 0;
-    if (animate && k > from && !ST.state.reduced) film.playTo(rs[k], film.busy() || rs[k] - film.P() > 1.05);   /* pressed again, or further on: quickly */
+    const from = op.k; op.k = k;
+    film.pause(false);
+    if (animate && k > from && !ST.state.reduced) film.playTo(rs[k], k > from + 1);
     else { film.stop(); op.jumpP = rs[k]; }
     const pin = opPin(); if (pin) { pin.querySelectorAll('.story-card.is-open').forEach(c => c.classList.remove('is-open')); pin._storyKey = null; }
     placeStory(); opWake();
   }
+  function opReplay(k) {
+    op.playing = !ST.state.reduced;
+    opGo(Math.max(0, k - 1), false);
+    if (k > 0) opGo(k, true);
+    else if (op.playing) opFilm()?.replayIntro();
+  }
+  function opPrevious() {
+    if (!op.k) return;
+    op.playing = false;
+    opGo(op.k - 1, false);
+  }
+  function opSetRole(p, remember) {
+    op.persona = p === 'all' ? null : p;
+    if (remember) try { localStorage.setItem('st-path', p); } catch (e) {}
+    opText();
+  }
   function opChoose(p, quiet) {
-    op.persona = p === 'all' ? null : p; op.chosen = true; op.choosing = false; op.chooserT = 0;
-    if (!quiet) try { localStorage.setItem('st-path', p); } catch (e) {}
-    opText(); op.wait = 0; op.playing = !ST.state.reduced;
-    if (op.k >= LASTK && !quiet) opGo(0, false);
+    const advance = !quiet && (op.k === 0 || op.k >= LASTK);
+    op.chosen = true; op.choosing = false; op.chooserT = 0;
+    opSetRole(p, !quiet);
+    op.playing = !ST.state.reduced;
+    opFilm()?.pause(false);
+    if (advance) {
+      if (op.k >= LASTK) opGo(0, false);
+      opGo(1, true);
+      return;
+    }
     const pin = opPin(); if (pin) pin._storyKey = null; placeStory(); opWake();
+  }
+  function opReadChapter(index) {
+    const entry = SITE_CONTENT.story?.film?.[index];
+    if (!entry || op.modal || !ST.openTextSheet) return;
+    const title = ST.pick(entry.title);
+    const goals = (entry.goals || []).map(goal => [0, 1].map(lang => goal.when[lang] + ' — ' + goal.text[lang]));
+    ST.openTextSheet(title, [entry.text, entry.more, ...goals].filter(Boolean));
+    const dialog = document.getElementById('text-sheet');
+    dialog.setAttribute('aria-label', title);
+    dialog.returnValue = '';
+    opHoldDialog(dialog);
   }
   function opVisible() { const pin = opPin(); if (!pin || document.hidden || subIsOpen() || map.expanded) return false; const r = pin.getBoundingClientRect(); return r.bottom > innerHeight * .45 && r.top < innerHeight * .5; }
   function opTick(now) {
@@ -2879,44 +3278,55 @@
     const pin = opPin(), film = pin && pin._film;
     if (!pin) return;
     const vis = opVisible();
-    if (vis && film) {
-      const reading = !!pin.querySelector('.story-card.is-on.is-open');
-      if (op.choosing && !ST.state.reduced && !op.chosen && !(film.introBusy && film.introBusy())) { op.chooserT += dt; if (op.chooserT > 9) opChoose(op.lastPath, true); }
-      else if (op.playing && !op.hold && !op.gate && !reading && !(now - (op.textT || 0) < 2500) && !film.busy() && !(film.introBusy && film.introBusy())) {
-        op.wait += dt * op.speed;
-        if (op.wait >= opNeed(op.k)) { if (op.k < LASTK) opGo(op.k + 1, true); else op.playing = false; }
+    if (vis && film && !op.modal) {
+      if (op.choosing && !ST.state.reduced && !op.chosen && !film.introBusy()) {
+        op.chooserT += dt;
+        if (op.chooserT > 9) opChoose(op.lastPath, true);
+      } else if (op.playing && !film.busy() && !film.introBusy()) {
+        if (op.k < LASTK) opGo(op.k + 1, true);
+        else if (opFinished(film)) { op.playing = false; pin._storyKey = null; }
       }
       placeStory();
+      opProgress(pin, film);
+      if (!op.playing && !op.choosing && !film.busy() && !film.introBusy()) film.pause(true);
     }
-    if (op.k >= LASTK && film && !film.busy()) op.playing = false;
-    if (vis) op.raf = requestAnimationFrame(opTick);
+    if (vis && !op.modal && !op.raf && (op.choosing || op.playing || (film && !film.paused() && (film.busy() || film.introBusy())))) op.raf = requestAnimationFrame(opTick);
   }
   function opWake() { if (AUTO && !op.raf) { op.last = 0; op.raf = requestAnimationFrame(opTick); } }
   if (AUTO) {
     document.documentElement.classList.add('op-auto');
     document.addEventListener('click', e => {
       const pin = opPin(); if (!pin || !e.target.closest) return;
-      const t = e.target.closest('[data-op],[data-op-path],[data-op-k],[data-op-speed]'); if (!t || !(pin.contains(t) || t.closest('.op-gate'))) return;
-      e.preventDefault(); op.act = performance.now(); op.hold = false;
-      const film = opFilm(); if (film && film.speed) film.speed(op.speed);
-      if (t.dataset.opPath) { opChoose(t.dataset.opPath); return; }
-      if (t.dataset.opK != null) { if (!op.chosen) opChoose('all', true); opGo(+t.dataset.opK, true); op.playing = !ST.state.reduced; return; }
+      const t = e.target.closest('[data-op],[data-op-path],[data-op-k],[data-op-speed]');
+      const dialog = t?.closest('.vp-story-dialog');
+      if (!t || !(pin.contains(t) || dialog === op.modal)) return;
+      e.preventDefault();
+      if (t.dataset.opPath) {
+        if (dialog) { opSetRole(t.dataset.opPath, true); dialog.close(); return; }
+        opChoose(t.dataset.opPath);
+        if (e.detail === 0) [...pin.querySelectorAll('[data-op="toggle"]')].find(btn => btn.getClientRects().length)?.focus({ preventScroll: true });
+        return;
+      }
+      if (t.dataset.opK != null) { if (!op.chosen) opChoose('all', true); opReplay(+t.dataset.opK); return; }
       if (t.dataset.opSpeed) { opSpeed(+t.dataset.opSpeed); return; }
       const o = t.dataset.op;
+      if (o === 'role') { opOpenDialog(document.getElementById('vp-story-roles')); return; }
+      if (o === 'read-chapter') { opReadChapter(Number(t.dataset.chapter)); return; }
+      if (o === 'stay') { dialog?.close(); return; }
+      if (o === 'skipend') { op.playing = false; dialog?.close('skip'); opGo(LASTK, false); return; }
       if (o === 'next') { if (!op.chosen) opChoose('all', true); if (op.k < LASTK) opGo(op.k + 1, true); }
-      else if (o === 'prev') { if (op.k > 0) opGo(op.k - 1, false); }
+      else if (o === 'prev') { opPrevious(); }
+      else if (o === 'toggle') { op.playing = !op.playing; opFilm()?.pause(!op.playing); }
       else if (o === 'choose') { op.choosing = true; op.playing = false; op.chooserT = 0; op.chosen = true; }
-      else if (o === 'again') { opGo(0, false); op.playing = !ST.state.reduced; }
-      else if (o === 'skipend') { op.gate = false; opGo(LASTK, false); }
-      else if (o === 'stay') { op.gate = false; }
+      else if (o === 'again') { opReplay(0); }
       else if (o === 'speed') { const i = SPEEDS.indexOf(op.speed); opSpeed(SPEEDS[(i + 1) % SPEEDS.length]); }
       pin._storyKey = null; placeStory(); opWake();
     });
     document.addEventListener('keydown', e => {
-      if (!opVisible() || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return;
+      if (op.modal || !opVisible() || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return;
       const k = e.key, pin = opPin();
       if (k === 'ArrowRight') { if (!op.chosen) opChoose('all', true); if (op.k < LASTK) opGo(op.k + 1, true); }
-      else if (k === 'ArrowLeft') { if (op.k > 0) opGo(op.k - 1, false); }
+      else if (k === 'ArrowLeft') { opPrevious(); }
       else if (k === '>' || k === '.') opSpeed(SPEEDS[Math.min(SPEEDS.length - 1, SPEEDS.indexOf(op.speed) + 1)]);
       else if (k === '<' || k === ',') opSpeed(SPEEDS[Math.max(0, SPEEDS.indexOf(op.speed) - 1)]);
       else return;
@@ -2925,54 +3335,83 @@
     document.addEventListener('visibilitychange', opWake);
     /* the page does not scroll past the story before its end: scrolling down asks first (Skip to the chip / Keep watching);
        coming down from the title above, the page stops with the story in its place */
-    const opAt = () => { const ch = $('.choose'); if (!ch || subIsOpen() || map.expanded) return null; const h = $('.header').offsetHeight, r = ch.getBoundingClientRect(); return { top: r.top - h, bottom: r.bottom - h, y: scrollY + r.top - h }; };
     /* the scroll that brings the story into place (and the momentum of that same gesture) only stops it there; the
        question comes when the reader scrolls on again, with a new gesture, once the story has been in place a moment */
     const opBlock = dy => {
       const now = performance.now(), fresh = now - (op.lastIn || 0) > 320; op.lastIn = now;
-      if (!(dy > 0) || op.k >= LASTK) return false;
+      if (op.arrivalFrame) {
+        if (dy < 0) { opCancelArrival(); return false; }
+        return dy > 0;
+      }
+      if (!(dy > 0) || opFinished(opFilm())) return false;
       const a = opAt(); if (!a || a.bottom < innerHeight * .3) return false;
       if (Math.abs(a.top) <= 3) {
         if (!op.inPlace) op.inPlace = now;
         const settled = now - op.inPlace > 700 && now - (op.arriving || 0) > 1200;
-        if (!op.gate && settled && (fresh || now - op.inPlace > 2600)) { op.gate = true; const pin = opPin(); if (pin) pin._storyKey = null; placeStory(); opWake(); }
+        if (settled && (fresh || now - op.inPlace > 2600)) opShowSkip();
         return true;
       }
       op.inPlace = 0;
-      if (a.top > 3 && a.top < innerHeight) { if (!op.arriving || now - op.arriving > 900) { op.arriving = now; scrollTo({ top: a.y, behavior: "smooth" }); } return true; }   /* arriving: the story stops in its place */
+      if (a.top > 3 && (a.shown > 64 || dy >= a.top - 32)) { opArrive(a.y); return true; }
       return false;
     };
-    addEventListener('wheel', e => { op.userT = performance.now(); if (AUTO && (op.gate || opBlock(e.deltaY))) e.preventDefault(); }, { passive: false });
+    addEventListener('wheel', e => {
+      if (op.modal || e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      op.userT = performance.now(); op.prevTop = opAt()?.top;
+      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+      if (opBlock(delta)) e.preventDefault();
+    }, { passive: false });
     addEventListener('scroll', () => {
       if (!AUTO) return;
       const a = opAt(); if (!a) return;
       const prev = op.prevTop; op.prevTop = a.top;
-      if (op.k >= LASTK || op.gate || performance.now() - (op.userT || 0) > 2500) return;
-      /* a fling from the title above, or one that went on after the story came into place: back into its place */
-      if (prev != null && prev > -3 && a.top < -3 && a.bottom > innerHeight * .3) {
-        scrollTo({ top: a.y, behavior: 'instant' }); op.prevTop = 0; op.inPlace = performance.now(); op.arriving = performance.now();
-      }
+      if (op.arrivalFrame || opFinished(opFilm()) || op.modal || performance.now() - (op.userT || 0) > 1100) return;
+      // A fling can continue after touchend. Settle it while the opening is still in view.
+      if (prev != null && prev > a.top && ((a.top > 3 && a.shown > 64) || (prev > -3 && a.top < -3 && a.bottom > innerHeight * .3))) opArrive(a.y);
     }, { passive: true });
     let opTy = null;
-    addEventListener('touchstart', e => { op.userT = performance.now(); opTy = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
+    addEventListener('touchstart', e => {
+      op.userT = performance.now(); op.prevTop = opAt()?.top;
+      opTy = e.touches.length === 1 ? e.touches[0].clientY : null;
+    }, { passive: true });
     addEventListener('touchmove', e => {
+      if (op.modal) return;
       op.userT = performance.now();
       /* a long text on a phone scrolls in its place; the page stays */
-      const sc = !op.gate && e.target.closest && e.target.closest('.op-root .story-card.is-on');
+      const sc = e.target.closest && e.target.closest('.op-root .story-card.is-on, .op-choosing .op-choose');
       if (sc && sc.scrollHeight > sc.clientHeight + 4 && e.touches[0] && opTy != null) {
         const dy = opTy - e.touches[0].clientY;
-        if ((dy > 0 && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1) || (dy < 0 && sc.scrollTop > 0)) { op.textT = performance.now(); return; }
+        if ((dy > 0 && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1) || (dy < 0 && sc.scrollTop > 0)) return;
       }
-      if (op.gate) { if (!(e.target.closest && e.target.closest('.op-gate-in'))) e.preventDefault(); return; }
-      if (opTy == null || !e.touches[0]) return; const dy = opTy - e.touches[0].clientY; if (dy > 6 && opBlock(dy)) e.preventDefault();
+      if (opTy == null || e.touches.length !== 1) return;
+      const dy = opTy - e.touches[0].clientY;
+      if (Math.abs(dy) > 6 && opBlock(dy)) e.preventDefault();
     }, { passive: false });
     addEventListener('keydown', e => {
-      if (e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable],button,a'))) return;
-      const dy = { PageDown: 600, ArrowDown: 80, ' ': 600, End: 9999 }[e.key]; if (dy && opBlock(dy)) e.preventDefault();
+      if (op.modal || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable],button,a'))) return;
+      const dy = { PageDown: 600, ArrowDown: 80, ' ': 600, End: 9999 }[e.key];
+      if (!dy || e.defaultPrevented) return;
+      op.userT = performance.now(); op.prevTop = opAt()?.top;
+      if (opBlock(dy)) e.preventDefault();
     });
     addEventListener('scroll', opWake, { passive: true });
   }
-  function opSpeed(v) { op.speed = v; try { localStorage.setItem('st-op-speed', String(v)); } catch (e) {} const film = opFilm(); if (film && film.speed) film.speed(v); }
+  function opUpdateSpeedControls(pin) {
+    pin.querySelectorAll('.op-spd button').forEach(btn => {
+      const selected = Number(btn.dataset.opSpeed) === op.speed;
+      btn.classList.toggle('is-on', selected);
+      if (btn.getAttribute('aria-pressed') !== String(selected)) btn.setAttribute('aria-pressed', String(selected));
+    });
+    const mobile = pin.querySelector('.op-mspd'), speed = op.speed + '×';
+    if (mobile.textContent !== speed) mobile.textContent = speed;
+  }
+  function opSpeed(v) {
+    if (!SPEEDS.includes(v)) return;
+    op.speed = v;
+    try { localStorage.setItem('st-op-speed', String(v)); } catch (e) {}
+    opFilm()?.speed(v * BASE_SPEED, true);
+    const pin = opPin(); if (pin) opUpdateSpeedControls(pin);
+  }
 
   /* ---------- view API ---------- */
   /* step-by-step scrolling: the opening story (one step per card: it lands on the chip, the connections, the contacts)
@@ -3111,7 +3550,7 @@
     mapClass(); narrow.addEventListener('change', () => { mapClass(); if (on) { measure(); readScroll(); placeDock(); } });
     /* the sections' own clicks and hovers: on the main page, and in a page where a section is shown (the menu layout) */
     const onRoot = (type, fn) => document.addEventListener(type, e => { if (e.target.closest && e.target.closest('#read-sections, .secpage, .pgbody')) fn(e); });
-    /* News & Events: pointing at a kind of event shows only its examples */
+    /* Events: pointing at a kind of event shows only its examples */
     onRoot('mouseover', e => {
       const ev2 = e.target.closest('.ev2'); if (!ev2) return;
       const k = e.target.closest('.ev2-kind'); if (k) evKind(ev2, k.dataset.kind); else if (!e.target.closest('.ev2-ring')) evKind(ev2, '');
@@ -3142,6 +3581,7 @@
         measure(); readScroll(); placeDock();
         placeGroupPreview(sub.el?.querySelector('.og-layout'));
         syncVolunteerRail(sub.el?.querySelector('.exn-g'));
+        syncSeriesRail(sub.el?.querySelector('.pe-series-rail'));
       }, 80);
     });
     document.fonts && document.fonts.ready.then(() => { if (on) { measure(); readScroll(); } });
@@ -3175,7 +3615,7 @@
     addEventListener('hashchange', () => {
       if (!on || ST.state.switching) return;
       if (sub.skipHash === location.hash) { sub.skipHash = null; return; } // popstate already restored the page and its controls
-      const j = joinOf(location.hash); if (j) { ST.joinOpen(j.as, 'replace', j.groupId); return; }
+      const j = joinOf(location.hash); if (j) { ST.joinOpen(j.as, 'replace', j.groupId, j); return; }
       const g = giveOf(location.hash); if (g) { ST.giveOpen(g, 'replace'); return; }
       const ev = evOf(location.hash); if (ev) { ST.evOpen(ev, 'replace'); return; }
       const gv = govOf(location.hash); if (gv) { ST.govOpen(gv, 'replace'); return; }
@@ -3200,10 +3640,10 @@
     snap = true; smooth = target; reveal(); map.resize(); map.setScroll(chipP()); reveal(); snap = false;
     /* an address of the join form (#join/<choice>): the page goes to Get involved and the form opens over it */
     const j = joinOf(location.hash);
-    if (j) { scrollToPath(['support'], true); measure(); readScroll(); ST.joinOpen(j.as, 'load', j.groupId); }
+    if (j) { scrollToPath(['support'], true); measure(); readScroll(); ST.joinOpen(j.as, 'load', j.groupId, j); }
     const g = !j && giveOf(location.hash);
     if (g) { scrollToPath(['donate'], true); measure(); readScroll(); ST.giveOpen(g, 'load'); }
-    const ev = !j && !g && evOf(location.hash);                       // an event's address: the page opens over News & Events
+    const ev = !j && !g && evOf(location.hash);                       // an event's address: the page opens over Events
     if (ev && (!MENU_ON || path[0] !== '@events')) { scrollToPath(['events'], true); measure(); readScroll(); ST.evOpen(ev, 'load'); }
     const gv = !j && !g && !ev && path[0] !== '@about' && govOf(location.hash);
     if (gv) { scrollToPath(['purpose'], true); measure(); readScroll(); ST.govOpen(gv, 'load'); }
