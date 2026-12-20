@@ -25,16 +25,34 @@
   /* the two ways (the last card) stand on the right: the chip moves aside to the left */
   function storySide(k, n) { if (ST.menuLayout) return 1;   /* plays by itself: the text always on the right */
     return k === n - 1 || (k >= 1 && k < Math.min(MAP_STEP, n - 1)) ? 1 : -1; }
+  const filmBrief = [
+    ['SemiTec helps students, researchers, and engineers build semiconductor skills in Armenia.', 'ՍեմիԹեքն օգնում է Հայաստանի ուսանողներին, հետազոտողներին ու ինժեներներին զարգացնել կիսահաղորդչային ոլորտի հմտությունները։'],
+    ['In Open Groups, engineers, researchers, and educators decide what students need to learn next.', 'Բաց խմբերում ինժեներները, հետազոտողներն ու դասախոսները միասին որոշում են, թե ուսանողներն ինչ պետք է սովորեն հաջորդիվ։'],
+    ['Learn at your own pace with free courses, labs, and projects from SemiTec Academy.', 'Սովորեք ձեր տեմպով ՍեմիԹեք ակադեմիայի անվճար դասընթացների, լաբորատոր աշխատանքների և նախագծերի միջոցով։'],
+    ['Students turn theory into practice by programming boards, studying chips, and measuring real signals.', 'Ուսանողները գործնականում կիրառում են տեսությունը՝ ծրագրավորելով տախտակներ, ուսումնասիրելով չիպեր և չափելով իրական ազդանշաններ։'],
+    ['Students ask engineers and researchers about their work, career choices, and how the industry operates.', 'Ուսանողներն ինժեներներին ու հետազոտողներին հարցնում են նրանց աշխատանքի, մասնագիտական ընտրության և ոլորտի մասին։'],
+    ['Conferences introduce students to industry problems. At hackathons, teams build solutions with mentors.', 'Գիտաժողովներում ուսանողները ծանոթանում են ոլորտի խնդիրներին, իսկ հաքաթոններում մենթորների հետ լուծումներ են մշակում։'],
+    ['Students work with engineers and researchers on real projects, with support to publish their findings.', 'Ուսանողներն ինժեներների ու հետազոտողների հետ աշխատում են իրական նախագծերի վրա և աջակցություն ստանում արդյունքները հրապարակելու համար։'],
+    ['Specialists return to teach courses, mentor students, and guide new projects.', 'Մասնագետները վերադառնում են՝ դասավանդելու, ուսանողներին ուղղորդելու և նոր նախագծեր ղեկավարելու։'],
+    ['Each generation shares what it learned and improves the courses, labs, and projects for the next.', 'Յուրաքանչյուր սերունդ կիսվում է իր փորձով և բարելավում դասընթացները, լաբորատոր աշխատանքներն ու նախագծերը հաջորդ սերնդի համար։'],
+    ['Ideas from labs and classrooms can become startups and products made in Armenia.', 'Լաբորատորիաներում ու լսարաններում ծնված գաղափարները կարող են դառնալ ստարտափներ և Հայաստանում ստեղծված արտադրանք։'],
+    ['A strong engineering community can attract global semiconductor companies to build teams in Armenia.', 'Ինժեներների ուժեղ համայնքը կարող է խթանել, որ համաշխարհային կիսահաղորդչային ընկերությունները թիմեր ստեղծեն Հայաստանում։'],
+    ['Labs and programs can give students in every region access to the same tools, courses, and mentors.', 'Լաբորատորիաներն ու ծրագրերը կարող են Հայաստանի բոլոր մարզերի ուսանողներին հասանելի դարձնել նույն գործիքները, դասընթացներն ու մենթորներին։'],
+    ['Choose a module on the chip map to explore a section of the SemiTec website.', 'Ընտրեք չիպ-քարտեզի մոդուլը՝ ՍեմիԹեքի կայքի համապատասխան բաժինը բացելու համար։']
+  ];
   function storyCards(mode) {
     /* the foundation's story, one text per step of the film (SITE_CONTENT.story.film), then the two ways on */
+    const concise = mode === '2d' && ST.menuLayout;
+    const fullLabel = ST.pick(['Read more', 'Կարդալ ավելին']);
     const cards = ((SITE_CONTENT.story || {}).film || []).map((it, i) => `<article class="story-card" data-card="film" data-i="${i}">
         <p class="sc-k">${ST.esc(ST.pick(it.kicker))}</p>
         <h3 class="sc-t">${ST.esc(ST.pick(it.title))}</h3>
-        <p class="sc-path" hidden></p>
+        ${concise ? `<p class="sc-p">${ST.esc(ST.pick(filmBrief[i] || it.text))}</p>
+        <button type="button" class="vp-chapter-details" data-op="read-chapter" data-chapter="${i}">${ST.esc(fullLabel)}</button>` : `
         <p class="sc-p">${ST.esc(ST.pick(it.text))}</p>${it.more ? `
         <p class="sc-p sc-more">${ST.esc(ST.pick(it.more))}</p>
         <button type="button" class="sc-more-btn" aria-expanded="false"><span class="sc-more-o">${ST.esc(ST.text('storyMore'))} +</span><span class="sc-more-c">${ST.esc(ST.text('storyLess'))} −</span></button>` : ''}${(it.goals || []).length ? `
-        <dl class="sc-goals">${it.goals.map(g => `<div><dt>${ST.esc(ST.pick(g.when))}</dt><dd>${ST.esc(ST.pick(g.text))}</dd></div>`).join('')}</dl>` : ''}</article>`);
+        <dl class="sc-goals">${it.goals.map(g => `<div><dt>${ST.esc(ST.pick(g.when))}</dt><dd>${ST.esc(ST.pick(g.text))}</dd></div>`).join('')}</dl>` : ''}`}</article>`);
     cards.push(mode === '3d' ? `<article class="story-card is-final" data-card="final">
         <p class="sc-k">${ST.esc(ST.text('storyJourneyKicker'))}</p><h3 class="sc-t">${ST.esc(ST.text('storyJourneyTitle'))}</h3>
         <p class="sc-p">${ST.esc(ST.text('choose3dNote'))}</p>
@@ -66,7 +84,8 @@
   }, true);
   ST.story = {
     html(mode) {
-      return `<div class="story-head"><p class="sec-eyebrow"><span class="sec-rule" aria-hidden="true"></span><span>${ST.esc(ST.text('fabKicker'))}</span></p>
+      const landing = mode === '2d' && ST.menuLayout;
+      return `<div class="story-head">${landing ? '' : `<p class="sec-eyebrow"><span class="sec-rule" aria-hidden="true"></span><span>${ST.esc(ST.text('fabKicker'))}</span></p>`}
           <h2 class="choose-title">${ST.esc(ST.text('fabTitle'))}</h2></div>
         <div class="fab-film" aria-hidden="true"></div>
         <div class="choose-stage" aria-hidden="true"></div>
@@ -138,7 +157,9 @@
       const navEl = document.querySelector('.chapter-nav'), skipEl = root.querySelector('.story-skip') || (root.parentElement && root.parentElement.querySelector('.story-skip'));
       const nr = navEl ? navEl.getBoundingClientRect() : null, sr = skipEl ? skipEl.getBoundingClientRect() : null;
       const sTop = sr && sr.height ? sr.top - pr.top : H;   /* "Skip the intro" counts only where it stands under the text, not in the drawing's corner */
-      const lowest = Math.min(H, nr && nr.height && nr.top < innerHeight ? nr.top - pr.top : H, sTop > H * .55 ? sTop : H) - (phone ? 10 : 18);
+      const controls = phone ? root.querySelector('.vp-story-nav') : null;
+      const controlTop = controls?.offsetHeight ? controls.getBoundingClientRect().top - pr.top : H;
+      const lowest = Math.min(H, nr && nr.height && nr.top < innerHeight ? nr.top - pr.top : H, sTop > H * .55 ? sTop : H, controlTop) - (phone ? 10 : 18);
       /* small phones: the drawing fills the top half; a text opened with "Read more" makes it a lower band */
       const small = phone && W < 600;
       /* phones, when it plays by itself: the whole text in the free space under the steps, no "Read more"; a long one scrolls in its place */
