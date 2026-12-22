@@ -2807,6 +2807,9 @@
       const footer = $('.site-foot');
       footer?.querySelector('.vp-contact-link')?.remove();
       footer?.insertAdjacentHTML('beforeend', `<a class="vp-contact-link" href="#join/question">${ST.esc(ST.text('contactUs'))}</a>`);
+      /* the ecosystem is the page's last screen: the footer line lives at its bottom, so nothing scrolls in after it */
+      const stage = outro.querySelector('.eco-stage');
+      if (footer && stage) { footer.classList.add('is-in-eco'); stage.append(footer); }
     }
     cache = new WeakMap();
     if (drawer.el && drawer.el.classList.contains('is-open')) drawerRender();
@@ -2925,9 +2928,10 @@
     Object.assign(dock.style, { left: r.l.toFixed(1) + 'px', top: r.t.toFixed(1) + 'px', width: r.w.toFixed(1) + 'px', height: r.h.toFixed(1) + 'px', opacity: show.toFixed(3) });
     dock.classList.toggle('is-hidden', show < .05);
   }
-  let dieFlight;
+  let dieFlight, revealAt = 0;
+  const REV_MS = 760, REVEAL_MS = 220;
   function flyDie(from, reverse) {
-    dieFlight?.cancel();
+    dieFlight?.cancel(); revealAt = 0;
     if (ST.state.reduced || snap || !Element.prototype.animate) return;
     const to = ST.eco.packMapRect();
     if (!to || !to.w || !from.w) return;
@@ -2936,6 +2940,17 @@
     const y = from.t + from.h / 2 - to.t - to.h / 2;
     const scale = Math.min(from.w / to.w, from.h / to.h);
     Object.assign(image.style, { left: to.l + 'px', top: to.t + 'px', width: to.w + 'px', height: to.h + 'px' });
+    if (reverse) {
+      /* back up: the image appears on the package, flies to the map's corner, and the map fades in under it there */
+      dieFlight = image.animate([
+        { transform: 'none', opacity: 0 },
+        { transform: 'none', opacity: 1, offset: .18 },
+        { transform: `translate(${x}px,${y}px) scale(${scale})`, opacity: 1, offset: .8, easing: 'linear' },
+        { transform: `translate(${x}px,${y}px) scale(${scale})`, opacity: 0 }
+      ], { duration: REV_MS, easing: 'cubic-bezier(.45,0,.25,1)' });
+      revealAt = performance.now() + REV_MS * .8;
+      return;
+    }
     dieFlight = image.animate([
       { transform: `translate(${x}px,${y}px) scale(${scale})`, opacity: 1, easing: 'cubic-bezier(.22,.68,.3,1)' },
       { transform: 'none', opacity: 1, offset: .65 },
@@ -3010,13 +3025,21 @@
       if (!page && ST.sound) endStage ? ST.sound.blip('open') : ST.sound.tick();
     }
     if (endStage) {
-      anim = null;
+      anim = null; revealAt = 0;
       dock._flight?.cancel();
       // Leave its mini camera untouched, including when moving back up.
       applyRect(left, 0);
       cur = left;
       dockShown = 0;
       return;
+    }
+    /* coming back from the ending: the map waits for the chip image to reach its place, then fades in */
+    if (revealAt) {
+      const rv = performance.now() - revealAt;
+      if (rv < REVEAL_MS && state === 'left' && !page) {
+        show *= ST.clamp(rv / REVEAL_MS);
+        if (!dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; placeDock(); });
+      } else revealAt = 0;
     }
     /* phones, while reading: the badge shows the whole chip in top view, without controls or names */
     map.setLocked(state === 'center' && !map.expanded);   /* the opening: a fixed object */
