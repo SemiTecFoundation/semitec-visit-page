@@ -26,7 +26,7 @@ html.home-design.menu-layout[data-mode="2d"] .header { background:#fff; }
   font-weight:700; transition:transform .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
 .home-design .vp-primary .vp-gold:hover { background:#ffda96; color:var(--vp-ink); }
-.home-design :is(.tn-item:hover,.tn-item:focus-within,.tn-item.is-here) > .tn-top::after {
+.home-design :is(.tn-item:hover,.tn-item.is-open,.tn-item.is-here) > .tn-top::after {
   content:""; position:absolute; inset:auto 12px 3px; height:2px; background:#a37329;
 }
 html.home-design.menu-layout .tn-in { background:#fff; border-color:var(--vp-gold); }
@@ -113,7 +113,7 @@ html.home-design.intro-read .sec-hero :is(.sec-intro,.hx-ways,.hx-cue) {
   text-decoration:underline; text-underline-offset:4px;
 }
 
-@media (max-width:1080px) {
+@media (max-width:1240px) {
   .home-design .vp-mobile-support {
     display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:7px 13px; font-size:14px;
     color:#14262c; background:#eac883; border-radius:999px; font-weight:600; white-space:nowrap;
@@ -406,3 +406,18 @@ html.home-design.op-auto .op-info {
   .home-design .vp-chapter-details { min-height:44px; }
 }
 @media (prefers-reduced-motion:reduce) { .home-design .vp-story-dialog[open] { animation:none; } }
+
+/* Keep the chip title clear of the story heading and release the phone's
+   scroll at the last frame, even when the translated links are tall. */
+@media (max-width:899px) {
+  html.home-design.op-auto .choose { padding-bottom:var(--final-space,0); background:#edf3f6; }
+  html.home-design.op-auto .choose-pin.op-end { position:relative; top:auto; }
+  html.home-design.op-auto .choose-pin.op-end .story-head { display:none; }
+  html.home-design.op-auto .choose-pin.op-end .op-chiptitle { top:12px; }
+  html.home-design.op-auto .choose-pin.op-end .story-card.is-final {
+    max-height:none!important; overflow:visible; mask-image:none; transform:none!important;
+  }
+  html.home-design.op-auto .choose-pin.op-end:not(.op-choosing) .vp-story-nav {
+    bottom:calc(max(9px,env(safe-area-inset-bottom)) - var(--final-space,0px));
+  }
+}

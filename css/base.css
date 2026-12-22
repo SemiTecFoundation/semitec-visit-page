@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Noto+Sans+Armenian:wght@400;500;700&display=swap');
 /* ==========================================================================
    Shared shell: colours for both views, header, mode switch, bottom bar,
    dialogs, which layers each view shows, and the switch transition.
@@ -7,7 +6,7 @@
 /* ---------- colours ---------- */
 :root{
   --font:'DM Sans','Noto Sans Armenian',Arial,Helvetica,sans-serif;
-  --header:84px; --nav:62px;
+  --header-content:84px; --platform-bar:30px; --header:calc(var(--header-content) + var(--platform-bar)); --nav:62px;
   --panel-width:360px; --panel-fade:380ms;
   --ease-out:cubic-bezier(.16,1,.3,1); --ease-io:cubic-bezier(.65,0,.35,1);
   /* chip materials — read by the WebGL renderer at load, and used by the 2D map */
@@ -48,7 +47,17 @@ ul{padding:0;list-style:none}
 main:focus{outline:none}
 
 /* ---------- header ---------- */
-.header{position:fixed;z-index:50;inset:0 0 auto;height:var(--header);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 4.3%;transition:background-color .5s,border-color .5s}
+.header{position:fixed;z-index:50;inset:0 0 auto;height:var(--header);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:var(--platform-bar) 4.3% 0;transition:background-color .5s,border-color .5s}
+.platform-bar{position:absolute;inset:0 0 auto;height:var(--platform-bar);display:flex;align-items:stretch;gap:0;padding-inline:4.3%;background:#173039;color:#f1f5f4;font-size:12px;line-height:1;white-space:nowrap}
+.platform-bar>*{display:flex;align-items:center;padding:0 14px;border-inline-end:1px solid #39535c;color:inherit}
+.platform-bar>:first-child{padding-inline-start:0}
+.platform-bar>a{text-decoration:none;font-weight:700}
+.platform-bar>a:hover{text-decoration:underline;text-underline-offset:3px}
+.platform-bar>a:focus-visible{outline:2px solid #eac883;outline-offset:-2px}
+.platform-bar>[aria-disabled="true"]{color:#c8dcdf;font-weight:500;letter-spacing:-.01em}
+.platform-bar b{color:#f5e0b4;font-weight:700}
+@media(max-width:360px){.header .platform-bar{padding-inline:8px;font-size:10px}.header .platform-bar>*{padding-inline:5px}}
+.platform-bar>:last-child{border-inline-end:0}
 [data-mode="2d"] .header{background:color-mix(in srgb,var(--background) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 [data-mode="3d"] .header{background:linear-gradient(#071419cc,#07141900);border-bottom:1px solid transparent}
 .brand{display:flex;align-items:center;gap:10px}
@@ -187,8 +196,10 @@ dialog::backdrop{background:#020b11c9;backdrop-filter:blur(8px)}
 
 @media(max-width:1050px){.header-center{display:none}.header-tools{gap:14px}.ms-word{display:none}.nav-count{display:none}#chapter-links{gap:16px}}
 @media(max-width:760px){
-  :root{--header:66px;--nav:52px}
-  .header{padding:0 5%}
+  :root{--header-content:66px;--platform-bar:28px;--nav:52px}
+  .header{padding-inline:5%}
+  .platform-bar{padding-inline:12px;font-size:11px}
+  .platform-bar>*{padding-inline:8px}
   .brand>span{font-size:20px}.brand img{width:54px;height:44px}.brand small{font-size:7px;letter-spacing:3px;margin-top:6px}
   .header-tools{gap:10px}
   .text-button{display:none}

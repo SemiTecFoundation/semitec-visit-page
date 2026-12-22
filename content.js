@@ -1016,8 +1016,8 @@ const SITE_CONTENT = {
               "Մենթորություն: ուսանողներ և նախագծային թիմեր"
             ],
             [
-              "Teaching: a session or a workshop",
-              "Դասավանդում: դասընթաց կամ սեմինար"
+              "Teaching: sessions, workshops and course materials",
+              "Դասավանդում: դասեր, աշխատարաններ և ուսումնական նյութեր"
             ],
             [
               "Translation and writing",
@@ -1994,6 +1994,16 @@ const SITE_CONTENT = {
     }
   },
   "ui": {
+    "edBlog": ["Blog", "Բլոգ"],
+    "edPublications": ["Publications", "Գիտական հրապարակումներ"],
+    "edNews": ["News", "Նորություններ"],
+    "edUpdates": ["Updates", "Թարմացումներ"],
+    "edReports": ["Reports", "Զեկույցներ"],
+    "edSubmitReport": ["Submit a report", "Ուղարկել զեկույց"],
+    "platformNavigation": ["SemiTec platforms", "SemiTec-ի հարթակներ"],
+    "platformAcademyPlanned": ["SemiTecAcademy, planned", "SemiTecAcademy, նախատեսվում է"],
+    "platformExplorePlanned": ["SemitecExplore, planned", "SemitecExplore, նախատեսվում է"],
+    "edBlogMenu": ["News, updates and reports", "Նորություններ, թարմացումներ և զեկույցներ"],
     "hxWhatK": ["What we do","Ինչ ենք անում"],
     "hxWhatT": ["Explore our directions","Բացահայտել մեր ուղղությունները"],
     "hxWhatL": ["Academy · Labs · Events · Projects","Ակադեմիա · Լաբորատորիաներ · Միջոցառումներ · Նախագծեր"],
@@ -3623,9 +3633,11 @@ const SITE_CONTENT = {
     "volJoinTitle": ["Volunteer at an event", "Կամավորություն միջոցառմանը"],
     "volJoinHint": ["Choose an open role at an upcoming event or send a general volunteer application.", "Ընտրեք առաջիկա միջոցառման ազատ դեր կամ ուղարկեք կամավորության ընդհանուր հայտ։"],
     "volReadEventHint": ["Event details open in a new tab so you can keep your application here.", "Միջոցառման մանրամասները կբացվեն նոր ներդիրում, իսկ ձեր հայտը կմնա այստեղ։"],
+    "volEventDetails": ["Event details", "Միջոցառման մանրամասները"],
+    "volEventDetailsLabel": ["Event details for {event} (opens in a new tab)", "{event} միջոցառման մանրամասները (բացվում է նոր ներդիրում)"],
     "volClearRole": ["Clear selected role", "Հեռացնել ընտրված դերը"],
     "volRoleUnavailable": ["This role has closed. Choose another role or clear the selection to apply as a general volunteer.", "Այս դերն այլևս հասանելի չէ։ Ընտրեք այլ դեր կամ մաքրեք ընտրությունը՝ ընդհանուր հայտ ուղարկելու համար։"],
-    "volAboutText": ["Volunteers help welcome participants and run workshops, mentor student teams, review course materials, prepare labs, and help with translation, writing, design and media. Technical and nontechnical contributions are welcome.", "Կամավորները դիմավորում են մասնակիցներին, օգնում անցկացնելու աշխատարաններ, աջակցում ուսանողական թիմերին, ուսումնասիրում դասընթացների նյութերը, պատրաստում լաբորատորիաները և օգնում թարգմանության, գրավոր նյութերի, դիզայնի ու մեդիայի հարցերում։ Ողջունելի է թե՛ տեխնիկական, թե՛ ոչ տեխնիկական աջակցությունը։"],
+    "volAboutText": ["Help welcome people into SemiTec and support their work. Technical and nontechnical contributions are welcome.", "Օգնեք դիմավորել SemiTec-ի մասնակիցներին ու աջակցել նրանց աշխատանքին։ Ողջունելի է թե՛ տեխնիկական, թե՛ ոչ տեխնիկական աջակցությունը։"],
     "volFindTitle": ["Find a way to help", "Գտեք օգնելու տարբերակ"],
     "volFindText": ["Tell us what you can help with and when you’re available. You can offer your skills any time.", "Նշեք, թե ինչով կարող եք օգնել և երբ եք ազատ։ Ձեր հմտությունները կարող եք առաջարկել ցանկացած ժամանակ։"],
     "volEventsLink": ["See events that need volunteers", "Տեսնել կամավորների կարիք ունեցող միջոցառումները"],

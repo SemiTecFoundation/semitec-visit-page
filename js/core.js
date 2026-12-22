@@ -264,13 +264,16 @@
   ST.stepBusy = () => !!stepAnim || performance.now() < stepBusyUntil;
   /* stop a step that is playing (the visitor jumps somewhere else) */
   ST.stepCancel = () => { cancelAnimationFrame(stepAnim); stepAnim = 0; drive = null; entering = false; glideRate = 1; glideQueued = 0; };
-  function regionAt(y, dir) {
+  function regionAt(y, dir, deltaPx = 0) {
     for (const r of regions) {
       if (!r.enabled()) continue;
       const pos = r.positions(); if (!pos.length) continue;
       if (y >= pos[0] - 3 && y <= pos[pos.length - 1] + 3) return { r, pos };
       /* about to cross into the region with this gesture: stop at its first (or last) step instead */
-      if (dir > 0 && y < pos[0] && (r.approach || y > pos[0] - innerHeight * .6)) return { r, pos, entering: pos[0] };
+      // See a large wheel delta before it crosses the package stop. A
+      // smaller gesture still lets the reader reach the end of the letter.
+      const lead = r.smoothEntry ? Math.max(innerHeight * .94, deltaPx + 24) : innerHeight * .6;
+      if (dir > 0 && y < pos[0] && (r.approach || y >= pos[0] - lead)) return { r, pos, entering: pos[0] };
       if (dir < 0 && y > pos[pos.length - 1] && y < pos[pos.length - 1] + innerHeight * .6) return { r, pos, entering: pos[pos.length - 1] };
     }
     return null;
@@ -305,7 +308,7 @@
     stepAnim = requestAnimationFrame(tick);
   }
   function glideTo(target, ms, r, opt = {}) {
-    const from = scrollY; let el = 0, last = performance.now();
+    const from = scrollY, layoutStart = r?.layoutShift || 0; let el = 0, last = performance.now();
     glideDir = Math.sign(target - from);
     cancelAnimationFrame(stepAnim);
     /* a region can play its own step (r.play(from, to) → { y(), done(), hurry() }): the page follows it */
@@ -314,7 +317,12 @@
     drive = null; entering = !!opt.enter;
     const tick = now => {
       el += (now - last) * (entering ? 1 : glideRate); last = now;
-      const t = Math.min(1, el / ms), y = from + (target - from) * ST.easeInOut(t);
+      const t = state.reduced ? 1 : ST.clamp(el / ms);
+      // A content resize above this step shifts both ends of its glide.
+      const shift = (r?.layoutShift || 0) - layoutStart;
+      let y = from + shift + (target - from) * (opt.smooth ? ST.easeOut(t) : ST.easeInOut(t));
+      // A native scroll already in flight must never be pulled backward.
+      if (opt.smooth) y = Math.max(scrollY, y);
       scrollTo({ top: Math.round(y), behavior: 'instant' });
       if (t < 1) { stepAnim = requestAnimationFrame(tick); return; }
       /* arrived in the region: its first animation plays (if it has one), the page stays */
@@ -342,9 +350,15 @@
   }, { capture: true, passive: true });
   /* a page, a sub-page or the phone menu over the main page: the main page's steps sleep, so the wheel scrolls the page in front */
   const covered = () => { const c = document.documentElement.classList; return c.contains('sub-open') || c.contains('menu-open') || c.contains('drawer-open') || !!document.querySelector('dialog[open]'); };
+  // Let long letters scroll inside the message field before the page moves.
+  const scrollingField = (e, dy) => {
+    const box = e.target.closest?.('textarea');
+    return box && (dy > 0 ? box.scrollTop + box.clientHeight < box.scrollHeight - 1 : box.scrollTop > 0);
+  };
   function stepInput(dir, deltaPx, fresh = true) {
     if (covered()) return false;
-    const y = scrollY, hit = regionAt(y, dir);
+    if (stepAnim && entering && dir !== glideDir) { ST.stepCancel(); return false; }
+    const y = scrollY, hit = regionAt(y, dir, deltaPx);
     if (!hit) return false;
     if (stepAnim) { if (fresh) during(dir); return true; }   // the current step is still playing: a new swipe speeds it up (or turns it around)
     if (performance.now() < stepBusyUntil && !fresh) { stepBusyUntil = performance.now() + 200; return true; }   // inertia of the last swipe
@@ -352,6 +366,10 @@
       /* close to the region: take the gesture over at once and glide in, instead of letting the trackpad's
          momentum carry the page past the first step and then pulling it back */
       const d = Math.abs(hit.entering - y);
+      if (hit.r.smoothEntry && dir > 0) {
+        glideTo(hit.entering, ST.clamp(200 + d * .24, 220, 440), hit.r, { enter: true, smooth: true });
+        return true;
+      }
       glideTo(hit.entering, hit.r.approach ? Math.min(1500, Math.max(750, 500 + d * .45)) : Math.min(700, 250 + d * .6), null, { enter: !!hit.r.approach, arrive: dir > 0 && hit.r.arrive });
       return true;
     }
@@ -360,8 +378,8 @@
     glideTo(next, hit.r.ms(y, next), hit.r); return true;
   }
   addEventListener('wheel', e => {
-    if (e.ctrlKey || !regions.length || document.querySelector('dialog[open]')) return;
-    if (Math.abs(e.deltaY) < 1) return;
+    if (e.defaultPrevented || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !regions.length || document.querySelector('dialog[open]')) return;
+    if (Math.abs(e.deltaY) < 1 || scrollingField(e, e.deltaY)) return;
     const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
     if (stepInput(Math.sign(px), px, ST.wheelFresh)) e.preventDefault();
   }, { passive: false });
@@ -384,9 +402,20 @@
   addEventListener('touchend', () => { userScroll = performance.now(); }, { capture: true, passive: true });
   addEventListener('scroll', () => {
     const y = scrollY, prev = holdY; holdY = y;
-    if (stepAnim || performance.now() - userScroll > 1800 || covered()) return;
+    if (stepAnim || !userScroll || performance.now() - userScroll > 1800 || covered()) return;
     for (const r of regions) {
-      if (!r.hold || !r.enabled()) continue;
+      if (!r.enabled()) continue;
+      // A long touch fling may have started well above the ending. Stop
+      // momentum as soon as the animation enters view, before the first stop.
+      if (r.smoothEntry && y > prev && y > 0 && performance.now() - userScroll < 900) {
+        const first = r.positions()[0];
+        if (prev < first - innerHeight * .94 && y >= first - innerHeight * .94 && y < first - 3) {
+          stopFling();
+          stepInput(1, first - y);
+          return;
+        }
+      }
+      if (!r.hold) continue;
       const pos = r.positions(); if (!pos.length) continue;
       const a = pos[0], b = pos[pos.length - 1];
       if (!(y > a + 4 && y < b - 4)) continue;
@@ -396,11 +425,16 @@
     }
   }, { passive: true });
   addEventListener('touchmove', e => {
-    if (touchY0 == null || covered()) return;
+    if (touchY0 == null || covered() || e.defaultPrevented || e.touches.length !== 1) return;
     const dy = touchY0 - e.touches[0].clientY, inside = regionAt(scrollY, Math.sign(dy) || 1);
     if (!inside) return;
+    if (inside.r.smoothEntry && (!e.cancelable || scrollingField(e, dy))) return;
     if (touchDone) { e.preventDefault(); return; }
     if (stepAnim) { e.preventDefault(); if (Math.abs(dy) > 28) { touchDone = true; during(Math.sign(dy)); } return; }
+    if (inside.r.smoothEntry && inside.entering != null && dy > 4) {
+      if (stepInput(1, dy)) { touchDone = true; e.preventDefault(); }
+      return;
+    }
     if (Math.abs(dy) > 28) { if (stepInput(Math.sign(dy), dy * 3)) { touchDone = true; e.preventDefault(); } }
     else if (!inside.entering) e.preventDefault();
   }, { passive: false });
@@ -543,7 +577,10 @@
         SITE_CONTENT.eventTypes = next; SITE_CONTENT.eventOrder = types.map(x => x.code);
       }
       ST.erp.ok = tables !== null || researchGroups !== null;
-      setLanguage(state.lang);   /* draws everything again with what the ERP gave */
+      // A feed response must never restart a film or replace a draft in the Blog.
+      const mode = ST.modes[state.mode];
+      if (mode?.refreshData) mode.refreshData();
+      else setLanguage(state.lang);
       erpFollow();
     });
   }
