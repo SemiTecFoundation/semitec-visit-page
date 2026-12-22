@@ -3039,7 +3039,7 @@ html.menu-open{overflow:hidden}
 }
 /* -- the footer: every page -- */
 .ft{background:#10201f;color:#c9d6d4;padding:60px 0 56px}
-.ft-w{max-width:1260px;margin:0 auto;padding:0 5vw;box-sizing:content-box;display:grid;grid-template-columns:220px repeat(6,minmax(0,1fr));gap:24px}
+.ft-w{max-width:1260px;margin:0 auto;padding:0 5vw;box-sizing:content-box;display:grid;grid-template-columns:180px repeat(8,minmax(0,1fr));gap:18px}
 .ft a{display:block;color:inherit;text-decoration:none;font-size:13px;line-height:1.5;padding:3px 0}
 .ft a:hover{color:#eac883}
 .ft .ft-h{color:#f1eee6;font-size:14px;font-weight:600;margin-bottom:6px}

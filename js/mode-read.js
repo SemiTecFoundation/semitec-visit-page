@@ -1863,14 +1863,36 @@
         { col: '#b08a45', label: T('aboutStory'), line: P(SX('focus').title), go: 'part:about/symbol', href: 'about/symbol' }],
       events: [['upcoming', 'evUpTitle', 'evUpLead'], ['past', 'evPastTitle', 'evPastLead'], ['series', 'evSeriesTitle', 'evSeriesLead'], ['propose', 'evProposeT', 'evPropRow']].map(([v, l, d], i) => ({ col: ['#2f7b80', '#4a6b8a', '#397b80', '#b08a45'][i], label: T(l), line: T(d), go: `ev:${v}`, href: `events/${v}` }))
     };
-    return ORDER.map(slug => {
+    const entries = ORDER.map(slug => {
       const pg = PAGES[slug], s = SX(pg.sec);
       const ks = parts[slug] || kids(pg.sec);
       if (slug === 'get-involved') ks.push({ label: P(((s.children || []).find(k => k.id === 'join') || {}).title || ['Join', 'Միանալ']), line: '', go: 'join:', href: 'join' });
       return { slug, pg, label: P(s.label), title: P(s.title), go: `page:${slug}`, href: slug, kids: ks };
     });
+    const editorialLink = (path, label) => ({
+      label: P(label), go: 'url:' + path,
+      href: ST.erp.base + '/editorial/' + path + '/?lang=' + ST.state.lang
+    });
+    const blog = {
+      ...editorialLink('blog', ['Blog', 'Բլոգ']), slug: 'blog', pg: { col: '#1d5669' },
+      title: P(['News, updates and reports', 'Նորություններ, թարմացումներ և զեկույցներ']),
+      kids: [
+        editorialLink('blog/news', ['News', 'Նորություններ']),
+        editorialLink('blog/updates', ['Updates', 'Թարմացումներ']),
+        editorialLink('blog/reports', ['Reports', 'Զեկույցներ'])
+      ]
+    };
+    const publications = {
+      ...editorialLink('publications', ['Publications', 'Հրապարակումներ']),
+      slug: 'publications', kids: []
+    };
+    entries.splice(entries.findIndex(item => item.slug === 'events') + 1, 0, blog, publications);
+    return entries;
   };
-  const A = (go, href, cls, inner, extra) => `<a href="#${ST.esc(href)}" data-mgo="${ST.esc(go)}"${cls ? ` class="${cls}"` : ''}${extra || ''}>${inner}</a>`;
+  const A = (go, href, cls, inner, extra) => {
+    const external = go.startsWith('url:');
+    return `<a href="${external ? '' : '#'}${ST.esc(href)}"${external ? '' : ` data-mgo="${ST.esc(go)}"`}${cls ? ` class="${cls}"` : ''}${extra || ''}>${inner}</a>`;
+  };
 
   /* the footer: every page, from every page */
   function footHTML() {
