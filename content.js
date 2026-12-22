@@ -1994,6 +1994,12 @@ const SITE_CONTENT = {
     }
   },
   "ui": {
+    "edBlog": ["Blog", "Բլոգ"],
+    "edPublications": ["Publications", "Գիտական հրապարակումներ"],
+    "edNews": ["News", "Նորություններ"],
+    "edUpdates": ["Updates", "Թարմացումներ"],
+    "edReports": ["Reports", "Զեկույցներ"],
+    "edBlogMenu": ["News, updates and reports", "Նորություններ, թարմացումներ և զեկույցներ"],
     "hxWhatK": ["What we do","Ինչ ենք անում"],
     "hxWhatT": ["Explore our directions","Բացահայտել մեր ուղղությունները"],
     "hxWhatL": ["Academy · Labs · Events · Projects","Ակադեմիա · Լաբորատորիաներ · Միջոցառումներ · Նախագծեր"],

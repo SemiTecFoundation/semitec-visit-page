@@ -1700,6 +1700,7 @@
     if (isGive(e)) return ST.text('sgW4');
     if (isEvE(e)) return evSubTitle(e);
     if (isGovE(e)) return ST.text(GOV[e.view].title);
+    if (isEditorial(e)) return P(ST.editorialLabel(e.part || e.sid));
     if (isSecE(e)) return e.part === 'symbol' ? ST.text('aboutStory') : ST.pick(SX(subSecOf(e)).label || ['', '']);
     if (e.kind === 'path') { const s = sections.find(x => x.id === e.path[0]), k = s && (s.children || []).find(x => x.id === e.path[1]); return k ? P(k.title) : ''; }
     const it = cardList(e)[e.idx]; return it ? P(it.short || it.title) : '';
@@ -1796,13 +1797,17 @@
     community: { sec: 'people', secs: ['people'], col: '#17262c' },
     transparency: { sec: 'transparency', secs: ['transparency'], col: '#2f7b80' },
     'get-involved': { sec: 'support', body: () => invBody(), col: '#8b2c10' },
+    blog: { sec: 'blog', editorial: true, col: '#1d5669' },
+    publications: { sec: 'publications', editorial: true, col: '#4a6b8a' },
     support: { sec: 'donate', body: () => supBody(), col: '#b08a45' }
   };
-  const ORDER = ['about', 'events', 'community', 'transparency', 'get-involved', 'support'];
+  const ORDER = ['about', 'events', 'community', 'transparency', 'get-involved', 'blog', 'publications', 'support'];
   const SEC_PAGE = { purpose: 'about', focus: 'about', initiatives: 'directions', events: 'events', people: 'community', transparency: 'transparency', support: 'get-involved', donate: 'support' };
   const OFF = ['purpose', 'focus', 'people', 'transparency', 'donate'];
   const isOff = id => MENU_ON && OFF.includes(id);
   const isSecE = e => e && e.kind === 'sec';
+  const isEditorial = e => isSecE(e) && PAGES[e.sid]?.editorial;
+  let stopEditorial;
   const SX = id => sections.find(x => x.id === id) || {};
   const kidOf = (sid, k) => (SX(sid).children || []).some(x => x.id === k);
   /* internal path ⇄ the address people see: a page is "@slug" inside, "#slug" outside */
@@ -1863,36 +1868,21 @@
         { col: '#b08a45', label: T('aboutStory'), line: P(SX('focus').title), go: 'part:about/symbol', href: 'about/symbol' }],
       events: [['upcoming', 'evUpTitle', 'evUpLead'], ['past', 'evPastTitle', 'evPastLead'], ['series', 'evSeriesTitle', 'evSeriesLead'], ['propose', 'evProposeT', 'evPropRow']].map(([v, l, d], i) => ({ col: ['#2f7b80', '#4a6b8a', '#397b80', '#b08a45'][i], label: T(l), line: T(d), go: `ev:${v}`, href: `events/${v}` }))
     };
-    const entries = ORDER.map(slug => {
+    return ORDER.map(slug => {
       const pg = PAGES[slug], s = SX(pg.sec);
+      if (pg.editorial) {
+        const label = P(ST.editorialLabel(slug));
+        const kids = slug === 'blog' ? ST.editorialCategories.map(id => ({
+          label: P(ST.editorialLabel(id)), go: `part:blog/${id}`, href: `blog/${id}`
+        })) : [];
+        return { slug, pg, label, title: slug === 'blog' ? T('edBlogMenu') : label, go: `page:${slug}`, href: slug, kids };
+      }
       const ks = parts[slug] || kids(pg.sec);
       if (slug === 'get-involved') ks.push({ label: P(((s.children || []).find(k => k.id === 'join') || {}).title || ['Join', 'Միանալ']), line: '', go: 'join:', href: 'join' });
       return { slug, pg, label: P(s.label), title: P(s.title), go: `page:${slug}`, href: slug, kids: ks };
     });
-    const editorialLink = (path, label) => ({
-      label: P(label), go: 'url:' + path,
-      href: ST.erp.base + '/editorial/' + path + '/?lang=' + ST.state.lang
-    });
-    const blog = {
-      ...editorialLink('blog', ['Blog', 'Բլոգ']), slug: 'blog', pg: { col: '#1d5669' },
-      title: P(['News, updates and reports', 'Նորություններ, թարմացումներ և զեկույցներ']),
-      kids: [
-        editorialLink('blog/news', ['News', 'Նորություններ']),
-        editorialLink('blog/updates', ['Updates', 'Թարմացումներ']),
-        editorialLink('blog/reports', ['Reports', 'Զեկույցներ'])
-      ]
-    };
-    const publications = {
-      ...editorialLink('publications', ['Publications', 'Հրապարակումներ']),
-      slug: 'publications', kids: []
-    };
-    entries.splice(entries.findIndex(item => item.slug === 'events') + 1, 0, blog, publications);
-    return entries;
   };
-  const A = (go, href, cls, inner, extra) => {
-    const external = go.startsWith('url:');
-    return `<a href="${external ? '' : '#'}${ST.esc(href)}"${external ? '' : ` data-mgo="${ST.esc(go)}"`}${cls ? ` class="${cls}"` : ''}${extra || ''}>${inner}</a>`;
-  };
+  const A = (go, href, cls, inner, extra) => `<a href="#${ST.esc(href)}" data-mgo="${ST.esc(go)}"${cls ? ` class="${cls}"` : ''}${extra || ''}>${inner}</a>`;
 
   /* the footer: every page, from every page */
   function footHTML() {
@@ -1999,6 +1989,7 @@
 
   /* a page */
   function pageHTML(entry) {
+    if (isEditorial(entry)) return `<div class="editorial-portal" data-editorial="${ST.esc(entry.sid)}"></div>${footHTML()}`;
     const T = ST.text, E = ST.esc, P = ST.pick, pg = PAGES[entry.sid] || PAGES.about;
     const symbol = entry.part === 'symbol', s = SX(symbol ? 'focus' : pg.sec);
     const label = symbol ? T('aboutStory') : P(s.label);
@@ -2088,6 +2079,7 @@
   /* open a page, always at its start: the menu works the same from wherever you are */
   function openPage(slug, part) {
     const was = subIsOpen();
+    if (PAGES[slug]?.editorial) { openEditorial([slug, part].filter(Boolean)); return; }
     if (slug === 'about' && part === 'symbol') {
       const current = sub.stack.at(-1);
       if (isSecE(current) && current.sid === 'about' && current.part === 'symbol') return;
@@ -2134,9 +2126,18 @@
       else openUnder(path[0], entry);
     }
   }
+  function openEditorial([sid, first, second, third], how = 'push') {
+    const part = sid === 'blog' && ST.editorialCategories.includes(first) ? first : '';
+    const candidate = part ? (second === 'item' && third) : (first === 'item' && second);
+    const itemId = typeof candidate === 'string' && /^[a-z0-9_-]{1,120}$/i.test(candidate) ? candidate : '';
+    const current = sub.stack.at(-1);
+    if (isEditorial(current) && current.sid === sid && current.part === part && current.itemId === itemId) return;
+    subOpen({ kind: 'sec', sid, part, itemId }, how);
+  }
   /* an address in the menu layout: a page (@slug), a page's part or sub-page, or a section of the main page */
   function openPagePath(p) {
     const slug = p[0].slice(1), pg = PAGES[slug]; if (!pg) return;
+    if (pg.editorial) { openEditorial([slug, ...p.slice(1)], 'load'); return; }
     if (!p[1]) { openPage(slug); return; }
     if (slug === 'events') {
       const event = evOf('#' + p.join('/').slice(1));
@@ -2191,7 +2192,8 @@
     if (!map.following) map.follow();   /* a new page: the card comes back to its module */
     map.setPage(k); map.setActive(k); map.setScroll(k);
     let cell = null;
-    if (isSecE(top) && top.part === 'symbol') cell = 'about/symbol';
+    if (isEditorial(top) && top.part) cell = `${slug}/${top.part}`;
+    else if (isSecE(top) && top.part === 'symbol') cell = 'about/symbol';
     else if (isGive(top)) cell = `support/financial/${top.freq === 'monthly' ? 'monthly' : 'once'}`;
     else if (top.kind === 'path') cell = top.path[1] === 'financial' ? 'support/financial' : `${CELL_OF[top.path[0]] || slug}/${top.path[1]}`;
     else if (isEvE(top)) {   /* an event: its square under Upcoming or Past; a series: its part inside Series */
@@ -2245,6 +2247,7 @@
     if (m === 'main' || m === 'chip') { if (c) goHome(c); else goHome(); return; }
     if (!PAGES[m]) { R.go(path); return; }
     if (!c) { openPage(m); return; }
+    if (m === 'blog') { openEditorial(path); return; }
     if (m === 'about' && c !== 'governance') { openPage('about', c === 'who' ? null : c); return; }
     if (m === 'events') { menuGo(`ev:${c}`); return; }
     if (m === 'support' && c === 'financial') { menuGo('give:'); return; }
@@ -2297,7 +2300,7 @@
     menuSheet(false);
     $('.header .menu-btn')?.focus();
   });
-  if (MENU_ON) matchMedia('(max-width:1080px)').addEventListener('change', e => { if (!e.matches) menuSheet(false); });
+  if (MENU_ON) matchMedia('(max-width:1240px)').addEventListener('change', e => { if (!e.matches) menuSheet(false); });
   function subHTML(entry) {
     if (isSecE(entry)) return pageHTML(entry);
     if (isEvE(entry)) return evPageHTML(entry);
@@ -2459,7 +2462,13 @@
     const el = subEnsure(), top = sub.stack[sub.stack.length - 1]; if (!top) return;
     const page = el.querySelector('.sub-page');
     secDetach();
+    stopEditorial?.();
+    stopEditorial = null;
     page.innerHTML = subHTML(top) + (MENU_ON && !isSecE(top) ? footHTML() : '');   // every page but the main page ends with the footer
+    if (isEditorial(top)) stopEditorial = ST.mountEditorial(page.querySelector('.editorial-portal'), top, hash => {
+      if (hash === '#overview') { goHome(); return; }
+      openEditorial(hash.slice(1).split('/').map(decodeURIComponent));
+    });
     placeGroupPreview(page.querySelector('.og-layout'));
     filterUpcoming(page.querySelector('.evu'), top);
     requestAnimationFrame(() => {
@@ -2499,7 +2508,7 @@
       history.replaceState({ stSub: sub.stack.map(row => ({ ...row })) }, '', location.href);
       sub.stack.push(entry);
     } else sub.stack = [entry];
-    const hash = isSecE(entry) ? '#' + [entry.sid, entry.part].filter(Boolean).join('/') : isGovE(entry) ? govHref(entry.view) : isEvE(entry) ? evHash(entry) : isJoin(entry) ? joinEntryHash(entry) : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : isGroupsPage(entry) ? groupHref(entry.path, entry.groupId) : '#' + ST.pageHash(entry.kind === 'path' ? entry.path : [subSecOf(entry)]);
+    const hash = isEditorial(entry) ? ST.editorialHash(entry) : isSecE(entry) ? '#' + [entry.sid, entry.part].filter(Boolean).join('/') : isGovE(entry) ? govHref(entry.view) : isEvE(entry) ? evHash(entry) : isJoin(entry) ? joinEntryHash(entry) : isGive(entry) ? (entry.freq === 'monthly' ? '#give/monthly' : '#give') : isGroupsPage(entry) ? groupHref(entry.path, entry.groupId) : '#' + ST.pageHash(entry.kind === 'path' ? entry.path : [subSecOf(entry)]);
     /* the entry we leave is the main page where it is read now: Back returns to this section, not to an older link */
     if (how === 'push' && !was && index > 0 && !MENU_ON) history.replaceState(history.state, '', '#' + sections[index].id);
     /* where Back leads: the page before this one, or the section that was being read */
@@ -2521,6 +2530,8 @@
   function subClose(keepHash) {
     if (!subIsOpen()) return;
     const first = sub.stack[0];
+    stopEditorial?.();
+    stopEditorial = null;
     sub.el.classList.remove('is-open', 'is-in'); sub.el.setAttribute('aria-hidden', 'true');
     secDetach();
     document.documentElement.classList.remove('sub-open');
@@ -3708,6 +3719,8 @@
   R.leave = function () { drawerClose(true); subClose(true); on = false; cancelAnimationFrame(raf); raf = 0; };
   R.currentPath = function () {
     if (openPath && drawer.el && drawer.el.classList.contains('is-open')) return [...openPath];
+    const top = subIsOpen() && sub.stack.at(-1);
+    if (isEditorial(top)) return ST.editorialHash(top).slice(1).split('/').map((part, i) => i ? decodeURIComponent(part) : '@' + part);
     if (openPath && subIsOpen()) return [...openPath];
     return [sections[Math.max(0, index)].id];
   };
