@@ -26,7 +26,7 @@ html.home-design.menu-layout[data-mode="2d"] .header { background:#fff; }
   font-weight:700; transition:transform .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
 .home-design .vp-primary .vp-gold:hover { background:#ffda96; color:var(--vp-ink); }
-.home-design :is(.tn-item:hover,.tn-item:focus-within,.tn-item.is-here) > .tn-top::after {
+.home-design :is(.tn-item:hover,.tn-item.is-open,.tn-item.is-here) > .tn-top::after {
   content:""; position:absolute; inset:auto 12px 3px; height:2px; background:#a37329;
 }
 html.home-design.menu-layout .tn-in { background:#fff; border-color:var(--vp-gold); }

@@ -740,24 +740,59 @@
       }, ST.easeOut).then(() => { this.anim = false; this.wake(); });
     }
 
+    // Rasterize the die once. The closing sequence only moves this bitmap,
+    // so its flight never changes the interactive map's camera or layout.
+    diePreview() {
+      if (this.preview) return this.preview;
+      const image = document.createElement('canvas');
+      image.className = 'eco-die-flight';
+      image.setAttribute('aria-hidden', 'true');
+      image.width = 1080; image.height = 820;
+      const c = image.getContext('2d');
+      c.fillStyle = '#10272d';
+      c.fillRect(0, 0, 1080, 820);
+      c.translate(40, 30);
+      c.lineWidth = 3;
+      c.strokeStyle = '#609899';
+      c.strokeRect(0, 0, 1000, 760);
+      c.strokeStyle = '#467e80';
+      c.stroke(new Path2D(L.route));
+      for (const { x, y, w, h, kind } of Object.values(L.blocks)) {
+        const power = kind === 'power';
+        c.fillStyle = power ? '#564426' : '#214449';
+        c.strokeStyle = power ? '#eac883' : '#5c9697';
+        c.fillRect(x, y, w, h);
+        c.strokeRect(x, y, w, h);
+        c.fillStyle = power ? '#382f1e' : '#142e32';
+        for (let u = 14; u + 30 < w; u += 38) {
+          for (let v = 15; v + 24 < h; v += 34) c.fillRect(x + u, y + v, 30, 24);
+        }
+      }
+      c.fillStyle = '#eac883';
+      for (let x = 30; x < 1000; x += 60) for (const y of [-18, 762]) c.fillRect(x, y, 22, 16);
+      for (let y = 36; y < 750; y += 60) for (const x of [-18, 1002]) c.fillRect(x, y, 16, 22);
+      document.body.append(image);
+      this.preview = image;
+      return image;
+    }
+
     setExpanded(on) {
       if (on === this.expanded) return;
       this.pointers.clear(); this.pinch = null; this.moved = 0; this.viewport.classList.remove('is-dragging');
-      const run = () => {
-        this.expanded = on; this.frame.classList.toggle('is-expanded', on);
-        document.documentElement.classList.toggle('map-expanded', on);
-        const b = this.frame.querySelector('.cm-expand'); b.dataset.uiLabel = on ? 'collapse' : 'expand'; b.setAttribute('aria-label', ST.text(b.dataset.uiLabel));
-        if (on && ST.menuLayout) {
-          // Always open on the complete floorplan, independent of the corner card's zoom.
-          this.free();
-          Object.assign(this.tgt, { x: L.width / 2, y: L.height / 2, z: 1, tilt: 0 });
-          Object.assign(this.cam, this.tgt);
-          this.paintView();
-        }
-        this.resize();
-        if (on) this.viewport.focus({ preventScroll: true }); else this.follow();
-      };
-      if (document.startViewTransition && !ST.state.reduced) { const vt = document.startViewTransition(run); vt.ready.catch(() => {}); vt.finished.catch(() => {}); } else run();
+      // Keep the live map available to hit testing. A document-wide view
+      // transition replaces it with a snapshot while WebKit composites it.
+      this.expanded = on; this.frame.classList.toggle('is-expanded', on);
+      document.documentElement.classList.toggle('map-expanded', on);
+      const b = this.frame.querySelector('.cm-expand'); b.dataset.uiLabel = on ? 'collapse' : 'expand'; b.setAttribute('aria-label', ST.text(b.dataset.uiLabel));
+      if (on && ST.menuLayout) {
+        // Always open on the complete floorplan, independent of the corner card's zoom.
+        this.free();
+        Object.assign(this.tgt, { x: L.width / 2, y: L.height / 2, z: 1, tilt: 0 });
+        Object.assign(this.cam, this.tgt);
+        this.paintView();
+      }
+      this.resize();
+      if (on) this.viewport.focus({ preventScroll: true }); else this.follow();
     }
 
     /* ---------- drawing ---------- */

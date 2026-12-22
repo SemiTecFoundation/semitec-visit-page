@@ -130,12 +130,22 @@ async function check(browser, width, lang) {
     return stop;
   });
   await page.waitForTimeout(400);
-  await page.evaluate(() => { window.positions = [scrollY]; });
+  // Simulate a delayed update above the closing section while it glides.
+  const lateHeight = lang === 'hy' ? 450 : 0;
+  await page.evaluate(height => {
+    window.positions = [scrollY];
+    if (height) setTimeout(() => {
+      const spacer = document.createElement('div');
+      spacer.style.height = height + 'px';
+      document.querySelector('#read-sections').append(spacer);
+    }, 220);
+  }, lateHeight);
   await fling();
   await page.waitForTimeout(800);
   assert(await page.evaluate(stop => Math.abs(scrollY - stop) < 2 &&
     positions.every((y, i) => !i || y >= positions[i - 1] - 1) &&
-    document.querySelector('#read-outro').matches('.st-pack:not(.st-eco)'), firstStop), 'Ending missed first stop');
+    document.querySelector('#read-outro').matches('.st-pack:not(.st-eco)'), firstStop + lateHeight), 'Ending missed first stop');
+  assert.equal(await page.locator('canvas.eco-die-flight').count(), 1);
   await fling();
   await page.waitForSelector('#read-outro.st-eco');
   await page.waitForTimeout(1400);

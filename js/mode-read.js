@@ -50,6 +50,7 @@
   function revealRows() {
     if (rowIO) rowIO.disconnect();
     const rows = $$('.pr-row, .rv, .xs-rv, .direction-stage');
+    if (MENU_ON) rows.push(...$$('#read-sections .sec-head'));
     if (!('IntersectionObserver' in window) || ST.state.reduced) {
       rows.forEach(row => row.classList.add('is-in'));
       return;
@@ -59,13 +60,14 @@
       entries.filter(e => e.isIntersecting).forEach(({ target, intersectionRatio }) => {
         if (target.matches('.ev2-ring, .cm-net') && intersectionRatio < .15) return;
         const row = target.closest('.evx-looks') || target;
-        row.style.setProperty('--d', (k++ * .14) + 's');
+        row.style.setProperty('--d', (Math.min(k++, 3) * .055) + 's');
         row.classList.add('is-in');
         rowIO.unobserve(target);
       });
-    }, { rootMargin: '0px 0px -12% 0px', threshold: .15 });
+    }, { rootMargin: '0px 0px -3% 0px', threshold: [0, .15] });
     rows.forEach(row => {
       if (row.classList.contains('direction-stage')) row.classList.add('direction-stage-animate');
+      if (row.classList.contains('sec-head')) row.classList.add('section-reveal');
       rowIO.observe(row);
     });
   }
@@ -1602,6 +1604,11 @@
       }).join('')}</div>` : `<p class="evx-none">${E(T('exNone'))}</p>`}
     </section>`;
   }
+  function volunteerEventLink(event) {
+    const T = ST.text, E = ST.esc, title = ST.pick(event.title);
+    return `<a class="jn-event-link" href="${E(evHash({ view: 'event', slug: event.slug }))}" target="_blank" rel="noopener"
+      aria-label="${E(T('volEventDetailsLabel').replace('{event}', title))}">${E(T('volEventDetails'))} <span aria-hidden="true">↗</span></a>`;
+  }
   function volunteerChoiceHTML(entry) {
     const T = ST.text, E = ST.esc, P = ST.pick, event = entry.event && volEvents().find(item => item.slug === entry.event);
     const role = event && evVolOpen(event).find(item => item.id === entry.role);
@@ -1614,13 +1621,15 @@
     return `<input type="hidden" name="event" value="${E(event.slug)}">
       <input type="hidden" name="role" value="${E(role.id)}">
       <p><b>${E(P(role.title))}</b><br>${E(P(event.title))} · ${E(evDay(event, true))}</p>
-      <button class="event-action event-action-outline" type="button" data-clear-volunteer>${E(T('volClearRole'))}</button>`;
+      <div class="jn-volunteer-actions">${volunteerEventLink(event)}
+        <button class="event-action event-action-outline" type="button" data-clear-volunteer>${E(T('volClearRole'))}</button></div>`;
   }
   function joinVolunteerPicker(entry) {
     const T = ST.text, E = ST.esc, P = ST.pick, events = volEvents();
     const list = events.map(event => `<article>
-      <h3><a href="#events/e/${E(event.slug)}" target="_blank" rel="noopener">${E(P(event.title))}</a></h3>
-      <p>${E(evDay(event, true))}${P(event.place) ? ' · ' + E(P(event.place)) : ''}</p>
+      <header class="jn-volunteer-event"><div><h3>${E(P(event.title))}</h3>
+        <p>${E(evDay(event, true))}${P(event.place) ? ' · ' + E(P(event.place)) : ''}</p></div>
+        ${volunteerEventLink(event)}</header>
       ${evVolOpen(event).map(role => volunteerRole(event, role, true)).join('')}
     </article>`).join('');
     return `<section class="jn-volunteer-picker" data-for="volunteer" aria-labelledby="jn-volunteer-title">
@@ -1668,11 +1677,21 @@
       ${volunteerEventsHTML()}${volunteerSkillsHTML()}`;
   }
   function volunteerOverview(child) {
-    const T = ST.text, E = ST.esc;
-    return `<section class="vol-page-intro"><div class="sub-text"><h2>${E(T('volAboutTitle'))}</h2><p>${E(T('volAboutText'))}</p></div>
+    const T = ST.text, E = ST.esc, P = ST.pick;
+    const ways = (child.items || []).map(item => {
+      const text = P(item), divider = text.search(/[:։]/);
+      const title = divider < 0 ? text : text.slice(0, divider);
+      const detail = divider < 0 ? '' : text.slice(divider + 1).trim();
+      return `<li><b>${E(title)}</b>${detail ? `<small>${E(detail)}</small>` : ''}</li>`;
+    }).join('');
+    return `<section class="vol-page-intro" aria-labelledby="vol-page-title"><div class="vol-page-copy">
+      <h2 id="vol-page-title">${E(T('volAboutTitle'))}</h2>
+      <p>${E(T('volAboutText'))}</p>
+      <ul class="vol-page-ways">${ways}</ul>
+      <a class="event-action event-action-primary" href="#volunteer-events">${E(T('volEventsLink'))}</a>
+      </div>
       <img class="vol-page-art" src="assets/community/volunteer-workshop-illustration.jpg" width="1080" height="720"
-        loading="lazy" decoding="async" alt="${E(T('volWorkshopImageAlt'))}">
-      <aside class="sub-facts">${subFacts(child.items)}</aside></section>
+        loading="lazy" decoding="async" alt="${E(T('volWorkshopImageAlt'))}"></section>
       ${volunteerEventsHTML()}${volunteerSkillsHTML()}`;
   }
 
@@ -1713,7 +1732,7 @@
     if (isGive(e)) return ST.text('sgW4');
     if (isEvE(e)) return evSubTitle(e);
     if (isGovE(e)) return ST.text(GOV[e.view].title);
-    if (isEditorial(e)) return P(ST.editorialLabel(e.part || e.sid));
+    if (isEditorial(e)) return e.submitReport ? ST.text('edSubmitReport') : P(ST.editorialLabel(e.part || e.sid));
     if (isSecE(e)) return e.part === 'symbol' ? ST.text('aboutStory') : ST.pick(SX(subSecOf(e)).label || ['', '']);
     if (e.kind === 'path') { const s = sections.find(x => x.id === e.path[0]), k = s && (s.children || []).find(x => x.id === e.path[1]); return k ? P(k.title) : ''; }
     const it = cardList(e)[e.idx]; return it ? P(it.short || it.title) : '';
@@ -2028,9 +2047,51 @@
   function tnPanel(it) {
     const E = ST.esc, T = ST.text, col = it.pg.col || '#17262c', f = tnFacts(it.slug), kids = it.kids.filter(k => k.go !== it.go);
     const facts = f ? `<div class="tn-f"><p>${E(f.t)}</p>${f.rows ? f.rows.map(([a, b]) => `<div class="tn-fr">${a ? `<span>${E(a)}</span>` : ''}<b>${E(b)}</b></div>`).join('') : ''}${f.links ? f.links.map(([h, l, c]) => `<a class="tn-fl" href="${h}" style="--c:${c}">${E(l)} →</a>`).join('') : ''}</div>` : '';
-    return `<div class="tn-panel"><div class="tn-in${f ? ' has-f' : ''}" style="--pc:${col};--pi:${subInk(col)}">
+    return `<div class="tn-panel" id="tn-panel-${it.slug}"><div class="tn-in${f ? ' has-f' : ''}" style="--pc:${col};--pi:${subInk(col)}">
       ${A(it.go, it.href, 'tn-h', `<small>${E(it.label)}</small><b>${E(it.title)}</b><em>${E(T('openPage'))} →</em>`)}
       <div class="tn-ks">${kids.map(k => A(k.go, k.href, 'tn-k', `<i style="background:${k.col || col}"></i><span><b>${E(k.label)}</b>${k.line ? `<span>${E(k.line)}</span>` : ''}</span><em aria-hidden="true">→</em>`)).join('')}</div>${facts}</div></div>`;
+  }
+  // One disclosure spans the whole header and its fixed panel. Blank space
+  // between a trigger and its links belongs to the same pointer region.
+  function bindDesktopMenu(header, nav) {
+    let active = null;
+    function show(item) {
+      if (!item?.querySelector('.tn-panel')) item = null;
+      if (active === item) return;
+      if (active) {
+        active.classList.remove('is-open');
+        active.querySelector('.tn-top').setAttribute('aria-expanded', 'false');
+      }
+      active = item;
+      if (active) {
+        active.classList.add('is-open');
+        active.querySelector('.tn-top').setAttribute('aria-expanded', 'true');
+      }
+    }
+    const close = () => show(null);
+    header.addEventListener('pointerover', e => {
+      if (e.pointerType === 'touch') return;
+      const link = e.target.closest('.tn-top,.tn-give');
+      if (link) show(link.closest('.tn-item'));
+    });
+    header.addEventListener('pointerleave', e => {
+      if (e.pointerType !== 'touch' && !active?.querySelector(':focus-visible')) close();
+    });
+    nav.addEventListener('focusin', e => show(e.target.closest('.tn-item')));
+    nav.addEventListener('focusout', e => {
+      // WebKit can blur the top link on mousedown without focusing the
+      // clicked link. Keep that target mounted until the click is delivered.
+      if (e.relatedTarget ? !nav.contains(e.relatedTarget) : !header.matches(':hover')) close();
+    });
+    header.addEventListener('click', close, true);
+    document.addEventListener('pointerdown', e => { if (!header.contains(e.target)) close(); });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !active) return;
+      if (active.contains(document.activeElement)) active.querySelector('.tn-top').focus({ preventScroll: true });
+      close();
+    });
+    window.addEventListener('blur', close);
+    nav.closePanels = close;
   }
   function menuBuild() {
     if (!MENU_ON) return;
@@ -2039,15 +2100,17 @@
     if (!nav) {
       nav = document.createElement('nav'); nav.className = 'topnav';
       header.insertBefore(nav, header.querySelector('.header-tools'));
+      bindDesktopMenu(header, nav);
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'menu-btn'; btn.setAttribute('aria-expanded', 'false');
       btn.innerHTML = '<span aria-hidden="true"><i></i><i></i><i></i></span>';
       header.querySelector('.header-tools').append(btn);
       btn.addEventListener('click', () => menuSheet(btn.getAttribute('aria-expanded') !== 'true'));
       const brand = header.querySelector('.brand'); if (brand) brand.setAttribute('data-mgo', 'home:');
     }
+    nav.closePanels();
     nav.setAttribute('aria-label', T('menuLabel'));
     const M = MENU(), items = M.filter(item => item.slug !== 'support'), give = M.find(item => item.slug === 'support');
-    nav.innerHTML = `<ul>${items.map(it => `<li class="tn-item" data-pg="${it.slug}">${A(it.go, it.href, 'tn-top', E(it.label))}
+    nav.innerHTML = `<ul>${items.map(it => `<li class="tn-item" data-pg="${it.slug}">${A(it.go, it.href, 'tn-top', E(it.label), it.kids.length ? ` aria-controls="tn-panel-${it.slug}" aria-expanded="false"` : '')}
       ${it.kids.length ? tnPanel(it) : ''}</li>`).join('')}</ul>
       ${A(give.go, give.href, 'tn-give', E(give.label))}`;
     const mb = header.querySelector('.menu-btn'); mb.setAttribute('aria-label', T('menuLabel'));
@@ -2142,11 +2205,12 @@
   }
   function openEditorial([sid, first, second, third], how = 'push') {
     const part = sid === 'blog' && ST.editorialCategories.includes(first) ? first : '';
+    const submitReport = part === 'reports' && second === 'submit';
     const candidate = part ? (second === 'item' && third) : (first === 'item' && second);
     const itemId = typeof candidate === 'string' && /^[a-z0-9_-]{1,120}$/i.test(candidate) ? candidate : '';
     const current = sub.stack.at(-1);
-    if (isEditorial(current) && current.sid === sid && current.part === part && current.itemId === itemId) return;
-    subOpen({ kind: 'sec', sid, part, itemId }, how);
+    if (isEditorial(current) && current.sid === sid && current.part === part && current.itemId === itemId && current.submitReport === submitReport) return;
+    subOpen({ kind: 'sec', sid, part, itemId, submitReport }, how);
   }
   /* an address in the menu layout: a page (@slug), a page's part or sub-page, or a section of the main page */
   function openPagePath(p) {
@@ -2291,10 +2355,6 @@
     sub.el.scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + sub.el.scrollTop - 90), behavior: ST.state.reduced ? 'instant' : 'smooth' });
   }, true);
   document.addEventListener('click', e => {
-    const a = MENU_ON && e.target.closest && e.target.closest('.topnav .tn-item a'), li0 = a && a.closest('.tn-item');
-    if (li0) { li0.classList.add('is-shut'); li0.addEventListener('mouseleave', () => li0.classList.remove('is-shut'), { once: true }); }   // every link of a panel closes it
-  }, true);
-  document.addEventListener('click', e => {
     const w = MENU_ON && e.target.closest && e.target.closest('[data-hx-watch]'); if (!w) return;
     e.preventDefault();
     const story = opAt(); if (story) opArrive(story.y);
@@ -2303,7 +2363,7 @@
     const b = e.target.closest('[data-mgo]'); if (!b || !on || !MENU_ON) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;   // a new tab gets the address
     e.preventDefault(); e.stopPropagation();
-    const li = b.closest('.tn-item'); if (li) { li.classList.add('is-shut'); li.addEventListener('mouseleave', () => li.classList.remove('is-shut'), { once: true }); }   // the panel closes after a click
+    $('.topnav')?.closePanels();
     const fromMobileMenu = !!b.closest('#menu-sheet');
     menuGo(b.dataset.mgo);
     if (fromMobileMenu && subIsOpen()) sub.el.focus({ preventScroll: true });
@@ -2865,13 +2925,28 @@
     Object.assign(dock.style, { left: r.l.toFixed(1) + 'px', top: r.t.toFixed(1) + 'px', width: r.w.toFixed(1) + 'px', height: r.h.toFixed(1) + 'px', opacity: show.toFixed(3) });
     dock.classList.toggle('is-hidden', show < .05);
   }
-  /* the ending's dock rect: the map lands so that its die is exactly where the package will be */
-  function endRect(fallback) { return ST.eco.packMapRect() || fallback; }
+  let dieFlight;
+  function flyDie(from, reverse) {
+    dieFlight?.cancel();
+    if (ST.state.reduced || snap || !Element.prototype.animate) return;
+    const to = ST.eco.packMapRect();
+    if (!to || !to.w || !from.w) return;
+    const image = map.diePreview();
+    const x = from.l + from.w / 2 - to.l - to.w / 2;
+    const y = from.t + from.h / 2 - to.t - to.h / 2;
+    const scale = Math.min(from.w / to.w, from.h / to.h);
+    Object.assign(image.style, { left: to.l + 'px', top: to.t + 'px', width: to.w + 'px', height: to.h + 'px' });
+    dieFlight = image.animate([
+      { transform: `translate(${x}px,${y}px) scale(${scale})`, opacity: 1, easing: 'cubic-bezier(.22,.68,.3,1)' },
+      { transform: 'none', opacity: 1, offset: .65 },
+      { transform: 'none', opacity: 0 }
+    ], { duration: reverse ? 420 : 820, direction: reverse ? 'reverse' : 'normal' });
+  }
   const lerpRect = (a, b, e) => ({ l: ST.lerp(a.l, b.l, e), t: ST.lerp(a.t, b.t, e), w: ST.lerp(a.w, b.w, e), h: ST.lerp(a.h, b.h, e) });
   /* desktop 2D: the sections always use the whole width (html.map-off); the chip map is the small card */
   function mapClass() { document.documentElement.classList.toggle('map-off', !narrow.matches); }
   let snap = false;   /* entering the view: place the map without animating it */
-  let ecoQ = 0, endStage = 0, endAnim = null, endFade = null, endShow = 1;
+  let ecoQ = 0, endStage = 0;
   function placeDock() {
     const dock = $('.map-dock'), stage = $('.choose .choose-stage'); if (!dock || !stage) return;
     const { center, left, st, vh, header } = dockRects();
@@ -2900,13 +2975,13 @@
       }
       if (state !== 'left') map.setFocus(false);
       if (AUTO && state === 'left') { map.frame.style.opacity = ''; map.frame.classList.remove('is-asleep', 'is-flat'); map.storyTilt = 1; if (map.applyFollow) map.applyFollow(); }
-      if (state !== 'left' && endStage) { endStage = 0; endAnim = endFade = null; endShow = 1; ST.eco.setStage(0); map.setOutro(0); map.setFlip(false); map.setPacking(false); map.frame.classList.remove('is-bare'); document.documentElement.classList.remove('map-end'); }
+      if (state !== 'left') dieFlight?.cancel();
     }
     // The homepage owns the film and package fades. An open page always
     // gets the working map, even halfway through either transition.
     if (page) {
-      anim = endAnim = endFade = null;
-      endShow = 1;
+      anim = null;
+      dieFlight?.cancel();
       dock._flight?.cancel();
       dock._flight = null;
       if (map.frame.style.opacity) map.frame.style.opacity = '';
@@ -2914,57 +2989,34 @@
     }
     let show = state === 'left' ? 1 : (ST.state.reduced ? (st.top < vh ? 1 : 0) : ST.clamp((vh * .95 - st.top) / (vh * .45)));
     let r = state === 'left' ? left : center;
-    let dockT = 1;
     if (anim) {
-      const t = ST.clamp((performance.now() - anim.start) / DOCK_MS); dockT = t;
+      const t = ST.clamp((performance.now() - anim.start) / DOCK_MS);
       r = lerpRect(anim.from, r, ST.easeInOut(t));
       if (t >= 1) anim = null;
       else if (!dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; placeDock(); });
     }
-    /* The ending: three switching points, each a short timed animation (scrolling back plays them in reverse).
-       1 topology  — when the ending reaches the header (Connect has moved up), the map flies to the package's place and zooms out to the
-                     whole chip in top view (one zoom: it lands at the size the whole ecosystem needs)
-       2 package   — once the ending is pinned, the package lid closes over the chip and the map fades under it
-       3 ecosystem — further on, the modules connect one by one (js/ecosystem.js + css/read.css) */
-    if (state === 'left') {
-      const ot = outro.getBoundingClientRect().top, h = .02, at = n => (endStage >= n ? h : 0);
-      const s1 = !page && ot < header + 16 + (endStage >= 1 ? 8 : 0);   /* the same switching line as the opening */
-      /* straight from Get involved into the package (no partners' steps in 2D), then the ecosystem */
-      const want = !s1 ? 0 : ecoQ > .45 - at(4) ? 4 : 3;
-      if (want !== endStage) {
-        const now = performance.now(), reduced = page || ST.state.reduced || snap, place = n => (n === 0 ? 0 : n <= 2 ? 1 : 2);
-        /* into the package: first back to the front and the top view (about half a second), then it shrinks */
-        if (place(want) !== place(endStage)) endAnim = reduced ? null : { from: { ...(cur || left) }, start: now + (want >= 3 ? 500 : 0) };
-        if ((want >= 3) !== (endStage >= 3)) endFade = reduced ? null : { from: endShow, to: want >= 3 ? 0 : 1, start: now + (want >= 3 ? 500 + DOCK_MS * 1.3 + 80 : 0) };
-        endStage = want;
-        ST.eco.setStage(endStage);
-        map.setOutro(endStage >= 1 ? 1 : 0);
-        if (endStage >= 1) map.setFocus(false);
-        map.setFlip(endStage === 2);        /* the partners' step: the chip turns over to its I/O side */
-        map.setPacking(endStage >= 3);      /* the package: front, top view, whole chip — then it shrinks */
-        map.frame.classList.toggle('is-bare', endStage >= 1);
-        if (endStage >= 1 && map.expanded) map.setExpanded(false);
-        document.documentElement.classList.toggle('map-end', endStage >= 1);
-        if (!page && ST.sound) endStage >= 3 ? ST.sound.blip('open') : ST.sound.tick();
-      }
-      if (endStage >= 1 || endAnim) {
-        /* 1–2: the whole chip in the middle (topology, then the partners' turn); 3–4: shrunk into the package's place */
-        const target = endStage === 0 ? left : endStage <= 2 ? (ST.eco.bigRect() || left) : endRect(left);
-        r = target;
-        if (endAnim) {
-          const t = ST.clamp((performance.now() - endAnim.start) / (DOCK_MS * 1.3));
-          r = lerpRect(endAnim.from, target, ST.easeInOut(t));
-          if (t >= 1) endAnim = null;
-        }
-      }
-      endShow = endStage >= 3 ? 0 : 1;
-      if (endFade) {
-        const t = ST.clamp((performance.now() - endFade.start) / 450);
-        endShow = ST.lerp(endFade.from, endFade.to, t);
-        if (t >= 1) endFade = null;
-      }
-      show = endShow;
-      if ((endAnim || endFade) && !dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; placeDock(); });
+    // The live map stays at its dock dimensions while a single flat image
+    // moves into the package. Another scroll reveals the ecosystem.
+    const inEnding = state === 'left' && !page && outro.getBoundingClientRect().top < header + (endStage ? 24 : 16);
+    const nextStage = !inEnding ? 0 : ecoQ > (endStage === 4 ? .43 : .45) ? 4 : 3;
+    if (nextStage !== endStage) {
+      const entering = !endStage && nextStage;
+      const leaving = endStage && !nextStage;
+      if (entering && map.expanded) map.setExpanded(false);
+      if (!page && state === 'left' && !map.expanded && (entering || leaving)) flyDie(left, !!leaving);
+      endStage = nextStage;
+      ST.eco.setStage(endStage);
+      document.documentElement.classList.toggle('map-end', !!endStage);
+      if (!page && ST.sound) endStage ? ST.sound.blip('open') : ST.sound.tick();
+    }
+    if (endStage) {
+      anim = null;
+      dock._flight?.cancel();
+      // Leave its mini camera untouched, including when moving back up.
+      applyRect(left, 0);
+      cur = left;
+      dockShown = 0;
+      return;
     }
     /* phones, while reading: the badge shows the whole chip in top view, without controls or names */
     map.setLocked(state === 'center' && !map.expanded);   /* the opening: a fixed object */
@@ -2985,12 +3037,10 @@
     dock.setAttribute('role', launcher ? 'button' : 'presentation');
     if (launcher) dock.setAttribute('aria-label', ST.text('chipMap'));
     else dock.removeAttribute('aria-label');
-    if (endStage === 0) {
-      // A badge fits the whole chip. Only the wider strip zooms to a module.
-      map.setOutro(badge ? 1 : 0);
-      map.setPacking(phone);
-      map.setFocus(phone && !badge);
-    }
+    // A badge fits the whole chip. Only the wider strip zooms to a module.
+    map.setOutro(badge ? 1 : 0);
+    map.setPacking(phone);
+    map.setFocus(phone && !badge);
     if (phone) {
       const sec = sections[capI], k = page ? ST.text('chipMap') : ST.pick(sec.label);
       if (dock.dataset.label !== k) {
@@ -3036,13 +3086,14 @@
   /* the ending's progress 0…1 while its sticky stage is pinned */
   function placeEco() {
     const r = outro.getBoundingClientRect(), header = $('.header').offsetHeight;
+    if (!map.preview && !ST.state.reduced && r.top < innerHeight * 2 && r.top > 0) map.diePreview();
     const stageH = outro.firstElementChild ? outro.firstElementChild.offsetHeight : innerHeight;
     ecoQ = ST.clamp((header - r.top) / Math.max(1, r.height - stageH));
   }
   function reveal() {
     /* all the measuring first, then the writing: reading a position after a style change forces the browser to lay
        the page out again, several times in one frame */
-    const vh = innerHeight, secs = $$('#read-intro .sec, #read-sections .sec').map(sec => [sec, sec.getBoundingClientRect()]);   // a section shown as a page is fully in
+    const vh = innerHeight, secs = $$(MENU_ON ? '#read-intro .sec' : '#read-intro .sec, #read-sections .sec').map(sec => [sec, sec.getBoundingClientRect()]);   // a section shown as a page is fully in
     placeEco();
     placeStory();
     placeDock();
@@ -3050,7 +3101,7 @@
       if (r.bottom < -vh || r.top > vh * 2) return;
       setVar(sec, '--enter', ST.clamp((vh * .98 - r.top) / (vh * .6)));
       setVar(sec, '--exit', ST.clamp((vh * .28 - r.bottom) / (vh * .28)));
-      setVar(sec, '--prog', ST.clamp((r.top + r.height / 2 - vh / 2) / vh, -1.5, 1.5));
+      if (!MENU_ON) setVar(sec, '--prog', ST.clamp((r.top + r.height / 2 - vh / 2) / vh, -1.5, 1.5));
     });
   }
   function scrollToPath(path, instant) {
@@ -3597,7 +3648,8 @@
       };
     }
   });
-  ST.stepRegion({
+  const ending = ST.stepRegion({
+    layoutShift: 0,
     enabled: () => on && !map.expanded && !!outro && !!outro.firstElementChild,
     positions: () => {
       const header = $('.header').offsetHeight, top = outro.getBoundingClientRect().top + scrollY - header, span = outro.offsetHeight - outro.firstElementChild.offsetHeight;
@@ -3630,7 +3682,12 @@
     map = new ST.ChipMap($('#chipmap'), { onSelect: path => { if (map.expanded) map.setExpanded(false); if (MENU_ON) chipGo(path); else R.go(path); } });
     R.map = map;
     const setExpanded = map.setExpanded.bind(map);
-    map.setExpanded = on => { $('.map-dock')._flight?.cancel(); setExpanded(on); if (!on) map.viewport.blur(); [60, 400, 1000].forEach(t => setTimeout(placeDock, t)); };   /* the switch runs inside a view transition */
+    map.setExpanded = on => {
+      $('.map-dock')._flight?.cancel();
+      setExpanded(on);
+      if (!on) map.viewport.blur();
+      requestAnimationFrame(placeDock);
+    };
     /* phones: the strip and the badge */
     const dockEl = $('.map-dock');
     dockEl.insertAdjacentHTML('beforeend', `<div class="dock-strip" aria-hidden="true"><span class="ds-k"></span><b class="ds-t"></b></div>
@@ -3714,6 +3771,7 @@
     onRoot('focusin', e => { const k = e.target.closest('.ev2-kind'); if (k) evKind(k.closest('.ev2'), k.dataset.kind); });
     addEventListener('scroll', readScroll, { passive: true });
     let rt; addEventListener('resize', () => {
+      dieFlight?.cancel();
       if (on) { ST.eco.layout(); placeDock(); }
       clearTimeout(rt);
       rt = setTimeout(() => {
@@ -3734,6 +3792,24 @@
         op.arrivedY = scrollY;
       }
     }).observe(intro);
+    // Late event rows, metrics and web fonts can move the ending while
+    // the reader is already there. Preserve its position relative to the
+    // viewport, including when the gesture is still in progress.
+    if (AUTO && 'ResizeObserver' in window) {
+      let previous;
+      const layout = new ResizeObserver(() => {
+        const top = ending.positions()[0];
+        const before = previous;
+        previous = top;
+        if (before == null || before === top || !on || subIsOpen() || map.expanded) return;
+        if (scrollY < before - innerHeight * 1.1 || scrollY < innerHeight) return;
+        ending.layoutShift += top - before;
+        scrollTo({ top: scrollY + top - before, behavior: 'instant' });
+        measure();
+      });
+      layout.observe(intro);
+      layout.observe(main);
+    }
     document.fonts && document.fonts.ready.then(() => { if (on) { measure(); readScroll(); } });
     outro.addEventListener('click', e => { if (e.target.closest('[data-top]')) { e.preventDefault(); scrollTo({ top: 0, behavior: ST.state.reduced ? 'instant' : 'smooth' }); history.replaceState(null, '', '#overview'); } });
     intro.addEventListener('click', e => { const m = e.target.closest('[data-media]'); if (m) ST.openMedia(m.dataset.media, m.dataset.mediaTitle); });
@@ -3783,7 +3859,7 @@
   R.enter = function (path, from, end) {
     on = true;
     measure();
-    if (end) { anim = endAnim = endFade = null; ST.eco.snap(); scrollToEnd(end); }
+    if (end) { anim = null; dieFlight?.cancel(); ST.eco.snap(); scrollToEnd(end); }
     else if (path[0] === 'overview' && from === '3d' && ST.state.storyP != null) scrollToStory(ST.state.storyP);
     else scrollToPath(path, true);
     measure(); readScroll();

@@ -6,13 +6,14 @@
   const blogKinds = { news: 'news', updates: 'update', reports: 'report' };
   ST.editorialLabel = (id) => SITE_CONTENT.ui[editorialLabels[id]];
   ST.editorialCategories = Object.keys(blogKinds);
-  ST.editorialHash = ({ sid, part, itemId }) => '#' + [sid, part, itemId && 'item', itemId && encodeURIComponent(itemId)].filter(Boolean).join('/');
+  ST.editorialHash = ({ sid, part, itemId, submitReport }) => '#' +
+    [sid, part, submitReport && 'submit', itemId && 'item', itemId && encodeURIComponent(itemId)].filter(Boolean).join('/');
 
   const layout = `
       <nav class="editorial-crumb" aria-label="Breadcrumb"><a href="#overview">SemiTec</a><span aria-hidden="true">/</span><span id="editorial-location"></span></nav>
       <header class="masthead">
         <h1 id="heading"></h1>
-        <p id="intro"></p>
+        <div id="intro" class="editorial-intro"></div>
       </header>
       <div id="blog-bar" class="blog-bar" hidden>
       <nav class="categories" aria-label="Blog categories">
@@ -21,14 +22,13 @@
         <a data-category="update" data-copy="updates"></a>
         <a data-category="report" data-copy="reports"></a>
       </nav>
+      <div class="blog-actions"><a class="editorial-cta" href="#blog/reports/submit" data-copy="submitReport"></a></div>
       </div>
-      <details id="blog-filters" class="blog-filters" hidden>
-        <summary><span data-copy="filterPosts"></span><span id="active-filters"></span></summary>
-      </details>
+      <section id="blog-filters" class="blog-filters" aria-labelledby="filter-heading" hidden></section>
       <div id="directory" class="directory">
         <aside class="filters">
           <form id="filters">
-            <div class="filter-heading"><h2 data-copy="filters"></h2><button class="plain" type="reset" data-copy="clear"></button></div>
+            <div class="filter-heading"><h2 id="filter-heading" data-copy="filters"></h2><button class="plain" type="reset" data-copy="clear"></button></div>
             <div class="field" id="query-field">
               <label for="query" data-copy="keywords"></label>
               <input id="query" type="search" maxlength="100" autocomplete="off" form="filters">
@@ -87,6 +87,23 @@
         </section>
       </div>
       <section id="detail" class="detail" hidden></section>
+      <section id="report-submission" class="report-submission" aria-labelledby="heading" hidden>
+        <form id="report-form">
+          <label class="report-field"><span data-copy="submissionType"></span><select name="intent" required>
+            <option value="report" data-copy="completedReport"></option><option value="proposal" data-copy="proposedTopic"></option>
+          </select></label>
+          <label class="report-field"><span data-copy="reportTitle"></span><input name="title" maxlength="200" required></label>
+          <label class="report-field"><span data-copy="submitterName"></span><input name="name" autocomplete="name" maxlength="120" required></label>
+          <label class="report-field"><span data-copy="submitterEmail"></span><input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+          <label class="report-field report-wide"><span data-copy="organisation"></span><input name="organisation" autocomplete="organization" maxlength="160"></label>
+          <label class="report-field report-wide"><span id="report-text-label"></span><textarea name="submission" rows="8" maxlength="6000" aria-describedby="report-text-hint" required></textarea></label>
+          <p id="report-text-hint" class="report-hint report-wide" data-copy="reportTextHint"></p>
+          <label class="report-field report-wide"><span data-copy="supportingLink"></span><input type="url" name="link" maxlength="500" placeholder="https://" inputmode="url"></label>
+          <p class="report-hint report-wide" data-copy="reviewNotice"></p>
+          <div class="report-actions report-wide"><button type="submit" class="editorial-cta" data-copy="sendForReview"></button><a href="#blog/reports" data-copy="backToReports"></a></div>
+          <p id="report-status" class="report-wide report-status" role="status" tabindex="-1" hidden></p>
+        </form>
+      </section>
   `;
 
   const copy = {
@@ -103,7 +120,27 @@
     report: ['Report', 'Զեկույց'],
     paper: ['Research paper', 'Գիտական հոդված'],
     filters: ['Filters', 'Զտիչներ'],
-    filterPosts: ['Filter posts', 'Զտել նյութերը'],
+    submitReport: ['Submit a report', 'Ուղարկել զեկույց'],
+    submitReportIntro: ['Send a completed report or propose a topic for the SemiTec editorial team to review.', 'Ուղարկեք ավարտված զեկույց կամ առաջարկեք թեմա SemiTec-ի խմբագրական թիմին։'],
+    submissionType: ['I want to submit', 'Ցանկանում եմ ուղարկել'],
+    completedReport: ['A completed report', 'Ավարտված զեկույց'],
+    proposedTopic: ['A report topic', 'Զեկույցի թեմա'],
+    reportTitle: ['Title', 'Վերնագիր'],
+    submitterName: ['Your name', 'Ձեր անունը'],
+    submitterEmail: ['Your email', 'Ձեր էլ․ փոստը'],
+    organisation: ['Organisation or group (optional)', 'Կազմակերպություն կամ խումբ (ըստ ցանկության)'],
+    reportText: ['Report text or summary', 'Զեկույցի տեքստ կամ ամփոփում'],
+    proposalText: ['Explain the topic and what you plan to cover', 'Նկարագրեք թեման և ինչ եք նախատեսում ներկայացնել'],
+    reportTextHint: ['Up to 6,000 characters. For a longer report, add a link below that the reviewers can open.', 'Մինչև 6 000 նիշ։ Ավելի երկար զեկույցի համար ներքևում ավելացրեք դիտարկողներին հասանելի հղում։'],
+    supportingLink: ['Link to a report or supporting material (optional)', 'Զեկույցի կամ կից նյութի հղում (ըստ ցանկության)'],
+    reviewNotice: ['The editorial team will use your email to follow up. Submissions go to a private review queue.', 'Խմբագրական թիմն անհրաժեշտության դեպքում կկապվի ձեզ հետ էլ․ փոստով։ Նյութերն ուղարկվում են փակ դիտարկման։'],
+    sendForReview: ['Send for review', 'Ուղարկել դիտարկման'],
+    backToReports: ['Back to Reports', 'Վերադառնալ զեկույցներին'],
+    reportSending: ['Sending…', 'Ուղարկվում է…'],
+    reportSent: ['Your submission was received for review.', 'Ձեր նյութը ստացվել է և կդիտարկվի։'],
+    reportInvalid: ['Check the required fields and use an HTTP or HTTPS link.', 'Ստուգեք պարտադիր դաշտերը և օգտագործեք HTTP կամ HTTPS հղում։'],
+    reportBusy: ['Too many submissions. Please try again later.', 'Չափազանց շատ հայտեր են ուղարկվել։ Խնդրում ենք ավելի ուշ փորձել։'],
+    reportFailed: ['Your submission could not be confirmed. Please try again.', 'Չհաջողվեց հաստատել նյութի ստացումը։ Խնդրում ենք կրկին փորձել։'],
     searchBlog: ['Search blog', 'Որոնել բլոգում'],
     highlights: ['Blog highlights', 'Բլոգի ընտրված նյութեր'],
     latest: ['Latest updates', 'Վերջին թարմացումները'],
@@ -116,7 +153,7 @@
     formats: ['Content types', 'Նյութերի տեսակներ'],
     authorPrompt: ['Type a name', 'Մուտքագրեք անունը'],
     areaPrompt: ['Type a topic', 'Մուտքագրեք թեման'],
-    formatPrompt: ['Type a content type', 'Մուտքագրեք նյութի տեսակը'],
+    formatPrompt: ['Find a type', 'Որոնել տեսակ'],
     select: ['Select', 'Ընտրել'],
     remove: ['Remove', 'Հեռացնել'],
     years: ['Publication year', 'Հրապարակման տարի'],
@@ -144,14 +181,15 @@
     const section = entry.sid;
     const category = entry.part;
     const itemId = entry.itemId;
+    const submitReport = entry.submitReport;
     const kind = blogKinds[category] || '';
-    const pageTitle = category || section;
+    const pageTitle = submitReport ? 'submitReport' : category || section;
     const scope = { section, kind };
     const lang = ST.state.lang;
     const t = (key) => editorialLabels[key] ? ST.pick(ST.editorialLabel(key)) : copy[key][lang === 'hy' ? 1 : 0];
     const api = ST.erpUrl('editorial/');
     const root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = `<link rel="stylesheet" href="css/editorial.css?v=mm42"><div class="editorial-layout ${section}" lang="${lang}">${layout}</div>`;
+    root.innerHTML = `<link rel="stylesheet" href="css/editorial.css?v=mm43"><div class="editorial-layout ${section}" lang="${lang}">${layout}</div>`;
     const $ = (selector) => root.querySelector(selector);
     const detailRequest = new AbortController();
     const localized = (row, key) => (lang === 'hy' && row[key + '_hy']) || row[key] || '';
@@ -377,7 +415,6 @@
       const filterCount = Object.values(pickers).filter((picker) => picker.ids()).length + Number(!!(yearFrom.value || yearTo.value));
       const filtered = filterCount > 0 || !!$('#query').value.trim();
       if (section === 'blog') {
-        $('#active-filters').textContent = filterCount ? ' (' + number(filterCount) + ')' : '';
         const showLead = rows.length > 0 && !kind && !filtered && sort.value === 'newest';
         $('#blog-lead').hidden = !showLead;
         $('#results-heading').textContent = t(showLead ? 'moreBlog' : 'results');
@@ -450,14 +487,68 @@
       if (localized(detail, 'body')) container.append(node('p', localized(detail, 'body'), 'full-text'));
     }
 
+    function bindReportSubmission() {
+      const form = $('#report-form');
+      const intent = form.elements.namedItem('intent');
+      const button = form.querySelector('button[type="submit"]');
+      const feedback = $('#report-status');
+      let lastPayload, requestId;
+      function updatePrompt() {
+        $('#report-text-label').textContent = t(intent.value === 'proposal' ? 'proposalText' : 'reportText');
+      }
+      function reportStatus(key, state) {
+        feedback.textContent = t(key);
+        feedback.dataset.state = state;
+        feedback.hidden = false;
+      }
+      updatePrompt();
+      intent.addEventListener('change', updatePrompt);
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (button.disabled) return;
+        const fields = Object.fromEntries(new FormData(form));
+        const payload = JSON.stringify(fields);
+        if (payload !== lastPayload) { lastPayload = payload; requestId = crypto.randomUUID(); }
+        button.disabled = true;
+        reportStatus('reportSending', 'pending');
+        try {
+          const response = await fetch(api + 'report-submissions', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...fields, requestId }), signal: detailRequest.signal,
+          });
+          if (!response.ok) {
+            reportStatus(response.status === 429 ? 'reportBusy' : response.status === 400 ? 'reportInvalid' : 'reportFailed', 'error');
+            button.disabled = false;
+            return;
+          }
+          const data = await response.json();
+          if (data.ok !== true) throw new Error('Submission was not confirmed');
+          reportStatus('reportSent', 'success');
+          form.querySelectorAll('input, select, textarea').forEach(field => { field.disabled = true; });
+          feedback.focus();
+        } catch {
+          if (detailRequest.signal.aborted) return;
+          button.disabled = false;
+          reportStatus('reportFailed', 'error');
+        }
+      });
+    }
+
     const currentTitle = t(pageTitle);
     root.querySelectorAll('[data-copy]').forEach(element => { element.textContent = t(element.dataset.copy); });
     $('#heading').textContent = currentTitle;
-    $('#intro').textContent = t(pageTitle + 'Intro');
+    const introPages = section === 'blog' && !submitReport ? ['blog', ...ST.editorialCategories] : [pageTitle];
+    $('#intro').replaceChildren(...introPages.map(id => {
+      const paragraph = node('p', t(id + 'Intro'));
+      if (id !== pageTitle) {
+        paragraph.className = 'intro-sizing';
+        paragraph.setAttribute('aria-hidden', 'true');
+      }
+      return paragraph;
+    }));
     $('#editorial-location').textContent = currentTitle;
     $('.editorial-crumb').setAttribute('aria-label', ST.text('crumbs'));
     $('#blog-lead').setAttribute('aria-label', t('highlights'));
-    $('#blog-filters').querySelector('summary').setAttribute('aria-label', t('filterPosts'));
     sort.setAttribute('aria-label', t('sort'));
     Object.values(pickers).forEach(picker => picker.translate());
     root.addEventListener('click', event => {
@@ -467,7 +558,11 @@
       navigate(anchor.hash);
     });
 
-    if (itemId) {
+    if (submitReport) {
+      $('#directory').hidden = true;
+      $('#report-submission').hidden = false;
+      bindReportSubmission();
+    } else if (itemId) {
       $('.masthead').hidden = true;
       $('#directory').hidden = true;
       $('#detail').hidden = false;
@@ -482,7 +577,7 @@
     } else {
       if (section === 'blog') {
         $('#query').placeholder = t('searchBlog');
-        $('#blog-bar').append($('#query-field'));
+        $('.blog-actions').prepend($('#query-field'));
         $('#blog-bar').hidden = false;
         $('#blog-filters').append($('#filters'));
         $('#blog-filters').hidden = false;

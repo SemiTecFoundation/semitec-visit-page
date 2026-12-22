@@ -308,7 +308,7 @@
     stepAnim = requestAnimationFrame(tick);
   }
   function glideTo(target, ms, r, opt = {}) {
-    const from = scrollY; let el = 0, last = performance.now();
+    const from = scrollY, layoutStart = r?.layoutShift || 0; let el = 0, last = performance.now();
     glideDir = Math.sign(target - from);
     cancelAnimationFrame(stepAnim);
     /* a region can play its own step (r.play(from, to) → { y(), done(), hurry() }): the page follows it */
@@ -318,7 +318,9 @@
     const tick = now => {
       el += (now - last) * (entering ? 1 : glideRate); last = now;
       const t = state.reduced ? 1 : ST.clamp(el / ms);
-      let y = from + (target - from) * (opt.smooth ? ST.easeOut(t) : ST.easeInOut(t));
+      // A content resize above this step shifts both ends of its glide.
+      const shift = (r?.layoutShift || 0) - layoutStart;
+      let y = from + shift + (target - from) * (opt.smooth ? ST.easeOut(t) : ST.easeInOut(t));
       // A native scroll already in flight must never be pulled backward.
       if (opt.smooth) y = Math.max(scrollY, y);
       scrollTo({ top: Math.round(y), behavior: 'instant' });
@@ -365,7 +367,7 @@
          momentum carry the page past the first step and then pulling it back */
       const d = Math.abs(hit.entering - y);
       if (hit.r.smoothEntry && dir > 0) {
-        glideTo(hit.entering, ST.clamp(200 + d * .24, 220, 440), null, { enter: true, smooth: true });
+        glideTo(hit.entering, ST.clamp(200 + d * .24, 220, 440), hit.r, { enter: true, smooth: true });
         return true;
       }
       glideTo(hit.entering, hit.r.approach ? Math.min(1500, Math.max(750, 500 + d * .45)) : Math.min(700, 250 + d * .6), null, { enter: !!hit.r.approach, arrive: dir > 0 && hit.r.arrive });
@@ -400,7 +402,7 @@
   addEventListener('touchend', () => { userScroll = performance.now(); }, { capture: true, passive: true });
   addEventListener('scroll', () => {
     const y = scrollY, prev = holdY; holdY = y;
-    if (stepAnim || performance.now() - userScroll > 1800 || covered()) return;
+    if (stepAnim || !userScroll || performance.now() - userScroll > 1800 || covered()) return;
     for (const r of regions) {
       if (!r.enabled()) continue;
       // A long touch fling may have started well above the ending. Stop
