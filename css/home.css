@@ -406,3 +406,18 @@ html.home-design.op-auto .op-info {
   .home-design .vp-chapter-details { min-height:44px; }
 }
 @media (prefers-reduced-motion:reduce) { .home-design .vp-story-dialog[open] { animation:none; } }
+
+/* Keep the chip title clear of the story heading and release the phone's
+   scroll at the last frame, even when the translated links are tall. */
+@media (max-width:899px) {
+  html.home-design.op-auto .choose { padding-bottom:var(--final-space,0); background:#edf3f6; }
+  html.home-design.op-auto .choose-pin.op-end { position:relative; top:auto; }
+  html.home-design.op-auto .choose-pin.op-end .story-head { display:none; }
+  html.home-design.op-auto .choose-pin.op-end .op-chiptitle { top:12px; }
+  html.home-design.op-auto .choose-pin.op-end .story-card.is-final {
+    max-height:none!important; overflow:visible; mask-image:none; transform:none!important;
+  }
+  html.home-design.op-auto .choose-pin.op-end:not(.op-choosing) .vp-story-nav {
+    bottom:calc(max(9px,env(safe-area-inset-bottom)) - var(--final-space,0px));
+  }
+}

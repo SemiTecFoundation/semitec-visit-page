@@ -1012,7 +1012,10 @@
     }
     function draw() {
       st.raf = 0;
-      if (!cv.isConnected) return;
+      if (!cv.isConnected || document.hidden || !st.seen || document.documentElement.classList.contains('sub-open')) {
+        st.last = 0;
+        return;
+      }
       const now = performance.now(), dt = Math.min(.1, (now - (st.last || now)) / 1000); st.last = now;
       if (!st.paused && st.dir && st.P === 3 && st.idleOn && !st.steady) {
         /* leaving the labs: the student first finishes the part they are on */
@@ -1044,16 +1047,25 @@
       if (st.P > .02) st.intro = 1;
       st.sideNow += (st.side - st.sideNow) * .1;
       const spotT = st.persona ? 1 : 0; st.spotOn += (spotT - st.spotOn) * .12; if (Math.abs(spotT - st.spotOn) < .005) st.spotOn = spotT;
-      const r = holder.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-      const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)), p = place(W, H);
-      const w = FW * p.s, h = FH * p.s, cw = Math.max(1, Math.round(w * dpr)), ch = Math.max(1, Math.round(h * dpr));
-      if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-      Object.assign(cv.style, { left: p.x.toFixed(2) + 'px', top: p.y.toFixed(2) + 'px', width: w.toFixed(2) + 'px', height: h.toFixed(2) + 'px' });
-      c.setTransform(cw / FW, 0, 0, ch / FH, 0, 0); c.clearRect(0, 0, FW, FH);
-      paint(c, st.P > .001 ? st.P : st.intro - 1, reduce ? 0 : now / 1000, ctx());
+      // The package hands off to the real map. Keep advancing its clock through
+      // the tail, but never rasterize an invisible canvas. During alignment the
+      // CSS size changes every frame. Reuse the backing store through that zoom.
+      if (st.P < END + .14) {
+        const r = holder.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+        const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)), p = place(W, H);
+        const w = FW * p.s, h = FH * p.s;
+        if (!st.align || !st.painted) {
+          const cw = Math.max(1, Math.round(w * dpr)), ch = Math.max(1, Math.round(h * dpr));
+          if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+        }
+        Object.assign(cv.style, { left: p.x.toFixed(2) + 'px', top: p.y.toFixed(2) + 'px', width: w.toFixed(2) + 'px', height: h.toFixed(2) + 'px' });
+        c.setTransform(cv.width / FW, 0, 0, cv.height / FH, 0, 0); c.clearRect(0, 0, FW, FH);
+        paint(c, st.P > .001 ? st.P : st.intro - 1, reduce ? 0 : now / 1000, ctx());
+        st.painted = true;
+        st.sizing = st.ph && !st.align && Math.abs(st.sNow - band(H) / FH) > 1e-3;
+      } else st.sizing = false;
       const alive = !reduce && !st.paused && st.seen && st.P < END - .05 && !document.documentElement.classList.contains('sub-open');   // a page in front: the film rests
-      const sizing = st.ph && !st.align && Math.abs(st.sNow - band(H) / FH) > 1e-3;
-      if ((!st.paused && (st.dir || st.idir)) || Math.abs(st.side - st.sideNow) > .002 || alive || sizing || st.spotOn !== (st.persona ? 1 : 0)) st.raf = requestAnimationFrame(draw);
+      if ((!st.paused && (st.dir || st.idir)) || Math.abs(st.side - st.sideNow) > .002 || alive || st.sizing || st.spotOn !== (st.persona ? 1 : 0)) st.raf = requestAnimationFrame(draw);
     }
     const kick = () => { if (!st.raf) { st.last = 0; st.raf = requestAnimationFrame(draw); } };
     ST.filmWake = kick;   // the page in front closed: the film plays on
@@ -1078,6 +1090,19 @@
           hurry: () => { st.irate = Math.min(4, st.irate * 1.7); },
           reverse: dir => { st.idir = dir > 0 ? 1 : -1; st.irate = 1; kick(); }
         };
+      },
+      // Replace the active transition, including its clock and any lab activity.
+      // A paused seek still needs a paint, even if no animation loop is running.
+      seek(P) {
+        st.P = st.T = P;
+        st.dir = st.idir = st.heading = st.last = 0;
+        st.rush = false;
+        st.rate = st.irate = st.intro = 1;
+        st.labDone = P >= 3;
+        st.labSt = 3;
+        st.idleOn = false;
+        st.idleT = 0;
+        kick();
       },
       playTo(P, rush) {
         if (Math.abs(timeOf(P) - timeOf(st.P)) < 1e-4) return false;

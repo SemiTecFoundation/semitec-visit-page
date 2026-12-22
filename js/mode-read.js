@@ -511,10 +511,22 @@
   }
   const SYA = () => window.AragatsReal || window.Aragats;   // the real mountain (js/aragats-real.js), else the presentation's
   const SY = { root: null, art: null, t: 0, started: false, vis: false, raf: 0, last: 0, tween: null, holdAt: -1, hold: 0, io: null };
+  let terrainLoad;
   function symbolInit() {
+    // The terrain includes an embedded satellite image and WebGL scene. Only the
+    // visible Symbol page needs it. The smaller presentation drawing is the fallback.
+    if (!window.AragatsReal && !terrainLoad) {
+      terrainLoad = document.createElement('script');
+      terrainLoad.src = 'js/aragats-real.js?v=mm21';
+      terrainLoad.onload = symbolInit;
+      terrainLoad.onerror = () => { SY.fallback = true; symbolInit(); };
+      document.head.append(terrainLoad);
+      return;
+    }
+    if (!window.AragatsReal && !SY.fallback) return;
     const root = document.querySelector('.symbol-x');
     const AR = window.AragatsReal || window.Aragats;
-    if (!root || !AR) return;
+    if (!root || !AR || root.closest('[hidden]')) return;
     if (SY.root !== root) {
       SY.root = root;
       const cards = ((SITE_CONTENT.sections || []).find(x => x.id === 'focus') || {}).showcase || [];
@@ -532,7 +544,7 @@
     symbolFrame();
   }
   function symbolFrame() {
-    if (!SY.art) return;
+    if (!SY.art || !SY.root.isConnected || SY.root.closest('[hidden]')) return;
     SY.art.draw(SY.t);
     SY.root.querySelectorAll('.sy-pill').forEach(b => b.classList.toggle('is-on', SYA().focus(SY.t, +b.dataset.k) > .5));
     SY.root.classList.toggle('is-done', SY.t >= SYA().END);
@@ -559,6 +571,7 @@
   // fly (rewind or forward) to summit k, stay there for a while, then go on to the mark
   function symbolFocus(k) {
     if (!SY.art) return;
+    if (!SY.art || !SY.root.isConnected || SY.root.closest('[hidden]')) return;
     const to = SYA().T1 + (k + .55) * SYA().TP;
     SY.started = true;
     SY.tween = ST.state.reduced ? null : { from: SY.t, to, start: performance.now(), dur: 900 + 120 * Math.abs(SY.t - to) };
@@ -2104,6 +2117,7 @@
     subOpen(entry, 'push');
   }
   function goHome(sid) {
+    opCancelArrival();
     if (subIsOpen()) subClose(true);
     history.pushState(null, '', location.pathname + location.search);
     if (sid) scrollToPath([sid]); else scrollTo({ top: 0, behavior: 'instant' });
@@ -2189,7 +2203,7 @@
   function chipPage(top) {   /* a page or a sub-page: its module in the corner, its part lit */
     const slug = isSecE(top) ? top.sid : SEC_PAGE[subSecOf(top)] || 'events', k = CHIX(slug);
     if (k < 0) return;
-    if (!map.following) map.follow();   /* a new page: the card comes back to its module */
+    if (!map.expanded && !map.following) map.follow();   /* a new page: the card comes back to its module */
     map.setPage(k); map.setActive(k); map.setScroll(k);
     let cell = null;
     if (isEditorial(top) && top.part) cell = `${slug}/${top.part}`;
@@ -2539,6 +2553,7 @@
     map.setCell(null); map.setSeen([]);
     if (MENU_ON) chipMain();
     if (ST.filmWake) requestAnimationFrame(ST.filmWake);
+    opWake();
     if (!keepHash && first) history.replaceState(null, '', MENU_ON ? location.pathname + location.search : '#' + subSecOf(first));
     if (MENU_ON) menuMark();
     map.setScroll(chipP()); placeDock(); readScroll();
@@ -2725,7 +2740,8 @@
     const dw = main.querySelector('#initiatives .about-x > .ab-watch'), dd = main.querySelector('#initiatives .xs-dirs');
     if (dw) dw.remove();   /* no presentation of all five directions on the page (each direction keeps its own) */
     revealRows();
-    symbolInit(); aboutThumb();
+    if (!MENU_ON) symbolInit();
+    aboutThumb();
     ST.eco.render(outro);
     if (MENU_ON) {
       const footer = $('.site-foot');
@@ -2766,7 +2782,9 @@
     for (let i = 0; i <= LAST; i++) if (y >= tops[i]) p = i + ST.clamp((y - tops[i]) / Math.max(1, tops[i + 1] - tops[i]));
     if (scrollY >= document.documentElement.scrollHeight - innerHeight - 2) p = LAST;
     target = ST.clamp(p, 0, LAST);
-    if (ST.state.reduced) smooth = target;
+    // The menu layout follows discrete modules. It has no interpolated reading
+    // camera, so it needs only one reveal pass per scroll, with no easing tail.
+    if (MENU_ON || ST.state.reduced) smooth = target;
     const i = Math.min(LAST, Math.floor(target + 1e-4));
     if (i !== index) { index = i; ST.report(i, [sections[i].id]); if (MENU_ON) chipMain(); else map.setActive(i); $$('.sec').forEach(s => s.classList.toggle('is-active', +s.dataset.index === i)); }
     ST.progress(target / LAST);
@@ -2836,12 +2854,14 @@
     const center = { l: st.left, t: st.top, w: st.width, h: st.height };
     let left;
     /* phones: a slim strip under the header (C), or minimised to a badge in the corner (A) */
-    if (narrow.matches) left = mini === 'badge' ? { l: vw - 128 - 12, t: vh - nav - 112 - 14, w: 128, h: 112 } : { l: 0, t: header, w: vw, h: STRIP_H };
+    if (narrow.matches && MENU_ON && subIsOpen()) left = { l: vw - 108, t: vh - 98, w: 96, h: 82 };
+    else if (narrow.matches) left = mini === 'badge' ? { l: vw - 128 - 12, t: vh - nav - 112 - 14, w: 128, h: 112 } : { l: 0, t: header, w: vw, h: STRIP_H };
     else left = deskRect(vw, vh, header, nav);
     return { center, left, st, vh, header };
   }
   function applyRect(r, show) {
     const dock = $('.map-dock');
+    if (cur && cur.l === r.l && cur.t === r.t && cur.w === r.w && cur.h === r.h && dockShown === show) return;
     Object.assign(dock.style, { left: r.l.toFixed(1) + 'px', top: r.t.toFixed(1) + 'px', width: r.w.toFixed(1) + 'px', height: r.h.toFixed(1) + 'px', opacity: show.toFixed(3) });
     dock.classList.toggle('is-hidden', show < .05);
   }
@@ -2857,8 +2877,9 @@
     const { center, left, st, vh, header } = dockRects();
     const line = header + 16;                                   /* the switching point of the opening */
     /* the opening that plays by itself is one screen: the map goes to its corner once that screen is mostly scrolled away */
-    const chB = AUTO && $('.choose') ? $('.choose').getBoundingClientRect().bottom : 0;
-    const want = AUTO ? (subIsOpen() || chB < header + vh * (state !== 'center' ? .42 : .38) ? 'left' : 'center') : st.top < line + (state !== 'center' ? 8 : 0) ? 'left' : 'center';
+    const chB = AUTO ? stage.closest('.choose-pin').getBoundingClientRect().bottom : 0;
+    const page = AUTO && subIsOpen();
+    const want = AUTO ? (page || chB < header + vh * (state !== 'center' ? .42 : .38) ? 'left' : 'center') : st.top < line + (state !== 'center' ? 8 : 0) ? 'left' : 'center';
     if (want !== state) {
       state = want;
       dock.classList.toggle('is-docked', state === 'left');
@@ -2866,9 +2887,30 @@
       document.documentElement.style.setProperty('--split', state === 'center' ? '0' : '1');
       map.setScroll(chipP());
       anim = cur && !ST.state.reduced && !snap ? { from: { ...cur }, start: performance.now() } : null;
+      // Dock at the final size once. Animate the visual move without resizing
+      // the 3D scene and running its ResizeObserver for every frame.
+      dock._flight?.cancel();
+      if (AUTO && anim && !map.expanded && !subIsOpen() && !endStage && dock.animate) {
+        const dest = state === 'left' ? left : center;
+        const scale = Math.min(cur.w / dest.w, cur.h / dest.h);
+        const x = cur.l - dest.l + (cur.w - dest.w) / 2, y = cur.t - dest.t + (cur.h - dest.h) / 2;
+        dock._flight = dock.animate([{ transform: `translate(${x}px,${y}px) scale(${scale})` }, { transform: 'none' }],
+          { duration: 340, easing: 'cubic-bezier(.22,.68,.3,1)' });
+        anim = null;
+      }
       if (state !== 'left') map.setFocus(false);
       if (AUTO && state === 'left') { map.frame.style.opacity = ''; map.frame.classList.remove('is-asleep', 'is-flat'); map.storyTilt = 1; if (map.applyFollow) map.applyFollow(); }
       if (state !== 'left' && endStage) { endStage = 0; endAnim = endFade = null; endShow = 1; ST.eco.setStage(0); map.setOutro(0); map.setFlip(false); map.setPacking(false); map.frame.classList.remove('is-bare'); document.documentElement.classList.remove('map-end'); }
+    }
+    // The homepage owns the film and package fades. An open page always
+    // gets the working map, even halfway through either transition.
+    if (page) {
+      anim = endAnim = endFade = null;
+      endShow = 1;
+      dock._flight?.cancel();
+      dock._flight = null;
+      if (map.frame.style.opacity) map.frame.style.opacity = '';
+      map.frame.classList.remove('is-asleep');
     }
     let show = state === 'left' ? 1 : (ST.state.reduced ? (st.top < vh ? 1 : 0) : ST.clamp((vh * .95 - st.top) / (vh * .45)));
     let r = state === 'left' ? left : center;
@@ -2886,11 +2928,11 @@
        3 ecosystem — further on, the modules connect one by one (js/ecosystem.js + css/read.css) */
     if (state === 'left') {
       const ot = outro.getBoundingClientRect().top, h = .02, at = n => (endStage >= n ? h : 0);
-      const s1 = ot < header + 16 + (endStage >= 1 ? 8 : 0);   /* the same switching line as the opening */
+      const s1 = !page && ot < header + 16 + (endStage >= 1 ? 8 : 0);   /* the same switching line as the opening */
       /* straight from Get involved into the package (no partners' steps in 2D), then the ecosystem */
       const want = !s1 ? 0 : ecoQ > .45 - at(4) ? 4 : 3;
       if (want !== endStage) {
-        const now = performance.now(), reduced = ST.state.reduced || snap, place = n => (n === 0 ? 0 : n <= 2 ? 1 : 2);
+        const now = performance.now(), reduced = page || ST.state.reduced || snap, place = n => (n === 0 ? 0 : n <= 2 ? 1 : 2);
         /* into the package: first back to the front and the top view (about half a second), then it shrinks */
         if (place(want) !== place(endStage)) endAnim = reduced ? null : { from: { ...(cur || left) }, start: now + (want >= 3 ? 500 : 0) };
         if ((want >= 3) !== (endStage >= 3)) endFade = reduced ? null : { from: endShow, to: want >= 3 ? 0 : 1, start: now + (want >= 3 ? 500 + DOCK_MS * 1.3 + 80 : 0) };
@@ -2903,7 +2945,7 @@
         map.frame.classList.toggle('is-bare', endStage >= 1);
         if (endStage >= 1 && map.expanded) map.setExpanded(false);
         document.documentElement.classList.toggle('map-end', endStage >= 1);
-        if (ST.sound) endStage >= 3 ? ST.sound.blip('open') : ST.sound.tick();
+        if (!page && ST.sound) endStage >= 3 ? ST.sound.blip('open') : ST.sound.tick();
       }
       if (endStage >= 1 || endAnim) {
         /* 1–2: the whole chip in the middle (topology, then the partners' turn); 3–4: shrunk into the package's place */
@@ -2927,9 +2969,10 @@
     /* phones, while reading: the badge shows the whole chip in top view, without controls or names */
     map.setLocked(state === 'center' && !map.expanded);   /* the opening: a fixed object */
     const phone = narrow.matches && state === 'left' && endStage === 0 && !map.expanded;
-    dock.classList.toggle('is-badge', phone && mini === 'badge');
-    dock.classList.toggle('is-strip', phone && mini === 'strip');
-    document.documentElement.classList.toggle('map-strip', phone && mini === 'strip');
+    const badge = phone && (page || mini === 'badge');
+    dock.classList.toggle('is-badge', badge);
+    dock.classList.toggle('is-strip', phone && !badge);
+    document.documentElement.classList.toggle('map-strip', phone && !badge);
     const desk = !narrow.matches && state === 'left' && endStage === 0 && !map.expanded;
     dock.classList.toggle('is-mini', desk && !oval);
     dock.classList.toggle('is-oval', desk && oval);
@@ -2937,17 +2980,26 @@
     const subTop = sub.stack.length ? sub.stack[sub.stack.length - 1] : null, capI = subTop ? Math.max(0, sections.findIndex(x => x.id === subSecOf(subTop))) : Math.max(0, index);
     if (desk) { const k = ST.text('chipMap') + ': ' + ST.pick(sections[capI].label); if (dock.dataset.cap !== k) { dock.dataset.cap = k; dock.querySelector('.dc-t').textContent = k; } }
     map.setMini(desk);
-    dock.tabIndex = desk && !oval ? 0 : -1; dock.setAttribute('role', desk && !oval ? 'button' : 'presentation');
-    if (endStage === 0) { map.setOutro(0); map.setPacking(phone); map.setFocus(phone); }   /* phones: zoomed to the current block, top view */
+    const launcher = (desk && !oval) || badge;
+    dock.tabIndex = launcher ? 0 : -1;
+    dock.setAttribute('role', launcher ? 'button' : 'presentation');
+    if (launcher) dock.setAttribute('aria-label', ST.text('chipMap'));
+    else dock.removeAttribute('aria-label');
+    if (endStage === 0) {
+      // A badge fits the whole chip. Only the wider strip zooms to a module.
+      map.setOutro(badge ? 1 : 0);
+      map.setPacking(phone);
+      map.setFocus(phone && !badge);
+    }
     if (phone) {
-      const sec = sections[Math.max(0, index)], k = ST.pick(sec.label);
+      const sec = sections[capI], k = page ? ST.text('chipMap') : ST.pick(sec.label);
       if (dock.dataset.label !== k) {
         dock.dataset.label = k;
         dock.querySelector('.ds-k').textContent = k;
         dock.querySelector('.ds-t').textContent = ST.pick(sec.title).replace(/\s*\n\s*/g, ' ');
       }
     }
-    cur = r; applyRect(r, show);
+    applyRect(r, show); cur = r;
     dockShown = show;
   }
   /* the opening story, scrubbed by the scroll: P runs 0 … number of steps through the pinned screen */
@@ -2957,19 +3009,20 @@
     const r = ch.getBoundingClientRect(), header = $('.header').offsetHeight;
     opUI(pin);
     const film0 = pin._film;
-    const P = AUTO ? (op.jumpP != null ? op.jumpP : film0 ? Math.max(0, film0.P()) : 0) : ST.clamp((header - r.top) / Math.max(1, r.height - pin.offsetHeight)) * ST.story.length(pin);
-    const raw = AUTO ? P / ST.story.length(pin) : P / ST.story.length(pin);
+    const P = AUTO ? (film0 ? Math.max(0, film0.P()) : 0) : ST.clamp((header - r.top) / Math.max(1, r.height - pin.offsetHeight)) * ST.story.length(pin);
+    const raw = P / ST.story.length(pin);
     /* past the opening (or before it) nothing in it changes: it is not drawn again on every frame of scrolling the
        sections (redrawing the film's canvases and measuring its texts each frame made the chip map lag on laptops) */
-    const key = (AUTO ? 'a' + P.toFixed(4) + r.top.toFixed(0) + (op.persona || '') + '|' + op.k + '|' + !!film0?.busy() : raw >= 1 ? 'end' : raw <= 0 ? 'start' + Math.round(r.top) : '') + '|' + innerWidth + 'x' + innerHeight + '|' + ST.state.lang + '|' + state + '|' + narrow.matches;
+    const key = (AUTO ? 'a' + P.toFixed(4) + '|' + (r.top < 160 && r.bottom > r.height * .6) + '|' + (op.persona || '') + '|' + op.k + '|' + !!film0?.busy() : raw >= 1 ? 'end' : raw <= 0 ? 'start' + Math.round(r.top) : '') + '|' + innerWidth + 'x' + innerHeight + '|' + ST.state.lang + '|' + state + '|' + narrow.matches;
     if (key[0] !== '|' && key === pin._storyKey && (AUTO || !film0?.busy())) return;
     pin._storyKey = key;
     const cr = ST.story.apply(pin, P, AUTO && state === 'left' ? null : map, narrow.matches);
-    op.jumpP = null;
-    if (AUTO) opPaint(pin);
+    if (AUTO) {
+      const controls = [op.k, op.choosing, op.playing, op.chosen, op.persona, !!opFinished(pin._film), innerWidth, innerHeight].join('|');
+      if (pin._controls !== controls) { pin._controls = controls; opPaint(pin); }
+    }
     const stage = pin.querySelector('.choose-stage');
     Object.assign(stage.style, { left: cr.l.toFixed(1) + 'px', top: cr.t.toFixed(1) + 'px', width: cr.w.toFixed(1) + 'px', height: cr.h.toFixed(1) + 'px' });
-    if (AUTO) placeDock();
     /* where the reader is in the story, so the 3D view can open at the same step */
     ST.state.storyP = state === 'center' && raw < 1 ? P : null;
   }
@@ -3040,7 +3093,7 @@
   const PLINK = { student: ['#directions/academy', '#join/table', '#events/upcoming'], researcher: ['#get-involved/idea', '#directions/projects', '#join/research'],
     engineer: ['#events/propose', '#join/volunteer', '#join/table'], org: ['#join/partner', '#support/equipment', '#support/sponsorship'] };
   const SPEEDS = [.75, 1, 1.5, 2], BASE_SPEED = 1.45, LASTK = 13;
-  const op = { k: 0, playing: false, speed: 1.5, persona: null, chosen: false, raf: 0, last: 0, chooserT: 0, jumpP: null, choosing: true, arrivalFrame: 0, modal: null };
+  const op = { k: 0, playing: false, speed: 1.5, persona: null, chosen: false, raf: 0, last: 0, chooserT: 0, choosing: true, arrivalFrame: 0, modal: null };
   try {
     const savedSpeed = Number(localStorage.getItem('st-op-speed'));
     if (SPEEDS.includes(savedSpeed)) op.speed = savedSpeed;
@@ -3067,9 +3120,9 @@
     ST.stepCancel();
     ST.releaseHold();
     const from = scrollY, distance = target - from, start = performance.now();
-    const duration = ST.clamp(340 + Math.abs(distance) * .46, 390, 720);
+    const duration = ST.clamp(200 + Math.abs(distance) * .24, 220, 440);
     const finish = () => {
-      op.arrivalFrame = 0; op.inPlace = op.arriving = performance.now(); op.prevTop = 0; opWake();
+      op.arrivalFrame = 0; op.arrivedY = scrollY; op.inPlace = performance.now(); op.prevTop = 0; opWake();
     };
     if (ST.state.reduced || Math.abs(distance) <= 2) {
       scrollTo({ top: target, behavior: 'instant' });
@@ -3077,10 +3130,14 @@
       return;
     }
     const frame = now => {
-      if (!opAt()) { opCancelArrival(); return; }
+      const a = opAt();
+      if (!a) { opCancelArrival(); return; }
       const t = ST.clamp((now - start) / duration);
-      // A soft start lets the hero leave the screen before the story settles below the header.
-      scrollTo({ top: from + distance * ST.easeInOut(t), behavior: 'instant' });
+      // Start moving immediately. Never pull a native fling back to an earlier
+      // animation frame. Resolve the final coordinate against the current header.
+      const next = from + (a.y - from) * ST.easeOut(t);
+      const top = t === 1 ? a.y : distance > 0 ? Math.max(scrollY, next) : Math.min(scrollY, next);
+      scrollTo({ top, behavior: 'instant' });
       if (t < 1) op.arrivalFrame = requestAnimationFrame(frame);
       else finish();
     };
@@ -3197,7 +3254,7 @@
   }
   function opProgress(pin, film) {
     if (!film) return;
-    const step = Math.min(op.k, LASTK - 1), stops = ST.story.rests();
+    const step = Math.min(op.k, LASTK - 1), stops = pin._stops ||= ST.story.rests();
     const from = step ? ST.film.timeOf(stops[step - 1]) : 0;
     const to = ST.film.timeOf(stops[step === LASTK - 1 ? LASTK : step]);
     const fraction = step ? ST.clamp((ST.film.timeOf(film.P()) - from) / (to - from)) : film.intro();
@@ -3233,6 +3290,19 @@
       pin.querySelector('.op-segs').style.top = (bb + 8) + 'px'; info.style.top = (bb + 18) + 'px'; info.style.left = ''; info.style.width = '';
       ch.style.top = (bb + 14) + 'px'; ch.style.maxHeight = Math.max(76, H - bb - 26) + 'px';
     }
+    // Once playback ends the final links belong to the document scroll. The
+    // fixed drawing area stays the same size as the last frame of the film.
+    let extra = 0;
+    if (finished && W < 900) {
+      const final = pin.querySelector('.story-card.is-final');
+      extra = Math.max(0, final.offsetTop + final.offsetHeight + pin.querySelector('.vp-story-nav').offsetHeight + 42 - H);
+    }
+    const section = pin.parentElement;
+    if ((section._extra || 0) !== extra) {
+      section._extra = extra;
+      section.style.setProperty('--final-space', extra + 'px');
+      measure();
+    }
     const T = ST.text;
     const where = finished ? T('opAllSeen') : T('opStep').replace('{n}', step + 1) + ' · ' + T('chp_' + step);
     const we = pin.querySelector('.op-where'); if (we.textContent !== where) we.textContent = where;
@@ -3254,26 +3324,42 @@
     const pad = map && map.frame.querySelector('.cm-pad.is-free.is-partner');
     if (pad) pad.classList.toggle('is-yours', op.persona === 'org' && !!finished);
   }
-  function opGo(k, animate) {
-    const film = opFilm(), rs = ST.story.rests(); k = ST.clamp(k, 0, LASTK);
+  function opGo(k, manual = false) {
+    const pin = opPin(), film = pin?._film;
     if (!film) return;
-    const from = op.k; op.k = k;
-    film.pause(false);
-    if (animate && k > from && !ST.state.reduced) film.playTo(rs[k], k > from + 1);
-    else { film.stop(); op.jumpP = rs[k]; }
-    const pin = opPin(); if (pin) { pin.querySelectorAll('.story-card.is-open').forEach(c => c.classList.remove('is-open')); pin._storyKey = null; }
+    const stops = pin._stops ||= ST.story.rests();
+    if (op.k === LASTK && k < LASTK && opAt()?.top < -3) opArrive(opAt().y);
+    op.k = k;
+    if (manual && k === LASTK) {
+      op.playing = false;
+      op.choosing = false;
+      op.chosen = true;
+      film.seek(stops[k]);
+    } else if (!k || (ST.state.reduced && !op.playing)) {
+      film.seek(stops[k]);
+      if (!k && op.playing) film.replayIntro();
+    } else {
+      // Autoplay includes the journey between stations. A manual jump lands
+      // where the selected card is fully visible, then plays only that scene.
+      if (manual) film.seek(ST.film.textP(k));
+      film.playTo(stops[k]);
+    }
+    film.pause(!op.playing);
+    pin.querySelectorAll('.story-card.is-open').forEach(c => c.classList.remove('is-open'));
+    pin._storyKey = null;
     placeStory(); opWake();
   }
   function opReplay(k) {
     op.playing = !ST.state.reduced;
-    opGo(Math.max(0, k - 1), false);
-    if (k > 0) opGo(k, true);
-    else if (op.playing) opFilm()?.replayIntro();
+    opGo(k, true);
   }
-  function opPrevious() {
-    if (!op.k) return;
-    op.playing = false;
-    opGo(op.k - 1, false);
+  function opStep(delta) {
+    if (delta < 0 && !op.k) return;
+    if (!op.chosen || op.choosing) opChoose('all', true);
+    // The chip reveal continues the last visible chapter, without a new number.
+    const current = op.k === LASTK && !opFinished(opFilm()) ? LASTK - 1 : op.k;
+    const k = current + delta;
+    if (k >= 0 && k <= LASTK) opGo(k, true);
   }
   function opSetRole(p, remember) {
     op.persona = p === 'all' ? null : p;
@@ -3287,8 +3373,8 @@
     op.playing = !ST.state.reduced;
     opFilm()?.pause(false);
     if (advance) {
-      if (op.k >= LASTK) opGo(0, false);
-      opGo(1, true);
+      if (op.k >= LASTK) opGo(0);
+      opGo(1);
       return;
     }
     const pin = opPin(); if (pin) pin._storyKey = null; placeStory(); opWake();
@@ -3316,14 +3402,14 @@
         op.chooserT += dt;
         if (op.chooserT > 9) opChoose(op.lastPath, true);
       } else if (op.playing && !film.busy() && !film.introBusy()) {
-        if (op.k < LASTK) opGo(op.k + 1, true);
+        if (op.k < LASTK) opGo(op.k + 1);
         else if (opFinished(film)) { op.playing = false; pin._storyKey = null; }
       }
       placeStory();
       opProgress(pin, film);
       if (!op.playing && !op.choosing && !film.busy() && !film.introBusy()) film.pause(true);
     }
-    if (vis && !op.modal && !op.raf && (op.choosing || op.playing || (film && !film.paused() && (film.busy() || film.introBusy())))) op.raf = requestAnimationFrame(opTick);
+    if (vis && !op.modal && !op.raf && ((op.choosing && !op.chosen && !ST.state.reduced) || op.playing || (film && !film.paused() && (film.busy() || film.introBusy())))) op.raf = requestAnimationFrame(opTick);
   }
   function opWake() { if (AUTO && !op.raf) { op.last = 0; op.raf = requestAnimationFrame(opTick); } }
   if (AUTO) {
@@ -3346,9 +3432,8 @@
       if (o === 'role') { opOpenDialog(document.getElementById('vp-story-roles')); return; }
       if (o === 'read-chapter') { opReadChapter(Number(t.dataset.chapter)); return; }
       if (o === 'stay') { dialog?.close(); return; }
-      if (o === 'skipend') { op.playing = false; dialog?.close('skip'); opGo(LASTK, false); return; }
-      if (o === 'next') { if (!op.chosen) opChoose('all', true); if (op.k < LASTK) opGo(op.k + 1, true); }
-      else if (o === 'prev') { opPrevious(); }
+      if (o === 'skipend') { dialog?.close('skip'); opGo(LASTK, true); return; }
+      if (o === 'next' || o === 'prev') { opStep(o === 'next' ? 1 : -1); return; }
       else if (o === 'toggle') { op.playing = !op.playing; opFilm()?.pause(!op.playing); }
       else if (o === 'choose') { op.choosing = true; op.playing = false; op.chooserT = 0; op.chosen = true; }
       else if (o === 'again') { opReplay(0); }
@@ -3356,56 +3441,62 @@
       pin._storyKey = null; placeStory(); opWake();
     });
     document.addEventListener('keydown', e => {
-      if (op.modal || !opVisible() || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return;
+      if (op.modal || (!op.arrivalFrame && !opVisible()) || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return;
       const k = e.key, pin = opPin();
-      if (k === 'ArrowRight') { if (!op.chosen) opChoose('all', true); if (op.k < LASTK) opGo(op.k + 1, true); }
-      else if (k === 'ArrowLeft') { opPrevious(); }
+      if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); opStep(k === 'ArrowRight' ? 1 : -1); return; }
       else if (k === '>' || k === '.') opSpeed(SPEEDS[Math.min(SPEEDS.length - 1, SPEEDS.indexOf(op.speed) + 1)]);
       else if (k === '<' || k === ',') opSpeed(SPEEDS[Math.max(0, SPEEDS.indexOf(op.speed) - 1)]);
       else return;
       e.preventDefault(); if (pin) pin._storyKey = null; placeStory(); opWake();
     });
-    document.addEventListener('visibilitychange', opWake);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { ST.filmWake?.(); opWake(); }
+    });
     /* the page does not scroll past the story before its end: scrolling down asks first (Skip to the chip / Keep watching);
        coming down from the title above, the page stops with the story in its place */
     /* the scroll that brings the story into place (and the momentum of that same gesture) only stops it there; the
        question comes when the reader scrolls on again, with a new gesture, once the story has been in place a moment */
-    const opBlock = dy => {
-      const now = performance.now(), fresh = now - (op.lastIn || 0) > 320; op.lastIn = now;
+    const opBlock = (dy, freshTouch = false) => {
+      const now = performance.now(), fresh = freshTouch || now - (op.lastIn || 0) > 200; op.lastIn = now;
       if (op.arrivalFrame) {
-        if (dy < 0) { opCancelArrival(); return false; }
-        return dy > 0;
+        if (dy < -3) { opCancelArrival(); return false; }
+        return true;
       }
       if (!(dy > 0) || opFinished(opFilm())) return false;
       const a = opAt(); if (!a || a.bottom < innerHeight * .3) return false;
+      op.prevTop = a.top;
       if (Math.abs(a.top) <= 3) {
         if (!op.inPlace) op.inPlace = now;
-        const settled = now - op.inPlace > 700 && now - (op.arriving || 0) > 1200;
-        if (settled && (fresh || now - op.inPlace > 2600)) opShowSkip();
+        if (fresh && now - op.inPlace > 220) opShowSkip();
         return true;
       }
       op.inPlace = 0;
-      if (a.top > 3 && (a.shown > 64 || dy >= a.top - 32)) { opArrive(a.y); return true; }
+      // Own the first downward gesture as soon as the full hero fits. Taller
+      // heroes (landscape or enlarged text) can still be read to the bottom.
+      if (a.top > 3 && a.shown + Math.max(dy, Math.min(100, innerHeight * .14)) >= -1) { opArrive(a.y); return true; }
       return false;
     };
     addEventListener('wheel', e => {
       if (op.modal || e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-      op.userT = performance.now(); op.prevTop = opAt()?.top;
       const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
-      if (opBlock(delta)) e.preventDefault();
+      if (opBlock(delta)) {
+        if (e.cancelable) e.preventDefault();
+        else op.userT = performance.now();
+      }
     }, { passive: false });
     addEventListener('scroll', () => {
-      if (!AUTO) return;
+      if (!op.userT || op.arrivalFrame || op.modal || performance.now() - op.userT > 900 || opFinished(opFilm())) return;
       const a = opAt(); if (!a) return;
       const prev = op.prevTop; op.prevTop = a.top;
-      if (op.arrivalFrame || opFinished(opFilm()) || op.modal || performance.now() - (op.userT || 0) > 1100) return;
       // A fling can continue after touchend. Settle it while the opening is still in view.
       if (prev != null && prev > a.top && ((a.top > 3 && a.shown > 64) || (prev > -3 && a.top < -3 && a.bottom > innerHeight * .3))) opArrive(a.y);
     }, { passive: true });
-    let opTy = null;
+    let opTy = null, opTx = null, firstMove = false, heroDrag = false;
     addEventListener('touchstart', e => {
       op.userT = performance.now(); op.prevTop = opAt()?.top;
       opTy = e.touches.length === 1 ? e.touches[0].clientY : null;
+      opTx = e.touches[0]?.clientX;
+      firstMove = true; heroDrag = false;
     }, { passive: true });
     addEventListener('touchmove', e => {
       if (op.modal) return;
@@ -3418,14 +3509,28 @@
       }
       if (opTy == null || e.touches.length !== 1) return;
       const dy = opTy - e.touches[0].clientY;
-      if (Math.abs(dy) > 6 && opBlock(dy)) e.preventDefault();
+      if (Math.abs(dy) <= 4 || Math.abs(dy) < Math.abs(e.touches[0].clientX - opTx)) return;
+      // A tall translated hero may take more than one swipe to read. Track
+      // that drag from its first cancelable move, before native momentum can
+      // carry the page past the story. Leave other scrolling to the browser.
+      if (firstMove && dy > 0 && e.cancelable && !opFinished(opFilm())) {
+        const a = opAt();
+        heroDrag = !!a && a.shown < -1 && !!e.target.closest('#overview');
+      }
+      const held = opBlock(dy, firstMove);
+      if ((held || heroDrag) && e.cancelable) {
+        e.preventDefault();
+        if (!held) scrollBy({ top: dy, behavior: 'instant' });
+      }
+      if (heroDrag) opTy = e.touches[0].clientY;
+      firstMove = false;
     }, { passive: false });
     addEventListener('keydown', e => {
       if (op.modal || e.altKey || e.ctrlKey || e.metaKey || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable],button,a'))) return;
+      if (['ArrowUp', 'PageUp', 'Home'].includes(e.key) || (e.key === ' ' && e.shiftKey)) { opCancelArrival(); return; }
       const dy = { PageDown: 600, ArrowDown: 80, ' ': 600, End: 9999 }[e.key];
       if (!dy || e.defaultPrevented) return;
-      op.userT = performance.now(); op.prevTop = opAt()?.top;
-      if (opBlock(dy)) e.preventDefault();
+      if (opBlock(dy, !e.repeat)) e.preventDefault();
     });
     addEventListener('scroll', opWake, { passive: true });
   }
@@ -3498,6 +3603,7 @@
       const header = $('.header').offsetHeight, top = outro.getBoundingClientRect().top + scrollY - header, span = outro.offsetHeight - outro.firstElementChild.offsetHeight;
       return [.05, .75].map(q => Math.round(top + q * span));
     },
+    smoothEntry: AUTO,
     ms: () => MS().ending,
     holdEnd: true   /* the ecosystem is the last screen: scrolling on does not push it up under the header */
   });
@@ -3505,7 +3611,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('.story-skip.is-2d'); if (!b || !on) return;
     e.preventDefault();
-    if (AUTO) { if (!op.chosen) opChoose('all', true); op.playing = false; opGo(13, false); return; }
+    if (AUTO) { opGo(LASTK, true); return; }
     const sm = storyMap(); if (!sm) return;
     if (ST.stepCancel) ST.stepCancel();
     if (ST.releaseHold) ST.releaseHold();
@@ -3524,7 +3630,7 @@
     map = new ST.ChipMap($('#chipmap'), { onSelect: path => { if (map.expanded) map.setExpanded(false); if (MENU_ON) chipGo(path); else R.go(path); } });
     R.map = map;
     const setExpanded = map.setExpanded.bind(map);
-    map.setExpanded = on => { setExpanded(on); if (!on) map.viewport.blur(); [60, 400, 1000].forEach(t => setTimeout(placeDock, t)); };   /* the switch runs inside a view transition */
+    map.setExpanded = on => { $('.map-dock')._flight?.cancel(); setExpanded(on); if (!on) map.viewport.blur(); [60, 400, 1000].forEach(t => setTimeout(placeDock, t)); };   /* the switch runs inside a view transition */
     /* phones: the strip and the badge */
     const dockEl = $('.map-dock');
     dockEl.insertAdjacentHTML('beforeend', `<div class="dock-strip" aria-hidden="true"><span class="ds-k"></span><b class="ds-t"></b></div>
@@ -3564,7 +3670,7 @@
       placeDock();
     };
     dockEl.addEventListener('pointerup', dragEnd); dockEl.addEventListener('pointercancel', dragEnd);
-    dockEl.addEventListener('keydown', e => { if (dockEl.classList.contains('is-mini') && e.target === dockEl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); map.setExpanded(true); } });
+    dockEl.addEventListener('keydown', e => { if (dockEl.matches('.is-mini,.is-badge') && e.target === dockEl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); map.setExpanded(true); } });
     dockEl.querySelector('.dock-x').addEventListener('click', e => { e.stopPropagation(); setOval(true); });
     dockEl.querySelector('.dock-oval').addEventListener('click', e => { e.stopPropagation(); if (dockEl._dragged && performance.now() - dockEl._dragged < 400) return; setOval(false); });
     let lastTap = 0, tapT = 0;
@@ -3572,6 +3678,7 @@
       const badge = dockEl.classList.contains('is-badge'), strip = dockEl.classList.contains('is-strip');
       if (!badge && !strip) return;
       e.preventDefault(); e.stopPropagation();
+      if (MENU_ON && subIsOpen()) { map.setExpanded(true); return; }
       if (e.target.closest('.dock-min')) { setMini('badge'); return; }
       if (strip) { map.setExpanded(true); return; }
       /* badge: one tap opens the full map, a double tap brings the strip back */
@@ -3579,7 +3686,7 @@
       if (now - lastTap < 320) { clearTimeout(tapT); lastTap = 0; setMini('strip'); return; }
       lastTap = now; tapT = setTimeout(() => { if (dockEl.classList.contains('is-badge')) map.setExpanded(true); }, 320);
     }, true);
-    render(); measure();
+    // Core applies the language immediately after init, rendering the page once.
     mapClass(); narrow.addEventListener('change', () => { mapClass(); if (on) { measure(); readScroll(); placeDock(); } });
     /* the sections' own clicks and hovers: on the main page, and in a page where a section is shown (the menu layout) */
     const onRoot = (type, fn) => document.addEventListener(type, e => { if (e.target.closest && e.target.closest('#read-sections, .secpage, .pgbody')) fn(e); });
@@ -3617,6 +3724,16 @@
         syncSeriesRail(sub.el?.querySelector('.pe-series-rail'));
       }, 80);
     });
+    // A late font swap can change the height of the hero by several lines.
+    // Keep the story aligned only while the reader is still at its anchor.
+    if (AUTO && 'ResizeObserver' in window) new ResizeObserver(() => {
+      if (op.arrivalFrame || op.arrivedY == null || Math.abs(scrollY - op.arrivedY) > 2) return;
+      const a = opAt();
+      if (a && Math.abs(a.top) > 1) {
+        scrollTo({ top: a.y, behavior: 'instant' });
+        op.arrivedY = scrollY;
+      }
+    }).observe(intro);
     document.fonts && document.fonts.ready.then(() => { if (on) { measure(); readScroll(); } });
     outro.addEventListener('click', e => { if (e.target.closest('[data-top]')) { e.preventDefault(); scrollTo({ top: 0, behavior: ST.state.reduced ? 'instant' : 'smooth' }); history.replaceState(null, '', '#overview'); } });
     intro.addEventListener('click', e => { const m = e.target.closest('[data-media]'); if (m) ST.openMedia(m.dataset.media, m.dataset.mediaTitle); });
@@ -3685,8 +3802,10 @@
   R.afterRedraw = function () {
     if (!on || !sub.stack.length) return;
     const top = sub.stack[sub.stack.length - 1];
-    if (isEvE(top) || isJoin(top) || isGovE(top) || isGroupsPage(top) || (top.kind === 'path' &&
-      ((top.path[0] === 'donate' && top.path[1] === 'expertise') || (top.path[0] === 'people' && top.path[1] === 'volunteers')))) {
+    const pathData = top.kind === 'path' && (['initiatives', 'impact'].includes(top.path[0]) ||
+      ['governance', 'expertise', 'volunteers'].includes(top.path[1]));
+    if (isEvE(top) || isJoin(top) || isGovE(top) || isGroupsPage(top) || isGive(top) ||
+        (isSecE(top) && top.sid === 'events') || pathData) {
       const y = sub.el.scrollTop, focus = document.activeElement, groupId = focus?.dataset.groupPreview;
       const railScroll = sub.el.querySelector('.exn-g')?.scrollLeft;
       subRender(false);
@@ -3730,9 +3849,48 @@
     scrollToPath(path, false);
   };
   R.openMap = () => map.setExpanded(true);
+  R.refreshData = function () {
+    // Update only the data consumers. Keep the hero, running film, map camera,
+    // contact letter, editorial filters and report drafts mounted.
+    const events = main.querySelector('#events .evx');
+    if (events) events.outerHTML = eventsPanel();
+    const impact = main.querySelector('#impact .about-x');
+    if (impact) {
+      impact.querySelector('.impact-results')?.remove();
+      impact.insertAdjacentHTML('beforeend', impactResultsHTML());
+    }
+    const letter = main.querySelector('.wl');
+    if (letter) {
+      const send = letter.querySelector('.jn-send');
+      if (send && !letter.classList.contains('is-sent')) send.disabled = !ST.erp.ok;
+      if (ST.erp.ok) letter.querySelector('.jn-note')?.remove();
+    }
+    // Observe only new rows, without restarting the directions animation.
+    main.querySelectorAll('#events .evx, #events .evx .xs-rv, .impact-results').forEach(row => {
+      if (rowIO) rowIO.observe(row); else row.classList.add('is-in');
+    });
+    map.text(true);
+    // Only the Events panel has a data-driven menu preview.
+    if (MENU_ON) {
+      const item = MENU().find(item => item.slug === 'events');
+      const panel = $('.topnav [data-pg="events"] .tn-panel');
+      if (item && panel) panel.outerHTML = tnPanel(item);
+    }
+    if (on) { measure(); readScroll(); R.afterRedraw(); }
+  };
   R.onLanguage = function () {
     if (!main) return;
+    // Keep the timeline, speed and pause state on a language switch.
+    const oldPin = AUTO && opPin(), film = oldPin?._film;
+    const anchor = film && opAt();
+    const wasAligned = anchor && (Math.abs(anchor.top) <= 3 || Math.abs(scrollY - op.arrivedY) <= 2);
     render(); map.text();
+    if (film) {
+      const pin = opPin();
+      pin.querySelector('.fab-film').replaceWith(oldPin.querySelector('.fab-film'));
+      pin._film = film;
+      if (wasAligned) { scrollTo({ top: opAt().y, behavior: 'instant' }); op.arrivedY = scrollY; }
+    }
     deskLabels();
     if (on) { measure(); readScroll(); reveal(); }
   };
