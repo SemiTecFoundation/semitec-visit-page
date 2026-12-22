@@ -34,6 +34,8 @@
       { id: 'community', label: SX('people').label, children: kids('people').map(k => lab('people', k)) },
       { id: 'transparency', label: SX('transparency').label, children: kids('transparency').map(k => lab('transparency', k)) },
       { id: 'get-involved', label: SX('support').label, children: kids('support').map(k => lab('support', k)) },
+      { id: 'blog', label: T('edBlog'), children: ST.editorialCategories.map(id => ({ id, title: ST.editorialLabel(id) })) },
+      { id: 'publications', label: T('edPublications') },
       { id: 'support', label: SX('donate').label, children: kids('donate').map(k => ({ ...lab('donate', k), kids: k.id === 'financial' ? [['once', 'cmOnce'], ['monthly', 'cmMonthly']].map(([id, t]) => ({ id, title: T(t) })) : null })) }
     ];
   }
@@ -43,17 +45,31 @@
      along the middle lane to every page's module, Support (the power unit) spans the bottom */
   function menuLayout(partners) {
     const base = buildChipLayout(sections, { ...CHIP_LAYOUT, columns: 4, power: 'support' }, partners);
-    const R = { main: [34, 36, 196, 540], about: [246, 36, 190, 262], directions: [452, 36, 270, 262], events: [738, 36, 228, 262],
-      community: [246, 334, 230, 242], transparency: [492, 334, 216, 242], 'get-involved': [724, 334, 242, 242] };
+    const R = {
+      main: [34, 36, 196, 540],
+      about: [246, 36, 190, 166], directions: [452, 36, 270, 166], events: [738, 36, 228, 166],
+      community: [246, 224, 230, 166], transparency: [492, 224, 216, 166], 'get-involved': [724, 224, 242, 166],
+      blog: [246, 412, 360, 164], publications: [622, 412, 344, 164]
+    };
     const blocks = {};
-    Object.entries(R).forEach(([id, [x, y, w, h]]) => { blocks[id] = { x, y, w, h, row: y < 300 ? 0 : 1, kind: 'tile' }; });
-    blocks.support = { x: 34, y: 604, w: 932, h: 118, row: 2, kind: 'power' };
-    const c = id => [blocks[id].x + blocks[id].w / 2, blocks[id].y + blocks[id].h / 2], lane = 316, low = 590;
-    let d = `M${c('main')[0]} ${lane}`;
-    ['about', 'directions', 'events', 'community', 'transparency', 'get-involved'].forEach(id => { const [x, y] = c(id); d += `H${x}V${y}V${lane}`; });
-    d += `V${low}H${c('support')[0]}V${c('support')[1]}`;
-    const rails = ['main', 'community', 'transparency', 'get-involved'].map(id => { const b = blocks[id]; return `M${b.x + b.w - 22} 604V${b.y + b.h}`; });
-    return { ...base, blocks, route: d, quiet: [base.quiet[0], `M34 ${lane}H966`, `M34 ${low}H966`], rails };
+    Object.entries(R).forEach(([id, [x, y, w, h]]) => {
+      blocks[id] = { x, y, w, h, row: y < 220 ? 0 : y < 410 ? 1 : 2, kind: 'tile' };
+    });
+    blocks.support = { x: 34, y: 604, w: 932, h: 118, row: 3, kind: 'power' };
+    const lanes = [213, 401, 590];
+    const center = ({ x, y, w, h }) => [x + w / 2, y + h / 2];
+    const route = Object.keys(R).slice(1).reduce((d, id) => {
+      const block = blocks[id], [x, y] = center(block), lane = lanes[block.row];
+      return d + `V${lane}H${x}V${y}V${lane}`;
+    }, `M${center(blocks.main)[0]} ${lanes[0]}`);
+    const rails = ['main', 'blog', 'publications'].map(id => {
+      const b = blocks[id];
+      return `M${b.x + b.w - 22} 604V${b.y + b.h}`;
+    });
+    return {
+      ...base, blocks, route: route + `H500V${center(blocks.support)[1]}`,
+      quiet: [base.quiet[0], ...lanes.map(y => `M34 ${y}H966`)], rails
+    };
   }
   const L = ST.menuLayout ? menuLayout(SITE_CONTENT.partners || [])
     : buildChipLayout(sections, CHIP_LAYOUT, SITE_CONTENT.partners || []);
@@ -66,6 +82,7 @@
     community: { 'open-table': [0, 0, 1, .29], 'research-groups': [0, .35, 1, .29], volunteers: [0, .7, 1, .29] },
     transparency: { commitment: [0, 0, .48, .33], governance: [.52, 0, .48, .33], reports: [0, .38, .48, .33], resources: [.52, .38, .48, .33] },
     'get-involved': { students: [0, 0, .48, .28], professionals: [0, .36, .48, .28], researchers: [0, .72, .48, .28], partner: [.52, 0, .48, .28], idea: [.52, .36, .48, .28], contact: [.52, .72, .48, .28] },
+    blog: { news: [0, 0, .31, 1], updates: [.345, 0, .31, 1], reports: [.69, 0, .31, 1] },
     support: { expertise: [0, 0, .235, 1], equipment: [.255, 0, .235, 1], sponsorship: [.51, 0, .2, 1], financial: [.73, 0, .27, 1] }
   };
   /* the third level: inside its part (x0, y0, x1, y1 as parts of the part); deeper levels are not drawn */
