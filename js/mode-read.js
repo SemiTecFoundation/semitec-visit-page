@@ -2748,8 +2748,8 @@
       const way = (lk, cls, icon, k, t, list, pg) => lk ? `<a class="hx-way ${cls}" href="#${pg}" data-mgo="page:${pg}"><small>${icon}${T(k)}</small><b>${T(t)}<em aria-hidden="true">→</em></b><span>${T(list)}</span></a>` : '';
       const support = ST.esc(ST.pick(["Support SemiTec", "Աջակցել ՍեմիԹեքին"]));
       return `<div class="hx-ways">
-        <div class="vp-primary">${l[1] ? A("page:get-involved", "get-involved", "vp-cta vp-gold", T("hxTakeT")) : ""}
-        ${A("page:support", "support", "vp-cta vp-support", support)}</div>
+        <div class="vp-primary">${l[1] ? A("page:get-involved", "get-involved", "vp-cta vp-support", T("hxTakeT")) : ""}
+        ${A("page:support", "support", "vp-cta vp-gold", support)}</div>
         ${way(l[0], "is-do", ICON_CHIP, "hxWhatK", "hxWhatT", "hxWhatL", "directions")}</div>`;
     };
     const html = sections.map((s, i) => {
@@ -2772,7 +2772,7 @@
           ${s.id === 'support' ? `<p class="sec-text">${ST.esc(ST.pick(SITE_CONTENT.brand.legalName))}</p>` : ''}
           ${SECX2[s.id] ? SECX2[s.id](s) : showcaseHTML(s.showcase, s.id)}
           ${i === 0 ? `<ul class="hero-tags">${items}</ul>
-             ${MENU_ON ? `<a class="hx-cue" href="#choose" data-hx-watch><b>${ST.esc(ST.text('hxWatch'))}</b></a>` : `<div class="hero-actions">
+             ${MENU_ON ? `<a class="hx-cue" href="#choose" data-hx-watch><b>${ST.esc(ST.text('hxWatch'))}</b><span class="hx-down" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>` : `<div class="hero-actions">
                <span class="hero-cue"><span class="scroll-mouse" aria-hidden="true"><i></i></span>${ST.esc(ST.text('scrollBegin'))}</span>
              </div>`}
         </div>${chooseBlock()}<div>` : `
@@ -3254,7 +3254,7 @@
     const roleLabel = ST.pick(['Change role', 'Փոխել դերը']);
     const skipTitle = ST.pick(['Skip the rest of the story?', 'Բաց թողնե՞լ պատմության մնացած մասը։']);
     const skipLine = ST.pick(['Jump to the interactive chip map.', 'Անցեք ինտերակտիվ չիպ-քարտեզին։']);
-    const skipAction = ST.pick(['Open chip map', 'Բացել չիպ-քարտեզը']);
+    const skipAction = ST.pick(['Skip the story', 'Բաց թողնել պատմությունը']);
     const roles = PATHS.map(p => `<button type="button" data-op-path="${p}" style="--pc:${PCOL[p]}"><i aria-hidden="true"></i><b>${E(pT(p, 'who'))}</b>${p !== 'org' ? `<span>${E(pT(p, 'name'))}</span>` : ''}</button>`).join('');
     pin.insertAdjacentHTML('beforeend', `
       <div class="op-choose"><h3>${E(pathTitle)}</h3><p class="op-p">${E(pathHint)}</p>
@@ -3496,6 +3496,8 @@
       e.preventDefault();
       if (t.dataset.opPath) {
         if (dialog) { opSetRole(t.dataset.opPath, true); dialog.close(); return; }
+        /* "Or follow another path" at the end: the drawing is the same for every role, so stay on this step and show the chosen role's next steps */
+        if (t.closest('.op-other')) { opSetRole(t.dataset.opPath, true); pin._storyKey = null; placeStory(); opWake(); return; }
         opChoose(t.dataset.opPath);
         if (e.detail === 0) [...pin.querySelectorAll('[data-op="toggle"]')].find(btn => btn.getClientRects().length)?.focus({ preventScroll: true });
         return;
