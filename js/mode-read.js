@@ -2748,8 +2748,8 @@
       const way = (lk, cls, icon, k, t, list, pg) => lk ? `<a class="hx-way ${cls}" href="#${pg}" data-mgo="page:${pg}"><small>${icon}${T(k)}</small><b>${T(t)}<em aria-hidden="true">→</em></b><span>${T(list)}</span></a>` : '';
       const support = ST.esc(ST.pick(["Support SemiTec", "Աջակցել ՍեմիԹեքին"]));
       return `<div class="hx-ways">
-        <div class="vp-primary">${l[1] ? A("page:get-involved", "get-involved", "vp-cta vp-gold", T("hxTakeT")) : ""}
-        ${A("page:support", "support", "vp-cta vp-support", support)}</div>
+        <div class="vp-primary">${l[1] ? A("page:get-involved", "get-involved", "vp-cta vp-support", T("hxTakeT")) : ""}
+        ${A("page:support", "support", "vp-cta vp-gold", support)}</div>
         ${way(l[0], "is-do", ICON_CHIP, "hxWhatK", "hxWhatT", "hxWhatL", "directions")}</div>`;
     };
     const html = sections.map((s, i) => {
@@ -2772,7 +2772,7 @@
           ${s.id === 'support' ? `<p class="sec-text">${ST.esc(ST.pick(SITE_CONTENT.brand.legalName))}</p>` : ''}
           ${SECX2[s.id] ? SECX2[s.id](s) : showcaseHTML(s.showcase, s.id)}
           ${i === 0 ? `<ul class="hero-tags">${items}</ul>
-             ${MENU_ON ? `<a class="hx-cue" href="#choose" data-hx-watch><b>${ST.esc(ST.text('hxWatch'))}</b></a>` : `<div class="hero-actions">
+             ${MENU_ON ? `<a class="hx-cue" href="#choose" data-hx-watch><b>${ST.esc(ST.text('hxWatch'))}</b><span class="hx-down" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>` : `<div class="hero-actions">
                <span class="hero-cue"><span class="scroll-mouse" aria-hidden="true"><i></i></span>${ST.esc(ST.text('scrollBegin'))}</span>
              </div>`}
         </div>${chooseBlock()}<div>` : `
@@ -2807,6 +2807,9 @@
       const footer = $('.site-foot');
       footer?.querySelector('.vp-contact-link')?.remove();
       footer?.insertAdjacentHTML('beforeend', `<a class="vp-contact-link" href="#join/question">${ST.esc(ST.text('contactUs'))}</a>`);
+      /* the ecosystem is the page's last screen: the footer line lives at its bottom, so nothing scrolls in after it */
+      const stage = outro.querySelector('.eco-stage');
+      if (footer && stage) { footer.classList.add('is-in-eco'); stage.append(footer); }
     }
     cache = new WeakMap();
     if (drawer.el && drawer.el.classList.contains('is-open')) drawerRender();
@@ -2925,9 +2928,10 @@
     Object.assign(dock.style, { left: r.l.toFixed(1) + 'px', top: r.t.toFixed(1) + 'px', width: r.w.toFixed(1) + 'px', height: r.h.toFixed(1) + 'px', opacity: show.toFixed(3) });
     dock.classList.toggle('is-hidden', show < .05);
   }
-  let dieFlight;
+  let dieFlight, revealAt = 0;
+  const REV_MS = 760, REVEAL_MS = 220;
   function flyDie(from, reverse) {
-    dieFlight?.cancel();
+    dieFlight?.cancel(); revealAt = 0;
     if (ST.state.reduced || snap || !Element.prototype.animate) return;
     const to = ST.eco.packMapRect();
     if (!to || !to.w || !from.w) return;
@@ -2936,6 +2940,17 @@
     const y = from.t + from.h / 2 - to.t - to.h / 2;
     const scale = Math.min(from.w / to.w, from.h / to.h);
     Object.assign(image.style, { left: to.l + 'px', top: to.t + 'px', width: to.w + 'px', height: to.h + 'px' });
+    if (reverse) {
+      /* back up: the image appears on the package, flies to the map's corner, and the map fades in under it there */
+      dieFlight = image.animate([
+        { transform: 'none', opacity: 0 },
+        { transform: 'none', opacity: 1, offset: .18 },
+        { transform: `translate(${x}px,${y}px) scale(${scale})`, opacity: 1, offset: .8, easing: 'linear' },
+        { transform: `translate(${x}px,${y}px) scale(${scale})`, opacity: 0 }
+      ], { duration: REV_MS, easing: 'cubic-bezier(.45,0,.25,1)' });
+      revealAt = performance.now() + REV_MS * .8;
+      return;
+    }
     dieFlight = image.animate([
       { transform: `translate(${x}px,${y}px) scale(${scale})`, opacity: 1, easing: 'cubic-bezier(.22,.68,.3,1)' },
       { transform: 'none', opacity: 1, offset: .65 },
@@ -3010,13 +3025,21 @@
       if (!page && ST.sound) endStage ? ST.sound.blip('open') : ST.sound.tick();
     }
     if (endStage) {
-      anim = null;
+      anim = null; revealAt = 0;
       dock._flight?.cancel();
       // Leave its mini camera untouched, including when moving back up.
       applyRect(left, 0);
       cur = left;
       dockShown = 0;
       return;
+    }
+    /* coming back from the ending: the map waits for the chip image to reach its place, then fades in */
+    if (revealAt) {
+      const rv = performance.now() - revealAt;
+      if (rv < REVEAL_MS && state === 'left' && !page) {
+        show *= ST.clamp(rv / REVEAL_MS);
+        if (!dockRaf) dockRaf = requestAnimationFrame(() => { dockRaf = 0; placeDock(); });
+      } else revealAt = 0;
     }
     /* phones, while reading: the badge shows the whole chip in top view, without controls or names */
     map.setLocked(state === 'center' && !map.expanded);   /* the opening: a fixed object */
@@ -3231,7 +3254,7 @@
     const roleLabel = ST.pick(['Change role', 'Փոխել դերը']);
     const skipTitle = ST.pick(['Skip the rest of the story?', 'Բաց թողնե՞լ պատմության մնացած մասը։']);
     const skipLine = ST.pick(['Jump to the interactive chip map.', 'Անցեք ինտերակտիվ չիպ-քարտեզին։']);
-    const skipAction = ST.pick(['Open chip map', 'Բացել չիպ-քարտեզը']);
+    const skipAction = ST.pick(['Skip the story', 'Բաց թողնել պատմությունը']);
     const roles = PATHS.map(p => `<button type="button" data-op-path="${p}" style="--pc:${PCOL[p]}"><i aria-hidden="true"></i><b>${E(pT(p, 'who'))}</b>${p !== 'org' ? `<span>${E(pT(p, 'name'))}</span>` : ''}</button>`).join('');
     pin.insertAdjacentHTML('beforeend', `
       <div class="op-choose"><h3>${E(pathTitle)}</h3><p class="op-p">${E(pathHint)}</p>
@@ -3473,6 +3496,8 @@
       e.preventDefault();
       if (t.dataset.opPath) {
         if (dialog) { opSetRole(t.dataset.opPath, true); dialog.close(); return; }
+        /* "Or follow another path" at the end: the drawing is the same for every role, so stay on this step and show the chosen role's next steps */
+        if (t.closest('.op-other')) { opSetRole(t.dataset.opPath, true); pin._storyKey = null; placeStory(); opWake(); return; }
         opChoose(t.dataset.opPath);
         if (e.detail === 0) [...pin.querySelectorAll('[data-op="toggle"]')].find(btn => btn.getClientRects().length)?.focus({ preventScroll: true });
         return;

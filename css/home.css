@@ -421,3 +421,10 @@ html.home-design.op-auto .op-info {
     bottom:calc(max(9px,env(safe-area-inset-bottom)) - var(--final-space,0px));
   }
 }
+
+/* "Watch the 1-minute story": a small round arrow that says "scroll down" */
+.home-design #read-intro .hx-cue{display:inline-flex;align-items:center;gap:10px}
+.hx-down{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#14262c;color:#f3cf8c;box-shadow:0 0 0 5px #f3c47233;text-decoration:none}
+.hx-down svg{animation:hxDown 1.7s cubic-bezier(.45,0,.35,1) infinite}
+@keyframes hxDown{0%,100%{transform:translateY(-3px);opacity:.75}55%{transform:translateY(3px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.hx-down svg{animation:none}}

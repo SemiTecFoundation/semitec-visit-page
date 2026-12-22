@@ -206,7 +206,7 @@
   /* where the whole chip sits for the topology and the partners' turn: the stage between the copy and the bottom */
   Eco.bigRect = function () {
     const v = el && el.querySelector('.eco-view'); if (!v) return null;
-    const vr = v.getBoundingClientRect(), top = wide ? 150 : 128, bot = wide ? 84 : 128;
+    const vr = v.getBoundingClientRect(), top = wide ? 150 : 128, bot = wide ? 108 : 146;
     const cols = vr.width >= 1100 ? 2 * (240 + 40) : 0;   /* room for the partners' and supporters' columns */
     const w = Math.min(vr.width - 32 - cols, 1100), h = Math.max(120, vr.height - top - bot);
     return { l: vr.left + (vr.width - w) / 2, t: vr.top + top, w, h };
@@ -214,7 +214,7 @@
   function fitWorld() {
     if (!el || !geo) return;
     const vr = el.querySelector('.eco-view').getBoundingClientRect(), W = vr.width, H = vr.height;
-    const top = wide ? 150 : 128, bot = wide ? 84 : 128;
+    const top = wide ? 150 : 128, bot = wide ? 108 : 146;
     const area = { x: 16, y: top, w: W - 32, h: Math.max(120, H - top - bot) };
     const b = geo.bounds;
     const s = Math.min(area.w / (b.x1 - b.x0), area.h / (b.y1 - b.y0)) * .97, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;

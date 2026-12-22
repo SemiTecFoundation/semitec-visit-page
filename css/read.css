@@ -4261,3 +4261,14 @@ html.sub-open .outro .ep-lid::after,html.sub-open .outro .et-flow { animation-pl
   html.menu-layout #read-sections .section-reveal { transition:transform .46s var(--ease-out),opacity .35s; }
   html.menu-layout #read-sections .section-reveal:not(.is-in) { transform:translateY(14px); opacity:0; }
 }
+
+/* the main page ends on the ecosystem: the footer line sits at the bottom of its last screen, nothing scrolls in after it */
+.eco-stage > .site-foot.is-in-eco{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0;padding:6px 4.3% 8px;border:0;background:none;font-size:11px;color:#8fa9aa}
+.home-design .eco-stage > .site-foot.is-in-eco{background:none}
+.eco-stage > .site-foot.is-in-eco .vp-contact-link{font-size:12px;padding:2px 0;color:#f3cf8c}
+.outro.eco:has(.site-foot.is-in-eco) .eco-end{bottom:40px}
+.outro.eco:has(.site-foot.is-in-eco) .eco-cue{bottom:42px}
+@media (max-width:599px){
+  .eco-stage > .site-foot.is-in-eco{padding:4px 16px 6px;font-size:10px}
+  .outro.eco:has(.site-foot.is-in-eco) .eco-end{bottom:30px}
+}
