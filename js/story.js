@@ -104,7 +104,7 @@
        on the chip map's die, the map fades in over it and tilts up: one object from the film to the page. */
     apply(root, P, map, phone) {
       root._apply = [P, map, phone];
-      const cards = [...root.querySelectorAll('.story-card')], n = cards.length;
+      const cards = root._cards ||= [...root.querySelectorAll('.story-card')], n = cards.length;
       const pr = root.getBoundingClientRect(), W = pr.width, H = pr.height;
       const fixed = !phone && root.classList.contains('op-root');   /* plays by itself: the drawing left, the text right */
       const headH = phone ? 96 : fixed ? 64 : 124, pad = phone ? 12 : W * .04;
@@ -132,7 +132,7 @@
       let align = null;
       const RV = (ST.film && ST.film.reveal) || { align: [-.3, 0], map: [-.15, .05] };
       const k = ST.smoothstep(ST.clamp((P - (E + RV.align[0])) / (RV.align[1] - RV.align[0])));
-      if (k > 0 && map && map.frame) {
+      if (k > 0 && P < E + .14 && map && map.frame) {
         const world = map.frame.querySelector('.cm-world'), r = world && world.getBoundingClientRect();
         if (r && r.width) align = { l: r.left - pr.left, t: r.top - pr.top, w: r.width, h: r.height, k };
       }
@@ -149,7 +149,7 @@
         map.frame.style.opacity = P < E + RV.map[0] ? '0' : P >= E + RV.map[1] ? '' : ST.clamp((P - (E + RV.map[0])) / (RV.map[1] - RV.map[0])).toFixed(3);
         /* until it is there, the (invisible) chip map takes no clicks: nothing in the opening leads anywhere */
         map.frame.classList.toggle('is-asleep', P < E + .3);
-        const tilt = ST.smoothstep(ST.clamp((P - (E + .15)) / .45));
+        const tilt = phone && ST.menuLayout ? 0 : ST.smoothstep(ST.clamp((P - (E + .15)) / .45));
         if (map.storyTilt !== tilt) { map.storyTilt = tilt; map.frame.classList.toggle('is-flat', tilt < .99); if (map.applyFollow) map.applyFollow(); if (map.wake) map.wake(); }
       }
       /* every text fits between the title (on phones: the film) and the bottom of the free space — above
@@ -168,7 +168,7 @@
       if (root._film && root._film.compact) root._film.compact(full);   /* a lower drawing band leaves the text more room */
       const reading = !full && small && cards.some(c => c.classList.contains('is-open') && c.classList.contains('is-on'));
       if (root._film && root._film.reading) root._film.reading(reading);
-      const highest = phone ? (root._film && root._film.bandBottom ? root._film.bandBottom(H, W) : 96 + H * .36) + (small ? 14 : 8) + (small && root.classList.contains('op-root') ? 30 : 0) : fixed ? mid.t : headH + 14;
+      const highest = phone ? (root._film && root._film.bandBottom ? root._film.bandBottom(H, W) : 96 + H * .36) + (small ? 14 : 8) + (root.classList.contains('op-root') ? 52 : 0) : fixed ? mid.t : headH + 14;
       root.classList.toggle('is-small', small);
       /* phones: the scroll hint (before the first step) stands in the free strip at the foot of the film, so it
          meets neither the first text nor "Skip the intro" */
@@ -220,19 +220,23 @@
           const ti = textIn(k), inn = ST.smoothstep(ST.clamp((P - (ti - .12)) / .12)), out = ST.smoothstep(ST.clamp((P - k) / .06));
           op = inn * (1 - out); y = (1 - inn) * 18 - out * 18;
         }
+        // Only the incoming and outgoing cards need layout. Leave the others
+        // inert without forcing style and height calculations for every step.
+        if (!op && card.inert && card.style.opacity === '0') return;
+        if (!op) card.scrollTop = 0;
+        const f = op ? fit(card) : 1;
         card.style.opacity = op.toFixed(3);
-        const f = fit(card);
         card.style.transform = `translateY(${y.toFixed(1)}px)` + (f < .999 ? ` scale(${f.toFixed(3)})` : '');
         if (op < .5 && card.classList.contains('is-open')) { card.classList.remove('is-open'); const b = card.querySelector('.sc-more-btn'); if (b) b.setAttribute('aria-expanded', 'false'); }
         card.classList.toggle('is-on', op > .5);
-        card.inert = op < .5;
+        if (card.inert !== (op < .5)) card.inert = op < .5;
       });
-      if (map && map.setStory) map.setStory({ blocks: Array(sections.length).fill(1), route: 1, pads: 1 });
+      if (map && map.setStory && map.built !== 1) map.setStory({ blocks: Array((ST.chipModules || sections).length).fill(1), route: 1, pads: 1 });
       const s = Math.floor(P);
       if (s !== last) { if (last >= 0 && ST.sound) ST.sound.tick(); last = s; }
       root.classList.toggle('is-ready', P >= E + .4);
       const skip = root.querySelector('.story-skip.is-2d');
-      if (skip) { const o = 1 - ST.clamp((P - (E - .2)) / .4); skip.style.opacity = o.toFixed(3); skip.style.pointerEvents = o < .5 ? 'none' : ''; skip.tabIndex = o < .5 ? -1 : 0; }
+      if (skip) { const o = 1 - ST.clamp((P - (E - .2)) / .4); skip.style.opacity = o.toFixed(3); skip.style.pointerEvents = o < .5 ? 'none' : ''; if (skip.tabIndex !== (o < .5 ? -1 : 0)) skip.tabIndex = o < .5 ? -1 : 0; }
       const hint = root.querySelector('.story-hint'); if (hint) hint.style.opacity = (1 - ST.clamp(P / .4)).toFixed(3);
       return cr;
     }

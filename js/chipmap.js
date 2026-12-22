@@ -47,16 +47,16 @@
     const base = buildChipLayout(sections, { ...CHIP_LAYOUT, columns: 4, power: 'support' }, partners);
     const R = {
       main: [34, 36, 196, 540],
-      about: [246, 36, 190, 166], directions: [452, 36, 270, 166], events: [738, 36, 228, 166],
-      community: [246, 224, 230, 166], transparency: [492, 224, 216, 166], 'get-involved': [724, 224, 242, 166],
-      blog: [246, 412, 360, 164], publications: [622, 412, 344, 164]
+      about: [246, 36, 234, 190], directions: [496, 36, 216, 190], events: [728, 36, 238, 190],
+      community: [246, 248, 198, 176], transparency: [460, 248, 232, 176], 'get-involved': [708, 248, 258, 176],
+      blog: [246, 446, 360, 130], publications: [622, 446, 344, 130]
     };
     const blocks = {};
     Object.entries(R).forEach(([id, [x, y, w, h]]) => {
       blocks[id] = { x, y, w, h, row: y < 220 ? 0 : y < 410 ? 1 : 2, kind: 'tile' };
     });
     blocks.support = { x: 34, y: 604, w: 932, h: 118, row: 3, kind: 'power' };
-    const lanes = [213, 401, 590];
+    const lanes = [237, 435, 590];
     const center = ({ x, y, w, h }) => [x + w / 2, y + h / 2];
     const route = Object.keys(R).slice(1).reduce((d, id) => {
       const block = blocks[id], [x, y] = center(block), lane = lanes[block.row];
@@ -77,16 +77,36 @@
   const GEO = {
     main: { initiatives: [0, 0, 1, .22], events: [0, .26, 1, .22], impact: [0, .52, 1, .22], support: [0, .78, 1, .22] },
     about: { mission: [0, 0, .48, .21], vision: [.52, 0, .48, .21], who: [0, .25, .48, .21], symbol: [.52, .25, .48, .21], governance: [0, .51, 1, .49] },
-    directions: { labs: [0, 0, 1, .17], academy: [0, .2075, 1, .17], projects: [0, .415, 1, .17], hackathons: [0, .6225, 1, .17], meetings: [0, .83, 1, .17] },
+    directions: { academy: [0, 0, 1, .17], labs: [0, .2075, 1, .17], projects: [0, .415, 1, .17], hackathons: [0, .6225, 1, .17], meetings: [0, .83, 1, .17] },
     events: { upcoming: [0, 0, .48, .34], past: [.52, 0, .48, .34], series: [0, .38, 1, .28], 'one-time': [0, .7, .48, .3], propose: [.52, .7, .48, .3] },
     community: { 'open-table': [0, 0, 1, .29], 'research-groups': [0, .35, 1, .29], volunteers: [0, .7, 1, .29] },
-    transparency: { commitment: [0, 0, .48, .33], governance: [.52, 0, .48, .33], reports: [0, .38, .48, .33], resources: [.52, .38, .48, .33] },
+    transparency: { commitment: [0, 0, 1, .22], governance: [0, .26, 1, .22], reports: [0, .52, 1, .22], resources: [0, .78, 1, .22] },
     'get-involved': { students: [0, 0, .48, .28], professionals: [0, .36, .48, .28], researchers: [0, .72, .48, .28], partner: [.52, 0, .48, .28], idea: [.52, .36, .48, .28], contact: [.52, .72, .48, .28] },
     blog: { news: [0, 0, .31, 1], updates: [.345, 0, .31, 1], reports: [.69, 0, .31, 1] },
     support: { expertise: [0, 0, .235, 1], equipment: [.255, 0, .235, 1], sponsorship: [.51, 0, .2, 1], financial: [.73, 0, .27, 1] }
   };
   /* the third level: inside its part (x0, y0, x1, y1 as parts of the part); deeper levels are not drawn */
-  const KID_AREA = { governance: [.03, .42, .97, .9], series: [.3, .14, .98, .86], financial: [.34, .12, .98, .88] };
+  const KID_AREA = { governance: [.01, .43, .99, .94], financial: [.01, .45, .99, .94] };
+  // Compact bilingual captions for the floorplan only. Keep full page names on
+  // the links, including the names of individual events and series.
+  const captions = {
+    'about/who': ['Who we are', 'Ով ենք մենք'], 'about/mission': ['Mission', 'Առաքելություն'],
+    'about/vision': ['Vision', 'Տեսլական'], 'about/symbol': ['Our symbol', 'Խորհրդանիշ'],
+    'about/governance/board': ['Board', 'Խորհուրդ'],
+    'directions/labs': ['University labs', 'Լաբորատորիաներ'],
+    'directions/projects': ['Research projects', 'Նախագծեր'],
+    'directions/hackathons': ['Hackathons & conferences', 'Հաքաթոններ և գիտաժողովներ'],
+    'directions/meetings': ['Meetings & lectures', 'Հանդիպումներ'],
+    'events/upcoming': ['Upcoming', 'Առաջիկա'], 'events/past': ['Past', 'Անցած'],
+    'events/one-time': ['One-time', 'Միանվագ'], 'events/propose': ['Propose event', 'Առաջարկել'],
+    'transparency/resources': ['Resource use', 'Ռեսուրսների օգտագործում'],
+    'get-involved/students': ['Students', 'Ուսանողներ'],
+    'get-involved/professionals': ['Professionals', 'Մասնագետներ'],
+    'get-involved/researchers': ['Researchers', 'Հետազոտողներ'],
+    'get-involved/partner': ['Partners', 'Գործընկերներ'],
+    'get-involved/idea': ['Suggest an idea', 'Առաջարկել գաղափար'],
+    'support/equipment': ['Equipment', 'Սարքավորումներ']
+  };
   const pc = v => (v * 100).toFixed(2) + '%';
   const NS = 'http://www.w3.org/2000/svg';
   const FOLLOW_ZOOM = 1.9, DIVE_ZOOM = 3.6, MIN_Z = .75, MAX_Z = 5;
@@ -175,7 +195,7 @@
       this.tgt = { ...this.cam };
       this.p = 0; this.index = 0; this.following = true; this.expanded = false;
       this.pointers = new Map(); this.moved = 0; this.raf = 0; this.last = 0; this.anim = false;
-      this.build(); this.bind(); this.resize(); this.text();
+      this.build(); this.bind(); this.resize();   // Core calls text() when it applies the initial language.
     }
 
     /* ---------- DOM ---------- */
@@ -248,8 +268,8 @@
         el.className = 'cm-block' + (b.kind === 'power' ? ' cm-power' : ''); el.dataset.index = i; el.dataset.mod = s.id; el.style.setProperty('--i', i);
         Object.assign(el.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' });
         el.innerHTML = `<button type="button" class="cm-top" data-path="${s.id}">
-            <span class="cm-num">${ST.pad(i)} /${b.kind === 'power' ? ' <b class="cm-kicker"></b>' : ''}</span><span class="cm-name"></span></button>
-          <div class="cm-cells${cellsOf(s).length > 4 && !ST.menuLayout ? ' is-dense' : ''}">${ST.menuLayout ? this.cellsHTML(s) : cellsOf(s).map(c => `<button type="button" data-path="${s.id}/${c.id}"><span></span>${c.children && c.children.length ? `<em>+${c.children.length}</em>` : ''}</button>`).join('')}</div>`;
+            <span class="cm-num">${ST.pad(i)} /</span>${b.kind === 'power' ? '<b class="cm-kicker"></b>' : ''}<span class="cm-name"></span></button>
+          <div class="cm-cells${cellsOf(s).length > 4 && !ST.menuLayout ? ' is-dense' : ''}">${ST.menuLayout ? '' : cellsOf(s).map(c => `<button type="button" data-path="${s.id}/${c.id}"><span></span>${c.children && c.children.length ? `<em>+${c.children.length}</em>` : ''}</button>`).join('')}</div>`;
         /* no archive bits on the blocks: they overlapped the path cells (the archive is in the section itself) */
         box.append(el); this.blocks.push({ el, i, s });
         const r = document.createElementNS(NS, 'rect');
@@ -268,18 +288,22 @@
       this.kidLabels = this.kidLabels || {};
       cellsOf(s).forEach(c => {
         const [x, y, w, h] = g[c.id] || [0, 0, 1, 1], path = `${s.id}/${c.id}`;
-        out.push(`<button type="button" class="cm-cell" data-path="${path}" style="left:${pc(x)};top:${pc(y)};width:${pc(w)};height:${pc(h)}"><span></span></button>`);
-        let kids = Array.isArray(c.kids) ? c.kids : c.kids === 'series' ? (SITE_CONTENT.series || []).map(q => ({ id: q.slug, title: q.title || q.name })) : [];
-        if (c.dots && ST.events) {   /* single events: a small square each, the newest first, at most six */
-          const ev = (ST.events()[c.dots] || []).slice(0, 6);
-          ev.forEach((e, k) => { this.kidLabels[`${path}/${e.slug}`] = e.title;
-            out.push(`<button type="button" class="cm-dot" data-path="${path}/${e.slug}" style="left:calc(${pc(x)} + ${8 + k * 15}px);top:calc(${pc(y + h)} - 17px)"></button>`); });
+        out.push(`<button type="button" class="cm-cell${c.dots || c.kids ? ' has-children' : ''}" data-path="${path}" style="left:${pc(x)};top:${pc(y)};width:${pc(w)};height:${pc(h)}"><span></span></button>`);
+        const kids = Array.isArray(c.kids) ? c.kids.slice(0, 4) : [];
+        if (c.dots || c.kids === 'series') {
+          // A series title is unbounded. Use the same labelled contact pads as events.
+          const items = c.dots ? ST.events()[c.dots] : SITE_CONTENT.series;
+          (items || []).slice(0, c.dots ? 6 : 10).forEach((e, k) => {
+            const key = `${path}/${e.slug}`;
+            this.kidLabels[key] = e.title || e.name;
+            out.push(`<button type="button" class="cm-dot" data-path="${ST.esc(key)}" style="left:calc(${pc(x)} + ${7 + k * 15}px);top:calc(${pc(y + h)} - 15px)"></button>`);
+          });
         }
-        kids = kids.slice(0, 4);
         if (kids.length) {
-          const [a, b, c2, d] = KID_AREA[c.id] || [.03, .45, .97, .9], kw = (c2 - a) / kids.length;
+          const [a, b, c2, d] = KID_AREA[c.id] || [.03, .45, .97, .9];
+          const edges = c.id === 'governance' ? [0, .4, .72, 1] : kids.map((_, i) => i / kids.length).concat(1);
           kids.forEach((k, n) => { this.kidLabels[`${path}/${k.id}`] = k.title;
-            out.push(`<button type="button" class="cm-kid" data-path="${path}/${k.id}" style="left:${pc(x + w * (a + n * kw + .01))};top:${pc(y + h * b)};width:${pc(w * (kw - .02))};height:${pc(h * (d - b))}"><span></span></button>`); });
+            out.push(`<button type="button" class="cm-kid" data-path="${path}/${k.id}" style="left:${pc(x + w * (a + edges[n] * (c2 - a) + .01))};top:${pc(y + h * b)};width:${pc(w * ((edges[n + 1] - edges[n]) * (c2 - a) - .02))};height:${pc(h * (d - b))}"><span></span></button>`); });
         }
       });
       return out.join('');
@@ -312,7 +336,7 @@
       const key = blocks.map(v => v.toFixed(2)).join() + route.toFixed(3) + pads.toFixed(3);
       if (key === this.storyKey) return; this.storyKey = key;
       const f = this.frame, set = (el, k, v) => el.style.setProperty(k, v.toFixed(3));
-      this.built = route >= 1 && pads >= 1 && blocks.every((v, i) => !i || !sections[i] || !L.blocks[sections[i].id] || v >= 1) ? 1 : .5;
+      this.built = route >= 1 && pads >= 1 && this.blocks.every(({ i }) => blocks[i] >= 1) ? 1 : .5;
       f.classList.toggle('is-building', this.built < 1);
       /* a block that has not landed yet (or a pad not yet shown) is not a link */
       this.blocks.forEach(({ el, i }) => {
@@ -371,21 +395,29 @@
       if (this.following) this.applyFollow();
       this.wake();
     }
-    text() {
+    text(eventsOnly = false) {
+      const label = (btn, name) => {
+        const full = ST.pick(name);
+        if (btn.firstElementChild) btn.firstElementChild.textContent = ST.pick(captions[btn.dataset.path]) || full;
+        btn.title = full;
+        btn.setAttribute('aria-label', full);
+      };
       this.blocks.forEach(({ el, s }) => {
+        if (eventsOnly && s.id !== 'events') return;
         el.querySelector('.cm-name').textContent = ST.pick(s.label);
         if (ST.menuLayout) {
           /* the events and series come from the ERP after the map is built: draw the parts again with them */
           const box = el.querySelector('.cm-cells'), html = this.cellsHTML(s);
-          if (box.dataset.sig !== html) { box.innerHTML = html; box.dataset.sig = html; const k = this.cellKey, sk = this.seenKey; this.cellKey = this.seenKey = undefined; this.setCell(k); this.setSeen(sk ? sk.split('|') : []); }
-          el.querySelectorAll('.cm-cells .cm-cell').forEach((btn, k) => { const c = cellsOf(s)[k]; btn.firstElementChild.textContent = btn.title = ST.pick(c.title || c.short); });
+          if (box._markup !== html) { box.innerHTML = html; box._markup = html; const k = this.cellKey, sk = this.seenKey; this.cellKey = this.seenKey = undefined; this.setCell(k); this.setSeen(sk ? sk.split('|') : []); }
+          el.querySelectorAll('.cm-cells .cm-cell').forEach((btn, k) => { const c = cellsOf(s)[k]; label(btn, c.title || c.short); });
           el.querySelector('.cm-top').title = ST.pick(s.label);
-          el.querySelectorAll('.cm-cells .cm-kid, .cm-cells .cm-dot').forEach(btn => { const t = this.kidLabels[btn.dataset.path]; if (!t) return; if (btn.firstElementChild) btn.firstElementChild.textContent = ST.pick(t); btn.title = ST.pick(t); btn.setAttribute('aria-label', ST.pick(t)); });
+          el.querySelectorAll('.cm-cells .cm-kid, .cm-cells .cm-dot').forEach(btn => { const t = this.kidLabels[btn.dataset.path]; if (t) label(btn, t); });
         } else el.querySelectorAll('.cm-cells button').forEach((btn, k) => btn.firstElementChild.textContent = ST.pick(cellsOf(s)[k].short || cellsOf(s)[k].title));   // short names fit the chip
         const kick = el.querySelector('.cm-kicker'); if (kick) kick.textContent = ST.text('powerUnit');
-        const sub = this.frame.querySelector('.cm-brand-sub'); if (sub) sub.textContent = ST.pick(SITE_CONTENT.brand.subtitle);
         el.querySelector('.cm-top').setAttribute('aria-label', ST.pick(s.label));
       });
+      if (eventsOnly) return;
+      this.frame.querySelector('.cm-brand-sub').textContent = ST.pick(SITE_CONTENT.brand.subtitle);
       this.frame.querySelectorAll('.cm-pad[data-pad]').forEach(el => {
         if (el.classList.contains('is-free')) { const sup = el.classList.contains('is-supporter'); el.firstElementChild.textContent = '+ ' + ST.text(sup ? 'becomeSupporter' : 'becomePartner'); el.setAttribute('aria-label', `${ST.text('freePad')}: ${ST.text(sup ? 'becomeSupporter' : 'becomePartner')}`); return; }
         const p = (SITE_CONTENT.partners || []).find(q => q.id === el.dataset.pad);
@@ -547,6 +579,7 @@
       if (!on) return;
       let lines = '';
       const placed = [], count = {};
+      const sizes = this.supEls.map(el => [el.offsetWidth || 90, el.offsetHeight || 16]);
       this.supPads.forEach((p, k) => {
         const el = this.supEls[k], i = count[p.side] = (count[p.side] ?? -1) + 1;
         /* staggered distances; the near edges (bottom, right) go further out in the 3D view, past the side wall */
@@ -555,7 +588,7 @@
         const all = this.showcase ? wall : 0;
         const spot = { top: [p.x + p.w / 2, -far - all], bottom: [p.x + p.w / 2, L.height + far + wall], left: [-34 - all, p.y + p.h / 2], right: [L.width + 34 + wall, p.y + p.h / 2] }[p.side];
         const a = this.project(...anchor), b = this.project(...spot);
-        const w = el.offsetWidth || 90, h = el.offsetHeight || 16;
+        const [w, h] = sizes[k];
         let r = p.side === 'top' ? { l: b.x - w / 2, t: b.y - h - 2, w, h } : p.side === 'bottom' ? { l: b.x - w / 2, t: b.y + 2, w, h }
           : p.side === 'left' ? { l: b.x - 4 - w, t: b.y - h / 2, w, h } : { l: b.x + 4, t: b.y - h / 2, w, h };
         /* never on top of another name: step away from the chip until the spot is free */
@@ -566,7 +599,7 @@
         const end = p.side === 'top' ? [r.l + w / 2, r.t + h] : p.side === 'bottom' ? [r.l + w / 2, r.t] : p.side === 'left' ? [r.l + w, r.t + h / 2] : [r.l, r.t + h / 2];
         lines += `<path class="is-${p.kind}" d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${end[0].toFixed(1)} ${end[1].toFixed(1)}"/>`;
       });
-      this.supLines.innerHTML = lines;
+      if (this.lastLines !== lines) { this.lastLines = lines; this.supLines.innerHTML = lines; }
     }
     placeTip() {
       const p = this.tipPad && !this.expanded ? L.pads.find(q => q.id === this.tipPad) : null;
@@ -624,6 +657,7 @@
     free() { if (this.following) { this.following = false; this.paintStatus(); } }
     follow() { this.following = true; this.paintStatus(); this.applyFollow(); this.wake(); }
     applyFollow() {
+      if (this.expanded && !this.following) return;
       /* phones (strip / badge): the current block fills the little frame, and the camera moves block to block */
       if (this.mini && !this.expanded) {
         const b = this.pageFocus != null && L.blocks[(sections[this.pageFocus] || {}).id];
@@ -639,7 +673,7 @@
         return;
       }
       if (this.showcase) { Object.assign(this.tgt, { x: L.width / 2, y: L.height / 2, z: .9, tilt: 1 }); return; }
-      if (this.locked) { const st = this.storyTilt == null ? 1 : this.storyTilt; Object.assign(this.tgt, { x: L.width / 2, y: L.height / 2 - 30 * st, z: .9, tilt: st }); return; }   /* the opening object (the film's last frames set it flat: storyTilt) */
+      if (this.locked) { const st = this.storyTilt == null ? 1 : this.storyTilt; Object.assign(this.tgt, { x: L.width / 2, y: L.height / 2 - 30 * st, z: ST.menuLayout && innerWidth < 900 ? 1.03 : .9, tilt: st }); return; }   /* the opening object (the film's last frames set it flat: storyTilt) */
       /* the ending shows the whole chip; Top / 3D still applies (except while it goes into the package: top view) */
       const c = cameraAt(this.p), o = ST.smoothstep(this.outro || 0), v = this.packing ? 0 : (this.locked || this.view === 'tilt') ? 1 : 0;
       Object.assign(this.tgt, { x: ST.lerp(c.x, L.width / 2, o), y: ST.lerp(c.y, L.height / 2, o), z: ST.lerp(c.z, 1, o), tilt: v });
@@ -649,7 +683,7 @@
       try { localStorage.setItem('st-map-view', v); } catch (e) {}
       this.paintView(); this.wake();
     }
-    paintView() { this.frame.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === this.view))); }
+    paintView() { this.frame.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === (this.expanded && this.tgt.tilt === 0 ? 'top' : this.view)))); }
     paintStatus() {
       this.status.dataset.state = this.following ? 'follow' : 'free';
       this.status.querySelector('.cm-status-text').textContent = ST.text(this.following ? 'mapFollow' : 'mapFree');
@@ -674,7 +708,7 @@
       this.frame.querySelectorAll('.cm-cells button').forEach(b => b.classList.toggle('is-seen', set.has(b.dataset.path)));
     }
     /* the page tells the map where the reader is (0…8, fractional) */
-    setScroll(p) { this.p = p; if (this.following) this.applyFollow(); this.wake(); }
+    setScroll(p) { if (p === this.p) return; this.p = p; if (this.following) this.applyFollow(); this.wake(); }
     setActive(i) {
       if (i === this.index) return;
       this.index = i;
@@ -713,7 +747,14 @@
         this.expanded = on; this.frame.classList.toggle('is-expanded', on);
         document.documentElement.classList.toggle('map-expanded', on);
         const b = this.frame.querySelector('.cm-expand'); b.dataset.uiLabel = on ? 'collapse' : 'expand'; b.setAttribute('aria-label', ST.text(b.dataset.uiLabel));
-        this.resize(); this.draw();
+        if (on && ST.menuLayout) {
+          // Always open on the complete floorplan, independent of the corner card's zoom.
+          this.free();
+          Object.assign(this.tgt, { x: L.width / 2, y: L.height / 2, z: 1, tilt: 0 });
+          Object.assign(this.cam, this.tgt);
+          this.paintView();
+        }
+        this.resize();
         if (on) this.viewport.focus({ preventScroll: true }); else this.follow();
       };
       if (document.startViewTransition && !ST.state.reduced) { const vt = document.startViewTransition(run); vt.ready.catch(() => {}); vt.finished.catch(() => {}); } else run();
@@ -725,7 +766,7 @@
       const v = this.viewport, r = v.getBoundingClientRect();
       this.W = v.offsetWidth || r.width; this.H = v.offsetHeight || r.height;
       this.fit = Math.max(.05, Math.min(this.W / 1080, this.H / 820));
-      if (this.following && this.focusBlock) { this.applyFollow(); this.wake(); }
+      if (this.following && (this.focusBlock || this.locked || this.mini)) { this.applyFollow(); this.wake(); }
       this.draw();
     }
     wake() { if (!this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(t => this.tick(t)); } }
@@ -763,8 +804,9 @@
       this.frame.style.setProperty('--tilt', c.tilt.toFixed(3));
       this.frame.style.setProperty('--inv', (1 / s).toFixed(3));
       /* level of detail: when blocks are big enough on screen, show their paths */
-      this.frame.classList.toggle('lod-detail', s > .82);
-      this.zval.textContent = Math.round(c.z * 100) + '%';
+      this.frame.classList.toggle('lod-detail', s >= .75);
+      const zoom = Math.round(c.z * 100) + '%';
+      if (this.zval.textContent !== zoom) this.zval.textContent = zoom;
       /* blocks rise as the reader approaches them */
       const pi = sections.findIndex(sc => sc.id === L.power);
       this.blocks.forEach(b => {
@@ -786,7 +828,7 @@
       /* minimap viewport (approximate in 3D view) */
       const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => { const w = this.unproject(sx * this.W / 2, sy * this.H / 2); return `${(c.x + w.x).toFixed(0)},${(cy + w.y).toFixed(0)}`; });
       this.mmView.setAttribute('points', pts.join(' '));
-      this.frame.classList.toggle('is-zoomed', c.z > 1.12 || this.expanded);
+      this.frame.classList.toggle('is-zoomed', c.z > 1.12);
       this.placeSupporters(s);
     }
   }

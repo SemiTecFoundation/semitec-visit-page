@@ -32,10 +32,10 @@
 
   /* The scripts are listed in index.html; they run in that order, and core.js waits for the signal. */
   function startScripts() {
-    const listed = [...document.querySelectorAll('script[data-src]')];
+    const listed = [...document.querySelectorAll('link[data-start]')];
     listed.forEach((tag, k) => {
       const script = document.createElement('script');
-      script.src = tag.dataset.src;
+      script.src = tag.href;
       script.async = false;
       if (k === listed.length - 1) script.onload = script.onerror = () => document.dispatchEvent(new Event('st:scripts-ready'));
       document.head.append(script);
