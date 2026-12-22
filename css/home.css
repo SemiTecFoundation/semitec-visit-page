@@ -113,7 +113,7 @@ html.home-design.intro-read .sec-hero :is(.sec-intro,.hx-ways,.hx-cue) {
   text-decoration:underline; text-underline-offset:4px;
 }
 
-@media (max-width:1080px) {
+@media (max-width:1240px) {
   .home-design .vp-mobile-support {
     display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:7px 13px; font-size:14px;
     color:#14262c; background:#eac883; border-radius:999px; font-weight:600; white-space:nowrap;

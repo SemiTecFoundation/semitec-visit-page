@@ -3022,8 +3022,8 @@ html.menu-layout .topnav{display:flex;align-items:center;gap:6px;flex:1;justify-
 .ms-kids a:hover,.ms-kids a:focus-visible{background:color-mix(in srgb,var(--text) 7%,transparent)}
 .ms-kids .ms-parent{background:color-mix(in srgb,#b08a45 13%,var(--background));font-weight:600;margin-bottom:4px}
 html.menu-open{overflow:hidden}
-@media (max-width:1240px){ .tn-top{padding:10px 8px;font-size:13.5px} }
-@media (max-width:1080px){
+@media (max-width:1360px){ .tn-top{padding:10px 8px;font-size:13.5px} }
+@media (max-width:1240px){
   html.menu-layout .topnav{display:none}
   html.menu-layout .menu-btn{display:inline-grid;place-items:center;width:40px;height:40px;border:0;background:none;cursor:pointer;color:var(--text)}
   .menu-btn span{display:grid;gap:5px;width:22px}
